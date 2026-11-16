@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TextAI · Third-party embed demo</title>
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <style>
+    /* Pretend this file belongs to a third-party website (store, SaaS, docs...). */
+    body { padding: 0; }
+    .site-head { padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--surface); display: flex; justify-content: space-between; align-items: center; }
+    .site-head strong { font-size: 16px; }
+    .site-head nav a { color: var(--muted); margin-left: 18px; text-decoration: none; font-size: 14px; }
+    .hero { padding: 64px 28px; max-width: 760px; }
+    .hero h1 { font-size: 32px; margin: 0 0 12px; }
+    .hero p { color: var(--muted); font-size: 16px; }
+    .hero code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+    .note { margin: 24px 28px; padding: 16px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="site-head">
+    <strong>ACME Store</strong>
+    <nav>
+      <a href="#">Products</a>
+      <a href="#">Pricing</a>
+      <a href="#">Support</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Welcome to ACME Store</h1>
+    <p>This page behaves like any third-party website. The live-chat widget lives in the bottom-right corner and is injected with a single script tag.</p>
+  </section>
+
+  <div class="note">
+    Embed snippet used by this page:<br />
+    <code>&lt;script src="/widget.js" data-site="demo-site" data-api="" data-demo-queue-min="120" data-demo-queue-max="199" data-demo-queue-interval="1000" data-demo-queue-min-wait="3000" data-demo-queue-max-wait="9000" async&gt;&lt;/script&gt;</code>
+    <br /><br />
+    Left the <code>data-api</code> attribute empty so the SDK infers the origin from its own <code>src</code>.
+    Open <a href="/admin/">/admin/</a> in another window, sign in, and reply to messages sent from here.
+  </div>
+
+  <!-- ==== the entire integration: one line ==== -->
+  <script src="/widget.js" data-site="demo-site" data-api="" data-locale="en" data-demo-queue-min="120" data-demo-queue-max="199" data-demo-queue-interval="1000" data-demo-queue-min-wait="3000" data-demo-queue-max-wait="9000" async></script>
+</body>
+</html>

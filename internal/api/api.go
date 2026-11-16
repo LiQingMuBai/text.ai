@@ -1,0 +1,733 @@
+// Package api exposes the HTTP surface of TextAI: the REST endpoints used by
+// the agent console, the public endpoints used by the visitor widget and the
+// websocket endpoint carrying realtime traffic.
+package api
+
+import (
+	"encoding/json"
+	"log/slog"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/gorilla/websocket"
+	"github.com/masion/textai/internal/auth"
+	"github.com/masion/textai/internal/config"
+	"github.com/masion/textai/internal/id"
+	"github.com/masion/textai/internal/model"
+	"github.com/masion/textai/internal/service"
+	"github.com/masion/textai/internal/store"
+)
+
+// API wires the HTTP layer to the service core.
+type API struct {
+	cfg      *config.Config
+	svc      *service.Service
+	tokens   *auth.Manager
+	captchas *captchaStore
+	upgrader websocket.Upgrader
+}
+
+// New builds the API layer.
+func New(cfg *config.Config, svc *service.Service, tokens *auth.Manager) *API {
+	a := &API{cfg: cfg, svc: svc, tokens: tokens, captchas: newCaptchaStore()}
+	a.upgrader = a.newUpgrader()
+	return a
+}
+
+type agentHandler func(w http.ResponseWriter, r *http.Request, agent model.Agent)
+
+// Handler returns the fully decorated HTTP handler, including CORS.
+func (a *API) Handler() http.Handler {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /api/v1/health", a.handleHealth)
+	mux.HandleFunc("GET /api/v1/widget/config", a.handleWidgetConfig)
+	mux.HandleFunc("POST /api/v1/visitor/session", a.handleVisitorSession)
+	mux.HandleFunc("POST /api/v1/auth/login", a.handleLogin)
+	mux.HandleFunc("GET /api/v1/auth/captcha", a.handleCaptcha)
+	mux.HandleFunc("GET /api/v1/auth/me", a.requireAgent(a.handleMe))
+
+	mux.HandleFunc("GET /api/v1/agent/conversations", a.requireAgent(a.handleConversations))
+	mux.HandleFunc("GET /api/v1/agent/conversations/{id}/messages", a.requireAgent(a.handleMessages))
+	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/claim", a.requireAgent(a.handleClaim))
+	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/transfer", a.requireAgent(a.handleTransfer))
+	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/close", a.requireAgent(a.handleClose))
+	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/read", a.requireAgent(a.handleMarkRead))
+	mux.HandleFunc("GET /api/v1/agent/agents", a.requireAgent(a.handleAgents))
+	mux.HandleFunc("GET /api/v1/agent/stats", a.requireAgent(a.handleStats))
+	mux.HandleFunc("GET /api/v1/agent/search", a.requireAgent(a.handleSearch))
+	mux.HandleFunc("POST /api/v1/agent/status", a.requireAgent(a.handleSetStatus))
+
+	mux.HandleFunc("POST /api/v1/admin/agents", a.requireAdmin(a.handleCreateAgent))
+	mux.HandleFunc("GET /api/v1/admin/site-config", a.requireAdmin(a.handleGetSiteConfig))
+	mux.HandleFunc("POST /api/v1/admin/site-config", a.requireAdmin(a.handleSaveSiteConfig))
+
+	mux.HandleFunc("GET /ws", a.handleWS)
+
+	return a.cors(mux)
+}
+
+// ---------------------------------------------------------------------------
+// Middleware
+// ---------------------------------------------------------------------------
+
+func (a *API) cors(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+		if origin != "" && a.originAllowed(origin) {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Add("Vary", "Origin")
+		}
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+		w.Header().Set("Access-Control-Max-Age", "600")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (a *API) originAllowed(origin string) bool {
+	if origin == "" {
+		return true // non-browser client such as curl
+	}
+	for _, allowed := range a.cfg.AllowedOrigins {
+		if allowed == "*" || strings.EqualFold(allowed, origin) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *API) requireAgent(next agentHandler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		claims, err := a.tokens.Parse(bearerToken(r))
+		if err != nil || claims.Role != model.RoleAgent {
+			writeError(w, http.StatusUnauthorized, "invalid_token", "agent authentication required")
+			return
+		}
+		agent, err := a.svc.Store().Agent(r.Context(), claims.Subject)
+		if err != nil {
+			writeError(w, http.StatusUnauthorized, "unknown_agent", "agent no longer exists")
+			return
+		}
+		next(w, r, agent)
+	}
+}
+
+// requireAdmin narrows an agent handler to administrators.
+func (a *API) requireAdmin(next agentHandler) http.HandlerFunc {
+	return a.requireAgent(func(w http.ResponseWriter, r *http.Request, agent model.Agent) {
+		if agent.Role != "admin" {
+			writeError(w, http.StatusForbidden, "forbidden", "administrator role required")
+			return
+		}
+		next(w, r, agent)
+	})
+}
+
+// ---------------------------------------------------------------------------
+// Public endpoints
+// ---------------------------------------------------------------------------
+
+func (a *API) handleHealth(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "time": time.Now().UTC()})
+}
+
+// FAQItem is one quick answer offered to the visitor. An empty Parent makes it
+// a top-level entry; setting Parent to another entry's ID turns it into a
+// follow-up question that is only offered after its parent has been answered.
+type FAQItem struct {
+	ID       string `json:"id"`
+	Question string `json:"question"`
+	Answer   string `json:"answer"`
+	Parent   string `json:"parent"`
+}
+
+// A quick-answer tree is capped in both width and depth so the visitor panel
+// stays readable no matter what an operator saves. The depth limit is generous
+// enough for a long guided flow (ask one, get an answer, be offered the next
+// question) while still stopping a runaway chain.
+const (
+	maxFAQItems = 24
+	maxFAQDepth = 10
+)
+
+// NavItem is one entry of the agent console navigation bar. An empty Label
+// falls back to the console's own translation, and Target is either a built-in
+// view key or a link.
+type NavItem struct {
+	Label  string `json:"label"`
+	Target string `json:"target"`
+}
+
+// Built-in console views an operator may point a navigation entry at.
+const (
+	navTargetInbox    = "inbox"
+	navTargetSettings = "settings"
+)
+
+const maxNavItems = 8
+
+type WidgetConfig struct {
+	Site            string    `json:"site"`
+	Title           string    `json:"title"`
+	Subtitle        string    `json:"subtitle"`
+	Greeting        string    `json:"greeting"`
+	Placeholder     string    `json:"placeholder"`
+	PrimaryColor    string    `json:"primaryColor"`
+	Position        string    `json:"position"`
+	Theme           string    `json:"theme"`
+	Locale          string    `json:"locale"`
+	OfflineMessage  string    `json:"offlineMessage"`
+	PoweredBy       string    `json:"poweredBy"`
+	ShowBranding    bool      `json:"showBranding"`
+	FAQs            []FAQItem `json:"faqs"`
+	Navigation      []NavItem `json:"navigation"`
+	WidgetURL       string    `json:"widgetUrl"`
+	WebsocketURL    string    `json:"websocketUrl"`
+	HistoryPageSize int       `json:"historyPageSize"`
+}
+
+func defaultWidgetConfig(siteKey string) WidgetConfig {
+	// Visitor-facing copy is localized inside the widget itself, so the server
+	// ships no text by default. A site may still override any of these fields
+	// through its stored config.
+	return WidgetConfig{
+		Site:         siteKey,
+		PrimaryColor: "#0b0b0c",
+		Position:     "right",
+		Theme:        "light",
+		Locale:       "en",
+		PoweredBy:    "",
+		ShowBranding: false,
+		FAQs: []FAQItem{
+			{Question: "How should beginners start investing?", Answer: "A practical starting point is to build an emergency fund first, then use a long-term plan such as regular investing into diversified assets. Risk tolerance, time horizon, and cash flow should guide the allocation."},
+			{Question: "How can I manage risk in volatile markets?", Answer: "Use position sizing, diversify across assets, avoid overleveraging, and decide your stop-loss or rebalance rules before entering a trade. Consistent risk control matters more than chasing every move."},
+			{Question: "What is a reasonable portfolio allocation?", Answer: "There is no one-size-fits-all mix. A conservative investor may prefer more cash and bonds, while a growth-focused investor may hold more equities. The right allocation depends on your goals, horizon, and drawdown tolerance."},
+			{Question: "Can I talk to a human advisor?", Answer: "Yes. Tap the human support button or send your question and a human advisor can continue the conversation with you."},
+		},
+		Navigation:      defaultNavigation(),
+		HistoryPageSize: 50,
+	}
+}
+
+func defaultNavigation() []NavItem {
+	return []NavItem{{Target: navTargetInbox}, {Target: navTargetSettings}}
+}
+
+// normalizeNav keeps the console navigation usable: at most maxNavItems
+// entries, only built-in views or links, and the built-in views are always
+// present so an operator cannot lock themselves out of the settings page.
+func normalizeNav(items []NavItem) []NavItem {
+	cleaned := make([]NavItem, 0, len(items)+2)
+	seen := make(map[string]bool, len(items)+2)
+	for _, item := range items {
+		if len(cleaned) >= maxNavItems {
+			break
+		}
+		target := strings.TrimSpace(item.Target)
+		if !validNavTarget(target) || seen[target] {
+			continue
+		}
+		seen[target] = true
+		cleaned = append(cleaned, NavItem{Label: truncateRunes(strings.TrimSpace(item.Label), 24), Target: target})
+	}
+	for _, required := range []string{navTargetInbox, navTargetSettings} {
+		if seen[required] || len(cleaned) >= maxNavItems {
+			continue
+		}
+		seen[required] = true
+		cleaned = append(cleaned, NavItem{Target: required})
+	}
+	return cleaned
+}
+
+func validNavTarget(target string) bool {
+	switch target {
+	case navTargetInbox, navTargetSettings:
+		return true
+	}
+	if strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://") {
+		return true
+	}
+	// Site-relative links are allowed, protocol-relative ones are not.
+	return strings.HasPrefix(target, "/") && !strings.HasPrefix(target, "//")
+}
+
+func truncateRunes(value string, limit int) string {
+	runes := []rune(value)
+	if len(runes) <= limit {
+		return value
+	}
+	return string(runes[:limit])
+}
+
+// normalizeFAQs cleans the visitor quick-answer tree. It drops incomplete
+// entries, gives every kept entry an id, and rewrites Parent links that point
+// at an unknown entry, at themselves, at a cycle or past maxFAQDepth. Those
+// entries become top-level questions instead, which keeps the widget able to
+// walk the tree without any dangling reference.
+func normalizeFAQs(items []FAQItem) []FAQItem {
+	cleaned := make([]FAQItem, 0, len(items))
+	seen := make(map[string]bool, len(items))
+	for _, item := range items {
+		if len(cleaned) >= maxFAQItems {
+			break
+		}
+		question := strings.TrimSpace(item.Question)
+		answer := strings.TrimSpace(item.Answer)
+		if question == "" || answer == "" {
+			continue
+		}
+		itemID := strings.TrimSpace(item.ID)
+		if itemID == "" || seen[itemID] {
+			itemID = "f" + strconv.Itoa(len(cleaned)+1)
+			for seen[itemID] {
+				itemID = "f" + itemID
+			}
+		}
+		seen[itemID] = true
+		cleaned = append(cleaned, FAQItem{
+			ID:       itemID,
+			Question: question,
+			Answer:   answer,
+			Parent:   strings.TrimSpace(item.Parent),
+		})
+	}
+
+	indexByID := make(map[string]int, len(cleaned))
+	for i, item := range cleaned {
+		indexByID[item.ID] = i
+	}
+	for i := range cleaned {
+		parent := cleaned[i].Parent
+		if parent == "" {
+			continue
+		}
+		if parent == cleaned[i].ID {
+			cleaned[i].Parent = ""
+			continue
+		}
+		if _, ok := indexByID[parent]; !ok {
+			cleaned[i].Parent = ""
+			continue
+		}
+		if faqDepth(cleaned, indexByID, i) > maxFAQDepth {
+			cleaned[i].Parent = ""
+		}
+	}
+	return cleaned
+}
+
+// faqDepth returns how many levels below the root an entry sits, counting the
+// entry itself as level one. maxFAQDepth+1 is returned for a chain that is too
+// long, which is also how a cycle is reported.
+func faqDepth(items []FAQItem, indexByID map[string]int, index int) int {
+	depth := 1
+	visited := make(map[string]bool, depth)
+	for current := items[index]; current.Parent != ""; {
+		if visited[current.ID] || depth > maxFAQDepth {
+			return maxFAQDepth + 1
+		}
+		visited[current.ID] = true
+		next, ok := indexByID[current.Parent]
+		if !ok {
+			break
+		}
+		current = items[next]
+		depth++
+	}
+	return depth
+}
+
+func (a *API) widgetConfigForSite(r *http.Request, siteKey string) WidgetConfig {
+	if siteKey == "" {
+		siteKey = a.cfg.DefaultSiteKey
+	}
+	cfg := defaultWidgetConfig(siteKey)
+	if raw, ok, err := a.svc.Store().SiteConfig(r.Context(), siteKey); err == nil && ok && raw != "" {
+		if err := json.Unmarshal([]byte(raw), &cfg); err != nil {
+			slog.Warn("invalid site widget config", "site", siteKey, "error", err)
+		}
+	}
+	cfg.FAQs = normalizeFAQs(cfg.FAQs)
+	cfg.Navigation = normalizeNav(cfg.Navigation)
+	cfg.Site = siteKey
+	cfg.WidgetURL = a.cfg.PublicURL + "/widget.js"
+	cfg.WebsocketURL = strings.Replace(a.cfg.PublicURL, "http", "ws", 1) + "/ws"
+	return cfg
+}
+
+func (a *API) handleWidgetConfig(w http.ResponseWriter, r *http.Request) {
+	cfg := a.widgetConfigForSite(r, r.URL.Query().Get("siteKey"))
+	writeJSON(w, http.StatusOK, cfg)
+}
+
+type siteConfigRequest struct {
+	SiteKey    string    `json:"siteKey"`
+	FAQs       []FAQItem `json:"faqs"`
+	Navigation []NavItem `json:"navigation"`
+}
+
+func (a *API) handleGetSiteConfig(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	cfg := a.widgetConfigForSite(r, r.URL.Query().Get("siteKey"))
+	writeJSON(w, http.StatusOK, cfg)
+}
+
+func (a *API) handleSaveSiteConfig(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	var req siteConfigRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
+		return
+	}
+	siteKey := strings.TrimSpace(req.SiteKey)
+	if siteKey == "" {
+		siteKey = a.cfg.DefaultSiteKey
+	}
+	if err := a.svc.Store().EnsureSite(r.Context(), siteKey, a.cfg.DefaultSite); err != nil {
+		writeError(w, http.StatusInternalServerError, "save_failed", err.Error())
+		return
+	}
+
+	cfg := a.widgetConfigForSite(r, siteKey)
+	cfg.FAQs = normalizeFAQs(req.FAQs)
+	cfg.Navigation = normalizeNav(req.Navigation)
+
+	raw, err := json.Marshal(cfg)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "save_failed", "could not encode site config")
+		return
+	}
+	if err := a.svc.Store().SetSiteConfig(r.Context(), siteKey, string(raw)); err != nil {
+		writeError(w, http.StatusInternalServerError, "save_failed", err.Error())
+		return
+	}
+	cfg = a.widgetConfigForSite(r, siteKey)
+	writeJSON(w, http.StatusOK, cfg)
+}
+
+type sessionRequest struct {
+	SiteKey   string            `json:"siteKey"`
+	VisitorID string            `json:"visitorId"`
+	Name      string            `json:"name"`
+	Meta      map[string]string `json:"meta"`
+}
+
+func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
+	var req sessionRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
+		return
+	}
+	session, err := a.svc.OpenVisitorSession(r.Context(), req.SiteKey, req.VisitorID, req.Name, req.Meta)
+	if err != nil {
+		slog.Error("open visitor session", "error", err)
+		writeError(w, http.StatusInternalServerError, "session_failed", "could not open the session")
+		return
+	}
+	writeJSON(w, http.StatusOK, session)
+}
+
+type loginRequest struct {
+	Username      string `json:"username"`
+	Password      string `json:"password"`
+	CaptchaID     string `json:"captchaId"`
+	CaptchaAnswer string `json:"captchaAnswer"`
+}
+
+// handleCaptcha hands out a fresh arithmetic challenge rendered as an SVG. The
+// answer stays server-side; the client returns it together with the id when it
+// submits the login form.
+func (a *API) handleCaptcha(w http.ResponseWriter, _ *http.Request) {
+	if !a.cfg.CaptchaEnabled {
+		writeJSON(w, http.StatusOK, map[string]any{"enabled": false})
+		return
+	}
+	captchaID, svg := a.captchas.issue()
+	writeJSON(w, http.StatusOK, map[string]any{
+		"enabled":   true,
+		"id":        captchaID,
+		"image":     svg,
+		"expiresIn": int(captchaTTL.Seconds()),
+	})
+}
+
+func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
+	var req loginRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
+		return
+	}
+	if a.cfg.CaptchaEnabled && !a.captchas.verify(req.CaptchaID, req.CaptchaAnswer) {
+		writeError(w, http.StatusBadRequest, "invalid_captcha", "verification code is invalid or expired")
+		return
+	}
+	agent, token, expires, err := a.svc.AgentLogin(r.Context(), strings.TrimSpace(req.Username), req.Password)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "invalid_credentials", "invalid username or password")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"token":     token,
+		"expiresAt": expires,
+		"agent":     agent,
+	})
+}
+
+// ---------------------------------------------------------------------------
+// Agent endpoints
+// ---------------------------------------------------------------------------
+
+func (a *API) handleMe(w http.ResponseWriter, _ *http.Request, agent model.Agent) {
+	writeJSON(w, http.StatusOK, agent)
+}
+
+func (a *API) handleConversations(w http.ResponseWriter, r *http.Request, agent model.Agent) {
+	query := r.URL.Query()
+	filter := store.ConversationFilter{
+		Status: query.Get("status"),
+		Search: strings.TrimSpace(query.Get("q")),
+		Limit:  parseInt(query.Get("limit"), 100),
+	}
+	if query.Get("mine") == "true" && filter.Status != model.ConvQueued {
+		filter.AgentID = agent.ID
+	}
+	convs, err := a.svc.Store().Conversations(r.Context(), filter)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "query_failed", err.Error())
+		return
+	}
+	if convs == nil {
+		convs = []model.Conversation{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"conversations": convs})
+}
+
+func (a *API) handleMessages(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	query := r.URL.Query()
+	limit := parseInt(query.Get("limit"), 50)
+	var before time.Time
+	if raw := query.Get("before"); raw != "" {
+		if parsed, err := time.Parse(time.RFC3339Nano, raw); err == nil {
+			before = parsed
+		}
+	}
+	msgs, err := a.svc.Store().Messages(r.Context(), r.PathValue("id"), before, limit)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "query_failed", err.Error())
+		return
+	}
+	if msgs == nil {
+		msgs = []model.Message{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"messages": msgs})
+}
+
+func (a *API) handleClaim(w http.ResponseWriter, r *http.Request, agent model.Agent) {
+	conv, err := a.svc.ClaimConversation(r.Context(), agent, r.PathValue("id"))
+	if err != nil {
+		writeError(w, http.StatusConflict, "claim_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, conv)
+}
+
+type transferRequest struct {
+	ToAgentID string `json:"toAgentId"`
+}
+
+func (a *API) handleTransfer(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	var req transferRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<10)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
+		return
+	}
+	conv, err := a.svc.TransferConversation(r.Context(), r.PathValue("id"), req.ToAgentID)
+	if err != nil {
+		writeError(w, http.StatusConflict, "transfer_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, conv)
+}
+
+func (a *API) handleClose(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	if err := a.svc.CloseConversation(r.Context(), r.PathValue("id")); err != nil {
+		writeError(w, http.StatusConflict, "close_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "closed"})
+}
+
+func (a *API) handleMarkRead(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	if err := a.svc.MarkRead(r.Context(), r.PathValue("id"), model.RoleAgent); err != nil {
+		writeError(w, http.StatusInternalServerError, "read_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "read"})
+}
+
+func (a *API) handleAgents(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	agents, err := a.svc.Store().Agents(r.Context())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "query_failed", err.Error())
+		return
+	}
+	type agentView struct {
+		model.Agent
+		Online bool `json:"connected"`
+	}
+	out := make([]agentView, 0, len(agents))
+	for _, agent := range agents {
+		out = append(out, agentView{Agent: agent, Online: a.svc.Hub().IsAgentOnline(agent.ID)})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"agents": out})
+}
+
+func (a *API) handleStats(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	stats, err := a.svc.Stats(r.Context())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "query_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, stats)
+}
+
+func (a *API) handleSearch(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	query := r.URL.Query()
+	keyword := strings.TrimSpace(query.Get("q"))
+	if keyword == "" {
+		writeJSON(w, http.StatusOK, map[string]any{"messages": []model.Message{}})
+		return
+	}
+	msgs, err := a.svc.Store().SearchMessages(r.Context(), store.LikeEscape(keyword), query.Get("visitorId"), parseInt(query.Get("limit"), 50))
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "query_failed", err.Error())
+		return
+	}
+	if msgs == nil {
+		msgs = []model.Message{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"messages": msgs})
+}
+
+type statusRequest struct {
+	Status string `json:"status"`
+}
+
+func (a *API) handleSetStatus(w http.ResponseWriter, r *http.Request, agent model.Agent) {
+	var req statusRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
+		return
+	}
+	if err := a.svc.SetAgentStatus(r.Context(), agent.ID, req.Status); err != nil {
+		writeError(w, http.StatusBadRequest, "status_failed", err.Error())
+		return
+	}
+	updated, err := a.svc.Store().Agent(r.Context(), agent.ID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "status_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, updated)
+}
+
+// ---------------------------------------------------------------------------
+// Admin endpoints
+// ---------------------------------------------------------------------------
+
+type createAgentRequest struct {
+	Username      string `json:"username"`
+	Password      string `json:"password"`
+	DisplayName   string `json:"displayName"`
+	Role          string `json:"role"`
+	MaxConcurrent int    `json:"maxConcurrent"`
+}
+
+func (a *API) handleCreateAgent(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	var req createAgentRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
+		return
+	}
+
+	req.Username = strings.TrimSpace(req.Username)
+	req.DisplayName = strings.TrimSpace(req.DisplayName)
+	if len(req.Username) < 3 {
+		writeError(w, http.StatusBadRequest, "invalid_username", "username must be at least 3 characters")
+		return
+	}
+	if len(req.Password) < 8 {
+		writeError(w, http.StatusBadRequest, "invalid_password", "password must be at least 8 characters")
+		return
+	}
+	if req.DisplayName == "" {
+		req.DisplayName = req.Username
+	}
+	if req.Role != "admin" {
+		req.Role = "agent"
+	}
+	if req.MaxConcurrent <= 0 {
+		req.MaxConcurrent = a.cfg.MaxConcurrent
+	}
+
+	hash, err := auth.HashPassword(req.Password)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "hash_failed", err.Error())
+		return
+	}
+	agent := model.Agent{
+		ID:            id.New("agt"),
+		Username:      req.Username,
+		DisplayName:   req.DisplayName,
+		Role:          req.Role,
+		Status:        model.StatusOffline,
+		MaxConcurrent: req.MaxConcurrent,
+		CreatedAt:     time.Now().UTC(),
+	}
+	if err := a.svc.Store().CreateAgent(r.Context(), agent, hash); err != nil {
+		writeError(w, http.StatusConflict, "create_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusCreated, agent)
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+func bearerToken(r *http.Request) string {
+	header := r.Header.Get("Authorization")
+	if len(header) > 7 && strings.EqualFold(header[:7], "Bearer ") {
+		return strings.TrimSpace(header[7:])
+	}
+	return strings.TrimSpace(r.URL.Query().Get("token"))
+}
+
+func parseInt(raw string, fallback int) int {
+	if raw == "" {
+		return fallback
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil {
+		return fallback
+	}
+	return n
+}
+
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(payload); err != nil {
+		slog.Debug("write response failed", "error", err)
+	}
+}
+
+func writeError(w http.ResponseWriter, status int, code, message string) {
+	writeJSON(w, status, model.APIError{Code: code, Message: message})
+}
