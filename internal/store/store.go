@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS agents (
     display_name   TEXT NOT NULL,
     role           TEXT NOT NULL DEFAULT 'agent',
     status         TEXT NOT NULL DEFAULT 'offline',
-    max_concurrent INTEGER NOT NULL DEFAULT 5,
+    max_concurrent INTEGER NOT NULL DEFAULT 100,
     created_at     TEXT NOT NULL
 );
 
@@ -467,6 +467,50 @@ func (s *Store) Queue(ctx context.Context) ([]model.Conversation, error) {
 		out = append(out, c)
 	}
 	return out, rows.Err()
+}
+
+// StaleQueuedConversations lists waiting conversations whose last activity is
+// older than `before`, oldest first. `last_message_at` falls back to
+// `created_at` so a visitor that never wrote a word is still covered.
+func (s *Store) StaleQueuedConversations(ctx context.Context, before time.Time, limit int) ([]model.Conversation, error) {
+	if limit <= 0 || limit > 200 {
+		limit = 100
+	}
+	rows, err := s.db.QueryContext(ctx,
+		conversationSelect+` WHERE c.status = ? AND COALESCE(c.last_message_at, c.created_at) < ? ORDER BY c.created_at ASC LIMIT ?`,
+		model.ConvQueued, fmtTime(before), limit)
+	if err != nil {
+		return nil, fmt.Errorf("list stale queue: %w", err)
+	}
+	defer rows.Close()
+
+	var out []model.Conversation
+	for rows.Next() {
+		c, err := s.scanConversation(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
+// CloseStaleQueued closes a conversation only while it is still waiting and its
+// activity predates `before`. It reports whether a row was actually closed, so
+// a conversation claimed by an agent in the meantime is left untouched.
+func (s *Store) CloseStaleQueued(ctx context.Context, convID string, before time.Time) (bool, error) {
+	res, err := s.db.ExecContext(ctx, `
+        UPDATE conversations SET status = ?, updated_at = ?
+        WHERE id = ? AND status = ? AND COALESCE(last_message_at, created_at) < ?`,
+		model.ConvClosed, fmtTime(time.Now().UTC()), convID, model.ConvQueued, fmtTime(before))
+	if err != nil {
+		return false, fmt.Errorf("close stale conversation: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("close stale conversation: %w", err)
+	}
+	return n > 0, nil
 }
 
 // AssignAgent sets the owner of a conversation and opens it.

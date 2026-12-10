@@ -61,6 +61,23 @@ func run() error {
 	tokens := auth.New(cfg.JWTSecret, cfg.JWTTTL)
 	core := service.New(cfg, st, connections, router, tokens)
 
+	// Reap queued conversations whose visitor stopped replying, so an idle
+	// visitor never occupies the queue forever.
+	if cfg.QueueTimeout > 0 {
+		go func() {
+			ticker := time.NewTicker(time.Minute)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					core.SweepQueued(ctx)
+				}
+			}
+		}()
+	}
+
 	handler := api.New(cfg, core, tokens)
 
 	assets, err := fs.Sub(embeddedWeb, "web")
@@ -122,7 +139,7 @@ func bootstrap(ctx context.Context, cfg *config.Config, st *store.Store) error {
 	admin := model.Agent{
 		ID:            id.New("agt"),
 		Username:      cfg.AdminUser,
-		DisplayName:   "Administrator",
+		DisplayName:   "管理员",
 		Role:          "admin",
 		Status:        model.StatusOffline,
 		MaxConcurrent: cfg.MaxConcurrent,

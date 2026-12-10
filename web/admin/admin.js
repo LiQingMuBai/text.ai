@@ -22,14 +22,27 @@ const I18N = {
     'notice.saved': '配置已保存',
     'sys.queued': '访客已进入排队', 'sys.assigned': '客服已接入', 'sys.transferred': '会话已转接',
     'sys.closed': '会话已结束', 'sys.agent_offline': '客服已离线，会话重新排队',
+    'sys.queue_timeout': '排队超时，会话已自动结束',
     'nav.faq': '访客快捷问答', 'faq.hint': '最多 24 组。「上级问题」留空为顶级；选某一行，则该问题只在其上级被回答后出现。',
     'faq.question': '问题', 'faq.answer': '回答', 'faq.parent': '上级问题', 'faq.parentRoot': '— 顶级',
     'faq.flowTitle': '访客流程', 'faq.flowHint': '访客一次只看到一个提问，顺序如下。', 'faq.flowEmpty': '还没有问题，先在下面添加一条。',
     'faq.save': '保存配置', 'faq.add': '新增问题',
     'settings.title': '站点配置', 'settings.hint': '集中管理访客端快捷问答与后台导航，保存后立即生效。',
+    'greeting.title': '欢迎词', 'greeting.hint': '访客首次打开会话时，客服主动发送的第一条问候。留空则使用访客语言的默认问候。',
+    'greeting.placeholder': '例如：你好，有什么可以帮您？',
+    'locale.title': '访客端语言', 'locale.hint': '访客看到的界面语言。「自动」跟随每位访客的浏览器语言。',
+    'locale.auto': '自动（跟随浏览器）',
+    'seats.title': '客服席位', 'seats.hint': '为团队开通多个席位，访客会自动分配给在线客服。',
+    'seats.name': '显示名称', 'seats.username': '登录账号', 'seats.password': '登录密码', 'seats.role': '角色',
+    'seats.status': '状态', 'seats.max': '并发上限', 'seats.create': '新增席位', 'seats.online': '在线',
+    'seats.created': '席位已创建', 'seats.errUsername': '账号至少 3 个字符', 'seats.errPassword': '密码至少 8 个字符',
     'nav.title': '后台导航', 'nav.hint': '最多 8 条，用于顶部导航；会话与站点配置为内置视图，始终保留。',
     'nav.label': '名称', 'nav.target': '目标', 'nav.add': '新增导航',
-    'nav.inbox': '会话', 'nav.settings': '站点配置',
+    'nav.inbox': '会话', 'nav.settings': '站点配置', 'nav.marketplace': '应用市场',
+    'market.title': '应用市场',
+    'market.hint': '浏览 Plugins、Skills 与 MCP 扩展。当前为预览版本，安装与配置功能暂未开放。',
+    'market.tab.plugins': '插件', 'market.tab.skills': '技能', 'market.tab.mcp': 'MCP',
+    'market.install': '安装', 'market.soon': '即将开放',
     'action.up': '上移', 'action.down': '下移', 'action.remove': '删除'
   },
   'zh-TW': {
@@ -53,14 +66,27 @@ const I18N = {
     'notice.saved': '設定已儲存',
     'sys.queued': '訪客已進入排隊', 'sys.assigned': '客服已接入', 'sys.transferred': '會話已轉接',
     'sys.closed': '會話已結束', 'sys.agent_offline': '客服已離線，會話重新排隊',
+    'sys.queue_timeout': '排隊逾時，會話已自動結束',
     'nav.faq': '訪客快捷問答', 'faq.hint': '最多 24 組。「上級問題」留空為頂級；選某一行，則該問題只在其上級被回答後出現。',
     'faq.question': '問題', 'faq.answer': '回答', 'faq.parent': '上級問題', 'faq.parentRoot': '— 頂級',
     'faq.flowTitle': '訪客流程', 'faq.flowHint': '訪客一次只看到一個提問，順序如下。', 'faq.flowEmpty': '還沒有問題，先在下面新增一條。',
     'faq.save': '儲存設定', 'faq.add': '新增問題',
     'settings.title': '站點設定', 'settings.hint': '集中管理訪客端快捷問答與後台導覽，儲存後立即生效。',
+    'greeting.title': '歡迎詞', 'greeting.hint': '訪客首次開啟工作階段時，客服主動送出的第一則問候。留空則使用訪客語言的預設問候。',
+    'greeting.placeholder': '例如：你好，有什麼可以幫您？',
+    'locale.title': '訪客端語言', 'locale.hint': '訪客看到的介面語言。「自動」跟隨每位訪客的瀏覽器語言。',
+    'locale.auto': '自動（跟隨瀏覽器）',
+    'seats.title': '客服席位', 'seats.hint': '為團隊開通多個席位，訪客會自動分配給在線客服。',
+    'seats.name': '顯示名稱', 'seats.username': '登入帳號', 'seats.password': '登入密碼', 'seats.role': '角色',
+    'seats.status': '狀態', 'seats.max': '併發上限', 'seats.create': '新增席位', 'seats.online': '在線',
+    'seats.created': '席位已建立', 'seats.errUsername': '帳號至少 3 個字元', 'seats.errPassword': '密碼至少 8 個字元',
     'nav.title': '後台導覽', 'nav.hint': '最多 8 條，用於頂部導覽；會話與站點設定為內建檢視，固定保留。',
     'nav.label': '名稱', 'nav.target': '目標', 'nav.add': '新增導覽',
-    'nav.inbox': '會話', 'nav.settings': '站點設定',
+    'nav.inbox': '會話', 'nav.settings': '站點設定', 'nav.marketplace': '應用市集',
+    'market.title': '應用市集',
+    'market.hint': '瀏覽 Plugins、Skills 與 MCP 擴充。目前為預覽版本，安裝與設定功能尚未開放。',
+    'market.tab.plugins': '外掛', 'market.tab.skills': '技能', 'market.tab.mcp': 'MCP',
+    'market.install': '安裝', 'market.soon': '即將開放',
     'action.up': '上移', 'action.down': '下移', 'action.remove': '刪除'
   },
   en: {
@@ -84,14 +110,27 @@ const I18N = {
     'notice.saved': 'Settings saved',
     'sys.queued': 'Visitor joined the queue', 'sys.assigned': 'An agent joined', 'sys.transferred': 'Conversation transferred',
     'sys.closed': 'Conversation closed', 'sys.agent_offline': 'Agent went offline, back to queue',
+    'sys.queue_timeout': 'Conversation closed automatically after waiting too long',
     'nav.faq': 'Visitor quick answers', 'faq.hint': 'Up to 24 entries. Leave "Follows" empty for a top-level question; point it at another row and this one is only offered after that answer.',
     'faq.question': 'Question', 'faq.answer': 'Answer', 'faq.parent': 'Follows', 'faq.parentRoot': '— Top level',
     'faq.flowTitle': 'Visitor flow', 'faq.flowHint': 'Visitors see one question at a time, in this order.', 'faq.flowEmpty': 'No questions yet — add one below.',
     'faq.save': 'Save configuration', 'faq.add': 'Add question',
     'settings.title': 'Site configuration', 'settings.hint': 'Manage visitor quick answers and the console navigation in one place.',
+    'greeting.title': 'Welcome message', 'greeting.hint': 'The first message an agent sends when a visitor opens a new chat. Leave empty to use the visitor\u2019s language default.',
+    'greeting.placeholder': 'e.g. Hi! How can I help you today?',
+    'locale.title': 'Widget language', 'locale.hint': 'Language shown to visitors. "Auto" follows each visitor\'s browser language.',
+    'locale.auto': 'Auto (browser)',
+    'seats.title': 'Agent seats', 'seats.hint': 'Open extra seats for your team; visitors are routed to whoever is online.',
+    'seats.name': 'Display name', 'seats.username': 'Username', 'seats.password': 'Password', 'seats.role': 'Role',
+    'seats.status': 'Status', 'seats.max': 'Max concurrent', 'seats.create': 'Create seat', 'seats.online': 'Online',
+    'seats.created': 'Seat created', 'seats.errUsername': 'Username needs at least 3 characters', 'seats.errPassword': 'Password needs at least 8 characters',
     'nav.title': 'Console navigation', 'nav.hint': 'Up to 8 entries for the top bar. Inbox and site config are built-in views and are always kept.',
     'nav.label': 'Label', 'nav.target': 'Target', 'nav.add': 'Add entry',
-    'nav.inbox': 'Inbox', 'nav.settings': 'Site config',
+    'nav.inbox': 'Inbox', 'nav.settings': 'Site config', 'nav.marketplace': 'Marketplace',
+    'market.title': 'Marketplace',
+    'market.hint': 'Browse Plugins, Skills and MCP extensions. Preview only — installing and configuring are not enabled yet.',
+    'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
+    'market.install': 'Install', 'market.soon': 'Coming soon',
     'action.up': 'Move up', 'action.down': 'Move down', 'action.remove': 'Remove'
   },
   ja: {
@@ -114,14 +153,27 @@ const I18N = {
     'notice.closed': '会話を終了しました', 'notice.claimed': '{name} を引き受けました', 'notice.failed': '失敗：{msg}',
     'sys.queued': '訪問者が待機列に追加されました', 'sys.assigned': '担当者が参加しました', 'sys.transferred': '転送されました',
     'sys.closed': '会話が終了しました', 'sys.agent_offline': '担当者がオフラインになり再待機',
+    'sys.queue_timeout': '待機が長すぎたため、会話は自動的に終了しました',
     'nav.faq': 'よくある質問', 'faq.hint': '最大 24 件。「親質問」を空にすると最上位、他の行を指定するとその回答後にのみ表示されます。',
     'faq.question': '質問', 'faq.answer': '回答', 'faq.parent': '親質問', 'faq.parentRoot': '— 最上位',
     'faq.flowTitle': '訪問者の流れ', 'faq.flowHint': '訪問者には一度に 1 つの質問だけが、この順で表示されます。', 'faq.flowEmpty': 'まだ質問がありません。下で追加してください。',
     'faq.save': '設定を保存', 'faq.add': '質問を追加',
     'settings.title': 'サイト設定', 'settings.hint': '訪問者向けのクイック回答とコンソールのナビゲーションをまとめて管理します。',
+    'greeting.title': '挨拶メッセージ', 'greeting.hint': '訪問者が初めてチャットを開いたとき、担当者から最初に送信されるメッセージです。空欄の場合は訪問者の言語の既定値を使用します。',
+    'greeting.placeholder': '例：こんにちは。ご用件をお聞かせください。',
+    'locale.title': 'ウィジェットの言語', 'locale.hint': '訪問者に表示される言語です。「自動」は各訪問者のブラウザ言語に従います。',
+    'locale.auto': '自動（ブラウザ）',
+    'seats.title': '担当席', 'seats.hint': 'チーム用に複数の席を追加できます。訪問者はオンラインの担当者へ自動で割り当てられます。',
+    'seats.name': '表示名', 'seats.username': 'ログインID', 'seats.password': 'パスワード', 'seats.role': 'ロール',
+    'seats.status': '状態', 'seats.max': '同時対応上限', 'seats.create': '席を追加', 'seats.online': 'オンライン',
+    'seats.created': '席を作成しました', 'seats.errUsername': 'ログインIDは3文字以上必要です', 'seats.errPassword': 'パスワードは8文字以上必要です',
     'nav.title': 'コンソールナビ', 'nav.hint': '上部バーに最大 8 件まで設定できます。受信トレイとサイト設定は常に保持されます。',
     'nav.label': '表示名', 'nav.target': 'リンク先', 'nav.add': '項目を追加',
-    'nav.inbox': '受信トレイ', 'nav.settings': 'サイト設定',
+    'nav.inbox': '受信トレイ', 'nav.settings': 'サイト設定', 'nav.marketplace': 'マーケットプレイス',
+    'market.title': 'マーケットプレイス',
+    'market.hint': 'Plugins、Skills、MCP 拡張を閲覧できます。現在はプレビュー版で、インストールと設定は未対応です。',
+    'market.tab.plugins': 'プラグイン', 'market.tab.skills': 'スキル', 'market.tab.mcp': 'MCP',
+    'market.install': 'インストール', 'market.soon': '近日公開',
     'action.up': '上へ', 'action.down': '下へ', 'action.remove': '削除'
   },
   ko: {
@@ -144,14 +196,27 @@ const I18N = {
     'notice.closed': '상담이 종료되었습니다', 'notice.claimed': '{name} 님을 응대합니다', 'notice.failed': '실패: {msg}',
     'sys.queued': '방문자가 대기열에 추가되었습니다', 'sys.assigned': '상담원이 참여했습니다', 'sys.transferred': '상담이 이관되었습니다',
     'sys.closed': '상담이 종료되었습니다', 'sys.agent_offline': '상담원 오프라인, 대기열로 복귀',
+    'sys.queue_timeout': '대기 시간이 길어 상담이 자동으로 종료되었습니다',
     'nav.faq': '방문자 빠른 답변', 'faq.hint': '최대 24개. "상위 질문"을 비우면 최상위, 다른 행을 지정하면 해당 답변 후에만 표시됩니다.',
     'faq.question': '질문', 'faq.answer': '답변', 'faq.parent': '상위 질문', 'faq.parentRoot': '— 최상위',
     'faq.flowTitle': '방문자 흐름', 'faq.flowHint': '방문자는 한 번에 하나의 질문만 이 순서대로 봅니다.', 'faq.flowEmpty': '아직 질문이 없습니다. 아래에서 추가하세요.',
     'faq.save': '설정 저장', 'faq.add': '질문 추가',
     'settings.title': '사이트 설정', 'settings.hint': '방문자 빠른 답변과 콘솔 내비게이션을 한곳에서 관리합니다.',
+    'greeting.title': '환영 메시지', 'greeting.hint': '방문자가 처음 채팅을 열 때 상담원이 보내는 첫 메시지입니다. 비워 두면 방문자 언어의 기본값을 사용합니다.',
+    'greeting.placeholder': '예: 안녕하세요! 무엇을 도와드릴까요?',
+    'locale.title': '위젯 언어', 'locale.hint': '방문자에게 표시되는 언어입니다. "자동"은 각 방문자의 브라우저 언어를 따릅니다.',
+    'locale.auto': '자동 (브라우저)',
+    'seats.title': '상담 좌석', 'seats.hint': '팀을 위해 여러 좌석을 개설할 수 있으며 방문자는 온라인 상담원에게 자동 배정됩니다.',
+    'seats.name': '표시 이름', 'seats.username': '로그인 아이디', 'seats.password': '비밀번호', 'seats.role': '역할',
+    'seats.status': '상태', 'seats.max': '동시 응대 한도', 'seats.create': '좌석 추가', 'seats.online': '온라인',
+    'seats.created': '좌석이 생성되었습니다', 'seats.errUsername': '아이디는 3자 이상이어야 합니다', 'seats.errPassword': '비밀번호는 8자 이상이어야 합니다',
     'nav.title': '콘솔 내비게이션', 'nav.hint': '상단 바에 최대 8개까지 설정할 수 있습니다. 대화와 사이트 설정은 항상 유지됩니다.',
     'nav.label': '이름', 'nav.target': '대상', 'nav.add': '항목 추가',
-    'nav.inbox': '대화', 'nav.settings': '사이트 설정',
+    'nav.inbox': '대화', 'nav.settings': '사이트 설정', 'nav.marketplace': '마켓플레이스',
+    'market.title': '마켓플레이스',
+    'market.hint': 'Plugins, Skills, MCP 확장을 둘러보세요. 현재는 미리보기이며 설치와 설정은 아직 지원되지 않습니다.',
+    'market.tab.plugins': '플러그인', 'market.tab.skills': '스킬', 'market.tab.mcp': 'MCP',
+    'market.install': '설치', 'market.soon': '곧 제공',
     'action.up': '위로', 'action.down': '아래로', 'action.remove': '삭제'
   },
   fr: {
@@ -174,14 +239,27 @@ const I18N = {
     'notice.closed': 'Conversation terminée', 'notice.claimed': '{name} pris en charge', 'notice.failed': 'Échec : {msg}',
     'sys.queued': 'Le visiteur a rejoint la file', 'sys.assigned': 'Un agent a rejoint', 'sys.transferred': 'Conversation transférée',
     'sys.closed': 'Conversation terminée', 'sys.agent_offline': 'Agent hors ligne, retour en file',
+    'sys.queue_timeout': "Conversation fermée automatiquement après une attente trop longue",
     'nav.faq': 'Réponses rapides', 'faq.hint': 'Jusqu’à 24 entrées. Laissez « Suite de » vide pour une question de premier niveau ; en la pointant vers une autre ligne, elle n’apparaît qu’après cette réponse.',
     'faq.question': 'Question', 'faq.answer': 'Réponse', 'faq.parent': 'Suite de', 'faq.parentRoot': '— Premier niveau',
     'faq.flowTitle': 'Parcours du visiteur', 'faq.flowHint': 'Le visiteur ne voit qu’une question à la fois, dans cet ordre.', 'faq.flowEmpty': 'Aucune question pour l’instant — ajoutez-en une ci-dessous.',
     'faq.save': 'Enregistrer la configuration', 'faq.add': 'Ajouter une question',
     'settings.title': 'Configuration du site', 'settings.hint': 'Gérez les réponses rapides des visiteurs et la navigation du console au même endroit.',
+    'greeting.title': 'Message d\u2019accueil', 'greeting.hint': 'Le premier message envoyé par un agent lorsqu\u2019un visiteur ouvre une nouvelle conversation. Laisser vide pour utiliser la valeur par défaut de la langue du visiteur.',
+    'greeting.placeholder': 'ex. Bonjour ! Comment puis-je vous aider ?',
+    'locale.title': 'Langue du widget', 'locale.hint': 'Langue affichée aux visiteurs. « Auto » suit la langue du navigateur de chaque visiteur.',
+    'locale.auto': 'Auto (navigateur)',
+    'seats.title': 'Postes conseiller', 'seats.hint': 'Ouvrez plusieurs postes pour votre équipe ; les visiteurs sont attribués aux agents en ligne.',
+    'seats.name': 'Nom affiché', 'seats.username': 'Identifiant', 'seats.password': 'Mot de passe', 'seats.role': 'Rôle',
+    'seats.status': 'Statut', 'seats.max': 'Conversations simultanées', 'seats.create': 'Créer un poste', 'seats.online': 'En ligne',
+    'seats.created': 'Poste créé', 'seats.errUsername': "L'identifiant doit comporter au moins 3 caractères", 'seats.errPassword': 'Le mot de passe doit comporter au moins 8 caractères',
     'nav.title': 'Navigation du console', 'nav.hint': 'Jusqu’à 8 entrées dans la barre supérieure. Les vues intégrées sont toujours conservées.',
     'nav.label': 'Libellé', 'nav.target': 'Cible', 'nav.add': 'Ajouter une entrée',
-    'nav.inbox': 'Boîte de réception', 'nav.settings': 'Configuration',
+    'nav.inbox': 'Boîte de réception', 'nav.settings': 'Configuration', 'nav.marketplace': 'Marketplace',
+    'market.title': 'Marketplace',
+    'market.hint': 'Parcourez les extensions Plugins, Skills et MCP. Aperçu uniquement — l’installation et la configuration ne sont pas encore disponibles.',
+    'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
+    'market.install': 'Installer', 'market.soon': 'Bientôt disponible',
     'action.up': 'Monter', 'action.down': 'Descendre', 'action.remove': 'Supprimer'
   },
   es: {
@@ -204,14 +282,27 @@ const I18N = {
     'notice.closed': 'Conversación cerrada', 'notice.claimed': '{name} atendido', 'notice.failed': 'Error: {msg}',
     'sys.queued': 'El visitante entró en la cola', 'sys.assigned': 'Un agente se unió', 'sys.transferred': 'Conversación transferida',
     'sys.closed': 'Conversación cerrada', 'sys.agent_offline': 'Agente desconectado, vuelve a la cola',
+    'sys.queue_timeout': 'Conversación cerrada automáticamente tras esperar demasiado',
     'nav.faq': 'Respuestas rápidas', 'faq.hint': 'Hasta 24 entradas. Deja «Responde a» vacío para una pregunta de nivel superior; si apuntas a otra fila, solo aparecerá tras esa respuesta.',
     'faq.question': 'Pregunta', 'faq.answer': 'Respuesta', 'faq.parent': 'Responde a', 'faq.parentRoot': '— Nivel superior',
     'faq.flowTitle': 'Recorrido del visitante', 'faq.flowHint': 'El visitante ve una sola pregunta a la vez, en este orden.', 'faq.flowEmpty': 'Aún no hay preguntas: añade una abajo.',
     'faq.save': 'Guardar configuración', 'faq.add': 'Añadir pregunta',
     'settings.title': 'Configuración del sitio', 'settings.hint': 'Gestiona las respuestas rápidas y la navegación del panel en un solo lugar.',
+    'greeting.title': 'Mensaje de bienvenida', 'greeting.hint': 'El primer mensaje que envía un agente cuando un visitante abre un chat nuevo. Déjalo vacío para usar el valor predeterminado del idioma del visitante.',
+    'greeting.placeholder': 'p. ej. ¡Hola! ¿En qué puedo ayudarte?',
+    'locale.title': 'Idioma del widget', 'locale.hint': 'Idioma que ven los visitantes. «Auto» sigue el idioma del navegador de cada visitante.',
+    'locale.auto': 'Automático (navegador)',
+    'seats.title': 'Puestos de agente', 'seats.hint': 'Abre varios puestos para tu equipo; los visitantes se asignan a los agentes en línea.',
+    'seats.name': 'Nombre visible', 'seats.username': 'Usuario', 'seats.password': 'Contraseña', 'seats.role': 'Rol',
+    'seats.status': 'Estado', 'seats.max': 'Conversaciones simultáneas', 'seats.create': 'Crear puesto', 'seats.online': 'En línea',
+    'seats.created': 'Puesto creado', 'seats.errUsername': 'El usuario debe tener al menos 3 caracteres', 'seats.errPassword': 'La contraseña debe tener al menos 8 caracteres',
     'nav.title': 'Navegación del panel', 'nav.hint': 'Hasta 8 entradas en la barra superior. Las vistas integradas se conservan siempre.',
     'nav.label': 'Etiqueta', 'nav.target': 'Destino', 'nav.add': 'Añadir entrada',
-    'nav.inbox': 'Bandeja', 'nav.settings': 'Configuración',
+    'nav.inbox': 'Bandeja', 'nav.settings': 'Configuración', 'nav.marketplace': 'Marketplace',
+    'market.title': 'Marketplace',
+    'market.hint': 'Explora extensiones de Plugins, Skills y MCP. Solo vista previa: la instalación y la configuración aún no están disponibles.',
+    'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
+    'market.install': 'Instalar', 'market.soon': 'Próximamente',
     'action.up': 'Subir', 'action.down': 'Bajar', 'action.remove': 'Eliminar'
   }
 };
@@ -219,7 +310,7 @@ const I18N = {
 const STORE_KEYS = { token: 'textai.token', theme: 'textai.theme', locale: 'textai.locale' };
 const MAX_FAQS = 24;
 const MAX_NAV = 8;
-const BUILTIN_VIEWS = ['inbox', 'settings'];
+const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace'];
 
 // Rows are identified by a client-side key while editing so a parent link
 // survives adding, removing and reordering rows. Ids are only assigned on save.
@@ -231,11 +322,15 @@ const TABS = [
   { id: 'closed', key: 'tabs.closed' }
 ];
 
+// Quick-reaction palette offered in the reply box, matching the visitor widget.
+const EMOJIS = ['😀', '😂', '😍', '😎', '🤝', '👍', '🔥', '🎉', '❤️', '🙏', '👀', '😊'];
+
 // Line icons for the left rail, mirroring the iconography of mainstream desks.
 const ICONS = {
   inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  marketplace: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-1.2 9.6a2 2 0 0 1-2 1.4H6.2a2 2 0 0 1-2-1.4z"/><path d="M3 9l1.6-3.4A2 2 0 0 1 6.4 4h11.2a2 2 0 0 1 1.8 1.6L21 9"/><path d="M9 13a3 3 0 0 0 6 0"/></svg>'
 };
 
 const CHAT_EMPTY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
@@ -243,6 +338,7 @@ const CHAT_EMPTY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 function navIcon(target) {
   if (target === 'inbox') return ICONS.inbox;
   if (target === 'settings') return ICONS.settings;
+  if (target === 'marketplace') return ICONS.marketplace;
   return ICONS.link;
 }
 
@@ -363,6 +459,7 @@ function applyI18n() {
   renderFAQParents();
   renderFAQFlow();
   renderDetail();
+  if (state.view === 'marketplace') renderMarketplace();
 }
 
 function applyTheme() {
@@ -376,7 +473,9 @@ function boot() {
   cacheElements();
   applyTheme();
   buildLocaleSelect();
+  buildWidgetLocaleSelect();
   buildStatusSelect();
+  buildEmojiPicker();
   buildTabs();
   state.locale = I18N[state.locale] ? state.locale : 'en';
   el.localeSelect.value = state.locale;
@@ -402,17 +501,22 @@ function cacheElements() {
     viewTitle: id('view-title'), stats: id('stats'), topnav: id('topnav'),
     statusSelect: id('status-select'), localeSelect: id('locale-select'),
     themeToggle: id('theme-toggle'), logout: id('logout'),
-    layout: id('layout'), settings: id('settings'),
+    layout: id('layout'), settings: id('settings'), marketplace: id('marketplace'),
+    marketTabs: id('market-tabs'), marketGrid: id('market-grid'),
     tabs: id('tabs'), search: id('search'), list: id('list'),
     chatTitle: id('chat-title'), chatSub: id('chat-sub'), chatAvatar: id('chat-avatar'), back: id('back'),
     claim: id('claim'),
     transferSelect: id('transfer-select'), close: id('close'),
     messages: id('messages'), typing: id('typing'), composer: id('composer'), send: id('send'),
+    emojiToggle: id('emoji-toggle'), emojiPicker: id('emoji-picker'),
     agentList: id('agent-list'), queueList: id('queue-list'), agentCount: id('agent-count'), queueCount: id('queue-count'),
     detailAvatar: id('detail-avatar'), detailName: id('detail-name'), detailSub: id('detail-sub'), detailFields: id('detail-fields'),
     faqRows: id('faq-rows'), navRows: id('nav-rows'), faqAdd: id('faq-add'), navAdd: id('nav-add'),
-    faqFlow: id('faq-flow'),
+    faqFlow: id('faq-flow'), greetingInput: id('greeting-input'), widgetLocale: id('widget-locale'),
     configSave: id('config-save'),
+    seatsCard: id('seats-card'), seatRows: id('seat-rows'), seatForm: id('seat-form'),
+    seatName: id('seat-name'), seatUsername: id('seat-username'), seatPassword: id('seat-password'),
+    seatRole: id('seat-role'), seatMax: id('seat-max'), seatSubmit: id('seat-submit'),
     toast: id('toast'), listPane: document.querySelector('.list-pane'), chatPane: document.querySelector('.chat-pane')
   });
 }
@@ -427,12 +531,46 @@ function buildLocaleSelect() {
   });
 }
 
+function buildWidgetLocaleSelect() {
+  const locales = [
+    { value: 'auto', i18n: 'locale.auto' },
+    { value: 'zh-CN', label: '简体中文' },
+    { value: 'zh-TW', label: '繁體中文' },
+    { value: 'en', label: 'English' },
+    { value: 'ja', label: '日本語' },
+    { value: 'ko', label: '한국어' },
+    { value: 'fr', label: 'Français' },
+    { value: 'es', label: 'Español' }
+  ];
+  el.widgetLocale.innerHTML = '';
+  locales.forEach((item) => {
+    const option = document.createElement('option');
+    option.value = item.value;
+    if (item.i18n) option.dataset.i18n = item.i18n;
+    else option.textContent = item.label;
+    el.widgetLocale.appendChild(option);
+  });
+}
+
 function buildStatusSelect() {
   el.statusSelect.innerHTML = '';
   ['online', 'busy'].forEach((value) => {
     const option = document.createElement('option');
     option.value = value;
     el.statusSelect.appendChild(option);
+  });
+}
+
+function buildEmojiPicker() {
+  el.emojiPicker.innerHTML = '';
+  EMOJIS.forEach((emoji) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'emoji-item';
+    button.dataset.emoji = emoji;
+    button.setAttribute('aria-label', 'Insert ' + emoji);
+    button.textContent = emoji;
+    el.emojiPicker.appendChild(button);
   });
 }
 
@@ -517,6 +655,22 @@ function bindEvents() {
     send('typing', { isTyping: true });
   });
 
+  el.emojiToggle.addEventListener('click', toggleEmojiPicker);
+  el.emojiPicker.addEventListener('click', (event) => {
+    const button = event.target.closest('.emoji-item');
+    if (!button) return;
+    insertEmoji(button.dataset.emoji || '');
+  });
+  document.addEventListener('click', (event) => {
+    if (el.emojiPicker.contains(event.target) || el.emojiToggle.contains(event.target)) return;
+    closeEmojiPicker();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeEmojiPicker();
+  });
+
+  el.seatForm.addEventListener('submit', createSeat);
+
   el.claim.addEventListener('click', () => {
     if (!state.current) return;
     api('/api/v1/agent/conversations/' + state.current.id + '/claim', { method: 'POST' })
@@ -581,16 +735,25 @@ function navLabel(item) {
   if (item.label) return item.label;
   if (item.target === 'inbox') return t('nav.inbox');
   if (item.target === 'settings') return t('nav.settings');
+  if (item.target === 'marketplace') return t('nav.marketplace');
   return item.target;
 }
 
 // The rail shows operator-configured entries for administrators; a regular
 // agent only ever gets the built-in inbox because settings needs the admin API.
+// The marketplace is a built-in admin view, so it is appended for admins even
+// though it is not part of the stored site configuration.
 function renderTopnav() {
   if (!el.topnav) return;
   el.topnav.innerHTML = '';
   if (!state.agent) return;
-  const items = state.agent.role === 'admin' ? navItems() : [{ target: 'inbox' }];
+  let items;
+  if (state.agent.role === 'admin') {
+    items = navItems().slice();
+    if (!items.some((item) => item.target === 'marketplace')) items.push({ target: 'marketplace' });
+  } else {
+    items = [{ target: 'inbox' }];
+  }
 
   items.forEach((item) => {
     const builtin = BUILTIN_VIEWS.indexOf(item.target) >= 0;
@@ -607,9 +770,11 @@ function renderTopnav() {
   });
 }
 
+const VIEW_TITLE_KEYS = { inbox: 'nav.inbox', settings: 'nav.settings', marketplace: 'nav.marketplace' };
+
 function renderViewTitle() {
   if (!el.viewTitle) return;
-  el.viewTitle.textContent = state.view === 'settings' ? t('nav.settings') : t('nav.inbox');
+  el.viewTitle.textContent = t(VIEW_TITLE_KEYS[state.view] || 'nav.inbox');
 }
 
 function activateNav(item) {
@@ -624,9 +789,119 @@ function setView(view) {
   state.view = view;
   el.layout.hidden = view !== 'inbox';
   el.settings.hidden = view !== 'settings';
+  if (el.marketplace) el.marketplace.hidden = view !== 'marketplace';
   renderViewTitle();
   renderTopnav();
   if (view === 'settings') loadSiteConfig();
+  if (view === 'marketplace') renderMarketplace();
+}
+
+/* -------------------------------------------------------- marketplace view */
+
+// Catalogue shown in the admin console. It is a visual preview for now: the
+// entries are static placeholders and installing is not wired to a backend.
+const MARKET_TABS = [
+  { id: 'plugins', key: 'market.tab.plugins' },
+  { id: 'skills', key: 'market.tab.skills' },
+  { id: 'mcp', key: 'market.tab.mcp' }
+];
+
+const MARKET_ITEMS = {
+  plugins: [
+    { name: 'GitLens', vendor: 'GitKraken', desc: 'Git supercharged: blame, history and rich line annotations in the editor.' },
+    { name: 'Prettier', vendor: 'Community', desc: 'Opinionated code formatter for JavaScript, TypeScript, CSS, JSON and Markdown.' },
+    { name: 'ESLint', vendor: 'OpenJS Foundation', desc: 'Find and fix problems in your JavaScript and TypeScript code.' },
+    { name: 'Python', vendor: 'Microsoft', desc: 'IntelliSense, linting, debugging and refactoring for Python projects.' },
+    { name: 'Docker', vendor: 'Microsoft', desc: 'Build, manage and debug containerized applications from the editor.' },
+    { name: 'REST Client', vendor: 'Huachao Mao', desc: 'Send HTTP requests and inspect responses without leaving the editor.' },
+    { name: 'Live Server', vendor: 'Ritwick Dey', desc: 'Launch a local development server with live reload for web pages.' },
+    { name: 'Markdown All in One', vendor: 'Yu Zhang', desc: 'Shortcuts, preview and table of contents to write Markdown faster.' }
+  ],
+  skills: [
+    { name: 'Code Review', vendor: 'Built-in', desc: 'Review a diff or pull request and report risks, bugs and style issues.' },
+    { name: 'Unit Test Writer', vendor: 'Built-in', desc: 'Generate focused unit tests with edge cases for a function or module.' },
+    { name: 'API Docs', vendor: 'Built-in', desc: 'Turn source comments and endpoints into reference documentation.' },
+    { name: 'SQL Assistant', vendor: 'Built-in', desc: 'Write, explain and optimise SQL queries against a known schema.' },
+    { name: 'i18n Translator', vendor: 'Built-in', desc: 'Translate resource files while keeping keys and placeholders intact.' },
+    { name: 'Commit Message', vendor: 'Built-in', desc: 'Draft a clear conventional-commit message from staged changes.' },
+    { name: 'Regex Builder', vendor: 'Built-in', desc: 'Build and explain regular expressions from plain-language rules.' },
+    { name: 'Refactor Assistant', vendor: 'Built-in', desc: 'Suggest safe refactors and apply them consistently across files.' }
+  ],
+  mcp: [
+    { name: 'Filesystem', vendor: 'Official', desc: 'Read, write and search files inside explicitly allowed directories.' },
+    { name: 'GitHub', vendor: 'Official', desc: 'Browse repositories, issues and pull requests, and search code.' },
+    { name: 'PostgreSQL', vendor: 'Official', desc: 'Inspect a PostgreSQL schema and run read-only queries.' },
+    { name: 'SQLite', vendor: 'Official', desc: 'Explore local SQLite databases and run quick queries.' },
+    { name: 'Playwright', vendor: 'Community', desc: 'Drive a real browser for end-to-end checks and screenshots.' },
+    { name: 'Slack', vendor: 'Community', desc: 'Read channels and post messages from the assistant.' },
+    { name: 'Fetch', vendor: 'Official', desc: 'Fetch web pages and convert them into readable content.' },
+    { name: 'Memory', vendor: 'Official', desc: 'Persist notes and facts so context survives across sessions.' }
+  ]
+};
+
+let marketTab = 'plugins';
+
+function renderMarketplace() {
+  if (!el.marketTabs || !el.marketGrid) return;
+
+  el.marketTabs.innerHTML = '';
+  MARKET_TABS.forEach((tab) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'market-tab';
+    button.textContent = t(tab.key);
+    button.setAttribute('data-active', marketTab === tab.id ? '1' : '0');
+    button.addEventListener('click', () => {
+      marketTab = tab.id;
+      renderMarketplace();
+    });
+    el.marketTabs.appendChild(button);
+  });
+
+  el.marketGrid.innerHTML = '';
+  (MARKET_ITEMS[marketTab] || []).forEach((item) => {
+    el.marketGrid.appendChild(marketCard(item));
+  });
+}
+
+function marketCard(item) {
+  const card = document.createElement('article');
+  card.className = 'market-card';
+
+  const head = document.createElement('div');
+  head.className = 'market-card-head';
+
+  const badge = document.createElement('span');
+  badge.className = 'market-badge';
+  badge.textContent = initials(item.name);
+  head.appendChild(badge);
+
+  const meta = document.createElement('div');
+  meta.className = 'market-card-meta';
+  const name = document.createElement('div');
+  name.className = 'market-card-name';
+  name.textContent = item.name;
+  const vendor = document.createElement('div');
+  vendor.className = 'market-card-vendor';
+  vendor.textContent = item.vendor;
+  meta.append(name, vendor);
+  head.appendChild(meta);
+
+  const desc = document.createElement('p');
+  desc.className = 'market-card-desc';
+  desc.textContent = item.desc;
+
+  const foot = document.createElement('div');
+  foot.className = 'market-card-foot';
+  const install = document.createElement('button');
+  install.type = 'button';
+  install.className = 'btn ghost market-install';
+  install.textContent = t('market.install');
+  install.addEventListener('click', () => toast(t('market.soon')));
+  foot.appendChild(install);
+
+  card.append(head, desc, foot);
+  return card;
 }
 
 /* -------------------------------------------------------- site config view */
@@ -836,6 +1111,8 @@ function setActionButton(button, glyph, label, disabled) {
 }
 
 function fillConfigTables(cfg) {
+  el.greetingInput.value = cfg.greeting || '';
+  el.widgetLocale.value = cfg.locale || 'auto';
   const faqs = cfg.faqs || [];
   el.faqRows.innerHTML = '';
   const rowByID = new Map();
@@ -902,7 +1179,7 @@ function loadSiteConfig() {
 function saveSiteConfig() {
   api('/api/v1/admin/site-config', {
     method: 'POST',
-    body: JSON.stringify({ faqs: collectFAQs(), navigation: collectNav() })
+    body: JSON.stringify({ greeting: el.greetingInput.value.trim(), locale: el.widgetLocale.value, faqs: collectFAQs(), navigation: collectNav() })
   })
     .then((cfg) => {
       state.siteConfig = cfg;
@@ -996,6 +1273,7 @@ function showApp() {
   connect();
   refreshAll();
   if (state.agent.role === 'admin') loadSiteConfig();
+  if (el.seatsCard) el.seatsCard.hidden = state.agent.role !== 'admin';
   clearInterval(state.pollTimer);
   state.pollTimer = setInterval(refreshAll, 15000);
 }
@@ -1117,6 +1395,7 @@ function loadAgents() {
   return api('/api/v1/agent/agents').then((body) => {
     state.agents = body.agents || [];
     renderAgents();
+    renderSeats();
     renderTransferOptions();
   });
 }
@@ -1238,6 +1517,62 @@ function renderAgents() {
   });
 }
 
+// Mirror of the roster for the settings page: the same agents, shown as seats
+// an administrator can grow.
+function renderSeats() {
+  if (!el.seatRows) return;
+  el.seatRows.innerHTML = '';
+  state.agents.forEach((agent) => {
+    const row = document.createElement('tr');
+    const cells = [
+      agent.displayName || agent.username,
+      agent.username,
+      agent.role || 'agent',
+      (agent.connected ? t('seats.online') : t('status.' + (agent.status || 'offline'))),
+      String(agent.maxConcurrent || 0)
+    ];
+    cells.forEach((value, index) => {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      if (index === 3) cell.dataset.state = agent.connected ? 'online' : 'offline';
+      row.appendChild(cell);
+    });
+    el.seatRows.appendChild(row);
+  });
+}
+
+function createSeat(event) {
+  event.preventDefault();
+  const username = (el.seatUsername.value || '').trim();
+  const password = el.seatPassword.value || '';
+  const displayName = (el.seatName.value || '').trim() || username;
+  const role = el.seatRole.value === 'admin' ? 'admin' : 'agent';
+  const maxConcurrent = parseInt(el.seatMax.value, 10) || 0;
+  if (username.length < 3) {
+    toast(t('seats.errUsername'));
+    return;
+  }
+  if (password.length < 8) {
+    toast(t('seats.errPassword'));
+    return;
+  }
+
+  el.seatSubmit.disabled = true;
+  api('/api/v1/admin/agents', {
+    method: 'POST',
+    body: JSON.stringify({ username, password, displayName, role, maxConcurrent })
+  }).then(() => {
+    el.seatForm.reset();
+    el.seatMax.value = '5';
+    toast(t('seats.created'));
+    return loadAgents();
+  }).catch((err) => {
+    toast(err.message);
+  }).finally(() => {
+    el.seatSubmit.disabled = false;
+  });
+}
+
 function renderQueue() {
   el.queueList.innerHTML = '';
   if (el.queueCount) el.queueCount.textContent = String(state.queue.length);
@@ -1287,6 +1622,8 @@ function renderChatHead() {
   el.transferSelect.hidden = true;
   el.composer.disabled = true;
   el.send.disabled = true;
+  el.emojiToggle.disabled = true;
+  closeEmojiPicker();
 
   if (!conv) {
     el.chatTitle.textContent = t('chat.empty');
@@ -1317,6 +1654,7 @@ function renderChatHead() {
 
   el.composer.disabled = false;
   el.send.disabled = false;
+  el.emojiToggle.disabled = false;
   if (!conv.agentId) el.claim.hidden = false;
   el.close.hidden = false;
   el.transferSelect.hidden = false;
@@ -1482,6 +1820,33 @@ function markRead() {
     renderList();
     loadStats();
   }
+}
+
+function toggleEmojiPicker() {
+  if (el.emojiToggle.disabled) return;
+  const open = el.emojiPicker.getAttribute('data-open') !== '1';
+  el.emojiPicker.setAttribute('data-open', open ? '1' : '0');
+  el.emojiToggle.setAttribute('data-open', open ? '1' : '0');
+  if (open) el.composer.focus();
+}
+
+function closeEmojiPicker() {
+  el.emojiPicker.setAttribute('data-open', '0');
+  el.emojiToggle.setAttribute('data-open', '0');
+}
+
+// Drops an emoji at the caret so agents can mix text and reactions freely.
+function insertEmoji(emoji) {
+  if (!emoji) return;
+  const input = el.composer;
+  const start = input.selectionStart || 0;
+  const end = input.selectionEnd || 0;
+  input.value = input.value.slice(0, start) + emoji + input.value.slice(end);
+  input.selectionStart = input.selectionEnd = start + emoji.length;
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  input.focus();
+  closeEmojiPicker();
 }
 
 function sendMessage() {

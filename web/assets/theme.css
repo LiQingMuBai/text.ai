@@ -1,6 +1,9 @@
 /* TextAI shared design tokens.
-   Business rule: red is never used. Destructive intent maps to magenta
-   (#d946ef), cautionary intent to amber (#f59e0b). */
+   Business rule: red is never used. Destructive intent maps to magenta,
+   cautionary intent to amber (#f59e0b).
+   Two magenta steps, so one hue does not mean two things:
+     --accent        decorative tint only (gradients, hairlines, dots)
+     --accent-strong filled surfaces and legible text (white on it >= 6:1) */
 
 /* Author rules such as `.login { display: grid }` outrank the user-agent
    `[hidden] { display: none }`, so elements toggled through the `hidden`
@@ -17,11 +20,12 @@
   --fg-soft: #334155;
   --muted: #64748b;
   --line: #e2e8f0;
-  --primary: #6366f1;
+  --primary: #4f46e5;
   --primary-soft: #e0e7ff;
   --primary-fg: #ffffff;
   --accent: #d946ef;
   --accent-soft: #fae8ff;
+  --accent-strong: #be185d;
   --warning: #f59e0b;
   --warning-soft: #fef3c7;
   --success: #16a34a;
@@ -46,6 +50,7 @@
   --primary-fg: #0b1120;
   --accent: #e879f9;
   --accent-soft: #3b0764;
+  --accent-strong: #db2777;
   --warning: #fbbf24;
   --warning-soft: #422006;
   --success: #4ade80;

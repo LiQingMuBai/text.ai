@@ -20,6 +20,11 @@ import (
 	"github.com/masion/textai/internal/store"
 )
 
+// widgetVersion is appended to the widget.js URL as a cache-busting query
+// parameter. Bump it whenever the visitor SDK changes so third-party sites
+// always fetch the latest build instead of a stale browser-cached copy.
+const widgetVersion = "20261123a"
+
 // API wires the HTTP layer to the service core.
 type API struct {
 	cfg      *config.Config
@@ -173,6 +178,34 @@ const (
 
 const maxNavItems = 8
 
+// The welcome message is a single line of visitor-facing copy, so it is capped
+// to keep it readable inside the widget bubble.
+const maxGreetingRunes = 300
+
+// widgetLocales are the locales a site may pin for the visitor widget. "auto"
+// follows each visitor's browser language instead of forcing one language on
+// everyone.
+var widgetLocales = map[string]bool{
+	"auto":  true,
+	"zh-CN": true,
+	"zh-TW": true,
+	"en":    true,
+	"ja":    true,
+	"ko":    true,
+	"fr":    true,
+	"es":    true,
+}
+
+// normalizeLocale coerces an operator-supplied locale to a supported value,
+// falling back to "auto" (browser detection) for anything unrecognized.
+func normalizeLocale(value string) string {
+	value = strings.TrimSpace(value)
+	if widgetLocales[value] {
+		return value
+	}
+	return "auto"
+}
+
 type WidgetConfig struct {
 	Site            string    `json:"site"`
 	Title           string    `json:"title"`
@@ -193,24 +226,26 @@ type WidgetConfig struct {
 	HistoryPageSize int       `json:"historyPageSize"`
 }
 
+// defaultGreeting is the welcome message shipped for every site that has not
+// set its own. It leads with the 24/7 availability and closes with the safety
+// reminder crypto users need most (support never asks for credentials).
+const defaultGreeting = "您好！欢迎咨询在线客服，我们 7×24 小时在线为您服务，全力守护您的资产安全。我们绝不会向您索要密码或助记词。"
+
 func defaultWidgetConfig(siteKey string) WidgetConfig {
-	// Visitor-facing copy is localized inside the widget itself, so the server
-	// ships no text by default. A site may still override any of these fields
-	// through its stored config.
+	// Most visitor-facing copy is localized inside the widget itself, so the
+	// server ships no text for those fields. Only the greeting carries a
+	// default, and a site may still override any field through its stored
+	// config.
 	return WidgetConfig{
-		Site:         siteKey,
-		PrimaryColor: "#0b0b0c",
-		Position:     "right",
-		Theme:        "light",
-		Locale:       "en",
-		PoweredBy:    "",
-		ShowBranding: false,
-		FAQs: []FAQItem{
-			{Question: "How should beginners start investing?", Answer: "A practical starting point is to build an emergency fund first, then use a long-term plan such as regular investing into diversified assets. Risk tolerance, time horizon, and cash flow should guide the allocation."},
-			{Question: "How can I manage risk in volatile markets?", Answer: "Use position sizing, diversify across assets, avoid overleveraging, and decide your stop-loss or rebalance rules before entering a trade. Consistent risk control matters more than chasing every move."},
-			{Question: "What is a reasonable portfolio allocation?", Answer: "There is no one-size-fits-all mix. A conservative investor may prefer more cash and bonds, while a growth-focused investor may hold more equities. The right allocation depends on your goals, horizon, and drawdown tolerance."},
-			{Question: "Can I talk to a human advisor?", Answer: "Yes. Tap the human support button or send your question and a human advisor can continue the conversation with you."},
-		},
+		Site:            siteKey,
+		Greeting:        defaultGreeting,
+		PrimaryColor:    "#0b0b0c",
+		Position:        "right",
+		Theme:           "light",
+		Locale:          "zh-CN",
+		PoweredBy:       "",
+		ShowBranding:    false,
+		FAQs:            []FAQItem{},
 		Navigation:      defaultNavigation(),
 		HistoryPageSize: 50,
 	}
@@ -358,7 +393,7 @@ func (a *API) widgetConfigForSite(r *http.Request, siteKey string) WidgetConfig 
 	cfg.FAQs = normalizeFAQs(cfg.FAQs)
 	cfg.Navigation = normalizeNav(cfg.Navigation)
 	cfg.Site = siteKey
-	cfg.WidgetURL = a.cfg.PublicURL + "/widget.js"
+	cfg.WidgetURL = a.cfg.PublicURL + "/widget.js?v=" + widgetVersion
 	cfg.WebsocketURL = strings.Replace(a.cfg.PublicURL, "http", "ws", 1) + "/ws"
 	return cfg
 }
@@ -370,6 +405,8 @@ func (a *API) handleWidgetConfig(w http.ResponseWriter, r *http.Request) {
 
 type siteConfigRequest struct {
 	SiteKey    string    `json:"siteKey"`
+	Greeting   string    `json:"greeting"`
+	Locale     string    `json:"locale"`
 	FAQs       []FAQItem `json:"faqs"`
 	Navigation []NavItem `json:"navigation"`
 }
@@ -395,6 +432,8 @@ func (a *API) handleSaveSiteConfig(w http.ResponseWriter, r *http.Request, _ mod
 	}
 
 	cfg := a.widgetConfigForSite(r, siteKey)
+	cfg.Greeting = truncateRunes(strings.TrimSpace(req.Greeting), maxGreetingRunes)
+	cfg.Locale = normalizeLocale(req.Locale)
 	cfg.FAQs = normalizeFAQs(req.FAQs)
 	cfg.Navigation = normalizeNav(req.Navigation)
 

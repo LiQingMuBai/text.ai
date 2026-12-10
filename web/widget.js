@@ -2,7 +2,7 @@
  * TextAI visitor SDK - a dependency-free embeddable live-chat widget.
  *
  * Usage (one line on any website):
- *   <script src="https://YOUR_HOST/widget.js" data-site="demo-site" async></script>
+ *   <script src="https://YOUR_HOST/widget.js?v=20261119" data-site="demo-site" async></script>
  *
  * The widget renders inside a Shadow DOM so the host page styles can never
  * leak in or out. Everything (markup, styles, translations) ships in this file.
@@ -16,77 +16,91 @@
     'zh-CN': {
       title: '在线客服', subtitle: '通常几分钟内回复',
       welcomeTitle: '欢迎回来！', welcomePrompt: '需要继续之前的咨询吗？', welcomeStart: '开始聊天', assistant: '在线客服',
+      greeting: '你好，有什么可以帮您？',
       launcher: '在线客服', send: '发送', placeholder: '请输入消息…', connecting: '连接中…',
       online: '客服在线', offline: '客服离线', you: '我',
       queue: '正在为你接入客服，前方还有 {n} 人', queueWait: '正在为你接入客服…',
       joined: '{name} 已接入会话', transferred: '{name} 为你服务',
       closed: '会话已结束', agentOffline: '客服已离线，我们会尽快回复你',
+      queueTimeout: '排队超时，本次会话已自动结束',
       queued: '已进入排队，请稍候', newSession: '开始新会话', retry: '重连中…',
       quickTitle: '常见问题', talkToHuman: '转人工客服', restartFAQ: '重新开始', humanRequestMessage: '我想转人工客服。'
     },
     'zh-TW': {
       title: '線上客服', subtitle: '通常幾分鐘內回覆',
       welcomeTitle: '歡迎回來！', welcomePrompt: '需要繼續之前的諮詢嗎？', welcomeStart: '開始聊天', assistant: '線上客服',
+      greeting: '你好，有什麼可以幫您？',
       launcher: '線上客服', send: '傳送', placeholder: '請輸入訊息…', connecting: '連線中…',
       online: '客服在線', offline: '客服離線', you: '我',
       queue: '正在為你接入客服，前方還有 {n} 人', queueWait: '正在為你接入客服…',
       joined: '{name} 已接入會話', transferred: '由 {name} 為你服務',
       closed: '會話已結束', agentOffline: '客服已離線，我們會盡快回覆你',
+      queueTimeout: '排隊逾時，本次會話已自動結束',
       queued: '已進入排隊，請稍候', newSession: '開始新會話', retry: '重新連線中…',
       quickTitle: '常見問題', talkToHuman: '轉人工客服', restartFAQ: '重新開始', humanRequestMessage: '我想轉真人客服。'
     },
     en: {
-      title: 'Customer Support', subtitle: 'We usually reply in a few minutes',
-      welcomeTitle: 'Welcome back!', welcomePrompt: 'Need help picking up where you left off?', welcomeStart: "Let's chat", assistant: 'Customer Support',
-      launcher: 'Live chat', send: 'Send', placeholder: 'Write a message…', connecting: 'Connecting…',
-      online: 'Agent online', offline: 'Agent offline', you: 'You',
-      queue: 'Connecting you to an agent — {n} ahead', queueWait: 'Connecting you to an agent…',
-      joined: '{name} joined the chat', transferred: '{name} is now helping you',
-      closed: 'This conversation is closed', agentOffline: 'The agent went offline, we will reply soon',
-      queued: 'You are in the queue', newSession: 'Start a new chat', retry: 'Reconnecting…',
-      quickTitle: 'Popular questions', talkToHuman: 'Talk to human', restartFAQ: 'Start over', humanRequestMessage: 'I want to talk to a human agent.'
+      title: '在线客服', subtitle: '通常几分钟内回复',
+      welcomeTitle: '欢迎回来！', welcomePrompt: '需要继续之前的咨询吗？', welcomeStart: '开始聊天', assistant: '在线客服',
+      greeting: '你好，有什么可以帮您？',
+      launcher: '在线客服', send: '发送', placeholder: '请输入消息…', connecting: '连接中…',
+      online: '客服在线', offline: '客服离线', you: '我',
+      queue: '正在为你接入客服，前方还有 {n} 人', queueWait: '正在为你接入客服…',
+      joined: '{name} 已接入会话', transferred: '{name} 为你服务',
+      closed: '会话已结束', agentOffline: '客服已离线，我们会尽快回复你',
+      queueTimeout: '排队超时，本次会话已自动结束',
+      queued: '已进入排队，请稍候', newSession: '开始新会话', retry: '重连中…',
+      quickTitle: '常见问题', talkToHuman: '转人工客服', restartFAQ: '重新开始', humanRequestMessage: '我想转人工客服。'
     },
     ja: {
       title: 'サポート', subtitle: '通常数分以内に返信します',
       welcomeTitle: 'おかえりなさい！', welcomePrompt: '前回の続きからお手伝いしましょうか？', welcomeStart: 'チャットを始める', assistant: 'サポート',
+      greeting: 'こんにちは。ご用件をお聞かせください。',
       launcher: 'チャット', send: '送信', placeholder: 'メッセージを入力…', connecting: '接続中…',
       online: '担当者オンライン', offline: '担当者オフライン', you: 'あなた',
       queue: '担当者に接続しています（先に {n} 名）', queueWait: '担当者に接続しています…',
       joined: '{name} が参加しました', transferred: '{name} が対応します',
       closed: 'このチャットは終了しました', agentOffline: '担当者がオフラインです。後ほど返信します',
+      queueTimeout: '待機が長すぎたため、このチャットは自動的に終了しました',
       queued: '順番待ちです', newSession: '新しいチャット', retry: '再接続中…',
       quickTitle: 'よくある質問', talkToHuman: '担当者につなぐ', restartFAQ: '最初から', humanRequestMessage: '担当者と話したいです。'
     },
     ko: {
       title: '고객 지원', subtitle: '보통 몇 분 안에 답변드립니다',
       welcomeTitle: '다시 오신 것을 환영합니다!', welcomePrompt: '이전 상담을 이어서 도와드릴까요?', welcomeStart: '채팅하기', assistant: '상담 채팅',
+      greeting: '안녕하세요! 무엇을 도와드릴까요?',
       launcher: '상담 채팅', send: '보내기', placeholder: '메시지를 입력하세요…', connecting: '연결 중…',
       online: '상담원 온라인', offline: '상담원 오프라인', you: '나',
       queue: '상담원 연결 중 (앞에 {n}명)', queueWait: '상담원에게 연결 중…',
       joined: '{name} 님이 참여했습니다', transferred: '{name} 님이 응대합니다',
       closed: '상담이 종료되었습니다', agentOffline: '상담원이 오프라인입니다. 곧 답변드립니다',
+      queueTimeout: '대기 시간이 길어 이 상담이 자동으로 종료되었습니다',
       queued: '대기 중입니다', newSession: '새 상담 시작', retry: '다시 연결 중…',
       quickTitle: '자주 묻는 질문', talkToHuman: '상담원 연결', restartFAQ: '처음부터', humanRequestMessage: '상담원과 직접 이야기하고 싶어요.'
     },
     fr: {
       title: 'Assistance', subtitle: 'Nous répondons en quelques minutes',
       welcomeTitle: 'Bon retour !', welcomePrompt: 'Besoin de reprendre là où vous en étiez ?', welcomeStart: 'Discutons', assistant: 'Assistance',
+      greeting: 'Bonjour ! Comment puis-je vous aider ?',
       launcher: 'Chat', send: 'Envoyer', placeholder: 'Écrivez un message…', connecting: 'Connexion…',
       online: 'Agent en ligne', offline: 'Agent hors ligne', you: 'Vous',
       queue: 'Mise en relation — {n} devant vous', queueWait: 'Mise en relation avec un agent…',
       joined: '{name} a rejoint la discussion', transferred: '{name} vous répond',
       closed: 'Cette conversation est terminée', agentOffline: "L'agent est hors ligne, nous répondrons bientôt",
+      queueTimeout: "Cette conversation s'est terminée automatiquement après une attente trop longue",
       queued: 'Vous êtes dans la file', newSession: 'Nouvelle discussion', retry: 'Reconnexion…',
       quickTitle: 'Questions fréquentes', talkToHuman: 'Parler à un agent', restartFAQ: 'Recommencer', humanRequestMessage: 'Je souhaite parler à un agent humain.'
     },
     es: {
       title: 'Soporte', subtitle: 'Normalmente respondemos en minutos',
       welcomeTitle: '¡Te damos la bienvenida!', welcomePrompt: '¿Quieres continuar donde lo dejaste?', welcomeStart: 'Hablemos', assistant: 'Soporte',
+      greeting: '¡Hola! ¿En qué puedo ayudarte?',
       launcher: 'Chat', send: 'Enviar', placeholder: 'Escribe un mensaje…', connecting: 'Conectando…',
       online: 'Agente en línea', offline: 'Agente desconectado', you: 'Tú',
       queue: 'Conectándote con un agente — {n} delante', queueWait: 'Conectándote con un agente…',
       joined: '{name} se ha unido al chat', transferred: '{name} te atiende ahora',
       closed: 'Esta conversación ha finalizado', agentOffline: 'El agente se desconectó, responderemos pronto',
+      queueTimeout: 'Esta conversación finalizó automáticamente tras esperar demasiado',
       queued: 'Estás en la cola', newSession: 'Nueva conversación', retry: 'Reconectando…',
       quickTitle: 'Preguntas frecuentes', talkToHuman: 'Hablar con una persona', restartFAQ: 'Empezar de nuevo', humanRequestMessage: 'Quiero hablar con un agente humano.'
     }
@@ -124,6 +138,11 @@
       --shadow: 0 18px 40px rgba(0, 0, 0, .5);
     }
     .root[data-position="left"] { left: max(12px, env(safe-area-inset-left)); right: auto; }
+    /* Two launcher skins are offered to embedding sites. "bar" (the default)
+       shows the full-width input bar together with the round button, while
+       "bubble" hides the bar and keeps only the round button, so the widget
+       takes minimal screen space on mobile apps and in-app webviews. */
+    .root[data-style="bubble"] .launcher-shell { display: none; }
     .launcher-wrap {
       display: flex; align-items: center; gap: 8px;
       transition: opacity .18s ease, transform .18s ease;
@@ -244,7 +263,14 @@
     .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; }
     .dot[data-online="0"] { background: #f59e0b; }
     .head .grow { flex: 1; min-width: 0; }
-    .close { background: transparent; border: none; color: #fff; cursor: pointer; opacity: .85; font-size: 20px; line-height: 1; padding: 4px; }
+    .close {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: grid; place-items: center; padding: 0;
+      border: none; color: #161619; background: #fff;
+      cursor: pointer; opacity: .95; font-size: 22px; line-height: 1;
+      flex: 0 0 auto;
+    }
+    .close:hover { background: #f0f0f2; }
     .body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
     .sys { align-self: center; font-size: 12px; color: var(--muted); background: var(--bubble-in); padding: 4px 10px; border-radius: 999px; text-align: center; max-width: 90%; }
     .row { display: flex; }
@@ -467,6 +493,7 @@
       attrs.site = script.getAttribute('data-site') || '';
       attrs.locale = script.getAttribute('data-locale') || '';
       attrs.theme = script.getAttribute('data-theme') || '';
+      attrs.style = script.getAttribute('data-style') || '';
       attrs.auto = script.getAttribute('data-auto');
       attrs.demoQueueStart = script.getAttribute('data-demo-queue') || '';
       attrs.demoQueueMin = script.getAttribute('data-demo-queue-min') || '';
@@ -475,6 +502,12 @@
       attrs.demoQueueInterval = script.getAttribute('data-demo-queue-interval') || '';
       attrs.demoQueueMinWait = script.getAttribute('data-demo-queue-min-wait') || '';
       attrs.demoQueueMaxWait = script.getAttribute('data-demo-queue-max-wait') || '';
+      // The staged queue countdown is an opt-in showcase: it runs only when the
+      // embed carries a data-demo-queue* attribute, so a real site connects the
+      // visitor to a human without any artificial wait.
+      attrs.demoQueue = Array.prototype.some.call(script.attributes, function (attr) {
+        return attr.name.indexOf('data-demo-queue') === 0;
+      });
     }
     if (!attrs.api) {
       if (window.TEXTAI_API_BASE) attrs.api = window.TEXTAI_API_BASE;
@@ -524,7 +557,7 @@
     root.innerHTML = [
       '<div class="launcher-wrap">',
       '  <button class="launcher-shell" type="button" aria-label="open live chat">',
-      '    <span class="launcher-text">Write a message...</span>',
+      '    <span class="launcher-text">请输入消息…</span>',
       '    <span class="launcher-send" aria-hidden="true">',
       '      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V6"/><path d="m6 12 6-6 6 6"/></svg>',
       '    </span>',
@@ -648,21 +681,23 @@
     this.el.welcomeTitle.textContent = this.t.welcomeTitle || LOCALES.en.welcomeTitle;
     this.el.welcomePrompt.textContent = this.t.welcomePrompt || LOCALES.en.welcomePrompt;
     this.el.welcomeStart.textContent = this.t.welcomeStart || LOCALES.en.welcomeStart;
-    this.el.launcherText.textContent = 'Write a message...';
+    this.el.launcherText.textContent = this.t.placeholder || LOCALES.en.placeholder;
     this.el.launcher.setAttribute('aria-label', this.t.launcher);
-    this.el.launcherShell.setAttribute('aria-label', 'Write a message...');
+    this.el.launcherShell.setAttribute('aria-label', this.t.placeholder || LOCALES.en.placeholder);
     this.el.panel.setAttribute('aria-label', this.t.launcher);
     if (config.primaryColor) this.el.root.style.setProperty('--primary', config.primaryColor);
     this.el.root.setAttribute('data-position', config.position === 'left' ? 'left' : 'right');
+    // "bar" keeps the input bar + round button; "bubble" keeps the round button
+    // only. The default is "bubble"; anything else falls back to the bar skin.
+    var style = this.options.style || config.style || 'bubble';
+    this.el.root.setAttribute('data-style', style === 'bubble' ? 'bubble' : 'bar');
     this.el.emojiPicker.innerHTML = EMOJIS.map(function (emoji) {
       return '<button class="emoji-item" type="button" data-emoji="' + emoji + '" aria-label="Insert ' + emoji + '">' + emoji + '</button>';
     }).join('');
 
-    var theme = this.options.theme || config.theme || 'light';
-    if (theme === 'auto') {
-      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    this.el.root.setAttribute('data-theme', theme);
+    var theme = this.options.theme || config.theme || 'time';
+    this.applyTheme(theme);
+    this.startThemeTimer(theme);
     this.setView(this.state.started ? 'chat' : 'welcome');
     this.setComposerEnabled(true);
     this.setStatus(this.t.connecting, false);
@@ -672,6 +707,37 @@
   Widget.prototype.setStatus = function (text, online) {
     this.el.status.textContent = text;
     this.el.dot.setAttribute('data-online', online ? '1' : '0');
+  };
+
+  // resolveTheme converts a theme preference into the concrete "light" or
+  // "dark" value that gets applied to the root element.
+  //   - "light" / "dark"  → used as-is
+  //   - "auto"            → follow the OS/system preference
+  //   - "time"            → dark between 18:00 and 06:00, light otherwise
+  Widget.prototype.resolveTheme = function (preference) {
+    if (preference === 'dark' || preference === 'light') return preference;
+    if (preference === 'auto') {
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    // default / "time": adapt to the local clock
+    var hour = new Date().getHours();
+    return (hour >= 18 || hour < 6) ? 'dark' : 'light';
+  };
+
+  Widget.prototype.applyTheme = function (preference) {
+    this.themePreference = preference;
+    this.el.root.setAttribute('data-theme', this.resolveTheme(preference));
+  };
+
+  // startThemeTimer periodically re-resolves the theme so a "time" or "auto"
+  // preference updates while the widget stays open (e.g. crossing 18:00).
+  Widget.prototype.startThemeTimer = function (preference) {
+    var self = this;
+    if (this.themeTimer) clearInterval(this.themeTimer);
+    if (preference !== 'time' && preference !== 'auto') return;
+    this.themeTimer = setInterval(function () {
+      self.el.root.setAttribute('data-theme', self.resolveTheme(preference));
+    }, 60 * 1000);
   };
 
   // Quick answers are a tree: the visitor always sees the entries sitting at
@@ -911,6 +977,31 @@
     try { localStorage.setItem(this.storageKey, JSON.stringify(this.identity)); } catch (err) { /* storage disabled */ }
   };
 
+  // greetingText returns the operator-configured welcome message, falling back
+  // to the visitor's own language default so the chat is never empty.
+  Widget.prototype.greetingText = function () {
+    var text = this.config && this.config.greeting;
+    if (text) return text;
+    return this.t.greeting || LOCALES.en.greeting || '';
+  };
+
+  // ensureGreeting shows the welcome message as the first agent bubble of a
+  // brand-new conversation. It is a local-only bubble: the visitor's history
+  // already carries any earlier exchange, so an empty thread is the only case
+  // that gets one.
+  Widget.prototype.ensureGreeting = function () {
+    if (this.state.messages.length) return;
+    var text = this.greetingText();
+    if (!text) return;
+    this.appendMessage({
+      id: uid('greet'),
+      senderType: 'agent',
+      content: text,
+      contentType: 'text',
+      createdAt: new Date().toISOString()
+    }, false);
+  };
+
   Widget.prototype.openSession = function () {
     var self = this;
     this.setStatus(this.t.connecting, false);
@@ -938,6 +1029,7 @@
         self.state.messages = [];
         self.el.body.innerHTML = '';
         (session.history || []).forEach(function (message) { self.appendMessage(message, false); });
+        self.ensureGreeting();
         self.refreshStatus();
       });
   };
@@ -989,11 +1081,10 @@
     var self = this;
     switch (frame.type) {
       case 'ready':
-        if (this.state.demoQueueActive) {
-          this.refreshStatus();
-          break;
-        }
-        this.setStatus(this.t.connecting, false);
+        // ready 帧里已经带了当前客服在线状态，直接采用；否则会先显示「连接中…」，
+        // 而老访客（会话已分配）不会再收到 presence 推送，状态会一直卡住。
+        this.state.agentOnline = !!(frame.data && frame.data.agentOnline);
+        this.refreshStatus();
         break;
       case 'presence':
         if (this.state.demoQueueActive) break;
@@ -1134,7 +1225,7 @@
 
   Widget.prototype.requestHuman = function () {
     this.sendText(this.t.humanRequestMessage || LOCALES.en.humanRequestMessage);
-    this.startDemoQueue();
+    if (this.options.demoQueue) this.startDemoQueue();
     this.renderQuickReplies();
   };
 
@@ -1179,6 +1270,7 @@
       case 'transferred': return interpolate(this.t.transferred, { name: name || this.t.online });
       case 'closed': return this.t.closed;
       case 'agent_offline': return this.t.agentOffline;
+      case 'queue_timeout': return this.t.queueTimeout;
       default: return code;
     }
   };
@@ -1256,6 +1348,7 @@
     this.state.closed = true;
     clearTimeout(this.state.demoQueueWaitTimer);
     clearInterval(this.state.demoQueueTimer);
+    if (this.themeTimer) clearInterval(this.themeTimer);
     if (this.state.ws) this.state.ws.close();
     if (this.shadow && this.shadow.host && this.shadow.host.parentNode) {
       this.shadow.host.parentNode.removeChild(this.shadow.host);

@@ -27,6 +27,9 @@ type Config struct {
 	DefaultSite    string
 	MaxConcurrent  int
 	WSIdleTimeout  time.Duration
+	// QueueTimeout closes a conversation that is still queued after the visitor
+	// has been idle for that long. Zero disables the sweep.
+	QueueTimeout   time.Duration
 	CaptchaEnabled bool
 }
 
@@ -45,7 +48,11 @@ func Load() (*Config, error) {
 	if err != nil {
 		return nil, fmt.Errorf("parse TEXTAI_WS_IDLE_TIMEOUT: %w", err)
 	}
-	maxConcurrent, err := strconv.Atoi(env("TEXTAI_MAX_CONCURRENT", "5"))
+	queueTimeout, err := time.ParseDuration(env("TEXTAI_QUEUE_TIMEOUT", "10m"))
+	if err != nil {
+		return nil, fmt.Errorf("parse TEXTAI_QUEUE_TIMEOUT: %w", err)
+	}
+	maxConcurrent, err := strconv.Atoi(env("TEXTAI_MAX_CONCURRENT", "100"))
 	if err != nil {
 		return nil, fmt.Errorf("parse TEXTAI_MAX_CONCURRENT: %w", err)
 	}
@@ -64,6 +71,7 @@ func Load() (*Config, error) {
 		DefaultSite:    env("TEXTAI_DEFAULT_SITE_NAME", "Demo Site"),
 		MaxConcurrent:  maxConcurrent,
 		WSIdleTimeout:  idle,
+		QueueTimeout:   queueTimeout,
 		CaptchaEnabled: envBool("TEXTAI_CAPTCHA_ENABLED", true),
 	}
 
@@ -87,6 +95,7 @@ func (c *Config) Banner() string {
 		{"admin", c.AdminUser + " / " + mask(c.AdminPassword)},
 		{"jwt secret", mask(string(c.JWTSecret))},
 		{"max concurrent", strconv.Itoa(c.MaxConcurrent)},
+		{"queue timeout", c.QueueTimeout.String()},
 		{"captcha", strconv.FormatBool(c.CaptchaEnabled)},
 		{"origins", strings.Join(c.AllowedOrigins, ", ")},
 	}

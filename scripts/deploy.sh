@@ -44,7 +44,14 @@ start_local() {
     (cd "$ROOT_DIR" && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$BINARY" .)
     mkdir -p "$ROOT_DIR/data"
     log "starting textai, logs -> $LOG_FILE"
-    (cd "$ROOT_DIR" && nohup ./textai >>"$LOG_FILE" 2>&1 & echo $! >"$PID_FILE")
+    # Use setsid to fully detach from the controlling terminal so the
+    # process survives shell/terminal teardown. On macOS setsid is not
+    # available, so fall back to perl's POSIX::setsid.
+    if command -v setsid >/dev/null 2>&1; then
+        (cd "$ROOT_DIR" && setsid ./textai </dev/null >>"$LOG_FILE" 2>&1 & echo $! >"$PID_FILE")
+    else
+        (cd "$ROOT_DIR" && perl -MPOSIX -e 'setsid or die "setsid: $!"; exec @ARGV' ./textai </dev/null >>"$LOG_FILE" 2>&1 & echo $! >"$PID_FILE")
+    fi
     sleep 1
     if kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
         log "textai is running (pid $(cat "$PID_FILE"))"

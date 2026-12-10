@@ -1,0 +1,6 @@
+# Build context is the package root; keep runtime artifacts out of the image.
+data/
+backups/
+*.tar.gz
+*.log
+.git/

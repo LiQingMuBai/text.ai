@@ -27,6 +27,7 @@ const (
 	SysTransferred = "transferred"
 	SysClosed      = "closed"
 	SysOffline     = "agent_offline"
+	SysTimeout     = "queue_timeout"
 )
 
 const historyWindow = 50
@@ -336,6 +337,38 @@ func (s *Service) ReassignWork(ctx context.Context) {
 	}
 	for _, conv := range assigned {
 		s.announceAssignment(ctx, conv.ID)
+	}
+	s.broadcastQueueStats(ctx)
+}
+
+// SweepQueued closes conversations that are still waiting in the queue after
+// the visitor has been idle for longer than the configured timeout. It keeps
+// visitors who gave up from occupying the queue forever. A no-op when the
+// timeout is disabled.
+func (s *Service) SweepQueued(ctx context.Context) {
+	timeout := s.cfg.QueueTimeout
+	if timeout <= 0 {
+		return
+	}
+	cutoff := time.Now().UTC().Add(-timeout)
+
+	stale, err := s.store.StaleQueuedConversations(ctx, cutoff, 200)
+	if err != nil || len(stale) == 0 {
+		return
+	}
+	for _, conv := range stale {
+		closed, err := s.store.CloseStaleQueued(ctx, conv.ID, cutoff)
+		if err != nil || !closed {
+			continue
+		}
+		if err := s.systemMessage(ctx, conv.ID, SysTimeout); err != nil {
+			continue
+		}
+		s.hub.BroadcastConversation(conv.ID, model.Envelope{
+			Type: model.EventClosed,
+			Data: map[string]string{"conversationId": conv.ID},
+		}, "")
+		s.broadcastAgents(model.Envelope{Type: model.EventConversation, Data: map[string]string{"conversationId": conv.ID}})
 	}
 	s.broadcastQueueStats(ctx)
 }

@@ -1,0 +1,41 @@
+[Unit]
+Description=TextAI realtime live chat
+Documentation=https://github.com/masion/textai
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=textai
+Group=textai
+WorkingDirectory=/opt/textai
+# Same file the application reads; prefix "-" makes it optional.
+EnvironmentFile=-/opt/textai/.env
+ExecStart=/opt/textai/textai
+
+# Restart on any exit, including a crash loop guard.
+Restart=always
+RestartSec=3
+
+# Graceful shutdown: the process handles SIGTERM and drains connections.
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+# --- Hardening -------------------------------------------------------------
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+# The only writable path the service needs (SQLite database + WAL files).
+ReadWritePaths=/opt/textai/data
+
+# --- Logging ---------------------------------------------------------------
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=textai
+
+# --- Resources -------------------------------------------------------------
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

@@ -74,7 +74,7 @@ always win).
 | `TEXTAI_ALLOWED_ORIGINS` | `*` | Comma-separated origin allow-list for REST and websockets. |
 | `TEXTAI_ADMIN_USER` / `TEXTAI_ADMIN_PASSWORD` | `admin` / `admin123` | Bootstrap administrator, first run only. |
 | `TEXTAI_DEFAULT_SITE_KEY` / `TEXTAI_DEFAULT_SITE_NAME` | `demo-site` / `Demo Site` | Site seeded on first start. |
-| `TEXTAI_MAX_CONCURRENT` | `5` | Default open-conversation limit per agent. |
+| `TEXTAI_MAX_CONCURRENT` | `100` | Default open-conversation limit per agent. |
 | `TEXTAI_WS_IDLE_TIMEOUT` | `60s` | Go duration; idle time before a socket is considered dead. |
 
 ---
@@ -95,6 +95,7 @@ Add one line to any page:
 | `data-api` | API origin. Leave empty to infer it from the script `src`; can also be set globally via `window.TEXTAI_API_BASE`. |
 | `data-locale` | UI language: `zh-CN`, `zh-TW`, `en`, `ja`, `ko`, `fr`, `es`. |
 | `data-theme` | `light` (default), `dark` or `auto` (follows the OS preference). |
+| `data-style` | Launcher skin: `bar` (default) renders the full input bar with the round button; `bubble` keeps only the round button — useful on mobile apps and in-app webviews where the bar would take too much room. |
 | `data-auto` | Set to `false` to disable auto-init and call the API yourself. |
 
 ### JavaScript API

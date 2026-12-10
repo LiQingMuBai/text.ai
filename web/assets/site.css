@@ -107,6 +107,14 @@ p { margin: 0; }
 }
 .nav-text-link:hover { background: var(--surface-2); color: var(--fg); }
 
+.lang-toggle {
+  font-size: 13.5px; font-weight: 600; color: var(--fg-soft);
+  padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--bg); cursor: pointer;
+  transition: border-color .16s ease, color .16s ease;
+}
+.lang-toggle:hover { border-color: var(--fg); color: var(--fg); }
+
 /* ----------------------------------------------------------------- buttons */
 
 .btn {
@@ -324,6 +332,50 @@ p { margin: 0; }
 .cta p { margin: 22px auto 0; color: var(--muted); max-width: 46ch; }
 .cta .hero-actions { justify-content: center; margin-top: 32px; }
 
+/* ----------------------------------------------------------------- pricing */
+
+.plans {
+  margin-top: clamp(40px, 6vh, 72px);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px; max-width: 1040px;
+}
+
+.plan {
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg);
+  padding: 28px; display: flex; flex-direction: column; gap: 22px;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.plan:hover { border-color: var(--line-strong); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.plan.featured { border-color: var(--ink); }
+
+.plan .tag { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.plan h3 { margin-top: 8px; font-size: 22px; letter-spacing: -.02em; }
+
+.plan-price { margin-top: 16px; display: flex; align-items: baseline; gap: 8px; }
+.plan-price b { font-size: clamp(40px, 5vw, 56px); font-weight: 700; letter-spacing: -.04em; }
+.plan-price span { color: var(--muted); font-size: 15px; }
+
+.plan-note { margin-top: 6px; color: var(--muted); font-size: 13px; }
+/* Gold never carries body text: #d4af37 on white is 2.1:1. The featured signal
+   lives in the ink border and the solid button, not in the small print. */
+.plan.featured .plan-note { color: var(--fg-soft); }
+
+.plan-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.plan-list li { position: relative; padding-left: 22px; color: var(--fg-soft); font-size: 14.5px; }
+.plan-list li::before {
+  content: ''; position: absolute; left: 0; top: 8px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+}
+
+.plan .btn { margin-top: auto; width: 100%; }
+
+.plans-contact {
+  margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  color: var(--muted); font-size: 14px;
+}
+.contact-link { color: var(--fg); font-weight: 600; border-bottom: 1px solid var(--gold); }
+.contact-link:hover { color: var(--gold); }
+
 /* ------------------------------------------------------------------ footer */
 
 .footer { border-top: 1px solid var(--line); padding: 44px 0 56px; }
@@ -346,11 +398,13 @@ p { margin: 0; }
   .nav-inner { gap: 16px; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .rail { display: none; }
+  .plans { grid-template-columns: minmax(0, 1fr); }
   .embed-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
   .cards { grid-template-columns: minmax(0, 1fr); }
+  .plans { grid-template-columns: minmax(0, 1fr); }
   .verb { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .nav-text-link { display: none; }
   .hero-meta { gap: 14px; flex-direction: column; }

@@ -3,6 +3,13 @@
    Zendesk): a dark icon rail on the far left, then a filterable conversation
    list, the thread, and a visitor detail column on the right. */
 
+:root {
+  /* Brand palette shared with the marketing site and the visitor widget. Ink
+     and gold are the only two colours the TextAI logo uses. */
+  --brand-ink: #0b0b0c;
+  --brand-gold: #d4af37;
+}
+
 /* ------------------------------------------------------------------ login */
 
 .login {
@@ -42,7 +49,7 @@
 }
 
 .login-card input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-.login-error { color: var(--accent); font-size: 13px; margin: 0; }
+.login-error { color: var(--accent-strong); font-size: 13px; margin: 0; }
 
 .captcha { display: flex; align-items: stretch; gap: 8px; }
 .captcha input { flex: 1 1 auto; min-width: 0; }
@@ -64,10 +71,10 @@
 
 .brand { display: flex; align-items: center; gap: 10px; }
 
+/* The official mark: an ink rounded square with the two gold text lines. */
 .brand-mark {
-  width: 34px; height: 34px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary), var(--accent));
-  color: #fff; display: grid; place-items: center; font-weight: 700; flex: none;
+  width: 34px; height: 34px; flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0c'/%3E%3Cpath d='M9 12h14M9 17h9' stroke='%23d4af37' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .brand-name { font-weight: 700; letter-spacing: .2px; }
@@ -104,13 +111,15 @@
 }
 .topnav-item svg { width: 21px; height: 21px; display: block; }
 .topnav-item:hover { background: rgba(255, 255, 255, .09); color: #fff; }
-.topnav-item[data-active='1'] { background: var(--primary); color: #fff; }
+.topnav-item[data-active='1'] { background: var(--brand-gold); color: var(--brand-ink); }
 
 .rail-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* The rail sits on a dark surface, so the avatar uses the inverse mark: a gold
+   disc with an ink monogram. */
 .rail-avatar {
   width: 38px; height: 38px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary), var(--accent));
-  color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px;
+  background: var(--brand-gold); color: var(--brand-ink);
+  display: grid; place-items: center; font-weight: 700; font-size: 13px;
 }
 
 /* ---- workspace ---- */
@@ -202,15 +211,18 @@
   display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
 }
 .conv .unread {
-  min-width: 20px; height: 20px; border-radius: 10px; background: var(--accent); color: #fff;
+  min-width: 20px; height: 20px; border-radius: 10px; background: var(--accent-strong); color: #fff;
   font-size: 11px; display: grid; place-items: center; padding: 0 6px; font-weight: 700; align-self: center; flex: none;
 }
 
+/* Avatars mirror the logo: an ink rounded square with a gold monogram. On dark
+   surfaces the inverse (gold square, ink monogram) keeps them legible. */
 .avatar {
   width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
-  background: var(--primary-soft); color: var(--primary);
+  background: var(--brand-ink); color: var(--brand-gold);
   display: grid; place-items: center; font-weight: 700; font-size: 14px;
 }
+[data-theme='dark'] .avatar { background: var(--brand-gold); color: var(--brand-ink); }
 .avatar.lg { width: 40px; height: 40px; border-radius: 12px; font-size: 15px; }
 .avatar.xl { width: 48px; height: 48px; border-radius: 14px; font-size: 17px; }
 
@@ -234,9 +246,10 @@
 
 .msg-row { display: flex; }
 .msg-row[data-who='agent'] { justify-content: flex-end; }
+.msg-row > div { width: fit-content; max-width: min(76%, 560px); min-width: 0; }
 
 .msg {
-  max-width: min(76%, 560px); padding: 9px 13px; border-radius: 14px; font-size: 14px;
+  width: fit-content; max-width: 100%; padding: 9px 13px; border-radius: 14px; font-size: 14px;
   white-space: pre-wrap; word-break: break-word;
   background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px;
 }
@@ -271,10 +284,48 @@
 .typing { flex: none; height: 18px; font-size: 12px; color: var(--muted); padding: 0 20px; }
 
 .composer {
+  position: relative;
   flex: none; display: flex; gap: 10px; align-items: flex-end; padding: 12px 18px;
   border-top: 1px solid var(--line); background: var(--surface);
   padding-bottom: calc(12px + env(safe-area-inset-bottom));
 }
+
+.emoji-toggle {
+  flex: none; width: 42px; height: 42px; border-radius: var(--radius-sm);
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+  cursor: pointer; font-size: 19px; line-height: 1;
+}
+.emoji-toggle:hover { color: var(--fg); }
+.emoji-toggle[data-open='1'] { border-color: var(--primary); color: var(--primary); }
+.emoji-toggle:disabled { opacity: .5; cursor: not-allowed; }
+
+.emoji-picker {
+  position: absolute; left: 18px; bottom: calc(100% + 8px);
+  width: 264px; padding: 10px; border-radius: 16px; background: var(--surface);
+  border: 1px solid var(--line); box-shadow: var(--shadow-md);
+  display: none; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
+  z-index: 5;
+}
+.emoji-picker[data-open='1'] { display: grid; }
+.emoji-item {
+  height: 36px; border: none; border-radius: 10px; background: transparent;
+  cursor: pointer; font-size: 20px; line-height: 1;
+}
+.emoji-item:hover { background: var(--surface-2); }
+
+/* ---- agent seats ---- */
+
+.seats-table { min-width: 640px; }
+.seat-form {
+  display: grid; gap: 8px; margin-top: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.seat-form input, .seat-form select {
+  height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--fg); font-size: 14px; outline: none; min-width: 0;
+}
+.seat-form input:focus, .seat-form select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.seat-form .btn { height: 38px; }
 
 .composer textarea {
   flex: 1; resize: none; min-height: 42px; max-height: 132px; padding: 10px 12px;
@@ -347,7 +398,7 @@
 .btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
 .btn.ghost:hover { color: var(--fg); border-color: var(--muted); }
 .btn.warn { background: var(--warning); color: #1f1300; }
-.btn.danger { background: var(--accent); color: #fff; }
+.btn.danger { background: var(--accent-strong); color: #fff; }
 .btn.block { width: 100%; }
 .btn.icon-only { padding: 9px 11px; }
 
@@ -409,6 +460,13 @@
 .config-table textarea { resize: vertical; min-height: 40px; }
 .config-table input:focus, .config-table textarea:focus, .config-table select:focus { border-color: var(--primary); }
 
+.config-textarea {
+  width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--fg); font: inherit; outline: none;
+}
+.config-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
 /* Visitor-flow map: a Gantt-like preview of the quick-answer chain. Every row is
    one question and its bar steps one column to the right for each level of the
    chain, so the order a visitor walks through is readable at a glance. */
@@ -466,7 +524,47 @@
 
 .icon-btn:hover:not(:disabled) { color: var(--fg); }
 .icon-btn:disabled { opacity: .35; cursor: not-allowed; }
-.icon-btn[data-remove]:hover { color: var(--accent); border-color: var(--accent); }
+.icon-btn[data-remove]:hover { color: var(--accent-strong); border-color: var(--accent-strong); }
+
+/* ----------------------------------------------------------- marketplace */
+
+.market-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.market-tab {
+  padding: 7px 14px; cursor: pointer; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--muted);
+}
+.market-tab:hover { color: var(--fg); }
+.market-tab[data-active='1'] { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+
+.market-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); }
+
+.market-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.market-card:hover { box-shadow: var(--shadow-sm); }
+
+.market-card-head { display: flex; align-items: center; gap: 12px; }
+
+/* Marketplace entry badges follow the same monogram rule as avatars. */
+.market-badge {
+  flex: none; width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center; font-size: 16px; font-weight: 700;
+  background: var(--brand-ink); color: var(--brand-gold);
+}
+[data-theme='dark'] .market-badge { background: var(--brand-gold); color: var(--brand-ink); }
+
+.market-card-meta { min-width: 0; }
+.market-card-name { font-size: 14px; font-weight: 600; }
+.market-card-vendor { font-size: 12px; color: var(--muted); }
+
+.market-card-desc { margin: 0; flex: 1; font-size: 13px; color: var(--fg-soft); line-height: 1.55; }
+
+.market-card-foot { display: flex; justify-content: flex-end; }
+.market-install { padding: 7px 16px; }
 
 /* --------------------------------------------------------- responsive */
 

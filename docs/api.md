@@ -38,16 +38,18 @@ visitor token may alternatively be passed as `?token=` on `/ws`.
 
 Query: `siteKey` (optional, defaults to `TEXTAI_DEFAULT_SITE_KEY`).
 
-Text fields (`title`, `subtitle`, `greeting`, `placeholder`, `offlineMessage`)
-are empty unless a site overrides them: the widget ships its own translations
-for all seven locales and falls back to those when a field is blank.
+Text fields (`title`, `subtitle`, `placeholder`, `offlineMessage`) are empty
+unless a site overrides them: the widget ships its own translations for all
+seven locales and falls back to those when a field is blank. `greeting` is the
+exception — it ships with a default English welcome message so every site has
+one out of the box, and a site may override or clear it through its config.
 
 ```json
 {
   "site": "demo-site",
   "title": "",
   "subtitle": "",
-  "greeting": "",
+  "greeting": "Hi! Welcome to our support desk — we're here 24/7 to help protect your assets. We'll never ask for your password or recovery phrase.",
   "placeholder": "",
   "primaryColor": "#0b0b0c",
   "position": "right",
@@ -120,7 +122,7 @@ Response `200`:
     "displayName": "Administrator",
     "role": "admin",
     "status": "offline",
-    "maxConcurrent": 5,
+    "maxConcurrent": 100,
     "createdAt": "2026-11-01T08:00:00Z"
   }
 }
@@ -238,7 +240,7 @@ Query: `q` (required keyword), `visitorId` (optional), `limit` (default 50).
   "password": "secret123",
   "displayName": "Alice",
   "role": "agent",
-  "maxConcurrent": 5
+  "maxConcurrent": 100
 }
 ```
 
