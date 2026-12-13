@@ -5,6 +5,7 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -14,8 +15,8 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/masion/textai/internal/auth"
 	"github.com/masion/textai/internal/config"
-	"github.com/masion/textai/internal/id"
 	"github.com/masion/textai/internal/model"
+	"github.com/masion/textai/internal/ratelimit"
 	"github.com/masion/textai/internal/service"
 	"github.com/masion/textai/internal/store"
 )
@@ -23,7 +24,7 @@ import (
 // widgetVersion is appended to the widget.js URL as a cache-busting query
 // parameter. Bump it whenever the visitor SDK changes so third-party sites
 // always fetch the latest build instead of a stale browser-cached copy.
-const widgetVersion = "20261123a"
+const widgetVersion = "20261213a"
 
 // API wires the HTTP layer to the service core.
 type API struct {
@@ -32,11 +33,19 @@ type API struct {
 	tokens   *auth.Manager
 	captchas *captchaStore
 	upgrader websocket.Upgrader
+	// loginLimiter throttles credential guessing on /auth/login per client IP.
+	loginLimiter *ratelimit.Limiter
 }
 
 // New builds the API layer.
 func New(cfg *config.Config, svc *service.Service, tokens *auth.Manager) *API {
-	a := &API{cfg: cfg, svc: svc, tokens: tokens, captchas: newCaptchaStore()}
+	a := &API{
+		cfg:          cfg,
+		svc:          svc,
+		tokens:       tokens,
+		captchas:     newCaptchaStore(),
+		loginLimiter: ratelimit.New(10, time.Minute),
+	}
 	a.upgrader = a.newUpgrader()
 	return a
 }
@@ -50,6 +59,9 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/health", a.handleHealth)
 	mux.HandleFunc("GET /api/v1/widget/config", a.handleWidgetConfig)
 	mux.HandleFunc("POST /api/v1/visitor/session", a.handleVisitorSession)
+	mux.HandleFunc("POST /api/v1/visitor/rating", a.handleVisitorRating)
+	mux.HandleFunc("POST /api/v1/upload", a.handleUpload)
+	mux.HandleFunc("GET /api/v1/uploads/{name}", a.handleServeUpload)
 	mux.HandleFunc("POST /api/v1/auth/login", a.handleLogin)
 	mux.HandleFunc("GET /api/v1/auth/captcha", a.handleCaptcha)
 	mux.HandleFunc("GET /api/v1/auth/me", a.requireAgent(a.handleMe))
@@ -58,16 +70,27 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/agent/conversations/{id}/messages", a.requireAgent(a.handleMessages))
 	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/claim", a.requireAgent(a.handleClaim))
 	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/transfer", a.requireAgent(a.handleTransfer))
+	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/assign", a.requireAdmin(a.handleAssign))
 	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/close", a.requireAgent(a.handleClose))
 	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/read", a.requireAgent(a.handleMarkRead))
 	mux.HandleFunc("GET /api/v1/agent/agents", a.requireAgent(a.handleAgents))
 	mux.HandleFunc("GET /api/v1/agent/stats", a.requireAgent(a.handleStats))
 	mux.HandleFunc("GET /api/v1/agent/search", a.requireAgent(a.handleSearch))
+	mux.HandleFunc("GET /api/v1/agent/visitors/{id}", a.requireAgent(a.handleVisitorProfile))
+	mux.HandleFunc("GET /api/v1/agent/reports", a.requireAgent(a.handleReports))
+	mux.HandleFunc("GET /api/v1/agent/reports.csv", a.requireAgent(a.handleReportsCSV))
 	mux.HandleFunc("POST /api/v1/agent/status", a.requireAgent(a.handleSetStatus))
 
+	mux.HandleFunc("GET /api/v1/admin/agents", a.requireAdmin(a.handleListAgents))
 	mux.HandleFunc("POST /api/v1/admin/agents", a.requireAdmin(a.handleCreateAgent))
+	mux.HandleFunc("PATCH /api/v1/admin/agents/{id}", a.requireAdmin(a.handleUpdateAgent))
+	mux.HandleFunc("POST /api/v1/admin/agents/{id}/password", a.requireAdmin(a.handleResetAgentPassword))
+	mux.HandleFunc("DELETE /api/v1/admin/agents/{id}", a.requireAdmin(a.handleDeleteAgent))
+	mux.HandleFunc("GET /api/v1/admin/audit", a.requireAdmin(a.handleAuditLog))
 	mux.HandleFunc("GET /api/v1/admin/site-config", a.requireAdmin(a.handleGetSiteConfig))
 	mux.HandleFunc("POST /api/v1/admin/site-config", a.requireAdmin(a.handleSaveSiteConfig))
+
+	mux.HandleFunc("POST /api/v1/channels/{channel}/inbound", a.handleChannelInbound)
 
 	mux.HandleFunc("GET /ws", a.handleWS)
 
@@ -226,23 +249,35 @@ type WidgetConfig struct {
 	HistoryPageSize int       `json:"historyPageSize"`
 }
 
-// defaultGreeting is the welcome message shipped for every site that has not
-// set its own. It leads with the 24/7 availability and closes with the safety
+// defaultGreeting is the welcome message shipped to Chinese sites that have not
+// set their own. It leads with the 24/7 availability and closes with the safety
 // reminder crypto users need most (support never asks for credentials).
 const defaultGreeting = "您好！欢迎咨询在线客服，我们 7×24 小时在线为您服务，全力守护您的资产安全。我们绝不会向您索要密码或助记词。"
+
+// greetingForLocale returns the built-in welcome message for a locale. Chinese
+// sites get the 24/7 + anti-phishing copy; every other locale starts empty so
+// the widget renders its own localised greeting instead.
+func greetingForLocale(locale string) string {
+	switch locale {
+	case "zh-CN", "zh-TW":
+		return defaultGreeting
+	}
+	return ""
+}
 
 func defaultWidgetConfig(siteKey string) WidgetConfig {
 	// Most visitor-facing copy is localized inside the widget itself, so the
 	// server ships no text for those fields. Only the greeting carries a
 	// default, and a site may still override any field through its stored
 	// config.
+	const locale = "en"
 	return WidgetConfig{
 		Site:            siteKey,
-		Greeting:        defaultGreeting,
+		Greeting:        greetingForLocale(locale),
 		PrimaryColor:    "#0b0b0c",
 		Position:        "right",
 		Theme:           "light",
-		Locale:          "zh-CN",
+		Locale:          locale,
 		PoweredBy:       "",
 		ShowBranding:    false,
 		FAQs:            []FAQItem{},
@@ -475,25 +510,40 @@ func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
 type loginRequest struct {
 	Username      string `json:"username"`
 	Password      string `json:"password"`
+	Company       string `json:"company"`
 	CaptchaID     string `json:"captchaId"`
 	CaptchaAnswer string `json:"captchaAnswer"`
 }
 
 // handleCaptcha hands out a fresh arithmetic challenge rendered as an SVG. The
 // answer stays server-side; the client returns it together with the id when it
-// submits the login form.
+// submits the login form. It also reports whether the console must ask for the
+// company name, so the form can reveal that field on multi-tenant hosts.
 func (a *API) handleCaptcha(w http.ResponseWriter, _ *http.Request) {
+	companyRequired := a.cfg.CompanyName != ""
 	if !a.cfg.CaptchaEnabled {
-		writeJSON(w, http.StatusOK, map[string]any{"enabled": false})
+		writeJSON(w, http.StatusOK, map[string]any{"enabled": false, "companyRequired": companyRequired})
 		return
 	}
 	captchaID, svg := a.captchas.issue()
 	writeJSON(w, http.StatusOK, map[string]any{
-		"enabled":   true,
-		"id":        captchaID,
-		"image":     svg,
-		"expiresIn": int(captchaTTL.Seconds()),
+		"enabled":         true,
+		"id":              captchaID,
+		"image":           svg,
+		"expiresIn":       int(captchaTTL.Seconds()),
+		"companyRequired": companyRequired,
 	})
+}
+
+// companyMatches reports whether the name typed on the login form identifies
+// the company this host serves. Either the display name or the sub-domain
+// label is accepted, compared case-insensitively.
+func companyMatches(input, name, label string) bool {
+	input = strings.TrimSpace(input)
+	if input == "" {
+		return false
+	}
+	return strings.EqualFold(input, name) || strings.EqualFold(input, label)
 }
 
 func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -502,15 +552,29 @@ func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
 		return
 	}
+	ip := ratelimit.ClientIP(r)
+	if !a.loginLimiter.Allow(ip) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many login attempts, please try again later")
+		return
+	}
 	if a.cfg.CaptchaEnabled && !a.captchas.verify(req.CaptchaID, req.CaptchaAnswer) {
 		writeError(w, http.StatusBadRequest, "invalid_captcha", "verification code is invalid or expired")
 		return
 	}
+	if a.cfg.CompanyName != "" && !companyMatches(req.Company, a.cfg.CompanyName, a.cfg.CompanyLabel) {
+		writeError(w, http.StatusUnauthorized, "company_mismatch", "公司名不正确")
+		return
+	}
 	agent, token, expires, err := a.svc.AgentLogin(r.Context(), strings.TrimSpace(req.Username), req.Password)
 	if err != nil {
+		if errors.Is(err, service.ErrExpired) {
+			writeError(w, http.StatusForbidden, "subscription_expired", "公司号已到期，请联系服务商续期")
+			return
+		}
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", "invalid username or password")
 		return
 	}
+	a.loginLimiter.Reset(ip)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"token":     token,
 		"expiresAt": expires,
@@ -543,6 +607,11 @@ func (a *API) handleConversations(w http.ResponseWriter, r *http.Request, agent 
 	}
 	if convs == nil {
 		convs = []model.Conversation{}
+	}
+	// visitorOnline is live hub state rather than a stored column, so it is
+	// stamped on the way out instead of being read from the database.
+	for i := range convs {
+		convs[i].VisitorOnline = a.svc.Hub().IsVisitorOnline(convs[i].ID)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"conversations": convs})
 }
@@ -589,6 +658,26 @@ func (a *API) handleTransfer(w http.ResponseWriter, r *http.Request, _ model.Age
 	conv, err := a.svc.TransferConversation(r.Context(), r.PathValue("id"), req.ToAgentID)
 	if err != nil {
 		writeError(w, http.StatusConflict, "transfer_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, conv)
+}
+
+type assignRequest struct {
+	AgentID string `json:"agentId"`
+}
+
+// handleAssign is the administrator's dispatch action: it hands a conversation
+// to the chosen sub-account even when that agent is offline or busy.
+func (a *API) handleAssign(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	var req assignRequest
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<10)).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
+		return
+	}
+	conv, err := a.svc.AssignConversation(r.Context(), r.PathValue("id"), req.AgentID)
+	if err != nil {
+		writeError(w, http.StatusConflict, "assign_failed", err.Error())
 		return
 	}
 	writeJSON(w, http.StatusOK, conv)
@@ -643,7 +732,7 @@ func (a *API) handleSearch(w http.ResponseWriter, r *http.Request, _ model.Agent
 		writeJSON(w, http.StatusOK, map[string]any{"messages": []model.Message{}})
 		return
 	}
-	msgs, err := a.svc.Store().SearchMessages(r.Context(), store.LikeEscape(keyword), query.Get("visitorId"), parseInt(query.Get("limit"), 50))
+	msgs, err := a.svc.Store().SearchMessages(r.Context(), keyword, query.Get("visitorId"), parseInt(query.Get("limit"), 50))
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "query_failed", err.Error())
 		return
@@ -688,48 +777,14 @@ type createAgentRequest struct {
 	MaxConcurrent int    `json:"maxConcurrent"`
 }
 
-func (a *API) handleCreateAgent(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+func (a *API) handleCreateAgent(w http.ResponseWriter, r *http.Request, actor model.Agent) {
 	var req createAgentRequest
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
 		return
 	}
-
-	req.Username = strings.TrimSpace(req.Username)
-	req.DisplayName = strings.TrimSpace(req.DisplayName)
-	if len(req.Username) < 3 {
-		writeError(w, http.StatusBadRequest, "invalid_username", "username must be at least 3 characters")
-		return
-	}
-	if len(req.Password) < 8 {
-		writeError(w, http.StatusBadRequest, "invalid_password", "password must be at least 8 characters")
-		return
-	}
-	if req.DisplayName == "" {
-		req.DisplayName = req.Username
-	}
-	if req.Role != "admin" {
-		req.Role = "agent"
-	}
-	if req.MaxConcurrent <= 0 {
-		req.MaxConcurrent = a.cfg.MaxConcurrent
-	}
-
-	hash, err := auth.HashPassword(req.Password)
+	agent, err := a.svc.CreateAgent(r.Context(), actor, req.Username, req.Password, req.DisplayName, req.Role, req.MaxConcurrent)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "hash_failed", err.Error())
-		return
-	}
-	agent := model.Agent{
-		ID:            id.New("agt"),
-		Username:      req.Username,
-		DisplayName:   req.DisplayName,
-		Role:          req.Role,
-		Status:        model.StatusOffline,
-		MaxConcurrent: req.MaxConcurrent,
-		CreatedAt:     time.Now().UTC(),
-	}
-	if err := a.svc.Store().CreateAgent(r.Context(), agent, hash); err != nil {
 		writeError(w, http.StatusConflict, "create_failed", err.Error())
 		return
 	}
@@ -745,7 +800,7 @@ func bearerToken(r *http.Request) string {
 	if len(header) > 7 && strings.EqualFold(header[:7], "Bearer ") {
 		return strings.TrimSpace(header[7:])
 	}
-	return strings.TrimSpace(r.URL.Query().Get("token"))
+	return ""
 }
 
 func parseInt(raw string, fallback int) int {

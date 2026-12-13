@@ -1,3 +1,3 @@
 # SHA256 校验清单 — 部署前可用来自检文件是否完整/被篡改
 # 校验命令: sha256sum -c SHA256SUMS      (macOS: shasum -a 256 -c SHA256SUMS)
-1ef7811dea7a62b8060f3fd4ba29c23bb63f621d7af97c79c0cf6790d0464c0d  bin/textai
+a9e4aa26e0a604558d36ced558d7374d7ebb7ab875b5b5eb07dbe0bce0ff529d  bin/textai

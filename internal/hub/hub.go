@@ -18,6 +18,10 @@ const (
 	maxMessageSize = 16 * 1024
 	sendBuffer     = 64
 	pingInterval   = 25 * time.Second
+	// visitorGrace delays the "visitor left" notification so a page refresh,
+	// which drops the old tab and opens a new one a moment later, is not
+	// reported as a disconnect followed by a reconnect.
+	visitorGrace = 4 * time.Second
 )
 
 // Handler receives every raw frame sent by a client. Decoding is left to the
@@ -147,18 +151,26 @@ type Hub struct {
 	clients    map[string]*Client            // client id -> client
 	byConv     map[string]map[string]*Client // conversation id -> client id -> client
 	byAgent    map[string]map[string]*Client // agent id -> client id -> client
+	byVisitor  map[string]map[string]*Client // conversation id -> client id -> visitor client
 	onAgentOn  func(agentID string)
 	onAgentOff func(agentID string)
+	// onVisitorOn / onVisitorOff report the first and last visitor tab of a
+	// conversation; visitorTimers debounces the "left" edge across refreshes.
+	onVisitorOn   func(convID string)
+	onVisitorOff  func(convID string)
+	visitorTimers map[string]*time.Timer
 }
 
 // New creates an empty hub. The callbacks are used to maintain agent presence.
 func New(onAgentOnline, onAgentOffline func(agentID string)) *Hub {
 	return &Hub{
-		clients:    map[string]*Client{},
-		byConv:     map[string]map[string]*Client{},
-		byAgent:    map[string]map[string]*Client{},
-		onAgentOn:  onAgentOnline,
-		onAgentOff: onAgentOffline,
+		clients:       map[string]*Client{},
+		byConv:        map[string]map[string]*Client{},
+		byAgent:       map[string]map[string]*Client{},
+		byVisitor:     map[string]map[string]*Client{},
+		visitorTimers: map[string]*time.Timer{},
+		onAgentOn:     onAgentOnline,
+		onAgentOff:    onAgentOffline,
 	}
 }
 
@@ -169,6 +181,17 @@ func (h *Hub) SetPresenceHandlers(onAgentOnline, onAgentOffline func(agentID str
 	defer h.mu.Unlock()
 	h.onAgentOn = onAgentOnline
 	h.onAgentOff = onAgentOffline
+}
+
+// SetVisitorPresenceHandlers installs the callbacks fired when a conversation's
+// first visitor tab connects or its last one disconnects. The offline callback
+// is delayed by a short grace period so a page refresh is not mistaken for a
+// visitor leaving for good.
+func (h *Hub) SetVisitorPresenceHandlers(onVisitorOnline, onVisitorOffline func(convID string)) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.onVisitorOn = onVisitorOnline
+	h.onVisitorOff = onVisitorOffline
 }
 
 // Register starts the pumps of a client and returns its assigned id.
@@ -184,6 +207,24 @@ func (h *Hub) Register(c *Client) string {
 		h.byAgent[c.AgentID][c.ID] = c
 	}
 	first := c.Role == model.RoleAgent && len(h.byAgent[c.AgentID]) == 1
+
+	// A visitor tab is the first of its conversation only when no sibling tab
+	// is live and no "left" notification is already pending; a tab that reopens
+	// within the grace window is a refresh, not a new arrival.
+	visitorFirst := false
+	if c.Role == model.RoleVisitor && c.ConvID != "" {
+		set := h.byVisitor[c.ConvID]
+		if set == nil {
+			set = map[string]*Client{}
+			h.byVisitor[c.ConvID] = set
+		}
+		visitorFirst = len(set) == 0 && h.visitorTimers[c.ConvID] == nil
+		set[c.ID] = c
+		if timer := h.visitorTimers[c.ConvID]; timer != nil {
+			timer.Stop()
+			delete(h.visitorTimers, c.ConvID)
+		}
+	}
 	h.mu.Unlock()
 
 	go c.writePump()
@@ -191,6 +232,9 @@ func (h *Hub) Register(c *Client) string {
 
 	if first && h.onAgentOn != nil {
 		h.onAgentOn(c.AgentID)
+	}
+	if visitorFirst && h.onVisitorOn != nil {
+		h.onVisitorOn(c.ConvID)
 	}
 	return c.ID
 }
@@ -218,11 +262,43 @@ func (h *Hub) Unregister(c *Client) {
 			}
 		}
 	}
+	visitorLast := false
+	if c.Role == model.RoleVisitor && c.ConvID != "" {
+		if set, ok := h.byVisitor[c.ConvID]; ok {
+			delete(set, c.ID)
+			if len(set) == 0 {
+				delete(h.byVisitor, c.ConvID)
+				visitorLast = true
+			}
+		}
+	}
 	h.mu.Unlock()
 
 	if last && h.onAgentOff != nil {
 		h.onAgentOff(c.AgentID)
 	}
+	if visitorLast && h.onVisitorOff != nil {
+		h.scheduleVisitorOff(c.ConvID)
+	}
+}
+
+// scheduleVisitorOff fires the visitor-offline callback once the grace period
+// elapses without the conversation regaining a visitor tab.
+func (h *Hub) scheduleVisitorOff(convID string) {
+	h.mu.Lock()
+	if timer := h.visitorTimers[convID]; timer != nil {
+		timer.Stop()
+	}
+	h.visitorTimers[convID] = time.AfterFunc(visitorGrace, func() {
+		h.mu.Lock()
+		delete(h.visitorTimers, convID)
+		offline := len(h.byVisitor[convID]) == 0
+		h.mu.Unlock()
+		if offline && h.onVisitorOff != nil {
+			h.onVisitorOff(convID)
+		}
+	})
+	h.mu.Unlock()
 }
 
 // Watch subscribes a client to a conversation room.
@@ -334,6 +410,13 @@ func (h *Hub) IsAgentOnline(agentID string) bool {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	return len(h.byAgent[agentID]) > 0
+}
+
+// IsVisitorOnline reports whether a conversation still has a live visitor tab.
+func (h *Hub) IsVisitorOnline(convID string) bool {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return len(h.byVisitor[convID]) > 0
 }
 
 // OnlineAgents returns the ids of the agents currently connected.

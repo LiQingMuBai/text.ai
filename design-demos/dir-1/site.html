@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextAI — Every conversation, measured.</title>
+<style>
+:root{
+  --bg:#0a0b0d;
+  --panel:#101216;
+  --panel-2:#16181d;
+  --hair:rgba(255,255,255,.08);
+  --fg:#e9eaec;
+  --fg-soft:#b6bcc4;
+  --muted:#7d848d;
+  --signal:#2ee6d6;
+  --warn:#f5a524;
+  --alert:#d946ef;
+  --mono:ui-monospace,"SF Mono","IBM Plex Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;
+  --gold:#d4af37;
+  --ink:#0b0b0c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block}
+::selection{background:var(--signal);color:var(--ink)}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.hair{border-top:1px solid var(--hair)}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--hair)}
+.nav .wrap{height:60px;display:flex;align-items:center;gap:28px}
+.mark{display:flex;align-items:center;gap:10px}
+.brandtxt{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.brandtxt i{color:var(--gold);font-style:normal;font-family:var(--mono);margin:0 1px}
+.navlinks{display:flex;gap:24px;font-family:var(--mono);font-size:13px;color:var(--fg-soft);letter-spacing:.02em}
+.navlinks a:hover{color:var(--fg)}
+.navright{margin-left:auto;display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:13px}
+.navright .lang{color:var(--muted);border:1px solid var(--hair);padding:4px 8px}
+.navright .login{color:var(--fg-soft)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.02em;padding:9px 16px;border-radius:0}
+.btn.solid{background:var(--signal);color:var(--ink)}
+.btn.line{border:1px solid var(--hair);color:var(--fg)}
+.btn.line:hover{border-color:var(--fg-soft)}
+.btn.sm{padding:6px 12px;font-size:13px}
+
+/* ---------- hero ---------- */
+.hero{padding:88px 0 40px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted);margin-bottom:24px}
+h1{font-size:clamp(44px,7vw,86px);line-height:1.0;letter-spacing:-.035em;font-weight:600;margin:0;max-width:14ch}
+.hero .sub{margin:24px 0 0;max-width:620px;font-size:18px;color:var(--fg-soft);line-height:1.5}
+.hero .actions{display:flex;gap:12px;margin-top:28px}
+.hero .meta{margin-top:20px;font-family:var(--mono);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.hero .meta span{display:inline-flex;align-items:center;gap:8px}
+.hero .meta span::before{content:"";width:4px;height:4px;background:var(--gold)}
+
+/* ---------- live band ---------- */
+.liveband{margin:44px 0 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.liveband .lb-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;
+  font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.liveband .lb-head .live{color:var(--signal);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;background:var(--signal);display:inline-block}
+.dot.on{animation:blip 1.2s steps(1,end) infinite}
+@keyframes blip{0%,60%{opacity:1}61%,100%{opacity:.25}}
+.liveband .lb-body{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.liveband .lb-stat{padding:14px 16px;border-left:1px solid var(--hair)}
+.liveband .lb-stat:first-child{border-left:0}
+.liveband .lb-stat .n{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:26px;letter-spacing:-.02em}
+.liveband .lb-stat .l{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
+.liveband .lb-spark{border-top:1px solid var(--hair);padding:12px 0 4px}
+.liveband svg.sparkwide{width:100%;height:auto}
+.axis{font-family:var(--mono);font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ---------- section shell ---------- */
+.section{padding:80px 0}
+.slabel{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted);margin-bottom:14px}
+.slabel b{color:var(--fg-soft);font-weight:400}
+h2{font-size:clamp(26px,3.4vw,40px);letter-spacing:-.02em;font-weight:600;line-height:1.12;margin:0 0 12px;max-width:22ch}
+.lede{color:var(--fg-soft);max-width:62ch;font-size:16px}
+
+/* ---------- console thumbnail ---------- */
+.cthumb{border-top:1px solid var(--hair);margin-top:32px;background:var(--panel)}
+.cthumb .ct-rail{display:block}
+.ct-top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--hair);
+  font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ct-top .ct-title{color:var(--fg);font-size:13px}
+.ct-top .ct-live{color:var(--signal);margin-left:auto;display:flex;align-items:center;gap:6px}
+.ct-grid{display:grid;grid-template-columns:44px 1fr;min-height:0}
+.ct-nav{background:var(--bg);border-right:1px solid var(--hair);display:flex;flex-direction:column;gap:6px;align-items:center;padding:10px 0}
+.ct-nav i{width:18px;height:18px;border:1.5px solid var(--hair);display:block}
+.ct-nav i.a{border-color:var(--signal)}
+.ct-body{min-width:0}
+.ct-kpis{display:grid;grid-template-columns:repeat(6,1fr)}
+.ct-kpi{padding:10px 12px;border-left:1px solid var(--hair)}
+.ct-kpi:first-child{border-left:0}
+.ct-kpi .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:20px;letter-spacing:-.02em}
+.ct-kpi .k{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-pulse{border-top:1px solid var(--hair);padding:6px 12px;display:flex;align-items:center;gap:10px}
+.ct-pulse .lbl{font-family:var(--mono);font-size:12px;color:var(--signal);letter-spacing:.08em;white-space:nowrap}
+.ct-pulse svg{flex:1;height:24px}
+.ct-panels{display:grid;grid-template-columns:2fr 1fr;border-top:1px solid var(--hair)}
+.ct-pan{padding:12px 14px;border-left:1px solid var(--hair);min-width:0}
+.ct-pan:first-child{border-left:0}
+.ct-pan .pt{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--fg-soft);letter-spacing:.04em;margin-bottom:8px}
+.ct-rows{display:grid;gap:0}
+.ct-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-top:1px solid var(--hair);font-family:var(--mono);font-size:12px}
+.ct-row:first-child{border-top:0}
+.ct-row .a{color:var(--fg-soft)}
+.ct-row .b{color:var(--muted)}
+
+/* ---------- measure figures ---------- */
+.measure-row{display:grid;grid-template-columns:7fr 5fr;gap:40px;align-items:center;padding:48px 0;border-top:1px solid var(--hair)}
+.measure-row:first-child{border-top:0}
+.measure-row.flip{grid-template-columns:5fr 7fr}
+.measure-row .fig{border:1px solid var(--hair);padding:16px;background:var(--panel);min-width:0}
+.measure-row .txt h3{margin:0 0 10px;font-size:20px;letter-spacing:-.01em;font-weight:600}
+.measure-row .txt p{margin:0 0 12px;color:var(--fg-soft)}
+.measure-row .txt .kfig{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.03em;line-height:1.9}
+.measure-row .txt .kfig b{color:var(--fg);font-weight:400}
+.axisb{font-family:var(--mono);font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ---------- code / terminal ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px}
+.codecard{border:1px solid var(--hair);background:var(--panel)}
+.codecard .ch{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--hair);
+  font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em}
+.codecard pre{margin:0;padding:16px 14px;font-family:var(--mono);font-size:13px;line-height:1.7;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.t-tag{color:var(--fg-soft)}
+.t-attr{color:var(--fg)}
+.t-str{color:var(--signal)}
+.t-punc{color:var(--muted)}
+.t-cmd{color:var(--signal)}
+.t-key{color:var(--fg-soft)}
+.t-com{color:var(--muted)}
+
+/* ---------- pricing ---------- */
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--hair)}
+.tier{padding:28px 24px;border-left:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.tier:first-child{border-left:0}
+.tier .t-name{font-family:var(--mono);font-size:13px;color:var(--fg-soft);letter-spacing:.04em}
+.tier .t-price{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:46px;letter-spacing:-.03em;margin:14px 0 2px}
+.tier .t-price small{font-size:13px;color:var(--muted);letter-spacing:.02em;margin-left:6px}
+.tier .t-note{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tier.feature{background:var(--panel)}
+.tier.feature .t-price{color:var(--signal)}
+.tier .t-list{margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--fg-soft)}
+.tier .t-list li{padding:7px 0;border-top:1px solid var(--hair);display:flex;gap:8px}
+.tier .t-list li::before{content:"";width:5px;height:5px;background:var(--gold);margin-top:8px;flex:none}
+
+/* ---------- closing CTA + footer ---------- */
+.cta{padding:88px 0;border-top:1px solid var(--hair)}
+.cta h2{font-size:clamp(30px,4vw,52px);max-width:18ch}
+footer{border-top:1px solid var(--hair);padding:32px 0 56px}
+.foot{display:flex;flex-wrap:wrap;gap:24px;align-items:center;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.foot .flinks{display:flex;gap:20px;flex-wrap:wrap}
+.foot .flinks a:hover{color:var(--fg)}
+.foot .copy{margin-left:auto;color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .navlinks{display:none}
+  .two{grid-template-columns:1fr}
+  .measure-row,.measure-row.flip{grid-template-columns:1fr;gap:24px}
+  .pricing{grid-template-columns:1fr}
+  .tier{border-left:0}
+  .liveband .lb-body{grid-template-columns:repeat(2,1fr)}
+  .ct-panels{grid-template-columns:1fr}
+  .ct-kpis{grid-template-columns:repeat(3,1fr)}
+  .ct-kpi:nth-child(n+4){border-top:1px solid var(--hair)}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<nav class="nav">
+  <div class="wrap">
+    <a class="mark" href="#top">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0b0b0c"/>
+        <path d="M9 12h14M9 17h9" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span class="brandtxt">Text<i>|</i>AI</span>
+    </a>
+    <div class="navlinks">
+      <a href="#console">Products</a>
+      <a href="#measure">Platform</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#embed">Docs</a>
+    </div>
+    <div class="navright">
+      <span class="lang">中文</span>
+      <a class="login" href="#">Log in</a>
+      <button class="btn solid sm">Get started</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="eyebrow">realtime text support · measured on one live surface</div>
+    <h1>Every conversation, measured.</h1>
+    <p class="sub">TextAI turns live chat into the operating metrics your team runs on — first response, resolution, containment, CSAT — on one live surface.</p>
+    <div class="actions">
+      <button class="btn solid">Get started</button>
+      <button class="btn line">Open the console</button>
+    </div>
+    <div class="meta">
+      <span>single Go binary</span>
+      <span>white-label</span>
+      <span>7 languages, light &amp; dark</span>
+    </div>
+  </div>
+
+  <!-- live metric band -->
+  <div class="wrap">
+    <div class="liveband">
+      <div class="lb-head">
+        <span class="live"><span class="dot on"></span>LIVE · 60s</span>
+        <span>sample data · last 7 days, hourly</span>
+      </div>
+      <div class="lb-body">
+        <div class="lb-stat"><div class="n">128</div><div class="l">ACTIVE CONVERSATIONS</div></div>
+        <div class="lb-stat"><div class="n">42s</div><div class="l">MEDIAN FIRST RESPONSE</div></div>
+        <div class="lb-stat"><div class="n">63.4%</div><div class="l">CONTAINMENT</div></div>
+        <div class="lb-stat"><div class="n">4.72/5</div><div class="l">CSAT · n=1,204</div></div>
+      </div>
+      <div class="lb-spark">
+        <svg id="heroSpark" class="sparkwide" viewBox="0 0 1200 150" role="img" aria-label="会话量 sparkline"></svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= CONSOLE ================= -->
+<section class="section" id="console">
+  <div class="wrap">
+    <div class="slabel"><b>[01]</b> the console</div>
+    <h2>The console your analysts live in.</h2>
+    <p class="lede">One surface: a readout strip of the metrics that matter, a live pulse of the last 60 seconds, and every chart an analyst drills into. No cards, no decoration — just calibrated readings.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="cthumb" role="img" aria-label="TextAI 控制台缩略图">
+      <div class="ct-top">
+        <span class="ct-title">Overview</span>
+        <span>et42x.xyz · all sites</span>
+        <span>7d</span>
+        <span>vs previous period</span>
+        <span class="ct-live"><span class="dot on"></span>128 connected</span>
+      </div>
+      <div class="ct-grid">
+        <div class="ct-nav">
+          <i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="ct-body">
+          <div class="ct-kpis">
+            <div class="ct-kpi"><div class="v">128</div><div class="k">ACTIVE</div></div>
+            <div class="ct-kpi"><div class="v">42s</div><div class="k">1ST RESPONSE</div></div>
+            <div class="ct-kpi"><div class="v">6m 12s</div><div class="k">RESOLUTION</div></div>
+            <div class="ct-kpi"><div class="v">63.4%</div><div class="k">CONTAINMENT</div></div>
+            <div class="ct-kpi"><div class="v">4.72/5</div><div class="k">CSAT</div></div>
+            <div class="ct-kpi"><div class="v">3</div><div class="k">QUEUE</div></div>
+          </div>
+          <div class="ct-pulse">
+            <span class="lbl">LIVE · 60s</span>
+            <svg id="thumbPulse" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+          <div class="ct-panels">
+            <div class="ct-pan">
+              <div class="pt"><span>CONVERSATION VOLUME</span><span>Total · Handled</span></div>
+              <svg id="thumbVol" style="width:100%;height:auto" viewBox="0 0 640 170" role="img" aria-label="会话量缩略图"></svg>
+            </div>
+            <div class="ct-pan">
+              <div class="pt"><span>LIVE QUEUE</span><span>3 waiting</span></div>
+              <div class="ct-rows">
+                <div class="ct-row"><span class="a">v_4a1b… · refund policy</span><span class="b">02:14</span></div>
+                <div class="ct-row"><span class="a">v_9f3c… · pricing / seats</span><span class="b">01:37</span></div>
+                <div class="ct-row"><span class="a">v_c2e8… · API rate limits</span><span class="b">00:52</span></div>
+                <div class="ct-row"><span class="a">et42x.xyz</span><span class="b">78%</span></div>
+                <div class="ct-row"><span class="a">chat.et42x.xyz</span><span class="b">22%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHAT YOU CAN MEASURE ================= -->
+<section class="section hair" id="measure">
+  <div class="wrap">
+    <div class="slabel"><b>[02]</b> what you can measure</div>
+    <h2>Three mechanisms, not a dashboard of widgets.</h2>
+  </div>
+  <div class="wrap">
+
+    <div class="measure-row">
+      <div class="fig">
+        <div class="pt mono" style="font-size:12px;color:var(--fg-soft);margin-bottom:10px">FIRST-RESPONSE DISTRIBUTION · 4,820 sessions</div>
+        <svg id="frFig" style="width:100%;height:auto" viewBox="0 0 640 230" role="img" aria-label="首次响应分布图"></svg>
+      </div>
+      <div class="txt">
+        <h3>Where the first reply lands</h3>
+        <p>A histogram, not an average. The tail is the support experience people actually remember.</p>
+        <div class="kfig">P50 <b>42s</b> · P90 <b>1m 58s</b> · P99 <b>4m 33s</b></div>
+      </div>
+    </div>
+
+    <div class="measure-row flip">
+      <div class="txt">
+        <h3>How much never needed a human</h3>
+        <p>Every session enters; only some escalate. The funnel tells you what your FAQ absorbed and what your agents carried.</p>
+        <div class="kfig">Sessions <b>4,820</b> → self-served <b>3,056</b> → escalated <b>1,764</b> → resolved by agent <b>1,701</b></div>
+      </div>
+      <div class="fig">
+        <div class="pt mono" style="font-size:12px;color:var(--fg-soft);margin-bottom:10px">CONTAINMENT FUNNEL · 63.4%</div>
+        <svg id="funnelFig" style="width:100%;height:auto" viewBox="0 0 640 230" role="img" aria-label="自助漏斗图"></svg>
+      </div>
+    </div>
+
+    <div class="measure-row">
+      <div class="fig">
+        <div class="pt mono" style="font-size:12px;color:var(--fg-soft);margin-bottom:10px">AGENT LOAD · open / capacity</div>
+        <svg id="loadFig" style="width:100%;height:auto" viewBox="0 0 640 230" role="img" aria-label="坐席负载图"></svg>
+      </div>
+      <div class="txt">
+        <h3>Balance the floor in real time</h3>
+        <p>Occupancy per agent, live. Move a conversation before a queue becomes a backlog.</p>
+        <div class="kfig">林悦 <b>18/24</b> · Marco R. <b>12/24</b> · 佐藤健 <b>9/20</b> · Dana P. <b>6/20</b> · Alex Wu <b>offline</b></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= EMBED + BINARY ================= -->
+<section class="section hair" id="embed">
+  <div class="wrap">
+    <div class="slabel"><b>[03]</b> deploy</div>
+    <h2>Live in one line. Runs as one binary.</h2>
+  </div>
+  <div class="wrap">
+    <div class="two">
+      <div class="codecard">
+        <div class="ch"><span>widget embed</span><span>html</span></div>
+<pre><span class="t-punc">&lt;</span><span class="t-tag">script</span> <span class="t-attr">src</span><span class="t-punc">=</span><span class="t-str">"https://et42x.xyz/widget.js"</span>
+        <span class="t-attr">data-site</span><span class="t-punc">=</span><span class="t-str">"demo-site"</span> <span class="t-attr">async</span><span class="t-punc">&gt;&lt;/</span><span class="t-tag">script</span><span class="t-punc">&gt;</span></pre>
+      </div>
+      <div class="codecard">
+        <div class="ch"><span>textai serve</span><span>zsh</span></div>
+<pre><span class="t-cmd">$</span> textai serve <span class="t-key">--config</span> ./textai.toml
+  <span class="t-key">hub</span>     listening :8443
+  <span class="t-key">ws</span>      upgrade  /ws
+  <span class="t-key">sqlite</span>  ./data/textai.db
+  <span class="t-key">ready</span>   in 412ms <span class="t-com">· 128 connected</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="section hair" id="pricing">
+  <div class="wrap">
+    <div class="slabel"><b>[04]</b> pricing</div>
+    <h2>Per seat. Priced in USDT.</h2>
+    <p class="lede">Every plan ships the full console, white-label widget, and 7 languages.</p>
+  </div>
+  <div class="wrap">
+    <div class="pricing">
+      <div class="tier">
+        <div class="t-name">Monthly</div>
+        <div class="t-price">30<small>USDT / seat</small></div>
+        <div class="t-note">billed monthly</div>
+        <ul class="t-list">
+          <li>Full analyst console</li>
+          <li>White-label widget</li>
+          <li>7 languages, light &amp; dark</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <div class="t-name">Half-year</div>
+        <div class="t-price">160<small>USDT / seat</small></div>
+        <div class="t-note">billed every 6 months · save ~11%</div>
+        <ul class="t-list">
+          <li>Everything in Monthly</li>
+          <li>Priority hub capacity</li>
+          <li>Exportable reports</li>
+        </ul>
+      </div>
+      <div class="tier feature">
+        <div class="t-name">Yearly</div>
+        <div class="t-price">300<small>USDT / seat</small></div>
+        <div class="t-note">billed yearly · best value</div>
+        <ul class="t-list">
+          <li>Everything in Half-year</li>
+          <li>SSO &amp; audit log</li>
+          <li>Dedicated hub node</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA + FOOTER ================= -->
+<section class="cta">
+  <div class="wrap">
+    <div class="slabel"><b>[05]</b> start</div>
+    <h2>Measure every conversation you already have.</h2>
+    <div class="actions" style="display:flex;gap:12px;margin-top:28px">
+      <button class="btn solid">Get started</button>
+      <button class="btn line">Open the console</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <a class="mark" href="#top" style="display:flex;align-items:center;gap:10px">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0b0b0c"/>
+        <path d="M9 12h14M9 17h9" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span class="brandtxt">Text<i>|</i>AI</span>
+    </a>
+    <div class="flinks">
+      <a href="#console">Products</a>
+      <a href="#measure">Platform</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#embed">Docs</a>
+      <a href="#">Status</a>
+      <a href="#">Log in</a>
+    </div>
+    <div class="copy">sample data · build 20261213</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var NS="http://www.w3.org/2000/svg";
+  function svg(t,a){var e=document.createElementNS(NS,t);if(a)for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function st(e,o){for(var k in o)e.style[k]=o[k];return e;}
+  function txt(x,y,s,cls,anchor){var t=svg("text",{x:x,y:y,"text-anchor":anchor||"middle",class:cls||"axis"});t.textContent=s;return t;}
+
+  var total=[8,6,5,4,6,14,42,78,118,142,158,166,171,160,148,152,163,170,158,132,96,64,34,14];
+  var handled=total.map(function(v){return Math.round(v*0.78);});
+  var hours=["00:00","06:00","12:00","18:00","23:00"];
+
+  function lineChart(s,W,H,pad,opts){
+    opts=opts||{};
+    var iw=W-pad.l-pad.r, ih=H-pad.t-pad.b, maxY=180;
+    function X(i){return pad.l+(i/(total.length-1))*iw;}
+    function Y(v){return pad.t+ih-(v/maxY)*ih;}
+    (opts.grid||[0,60,120,180]).forEach(function(g){
+      var ln=svg("line",{x1:pad.l,y1:Y(g).toFixed(1),x2:W-pad.r,y2:Y(g).toFixed(1)});
+      st(ln,{stroke:"var(--hair)","stroke-width":"1"});s.appendChild(ln);
+      if(opts.yLabels!==false)s.appendChild(txt(pad.l-8,Y(g)+4,g,"axisb","end"));
+    });
+    var marks = opts.xMarks===false?[]:[[0,hours[0]],[6,hours[1]],[12,hours[2]],[18,hours[3]],[23,hours[4]]];
+    marks.forEach(function(d){s.appendChild(txt(X(d[0]).toFixed(1),H-6,d[1],"axisb",d[0]===0?"start":(d[0]===23?"end":"middle")));});
+    var h=svg("polyline",{points:handled.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1);}).join(" ")});
+    st(h,{fill:"none",stroke:"var(--muted)","stroke-width":"1.25"});s.appendChild(h);
+    var t=svg("polyline",{points:total.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1);}).join(" ")});
+    st(t,{fill:"none",stroke:"var(--signal)","stroke-width":"2"});s.appendChild(t);
+  }
+
+  /* hero sparkline band */
+  (function(){
+    var s=document.getElementById("heroSpark");
+    var W=1200,H=150,pad={l:36,r:14,t:16,b:26};
+    var iw=W-pad.l-pad.r, ih=H-pad.t-pad.b, maxY=180;
+    function X(i){return pad.l+(i/(total.length-1))*iw;}
+    function Y(v){return pad.t+ih-(v/maxY)*ih;}
+    [0,60,120,180].forEach(function(g){
+      var ln=svg("line",{x1:pad.l,y1:Y(g).toFixed(1),x2:W-pad.r,y2:Y(g).toFixed(1)});
+      st(ln,{stroke:"var(--hair)",opacity:g?"1":".6"});s.appendChild(ln);
+      s.appendChild(txt(pad.l-8,Y(g)+4,g,"axis","end"));
+    });
+    [[0,"00:00"],[6,"06:00"],[12,"12:00"],[18,"18:00"],[23,"23:00"]].forEach(function(d){
+      s.appendChild(txt(X(d[0]).toFixed(1),H-6,d[1],"axis",d[0]===0?"start":(d[0]===23?"end":"middle")));
+    });
+    // handled (thin)
+    var h=svg("polyline",{points:handled.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1);}).join(" ")});
+    st(h,{fill:"none",stroke:"var(--muted)","stroke-width":"1.25"});s.appendChild(h);
+    // total (thick) + nodes
+    var t=svg("polyline",{points:total.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1);}).join(" ")});
+    st(t,{fill:"none",stroke:"var(--signal)","stroke-width":"2","stroke-linejoin":"round"});s.appendChild(t);
+    total.forEach(function(v,i){
+      if(i%6===0||i===23){var c=svg("circle",{cx:X(i).toFixed(1),cy:Y(v).toFixed(1),r:"2.4"});st(c,{fill:"var(--signal)"});s.appendChild(c);}
+    });
+  })();
+
+  /* thumb pulse */
+  (function(){
+    var p=document.getElementById("thumbPulse");
+    for(var i=0;i<60;i++){
+      var t=i/59, base=0.28+0.42*Math.sin(t*Math.PI*2.1)+0.18*Math.sin(i*1.7);
+      var noise=((i*2654435761)%97)/97;
+      var hgt=Math.max(2,Math.min(22,(base*0.7+noise*0.55)*24));
+      var r=svg("rect",{x:(i*10)+1,width:6,y:(24-hgt).toFixed(1),height:hgt.toFixed(1)});
+      st(r,{fill:"var(--signal)",opacity:(0.45+0.55*(i/59)).toFixed(2)});
+      p.appendChild(r);
+    }
+  })();
+
+  /* thumb volume */
+  lineChart(document.getElementById("thumbVol"),640,170,{l:28,r:8,t:10,b:22});
+
+  /* fig: first response distribution */
+  (function(){
+    var s=document.getElementById("frFig");
+    var W=640,H=230,pad={l:38,r:12,t:14,b:34};
+    var iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+    var data=[{l:"0–15s",v:1840},{l:"15–30s",v:1120},{l:"30–60s",v:780},{l:"1–2m",v:520},{l:"2–5m",v:360},{l:">5m",v:200}];
+    var max=1960,n=data.length,bw=iw/n;
+    [0,1000,2000].forEach(function(g){
+      var y=pad.t+ih-(g/max)*ih;
+      var ln=svg("line",{x1:pad.l,y1:y.toFixed(1),x2:W-pad.r,y2:y.toFixed(1)});st(ln,{stroke:"var(--hair)"});s.appendChild(ln);
+      s.appendChild(txt(pad.l-6,y+4,g,"axisb","end"));
+    });
+    data.forEach(function(d,i){
+      var hgt=(d.v/max)*ih, x=pad.l+i*bw+bw*0.16, w=bw*0.68;
+      var r=svg("rect",{x:x.toFixed(1),y:(pad.t+ih-hgt).toFixed(1),width:w.toFixed(1),height:hgt.toFixed(1)});
+      st(r,{fill:i<2?"var(--signal)":"var(--muted)",opacity:i<2?"1":"0.65"});s.appendChild(r);
+      s.appendChild(txt(pad.l+i*bw+bw/2,H-10,d.l,"axisb","middle"));
+    });
+  })();
+
+  /* fig: containment funnel */
+  (function(){
+    var s=document.getElementById("funnelFig");
+    var W=640,H=230,pad={l:150,r:70,t:18,b:18};
+    var iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+    var data=[{l:"Sessions",v:4820},{l:"Self-served by FAQ",v:3056},{l:"Escalated",v:1764},{l:"Resolved by agent",v:1701}];
+    var max=4820,rowH=ih/data.length;
+    data.forEach(function(d,i){
+      var y=pad.t+i*rowH, h=rowH*0.52, w=(d.v/max)*iw;
+      var r=svg("rect",{x:pad.l,y:(y+rowH*0.24).toFixed(1),width:w.toFixed(1),height:h.toFixed(1)});
+      st(r,{fill:i>=2?"var(--muted)":"var(--signal)",opacity:i>=2?"0.7":"1"});s.appendChild(r);
+      s.appendChild(txt(pad.l-12,y+rowH/2+4,d.l,"axisb","end"));
+      var vv=txt(pad.l+w+10,y+rowH/2+4,d.v.toLocaleString("en-US"),"axisb","start");
+      st(vv,{fill:"var(--fg)"});s.appendChild(vv);
+    });
+  })();
+
+  /* fig: agent load */
+  (function(){
+    var s=document.getElementById("loadFig");
+    var W=640,H=230,pad={l:110,r:90,t:22,b:18};
+    var iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+    var data=[{l:"林悦",cap:24,pct:82},{l:"Marco R.",cap:24,pct:71},{l:"佐藤健",cap:20,pct:64},{l:"Dana P.",cap:20,pct:48},{l:"Alex Wu",pct:0,off:true}];
+    var rowH=ih/data.length;
+    data.forEach(function(d,i){
+      var y=pad.t+i*rowH, h=rowH*0.5;
+      var track=svg("rect",{x:pad.l,y:(y+rowH*0.25).toFixed(1),width:iw.toFixed(1),height:h.toFixed(1)});
+      st(track,{fill:"var(--panel-2)"});s.appendChild(track);
+      if(!d.off){
+        var f=svg("rect",{x:pad.l,y:(y+rowH*0.25).toFixed(1),width:(iw*d.pct/100).toFixed(1),height:h.toFixed(1)});
+        st(f,{fill:d.pct>=75?"var(--warn)":"var(--signal)"});s.appendChild(f);
+      }
+      s.appendChild(txt(pad.l-10,y+rowH/2+4,d.l,"axisb","end"));
+      var val = d.off ? "offline" : (d.pct+"%");
+      var vv=txt(pad.l+iw+10,y+rowH/2+4,val,"axisb","start");
+      st(vv,{fill:"var(--fg)"});s.appendChild(vv);
+    });
+  })();
+})();
+</script>
+</body>
+</html>

@@ -2,23 +2,26 @@
 
 const I18N = {
   'zh-CN': {
-    'login.subtitle': '实时客服工作台', 'login.username': '账号', 'login.password': '密码', 'login.submit': '登录',
+    'login.subtitle': '实时客服工作台', 'login.company': '公司名', 'login.username': '账号', 'login.password': '密码', 'login.submit': '登录',
     'login.captcha': '验证码', 'login.captchaPlaceholder': '计算结果', 'login.captchaRefresh': '点击刷新',
-    'actions.logout': '退出', 'actions.claim': '接入', 'actions.close': '结束', 'actions.send': '发送', 'actions.transfer': '转接',
+    'actions.logout': '退出', 'actions.claim': '接入', 'actions.close': '结束', 'actions.send': '发送', 'actions.transfer': '转接', 'actions.assign': '分配', 'actions.recall': '撤回',
+    'actions.attach': '发送图片', 'chat.image': '[图片]',
+    'notice.imageType': '仅支持 PNG / JPG 图片', 'notice.imageSize': '图片需小于 10MB', 'notice.imageFailed': '图片发送失败，请重试',
     'chat.empty': '请选择会话', 'chat.placeholder': '输入消息…', 'chat.unassigned': '等待分配',
     'chat.assigned': '由 {name} 处理', 'chat.waiting': '排队中 · 前方 {n} 人', 'chat.closed': '会话已结束',
     'chat.noConversations': '暂无会话', 'chat.visitor': '访客', 'chat.online': '在线', 'chat.offline': '离线',
+    'chat.visitorOnline': '访客在线', 'chat.visitorOffline': '访客已离线',
     'chat.selectAgent': '选择客服', 'empty.messages': '暂无消息',
     'nav.agents': '客服', 'nav.queue': '排队', 'search.placeholder': '搜索访客',
     'tabs.mine': '我的', 'tabs.active': '进行中', 'tabs.queued': '排队', 'tabs.closed': '已结束',
     'conv.open': '进行中', 'conv.queued': '排队中', 'conv.closed': '已结束',
-    'detail.visitorId': '访客 ID', 'detail.status': '状态', 'detail.agent': '接待客服', 'detail.opened': '开始时间', 'detail.lastActive': '最近活动',
+    'detail.visitorId': '访客 ID', 'detail.status': '状态', 'detail.agent': '接待客服', 'detail.opened': '开始时间', 'detail.lastActive': '最近活动', 'detail.visitorStatus': '访客状态',
     'status.online': '在线', 'status.busy': '忙碌', 'status.offline': '离线',
     'stats.queued': '排队', 'stats.open': '进行中', 'stats.online': '在线客服', 'stats.busy': '忙碌',
     'stats.offline': '离线', 'stats.visitors': '在线访客',
     'agent.load': '{n} 个会话', 'queue.empty': '无人排队',
     'notice.newMessage': '来自 {name} 的新消息', 'notice.transferred': '已转接给 {name}',
-    'notice.closed': '会话已结束', 'notice.claimed': '已接入 {name}', 'notice.failed': '操作失败：{msg}',
+    'notice.closed': '会话已结束', 'notice.claimed': '已接入 {name}', 'notice.assigned': '已分配给 {name}', 'notice.failed': '操作失败：{msg}',
     'notice.saved': '配置已保存',
     'sys.queued': '访客已进入排队', 'sys.assigned': '客服已接入', 'sys.transferred': '会话已转接',
     'sys.closed': '会话已结束', 'sys.agent_offline': '客服已离线，会话重新排队',
@@ -43,26 +46,50 @@ const I18N = {
     'market.hint': '浏览 Plugins、Skills 与 MCP 扩展。当前为预览版本，安装与配置功能暂未开放。',
     'market.tab.plugins': '插件', 'market.tab.skills': '技能', 'market.tab.mcp': 'MCP',
     'market.install': '安装', 'market.soon': '即将开放',
+    'nav.dashboard': '实时大盘', 'nav.reports': '报表分析', 'nav.audit': '审计日志',
+    'dash.title': '实时大盘', 'dash.hint': '实时呈现排队、会话与客服状态，每 15 秒自动刷新。',
+    'dash.active': '进行中', 'dash.waiting': '排队中', 'dash.online': '在线', 'dash.busy': '忙碌',
+    'dash.offline': '离线', 'dash.visitors': '在线访客', 'dash.empty': '暂无数据', 'dash.noqueue': '无人排队',
+    'rep.title': '报表分析', 'rep.hint': '按时间窗口统计会话、消息、响应时长与满意度。',
+    'rep.from': '开始日期', 'rep.to': '结束日期', 'rep.apply': '查询', 'rep.export': '导出 CSV',
+    'rep.conversations': '会话总数', 'rep.closed': '已结束', 'rep.messages': '消息总数',
+    'rep.ratings': '评价数', 'rep.avgRating': '平均满意度', 'rep.avgFirst': '平均首响(秒)', 'rep.avgResolution': '平均时长(秒)',
+    'rep.perAgent': '客服明细', 'rep.agent': '客服', 'rep.convs': '会话', 'rep.msgs': '消息', 'rep.avgResp': '平均首响', 'rep.rating': '满意度',
+    'rep.daily': '每日趋势', 'rep.none': '该时间段暂无数据',
+    'audit.title': '审计日志', 'audit.hint': '记录后台的关键操作，仅管理员可见。',
+    'audit.time': '时间', 'audit.actor': '操作人', 'audit.action': '操作', 'audit.target': '对象', 'audit.detail': '详情', 'audit.empty': '暂无记录',
+    'profile.title': '访客档案', 'profile.channel': '渠道', 'profile.firstSeen': '首次访问', 'profile.lastSeen': '最近访问',
+    'profile.convs': '历史会话', 'profile.msgs': '消息数', 'profile.rating': '最近评价', 'profile.none': '暂无',
+    'channel.web': '网页', 'channel.email': '邮件', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': '微信', 'channel.app': 'App',
+    'rating.none': '未评价',
+    'seats.edit': '编辑', 'seats.changepw': '重置密码', 'seats.delete': '删除', 'seats.save': '保存', 'seats.cancel': '取消',
+    'seats.updated': '席位已更新', 'seats.deleted': '席位已删除', 'seats.pwUpdated': '密码已重置',
+    'seats.confirmDelete': '确定删除该客服？', 'seats.newPassword': '输入新密码（至少 8 位）',
+    'seats.delTitle': '删除席位', 'seats.removeAfter': '删除后', 'seats.removeNoLogin': '该客服将无法登录', 'seats.removeKeep': '历史会话与消息保留',
+    'dlg.close': '关闭', 'dlg.cancel': '取消',
     'action.up': '上移', 'action.down': '下移', 'action.remove': '删除'
   },
   'zh-TW': {
-    'login.subtitle': '即時客服工作台', 'login.username': '帳號', 'login.password': '密碼', 'login.submit': '登入',
+    'login.subtitle': '即時客服工作台', 'login.company': '公司名', 'login.username': '帳號', 'login.password': '密碼', 'login.submit': '登入',
     'login.captcha': '驗證碼', 'login.captchaPlaceholder': '計算結果', 'login.captchaRefresh': '點擊刷新',
-    'actions.logout': '登出', 'actions.claim': '接入', 'actions.close': '結束', 'actions.send': '傳送', 'actions.transfer': '轉接',
+    'actions.logout': '登出', 'actions.claim': '接入', 'actions.close': '結束', 'actions.send': '傳送', 'actions.transfer': '轉接', 'actions.assign': '分配', 'actions.recall': '撤回',
+    'actions.attach': '傳送圖片', 'chat.image': '[圖片]',
+    'notice.imageType': '僅支援 PNG / JPG 圖片', 'notice.imageSize': '圖片需小於 10MB', 'notice.imageFailed': '圖片傳送失敗，請重試',
     'chat.empty': '請選擇會話', 'chat.placeholder': '輸入訊息…', 'chat.unassigned': '等待分配',
     'chat.assigned': '由 {name} 處理', 'chat.waiting': '排隊中 · 前方 {n} 人', 'chat.closed': '會話已結束',
     'chat.noConversations': '暫無會話', 'chat.visitor': '訪客', 'chat.online': '在線', 'chat.offline': '離線',
+    'chat.visitorOnline': '訪客在線', 'chat.visitorOffline': '訪客已離線',
     'chat.selectAgent': '選擇客服', 'empty.messages': '暫無訊息',
     'nav.agents': '客服', 'nav.queue': '排隊', 'search.placeholder': '搜尋訪客',
     'tabs.mine': '我的', 'tabs.active': '進行中', 'tabs.queued': '排隊', 'tabs.closed': '已結束',
     'conv.open': '進行中', 'conv.queued': '排隊中', 'conv.closed': '已結束',
-    'detail.visitorId': '訪客 ID', 'detail.status': '狀態', 'detail.agent': '接待客服', 'detail.opened': '開始時間', 'detail.lastActive': '最近活動',
+    'detail.visitorId': '訪客 ID', 'detail.status': '狀態', 'detail.agent': '接待客服', 'detail.opened': '開始時間', 'detail.lastActive': '最近活動', 'detail.visitorStatus': '訪客狀態',
     'status.online': '在線', 'status.busy': '忙碌', 'status.offline': '離線',
     'stats.queued': '排隊', 'stats.open': '進行中', 'stats.online': '在線客服', 'stats.busy': '忙碌',
     'stats.offline': '離線', 'stats.visitors': '在線訪客',
     'agent.load': '{n} 個會話', 'queue.empty': '無人排隊',
     'notice.newMessage': '來自 {name} 的新訊息', 'notice.transferred': '已轉接給 {name}',
-    'notice.closed': '會話已結束', 'notice.claimed': '已接入 {name}', 'notice.failed': '操作失敗：{msg}',
+    'notice.closed': '會話已結束', 'notice.claimed': '已接入 {name}', 'notice.assigned': '已分配給 {name}', 'notice.failed': '操作失敗：{msg}',
     'notice.saved': '設定已儲存',
     'sys.queued': '訪客已進入排隊', 'sys.assigned': '客服已接入', 'sys.transferred': '會話已轉接',
     'sys.closed': '會話已結束', 'sys.agent_offline': '客服已離線，會話重新排隊',
@@ -87,26 +114,50 @@ const I18N = {
     'market.hint': '瀏覽 Plugins、Skills 與 MCP 擴充。目前為預覽版本，安裝與設定功能尚未開放。',
     'market.tab.plugins': '外掛', 'market.tab.skills': '技能', 'market.tab.mcp': 'MCP',
     'market.install': '安裝', 'market.soon': '即將開放',
+    'nav.dashboard': '即時大盤', 'nav.reports': '報表分析', 'nav.audit': '稽核日誌',
+    'dash.title': '即時大盤', 'dash.hint': '即時呈現排隊、會話與客服狀態，每 15 秒自動更新。',
+    'dash.active': '進行中', 'dash.waiting': '排隊中', 'dash.online': '在線', 'dash.busy': '忙碌',
+    'dash.offline': '離線', 'dash.visitors': '在線訪客', 'dash.empty': '暫無資料', 'dash.noqueue': '無人排隊',
+    'rep.title': '報表分析', 'rep.hint': '依時間區間統計會話、訊息、回應時長與滿意度。',
+    'rep.from': '開始日期', 'rep.to': '結束日期', 'rep.apply': '查詢', 'rep.export': '匯出 CSV',
+    'rep.conversations': '會話總數', 'rep.closed': '已結束', 'rep.messages': '訊息總數',
+    'rep.ratings': '評價數', 'rep.avgRating': '平均滿意度', 'rep.avgFirst': '平均首響(秒)', 'rep.avgResolution': '平均時長(秒)',
+    'rep.perAgent': '客服明細', 'rep.agent': '客服', 'rep.convs': '會話', 'rep.msgs': '訊息', 'rep.avgResp': '平均首響', 'rep.rating': '滿意度',
+    'rep.daily': '每日趨勢', 'rep.none': '此區間暫無資料',
+    'audit.title': '稽核日誌', 'audit.hint': '記錄後台的關鍵操作，僅管理員可見。',
+    'audit.time': '時間', 'audit.actor': '操作人', 'audit.action': '操作', 'audit.target': '對象', 'audit.detail': '詳情', 'audit.empty': '暫無記錄',
+    'profile.title': '訪客檔案', 'profile.channel': '渠道', 'profile.firstSeen': '首次造訪', 'profile.lastSeen': '最近造訪',
+    'profile.convs': '歷史會話', 'profile.msgs': '訊息數', 'profile.rating': '最近評價', 'profile.none': '暫無',
+    'channel.web': '網頁', 'channel.email': '郵件', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': '微信', 'channel.app': 'App',
+    'rating.none': '未評價',
+    'seats.edit': '編輯', 'seats.changepw': '重設密碼', 'seats.delete': '刪除', 'seats.save': '儲存', 'seats.cancel': '取消',
+    'seats.updated': '席位已更新', 'seats.deleted': '席位已刪除', 'seats.pwUpdated': '密碼已重設',
+    'seats.confirmDelete': '確定刪除此客服？', 'seats.newPassword': '輸入新密碼（至少 8 位）',
+    'seats.delTitle': '刪除席位', 'seats.removeAfter': '刪除後', 'seats.removeNoLogin': '該客服將無法登入', 'seats.removeKeep': '歷史會話與訊息保留',
+    'dlg.close': '關閉', 'dlg.cancel': '取消',
     'action.up': '上移', 'action.down': '下移', 'action.remove': '刪除'
   },
   en: {
-    'login.subtitle': 'Realtime support console', 'login.username': 'Username', 'login.password': 'Password', 'login.submit': 'Sign in',
+    'login.subtitle': 'Realtime support console', 'login.company': 'Company name', 'login.username': 'Username', 'login.password': 'Password', 'login.submit': 'Sign in',
     'login.captcha': 'Verification', 'login.captchaPlaceholder': 'Answer', 'login.captchaRefresh': 'Click to refresh',
-    'actions.logout': 'Sign out', 'actions.claim': 'Claim', 'actions.close': 'Close', 'actions.send': 'Send', 'actions.transfer': 'Transfer',
+    'actions.logout': 'Sign out', 'actions.claim': 'Claim', 'actions.close': 'Close', 'actions.send': 'Send', 'actions.transfer': 'Transfer', 'actions.assign': 'Assign', 'actions.recall': 'Recall',
+    'actions.attach': 'Send image', 'chat.image': '[Image]',
+    'notice.imageType': 'Only PNG / JPG images are supported', 'notice.imageSize': 'Image must be under 10 MB', 'notice.imageFailed': 'Image failed to send, please retry',
     'chat.empty': 'Select a conversation', 'chat.placeholder': 'Write a message…', 'chat.unassigned': 'Waiting for an agent',
     'chat.assigned': 'Handled by {name}', 'chat.waiting': 'Queued · {n} ahead', 'chat.closed': 'Conversation closed',
     'chat.noConversations': 'No conversations yet', 'chat.visitor': 'Visitor', 'chat.online': 'online', 'chat.offline': 'offline',
+    'chat.visitorOnline': 'Visitor online', 'chat.visitorOffline': 'Visitor offline',
     'chat.selectAgent': 'Transfer to…', 'empty.messages': 'No messages',
     'nav.agents': 'Agents', 'nav.queue': 'Queue', 'search.placeholder': 'Search visitors',
     'tabs.mine': 'Mine', 'tabs.active': 'Active', 'tabs.queued': 'Queued', 'tabs.closed': 'Closed',
     'conv.open': 'Open', 'conv.queued': 'Queued', 'conv.closed': 'Closed',
-    'detail.visitorId': 'Visitor ID', 'detail.status': 'Status', 'detail.agent': 'Agent', 'detail.opened': 'Opened', 'detail.lastActive': 'Last active',
+    'detail.visitorId': 'Visitor ID', 'detail.status': 'Status', 'detail.agent': 'Agent', 'detail.opened': 'Opened', 'detail.lastActive': 'Last active', 'detail.visitorStatus': 'Visitor status',
     'status.online': 'Online', 'status.busy': 'Busy', 'status.offline': 'Offline',
     'stats.queued': 'Queued', 'stats.open': 'Active', 'stats.online': 'Online', 'stats.busy': 'Busy',
     'stats.offline': 'Offline', 'stats.visitors': 'Visitors',
     'agent.load': '{n} chats', 'queue.empty': 'Nobody waiting',
     'notice.newMessage': 'New message from {name}', 'notice.transferred': 'Transferred to {name}',
-    'notice.closed': 'Conversation closed', 'notice.claimed': 'Claimed {name}', 'notice.failed': 'Action failed: {msg}',
+    'notice.closed': 'Conversation closed', 'notice.claimed': 'Claimed {name}', 'notice.assigned': 'Assigned to {name}', 'notice.failed': 'Action failed: {msg}',
     'notice.saved': 'Settings saved',
     'sys.queued': 'Visitor joined the queue', 'sys.assigned': 'An agent joined', 'sys.transferred': 'Conversation transferred',
     'sys.closed': 'Conversation closed', 'sys.agent_offline': 'Agent went offline, back to queue',
@@ -131,26 +182,50 @@ const I18N = {
     'market.hint': 'Browse Plugins, Skills and MCP extensions. Preview only — installing and configuring are not enabled yet.',
     'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
     'market.install': 'Install', 'market.soon': 'Coming soon',
+    'nav.dashboard': 'Live overview', 'nav.reports': 'Reports', 'nav.audit': 'Audit log',
+    'dash.title': 'Live overview', 'dash.hint': 'Live view of the queue, conversations and agents. Refreshes every 15 seconds.',
+    'dash.active': 'Active', 'dash.waiting': 'Queued', 'dash.online': 'Online', 'dash.busy': 'Busy',
+    'dash.offline': 'Offline', 'dash.visitors': 'Visitors', 'dash.empty': 'No data yet', 'dash.noqueue': 'Nobody waiting',
+    'rep.title': 'Reports', 'rep.hint': 'Conversations, messages, response time and satisfaction over a date range.',
+    'rep.from': 'From', 'rep.to': 'To', 'rep.apply': 'Run report', 'rep.export': 'Export CSV',
+    'rep.conversations': 'Conversations', 'rep.closed': 'Closed', 'rep.messages': 'Messages',
+    'rep.ratings': 'Ratings', 'rep.avgRating': 'Avg rating', 'rep.avgFirst': 'Avg first reply (s)', 'rep.avgResolution': 'Avg duration (s)',
+    'rep.perAgent': 'Per agent', 'rep.agent': 'Agent', 'rep.convs': 'Chats', 'rep.msgs': 'Messages', 'rep.avgResp': 'Avg first reply', 'rep.rating': 'Rating',
+    'rep.daily': 'Daily trend', 'rep.none': 'No data in this range',
+    'audit.title': 'Audit log', 'audit.hint': 'Privileged back-office actions. Visible to administrators only.',
+    'audit.time': 'Time', 'audit.actor': 'Actor', 'audit.action': 'Action', 'audit.target': 'Target', 'audit.detail': 'Detail', 'audit.empty': 'No entries',
+    'profile.title': 'Visitor profile', 'profile.channel': 'Channel', 'profile.firstSeen': 'First seen', 'profile.lastSeen': 'Last seen',
+    'profile.convs': 'Conversations', 'profile.msgs': 'Messages', 'profile.rating': 'Last rating', 'profile.none': 'None',
+    'channel.web': 'Web', 'channel.email': 'Email', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
+    'rating.none': 'Not rated',
+    'seats.edit': 'Edit', 'seats.changepw': 'Reset password', 'seats.delete': 'Delete', 'seats.save': 'Save', 'seats.cancel': 'Cancel',
+    'seats.updated': 'Seat updated', 'seats.deleted': 'Seat deleted', 'seats.pwUpdated': 'Password reset',
+    'seats.confirmDelete': 'Delete this agent?', 'seats.newPassword': 'New password (min 8 characters)',
+    'seats.delTitle': 'Remove seat', 'seats.removeAfter': 'After removal', 'seats.removeNoLogin': 'Cannot sign in', 'seats.removeKeep': 'history and messages kept',
+    'dlg.close': 'Close', 'dlg.cancel': 'Cancel',
     'action.up': 'Move up', 'action.down': 'Move down', 'action.remove': 'Remove'
   },
   ja: {
-    'login.subtitle': 'リアルタイムサポートコンソール', 'login.username': 'ユーザー名', 'login.password': 'パスワード', 'login.submit': 'ログイン',
+    'login.subtitle': 'リアルタイムサポートコンソール', 'login.company': '会社名', 'login.username': 'ユーザー名', 'login.password': 'パスワード', 'login.submit': 'ログイン',
     'login.captcha': '認証コード', 'login.captchaPlaceholder': '解答', 'login.captchaRefresh': 'クリックで更新',
-    'actions.logout': 'ログアウト', 'actions.claim': '応答する', 'actions.close': '終了', 'actions.send': '送信', 'actions.transfer': '転送',
+    'actions.logout': 'ログアウト', 'actions.claim': '応答する', 'actions.close': '終了', 'actions.send': '送信', 'actions.transfer': '転送', 'actions.assign': '割り当て', 'actions.recall': '取り消し',
+    'actions.attach': '画像を送信', 'chat.image': '[画像]',
+    'notice.imageType': 'PNG / JPG のみ対応しています', 'notice.imageSize': '画像は 10MB 未満にしてください', 'notice.imageFailed': '画像の送信に失敗しました。もう一度お試しください',
     'chat.empty': '会話を選択してください', 'chat.placeholder': 'メッセージを入力…', 'chat.unassigned': '担当者待ち',
     'chat.assigned': '{name} が対応中', 'chat.waiting': '待機中 · 先に {n} 名', 'chat.closed': '会話は終了しました',
     'chat.noConversations': '会話はありません', 'chat.visitor': '訪問者', 'chat.online': 'オンライン', 'chat.offline': 'オフライン',
+    'chat.visitorOnline': '訪問者オンライン', 'chat.visitorOffline': '訪問者オフライン',
     'chat.selectAgent': '転送先を選択', 'empty.messages': 'メッセージなし',
     'nav.agents': '担当者', 'nav.queue': '待機', 'search.placeholder': '訪問者を検索',
     'tabs.mine': '自分', 'tabs.active': '対応中', 'tabs.queued': '待機中', 'tabs.closed': '終了',
     'conv.open': '対応中', 'conv.queued': '待機中', 'conv.closed': '終了',
-    'detail.visitorId': '訪問者 ID', 'detail.status': 'ステータス', 'detail.agent': '担当者', 'detail.opened': '開始', 'detail.lastActive': '最終活動',
+    'detail.visitorId': '訪問者 ID', 'detail.status': 'ステータス', 'detail.agent': '担当者', 'detail.opened': '開始', 'detail.lastActive': '最終活動', 'detail.visitorStatus': '訪問者ステータス',
     'status.online': 'オンライン', 'status.busy': '対応中', 'status.offline': 'オフライン',
     'stats.queued': '待機', 'stats.open': '対応中', 'stats.online': 'オンライン', 'stats.busy': '多忙',
     'stats.offline': 'オフライン', 'stats.visitors': '訪問者',
     'agent.load': '{n} 件', 'queue.empty': '待機なし',
     'notice.newMessage': '{name} から新着メッセージ', 'notice.transferred': '{name} に転送しました',
-    'notice.closed': '会話を終了しました', 'notice.claimed': '{name} を引き受けました', 'notice.failed': '失敗：{msg}',
+    'notice.closed': '会話を終了しました', 'notice.claimed': '{name} を引き受けました', 'notice.assigned': '{name} に割り当てました', 'notice.failed': '失敗：{msg}',
     'sys.queued': '訪問者が待機列に追加されました', 'sys.assigned': '担当者が参加しました', 'sys.transferred': '転送されました',
     'sys.closed': '会話が終了しました', 'sys.agent_offline': '担当者がオフラインになり再待機',
     'sys.queue_timeout': '待機が長すぎたため、会話は自動的に終了しました',
@@ -174,26 +249,50 @@ const I18N = {
     'market.hint': 'Plugins、Skills、MCP 拡張を閲覧できます。現在はプレビュー版で、インストールと設定は未対応です。',
     'market.tab.plugins': 'プラグイン', 'market.tab.skills': 'スキル', 'market.tab.mcp': 'MCP',
     'market.install': 'インストール', 'market.soon': '近日公開',
+    'nav.dashboard': 'リアルタイム概況', 'nav.reports': 'レポート', 'nav.audit': '監査ログ',
+    'dash.title': 'リアルタイム概況', 'dash.hint': '待機・会話・担当者の状況をリアルタイム表示します。15 秒ごとに更新。',
+    'dash.active': '対応中', 'dash.waiting': '待機中', 'dash.online': 'オンライン', 'dash.busy': '多忙',
+    'dash.offline': 'オフライン', 'dash.visitors': '訪問者', 'dash.empty': 'データなし', 'dash.noqueue': '待機なし',
+    'rep.title': 'レポート', 'rep.hint': '期間ごとの会話・メッセージ・応答時間・満足度を集計します。',
+    'rep.from': '開始日', 'rep.to': '終了日', 'rep.apply': '集計', 'rep.export': 'CSV 出力',
+    'rep.conversations': '会話数', 'rep.closed': '終了', 'rep.messages': 'メッセージ数',
+    'rep.ratings': '評価数', 'rep.avgRating': '平均満足度', 'rep.avgFirst': '平均初回応答(秒)', 'rep.avgResolution': '平均対応時間(秒)',
+    'rep.perAgent': '担当者別', 'rep.agent': '担当者', 'rep.convs': '会話', 'rep.msgs': 'メッセージ', 'rep.avgResp': '平均初回応答', 'rep.rating': '満足度',
+    'rep.daily': '日別推移', 'rep.none': 'この期間のデータはありません',
+    'audit.title': '監査ログ', 'audit.hint': '管理画面の重要な操作を記録します。管理者のみ閲覧できます。',
+    'audit.time': '時刻', 'audit.actor': '実行者', 'audit.action': '操作', 'audit.target': '対象', 'audit.detail': '詳細', 'audit.empty': '記録なし',
+    'profile.title': '訪問者プロフィール', 'profile.channel': 'チャネル', 'profile.firstSeen': '初回訪問', 'profile.lastSeen': '最終訪問',
+    'profile.convs': '会話数', 'profile.msgs': 'メッセージ数', 'profile.rating': '最新評価', 'profile.none': 'なし',
+    'channel.web': 'Web', 'channel.email': 'メール', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
+    'rating.none': '未評価',
+    'seats.edit': '編集', 'seats.changepw': 'パスワード再設定', 'seats.delete': '削除', 'seats.save': '保存', 'seats.cancel': 'キャンセル',
+    'seats.updated': '席を更新しました', 'seats.deleted': '席を削除しました', 'seats.pwUpdated': 'パスワードを再設定しました',
+    'seats.confirmDelete': 'この担当者を削除しますか？', 'seats.newPassword': '新しいパスワード（8 文字以上）',
+    'seats.delTitle': '席を削除', 'seats.removeAfter': '削除後', 'seats.removeNoLogin': 'ログインできません', 'seats.removeKeep': '履歴とメッセージは保持',
+    'dlg.close': '閉じる', 'dlg.cancel': 'キャンセル',
     'action.up': '上へ', 'action.down': '下へ', 'action.remove': '削除'
   },
   ko: {
-    'login.subtitle': '실시간 상담 콘솔', 'login.username': '아이디', 'login.password': '비밀번호', 'login.submit': '로그인',
+    'login.subtitle': '실시간 상담 콘솔', 'login.company': '회사명', 'login.username': '아이디', 'login.password': '비밀번호', 'login.submit': '로그인',
     'login.captcha': '인증번호', 'login.captchaPlaceholder': '정답', 'login.captchaRefresh': '클릭하여 새로고침',
-    'actions.logout': '로그아웃', 'actions.claim': '응대하기', 'actions.close': '종료', 'actions.send': '보내기', 'actions.transfer': '이관',
+    'actions.logout': '로그아웃', 'actions.claim': '응대하기', 'actions.close': '종료', 'actions.send': '보내기', 'actions.transfer': '이관', 'actions.assign': '배정', 'actions.recall': '회수',
+    'actions.attach': '이미지 보내기', 'chat.image': '[이미지]',
+    'notice.imageType': 'PNG / JPG 이미지만 지원합니다', 'notice.imageSize': '이미지는 10MB 미만이어야 합니다', 'notice.imageFailed': '이미지 전송에 실패했습니다. 다시 시도해 주세요',
     'chat.empty': '상담을 선택하세요', 'chat.placeholder': '메시지를 입력하세요…', 'chat.unassigned': '상담원 대기 중',
     'chat.assigned': '{name} 님이 응대 중', 'chat.waiting': '대기 중 · 앞에 {n}명', 'chat.closed': '상담이 종료되었습니다',
     'chat.noConversations': '상담이 없습니다', 'chat.visitor': '방문자', 'chat.online': '온라인', 'chat.offline': '오프라인',
+    'chat.visitorOnline': '방문자 온라인', 'chat.visitorOffline': '방문자 오프라인',
     'chat.selectAgent': '이관할 상담원 선택', 'empty.messages': '메시지 없음',
     'nav.agents': '상담원', 'nav.queue': '대기열', 'search.placeholder': '방문자 검색',
     'tabs.mine': '내 상담', 'tabs.active': '진행 중', 'tabs.queued': '대기', 'tabs.closed': '종료',
     'conv.open': '진행 중', 'conv.queued': '대기', 'conv.closed': '종료',
-    'detail.visitorId': '방문자 ID', 'detail.status': '상태', 'detail.agent': '상담원', 'detail.opened': '시작', 'detail.lastActive': '최근 활동',
+    'detail.visitorId': '방문자 ID', 'detail.status': '상태', 'detail.agent': '상담원', 'detail.opened': '시작', 'detail.lastActive': '최근 활동', 'detail.visitorStatus': '방문자 상태',
     'status.online': '온라인', 'status.busy': '통화 중', 'status.offline': '오프라인',
     'stats.queued': '대기', 'stats.open': '진행', 'stats.online': '온라인', 'stats.busy': '통화 중',
     'stats.offline': '오프라인', 'stats.visitors': '방문자',
     'agent.load': '{n} 건', 'queue.empty': '대기 없음',
     'notice.newMessage': '{name} 님의 새 메시지', 'notice.transferred': '{name} 님에게 이관했습니다',
-    'notice.closed': '상담이 종료되었습니다', 'notice.claimed': '{name} 님을 응대합니다', 'notice.failed': '실패: {msg}',
+    'notice.closed': '상담이 종료되었습니다', 'notice.claimed': '{name} 님을 응대합니다', 'notice.assigned': '{name} 님에게 배정했습니다', 'notice.failed': '실패: {msg}',
     'sys.queued': '방문자가 대기열에 추가되었습니다', 'sys.assigned': '상담원이 참여했습니다', 'sys.transferred': '상담이 이관되었습니다',
     'sys.closed': '상담이 종료되었습니다', 'sys.agent_offline': '상담원 오프라인, 대기열로 복귀',
     'sys.queue_timeout': '대기 시간이 길어 상담이 자동으로 종료되었습니다',
@@ -217,26 +316,50 @@ const I18N = {
     'market.hint': 'Plugins, Skills, MCP 확장을 둘러보세요. 현재는 미리보기이며 설치와 설정은 아직 지원되지 않습니다.',
     'market.tab.plugins': '플러그인', 'market.tab.skills': '스킬', 'market.tab.mcp': 'MCP',
     'market.install': '설치', 'market.soon': '곧 제공',
+    'nav.dashboard': '실시간 현황', 'nav.reports': '리포트', 'nav.audit': '감사 로그',
+    'dash.title': '실시간 현황', 'dash.hint': '대기·상담·상담원 현황을 실시간으로 보여줍니다. 15초마다 갱신됩니다.',
+    'dash.active': '진행 중', 'dash.waiting': '대기 중', 'dash.online': '온라인', 'dash.busy': '응대 중',
+    'dash.offline': '오프라인', 'dash.visitors': '방문자', 'dash.empty': '데이터 없음', 'dash.noqueue': '대기 없음',
+    'rep.title': '리포트', 'rep.hint': '기간별 상담·메시지·응답 시간·만족도를 집계합니다.',
+    'rep.from': '시작일', 'rep.to': '종료일', 'rep.apply': '조회', 'rep.export': 'CSV 내보내기',
+    'rep.conversations': '총 상담', 'rep.closed': '종료', 'rep.messages': '총 메시지',
+    'rep.ratings': '평가 수', 'rep.avgRating': '평균 만족도', 'rep.avgFirst': '평균 첫 응답(초)', 'rep.avgResolution': '평균 처리 시간(초)',
+    'rep.perAgent': '상담원별', 'rep.agent': '상담원', 'rep.convs': '상담', 'rep.msgs': '메시지', 'rep.avgResp': '평균 첫 응답', 'rep.rating': '만족도',
+    'rep.daily': '일별 추이', 'rep.none': '이 기간에 데이터가 없습니다',
+    'audit.title': '감사 로그', 'audit.hint': '관리자 콘솔의 주요 작업을 기록합니다. 관리자만 볼 수 있습니다.',
+    'audit.time': '시간', 'audit.actor': '작업자', 'audit.action': '작업', 'audit.target': '대상', 'audit.detail': '상세', 'audit.empty': '기록 없음',
+    'profile.title': '방문자 프로필', 'profile.channel': '채널', 'profile.firstSeen': '최초 방문', 'profile.lastSeen': '최근 방문',
+    'profile.convs': '상담 수', 'profile.msgs': '메시지 수', 'profile.rating': '최근 평가', 'profile.none': '없음',
+    'channel.web': '웹', 'channel.email': '이메일', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
+    'rating.none': '미평가',
+    'seats.edit': '편집', 'seats.changepw': '비밀번호 재설정', 'seats.delete': '삭제', 'seats.save': '저장', 'seats.cancel': '취소',
+    'seats.updated': '좌석을 업데이트했습니다', 'seats.deleted': '좌석을 삭제했습니다', 'seats.pwUpdated': '비밀번호를 재설정했습니다',
+    'seats.confirmDelete': '이 상담원을 삭제할까요?', 'seats.newPassword': '새 비밀번호(8자 이상)',
+    'seats.delTitle': '좌석 삭제', 'seats.removeAfter': '삭제 후', 'seats.removeNoLogin': '로그인할 수 없습니다', 'seats.removeKeep': '기록과 메시지는 보관',
+    'dlg.close': '닫기', 'dlg.cancel': '취소',
     'action.up': '위로', 'action.down': '아래로', 'action.remove': '삭제'
   },
   fr: {
-    'login.subtitle': 'Console de support en direct', 'login.username': "Nom d'utilisateur", 'login.password': 'Mot de passe', 'login.submit': 'Connexion',
+    'login.subtitle': 'Console de support en direct', 'login.company': "Nom de l'entreprise", 'login.username': "Nom d'utilisateur", 'login.password': 'Mot de passe', 'login.submit': 'Connexion',
     'login.captcha': 'Vérification', 'login.captchaPlaceholder': 'Réponse', 'login.captchaRefresh': 'Cliquez pour actualiser',
-    'actions.logout': 'Déconnexion', 'actions.claim': 'Prendre', 'actions.close': 'Fermer', 'actions.send': 'Envoyer', 'actions.transfer': 'Transférer',
+    'actions.logout': 'Déconnexion', 'actions.claim': 'Prendre', 'actions.close': 'Fermer', 'actions.send': 'Envoyer', 'actions.transfer': 'Transférer', 'actions.assign': 'Assigner', 'actions.recall': 'Retirer',
+    'actions.attach': 'Envoyer une image', 'chat.image': '[Image]',
+    'notice.imageType': 'Seules les images PNG / JPG sont acceptées', 'notice.imageSize': "L'image doit faire moins de 10 Mo", 'notice.imageFailed': "L'envoi de l'image a échoué, veuillez réessayer",
     'chat.empty': 'Sélectionnez une conversation', 'chat.placeholder': 'Écrivez un message…', 'chat.unassigned': 'En attente d’un agent',
     'chat.assigned': 'Pris en charge par {name}', 'chat.waiting': 'En file · {n} devant', 'chat.closed': 'Conversation terminée',
     'chat.noConversations': 'Aucune conversation', 'chat.visitor': 'Visiteur', 'chat.online': 'en ligne', 'chat.offline': 'hors ligne',
+    'chat.visitorOnline': 'Visiteur en ligne', 'chat.visitorOffline': 'Visiteur hors ligne',
     'chat.selectAgent': 'Transférer à…', 'empty.messages': 'Aucun message',
     'nav.agents': 'Agents', 'nav.queue': 'File', 'search.placeholder': 'Rechercher un visiteur',
     'tabs.mine': 'Mes', 'tabs.active': 'Actives', 'tabs.queued': 'En file', 'tabs.closed': 'Terminées',
     'conv.open': 'Ouverte', 'conv.queued': 'En file', 'conv.closed': 'Fermée',
-    'detail.visitorId': 'ID visiteur', 'detail.status': 'Statut', 'detail.agent': 'Agent', 'detail.opened': 'Ouvert', 'detail.lastActive': 'Dernière activité',
+    'detail.visitorId': 'ID visiteur', 'detail.status': 'Statut', 'detail.agent': 'Agent', 'detail.opened': 'Ouvert', 'detail.lastActive': 'Dernière activité', 'detail.visitorStatus': 'Statut du visiteur',
     'status.online': 'En ligne', 'status.busy': 'Occupé', 'status.offline': 'Hors ligne',
     'stats.queued': 'File', 'stats.open': 'Actives', 'stats.online': 'En ligne', 'stats.busy': 'Occupés',
     'stats.offline': 'Hors ligne', 'stats.visitors': 'Visiteurs',
     'agent.load': '{n} conversations', 'queue.empty': 'Personne en attente',
     'notice.newMessage': 'Nouveau message de {name}', 'notice.transferred': 'Transféré à {name}',
-    'notice.closed': 'Conversation terminée', 'notice.claimed': '{name} pris en charge', 'notice.failed': 'Échec : {msg}',
+    'notice.closed': 'Conversation terminée', 'notice.claimed': '{name} pris en charge', 'notice.assigned': 'Assigné à {name}', 'notice.failed': 'Échec : {msg}',
     'sys.queued': 'Le visiteur a rejoint la file', 'sys.assigned': 'Un agent a rejoint', 'sys.transferred': 'Conversation transférée',
     'sys.closed': 'Conversation terminée', 'sys.agent_offline': 'Agent hors ligne, retour en file',
     'sys.queue_timeout': "Conversation fermée automatiquement après une attente trop longue",
@@ -260,26 +383,50 @@ const I18N = {
     'market.hint': 'Parcourez les extensions Plugins, Skills et MCP. Aperçu uniquement — l’installation et la configuration ne sont pas encore disponibles.',
     'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
     'market.install': 'Installer', 'market.soon': 'Bientôt disponible',
+    'nav.dashboard': 'Vue en direct', 'nav.reports': 'Rapports', 'nav.audit': "Journal d'audit",
+    'dash.title': 'Vue en direct', 'dash.hint': 'Vue en direct de la file, des conversations et des agents. Rafraîchie toutes les 15 secondes.',
+    'dash.active': 'En cours', 'dash.waiting': 'En attente', 'dash.online': 'En ligne', 'dash.busy': 'Occupé',
+    'dash.offline': 'Hors ligne', 'dash.visitors': 'Visiteurs', 'dash.empty': 'Aucune donnée', 'dash.noqueue': 'Personne en attente',
+    'rep.title': 'Rapports', 'rep.hint': 'Conversations, messages, temps de réponse et satisfaction sur une période.',
+    'rep.from': 'Du', 'rep.to': 'Au', 'rep.apply': 'Lancer', 'rep.export': 'Exporter CSV',
+    'rep.conversations': 'Conversations', 'rep.closed': 'Fermées', 'rep.messages': 'Messages',
+    'rep.ratings': 'Évaluations', 'rep.avgRating': 'Note moyenne', 'rep.avgFirst': '1re réponse (s)', 'rep.avgResolution': 'Durée moy. (s)',
+    'rep.perAgent': 'Par agent', 'rep.agent': 'Agent', 'rep.convs': 'Conversations', 'rep.msgs': 'Messages', 'rep.avgResp': '1re réponse', 'rep.rating': 'Note',
+    'rep.daily': 'Tendance quotidienne', 'rep.none': 'Aucune donnée sur cette période',
+    'audit.title': "Journal d'audit", 'audit.hint': 'Actions privilégiées du back-office. Visible par les administrateurs uniquement.',
+    'audit.time': 'Heure', 'audit.actor': 'Auteur', 'audit.action': 'Action', 'audit.target': 'Cible', 'audit.detail': 'Détail', 'audit.empty': 'Aucune entrée',
+    'profile.title': 'Profil du visiteur', 'profile.channel': 'Canal', 'profile.firstSeen': 'Première visite', 'profile.lastSeen': 'Dernière visite',
+    'profile.convs': 'Conversations', 'profile.msgs': 'Messages', 'profile.rating': 'Dernière note', 'profile.none': 'Aucun',
+    'channel.web': 'Web', 'channel.email': 'E-mail', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
+    'rating.none': 'Non évalué',
+    'seats.edit': 'Modifier', 'seats.changepw': 'Réinitialiser le mot de passe', 'seats.delete': 'Supprimer', 'seats.save': 'Enregistrer', 'seats.cancel': 'Annuler',
+    'seats.updated': 'Poste mis à jour', 'seats.deleted': 'Poste supprimé', 'seats.pwUpdated': 'Mot de passe réinitialisé',
+    'seats.confirmDelete': 'Supprimer cet agent ?', 'seats.newPassword': 'Nouveau mot de passe (min. 8 caractères)',
+    'seats.delTitle': 'Supprimer le poste', 'seats.removeAfter': 'Après suppression', 'seats.removeNoLogin': 'Connexion impossible', 'seats.removeKeep': 'historique conservé',
+    'dlg.close': 'Fermer', 'dlg.cancel': 'Annuler',
     'action.up': 'Monter', 'action.down': 'Descendre', 'action.remove': 'Supprimer'
   },
   es: {
-    'login.subtitle': 'Consola de soporte en vivo', 'login.username': 'Usuario', 'login.password': 'Contraseña', 'login.submit': 'Entrar',
+    'login.subtitle': 'Consola de soporte en vivo', 'login.company': 'Nombre de la empresa', 'login.username': 'Usuario', 'login.password': 'Contraseña', 'login.submit': 'Entrar',
     'login.captcha': 'Verificación', 'login.captchaPlaceholder': 'Respuesta', 'login.captchaRefresh': 'Clic para actualizar',
-    'actions.logout': 'Salir', 'actions.claim': 'Atender', 'actions.close': 'Cerrar', 'actions.send': 'Enviar', 'actions.transfer': 'Transferir',
+    'actions.logout': 'Salir', 'actions.claim': 'Atender', 'actions.close': 'Cerrar', 'actions.send': 'Enviar', 'actions.transfer': 'Transferir', 'actions.assign': 'Asignar', 'actions.recall': 'Retirar',
+    'actions.attach': 'Enviar una imagen', 'chat.image': '[Imagen]',
+    'notice.imageType': 'Solo se admiten imágenes PNG / JPG', 'notice.imageSize': 'La imagen debe pesar menos de 10 MB', 'notice.imageFailed': 'No se pudo enviar la imagen, inténtalo de nuevo',
     'chat.empty': 'Selecciona una conversación', 'chat.placeholder': 'Escribe un mensaje…', 'chat.unassigned': 'Esperando agente',
     'chat.assigned': 'Atendida por {name}', 'chat.waiting': 'En cola · {n} delante', 'chat.closed': 'Conversación cerrada',
     'chat.noConversations': 'Sin conversaciones', 'chat.visitor': 'Visitante', 'chat.online': 'en línea', 'chat.offline': 'desconectado',
+    'chat.visitorOnline': 'Visitante en línea', 'chat.visitorOffline': 'Visitante desconectado',
     'chat.selectAgent': 'Transferir a…', 'empty.messages': 'Sin mensajes',
     'nav.agents': 'Agentes', 'nav.queue': 'Cola', 'search.placeholder': 'Buscar visitantes',
     'tabs.mine': 'Mías', 'tabs.active': 'Activas', 'tabs.queued': 'En cola', 'tabs.closed': 'Cerradas',
     'conv.open': 'Abierta', 'conv.queued': 'En cola', 'conv.closed': 'Cerrada',
-    'detail.visitorId': 'ID visitante', 'detail.status': 'Estado', 'detail.agent': 'Agente', 'detail.opened': 'Abierta', 'detail.lastActive': 'Última actividad',
+    'detail.visitorId': 'ID visitante', 'detail.status': 'Estado', 'detail.agent': 'Agente', 'detail.opened': 'Abierta', 'detail.lastActive': 'Última actividad', 'detail.visitorStatus': 'Estado del visitante',
     'status.online': 'En línea', 'status.busy': 'Ocupado', 'status.offline': 'Desconectado',
     'stats.queued': 'Cola', 'stats.open': 'Activas', 'stats.online': 'En línea', 'stats.busy': 'Ocupados',
     'stats.offline': 'Desconectados', 'stats.visitors': 'Visitantes',
     'agent.load': '{n} chats', 'queue.empty': 'Nadie esperando',
     'notice.newMessage': 'Nuevo mensaje de {name}', 'notice.transferred': 'Transferido a {name}',
-    'notice.closed': 'Conversación cerrada', 'notice.claimed': '{name} atendido', 'notice.failed': 'Error: {msg}',
+    'notice.closed': 'Conversación cerrada', 'notice.claimed': '{name} atendido', 'notice.assigned': 'Asignado a {name}', 'notice.failed': 'Error: {msg}',
     'sys.queued': 'El visitante entró en la cola', 'sys.assigned': 'Un agente se unió', 'sys.transferred': 'Conversación transferida',
     'sys.closed': 'Conversación cerrada', 'sys.agent_offline': 'Agente desconectado, vuelve a la cola',
     'sys.queue_timeout': 'Conversación cerrada automáticamente tras esperar demasiado',
@@ -303,6 +450,27 @@ const I18N = {
     'market.hint': 'Explora extensiones de Plugins, Skills y MCP. Solo vista previa: la instalación y la configuración aún no están disponibles.',
     'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
     'market.install': 'Instalar', 'market.soon': 'Próximamente',
+    'nav.dashboard': 'Vista en vivo', 'nav.reports': 'Informes', 'nav.audit': 'Registro de auditoría',
+    'dash.title': 'Vista en vivo', 'dash.hint': 'Vista en vivo de la cola, las conversaciones y los agentes. Se actualiza cada 15 segundos.',
+    'dash.active': 'En curso', 'dash.waiting': 'En espera', 'dash.online': 'En línea', 'dash.busy': 'Ocupado',
+    'dash.offline': 'Desconectado', 'dash.visitors': 'Visitantes', 'dash.empty': 'Sin datos', 'dash.noqueue': 'Nadie esperando',
+    'rep.title': 'Informes', 'rep.hint': 'Conversaciones, mensajes, tiempo de respuesta y satisfacción en un rango de fechas.',
+    'rep.from': 'Desde', 'rep.to': 'Hasta', 'rep.apply': 'Consultar', 'rep.export': 'Exportar CSV',
+    'rep.conversations': 'Conversaciones', 'rep.closed': 'Cerradas', 'rep.messages': 'Mensajes',
+    'rep.ratings': 'Valoraciones', 'rep.avgRating': 'Nota media', 'rep.avgFirst': '1ª respuesta (s)', 'rep.avgResolution': 'Duración media (s)',
+    'rep.perAgent': 'Por agente', 'rep.agent': 'Agente', 'rep.convs': 'Conversaciones', 'rep.msgs': 'Mensajes', 'rep.avgResp': '1ª respuesta', 'rep.rating': 'Nota',
+    'rep.daily': 'Tendencia diaria', 'rep.none': 'Sin datos en este rango',
+    'audit.title': 'Registro de auditoría', 'audit.hint': 'Acciones privilegiadas del back-office. Visible solo para administradores.',
+    'audit.time': 'Hora', 'audit.actor': 'Autor', 'audit.action': 'Acción', 'audit.target': 'Objetivo', 'audit.detail': 'Detalle', 'audit.empty': 'Sin registros',
+    'profile.title': 'Perfil del visitante', 'profile.channel': 'Canal', 'profile.firstSeen': 'Primera visita', 'profile.lastSeen': 'Última visita',
+    'profile.convs': 'Conversaciones', 'profile.msgs': 'Mensajes', 'profile.rating': 'Última nota', 'profile.none': 'Ninguno',
+    'channel.web': 'Web', 'channel.email': 'Correo', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
+    'rating.none': 'Sin valorar',
+    'seats.edit': 'Editar', 'seats.changepw': 'Restablecer contraseña', 'seats.delete': 'Eliminar', 'seats.save': 'Guardar', 'seats.cancel': 'Cancelar',
+    'seats.updated': 'Puesto actualizado', 'seats.deleted': 'Puesto eliminado', 'seats.pwUpdated': 'Contraseña restablecida',
+    'seats.confirmDelete': '¿Eliminar este agente?', 'seats.newPassword': 'Nueva contraseña (mín. 8 caracteres)',
+    'seats.delTitle': 'Eliminar puesto', 'seats.removeAfter': 'Tras eliminar', 'seats.removeNoLogin': 'No podrá acceder', 'seats.removeKeep': 'historial conservado',
+    'dlg.close': 'Cerrar', 'dlg.cancel': 'Cancelar',
     'action.up': 'Subir', 'action.down': 'Bajar', 'action.remove': 'Eliminar'
   }
 };
@@ -310,7 +478,7 @@ const I18N = {
 const STORE_KEYS = { token: 'textai.token', theme: 'textai.theme', locale: 'textai.locale' };
 const MAX_FAQS = 24;
 const MAX_NAV = 8;
-const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace'];
+const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'reports', 'audit'];
 
 // Rows are identified by a client-side key while editing so a parent link
 // survives adding, removing and reordering rows. Ids are only assigned on save.
@@ -325,20 +493,35 @@ const TABS = [
 // Quick-reaction palette offered in the reply box, matching the visitor widget.
 const EMOJIS = ['😀', '😂', '😍', '😎', '🤝', '👍', '🔥', '🎉', '❤️', '🙏', '👀', '😊'];
 
-// Line icons for the left rail, mirroring the iconography of mainstream desks.
+// Mirrors the server-side upload cap so an oversized image is refused before it
+// is ever sent.
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+
+// Icon set "Glyph-as-Chart" (design-demos/icons/dir-a.html). Each glyph is a
+// small measured figure drawn on a 24x24 grid: hairline ink strokes with square
+// caps, plus exactly one signal-blue element marking the current value.
+// The blue element is styled by .ic-line / .ic-solid / .ic-dot in admin.css so
+// it follows --primary across themes.
+const SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">';
 const ICONS = {
-  inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
-  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-  marketplace: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-1.2 9.6a2 2 0 0 1-2 1.4H6.2a2 2 0 0 1-2-1.4z"/><path d="M3 9l1.6-3.4A2 2 0 0 1 6.4 4h11.2a2 2 0 0 1 1.8 1.6L21 9"/><path d="M9 13a3 3 0 0 0 6 0"/></svg>'
+  inbox: SVG_OPEN + '<path d="M3.5 6.5h13"/><path class="ic-line" d="M5.5 9.5h9" stroke-width="2"/><path d="M3.5 13.5h17v6h-17z"/><path d="M3.5 13.5h4.3l1.2 2h6l1.2-2h4.3"/></svg>',
+  settings: SVG_OPEN + '<path d="M4 7.5h16M4 12h16M4 16.5h16"/><path class="ic-line" d="M16 5.8v3.4" stroke-width="2.4"/><path d="M10 10.3v3.4M7 14.8v3.4"/></svg>',
+  link: SVG_OPEN + '<path d="M10 4.5H5.5v14h14V14"/><path d="M13.5 4.5h6.5V11"/><path class="ic-line" d="M20 4.5 12.5 12" stroke-width="2"/></svg>',
+  marketplace: SVG_OPEN + '<rect class="ic-solid" x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>',
+  dashboard: SVG_OPEN + '<path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M3.5 17h3M17.5 17h3M12 8.5v1.6"/><path class="ic-line" d="M12 17l4.6-4.6" stroke-width="2.2"/></svg>',
+  reports: SVG_OPEN + '<path d="M4 20h17"/><rect x="4.5" y="15" width="3" height="5"/><rect x="9" y="12" width="3" height="8"/><rect x="13.5" y="9.5" width="3" height="10.5"/><rect class="ic-solid" x="18" y="6" width="3" height="14"/></svg>',
+  audit: SVG_OPEN + '<rect class="ic-solid" x="3.5" y="5.5" width="3" height="3"/><path d="M9 7h11.5"/><rect x="3.5" y="11" width="3" height="3"/><path d="M9 12.5h11.5"/><rect x="3.5" y="16.5" width="3" height="3"/><path d="M9 18h8"/></svg>'
 };
 
-const CHAT_EMPTY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+const CHAT_EMPTY_ICON = SVG_OPEN + '<path d="M4 5.5h16v10H10L6 19v-3.5H4z"/><circle class="ic-dot" cx="9" cy="10.5" r="1.15"/><circle cx="12" cy="10.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1.15" fill="currentColor" stroke="none"/></svg>';
 
 function navIcon(target) {
   if (target === 'inbox') return ICONS.inbox;
   if (target === 'settings') return ICONS.settings;
   if (target === 'marketplace') return ICONS.marketplace;
+  if (target === 'dashboard') return ICONS.dashboard;
+  if (target === 'reports') return ICONS.reports;
+  if (target === 'audit') return ICONS.audit;
   return ICONS.link;
 }
 
@@ -362,13 +545,23 @@ const state = {
   unreadTotal: 0,
   titleTimer: null,
   captchaEnabled: false,
-  captchaId: ''
+  captchaId: '',
+  companyRequired: false,
+  report: null,
+  audit: [],
+  profile: null,
+  profileVisitorId: ''
 };
 
 const el = {};
 let refreshTimer = null;
 
 /* ------------------------------------------------------------------ utils */
+
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+}
 
 function t(key, vars) {
   const table = I18N[state.locale] || I18N.en;
@@ -459,7 +652,11 @@ function applyI18n() {
   renderFAQParents();
   renderFAQFlow();
   renderDetail();
+  if (state.profile) renderProfile(state.profile);
   if (state.view === 'marketplace') renderMarketplace();
+  if (state.view === 'dashboard') renderDashboard();
+  if (state.view === 'reports') renderReports();
+  if (state.view === 'audit') renderAudit();
 }
 
 function applyTheme() {
@@ -497,18 +694,26 @@ function cacheElements() {
     login: id('login'), loginForm: id('login-form'), loginUser: id('login-user'),
     loginPass: id('login-pass'), loginError: id('login-error'),
     captchaField: id('captcha-field'), captchaInput: id('login-captcha'), captchaImage: id('captcha-image'),
+    companyField: id('company-field'), loginCompany: id('login-company'),
     app: id('app'), meName: id('me-name'), mePresence: id('me-presence'), railAvatar: id('rail-avatar'),
     viewTitle: id('view-title'), stats: id('stats'), topnav: id('topnav'),
     statusSelect: id('status-select'), localeSelect: id('locale-select'),
     themeToggle: id('theme-toggle'), logout: id('logout'),
     layout: id('layout'), settings: id('settings'), marketplace: id('marketplace'),
     marketTabs: id('market-tabs'), marketGrid: id('market-grid'),
+    dashboard: id('dashboard'), reports: id('reports'), audit: id('audit'),
+    dashStats: id('dash-stats'), dashAgents: id('dash-agents'), dashQueue: id('dash-queue'),
+    reportFrom: id('report-from'), reportTo: id('report-to'), reportApply: id('report-apply'),
+    reportExport: id('report-export'), reportStats: id('report-stats'), reportAgents: id('report-agents'),
+    reportTrend: id('report-trend'), auditRows: id('audit-rows'),
+    profileCard: id('profile-card'), profileFields: id('profile-fields'), profileHistory: id('profile-history'),
     tabs: id('tabs'), search: id('search'), list: id('list'),
     chatTitle: id('chat-title'), chatSub: id('chat-sub'), chatAvatar: id('chat-avatar'), back: id('back'),
     claim: id('claim'),
     transferSelect: id('transfer-select'), close: id('close'),
     messages: id('messages'), typing: id('typing'), composer: id('composer'), send: id('send'),
     emojiToggle: id('emoji-toggle'), emojiPicker: id('emoji-picker'),
+    uploadToggle: id('upload-toggle'), uploadInput: id('upload-input'),
     agentList: id('agent-list'), queueList: id('queue-list'), agentCount: id('agent-count'), queueCount: id('queue-count'),
     detailAvatar: id('detail-avatar'), detailName: id('detail-name'), detailSub: id('detail-sub'), detailFields: id('detail-fields'),
     faqRows: id('faq-rows'), navRows: id('nav-rows'), faqAdd: id('faq-add'), navAdd: id('nav-add'),
@@ -517,7 +722,8 @@ function cacheElements() {
     seatsCard: id('seats-card'), seatRows: id('seat-rows'), seatForm: id('seat-form'),
     seatName: id('seat-name'), seatUsername: id('seat-username'), seatPassword: id('seat-password'),
     seatRole: id('seat-role'), seatMax: id('seat-max'), seatSubmit: id('seat-submit'),
-    toast: id('toast'), listPane: document.querySelector('.list-pane'), chatPane: document.querySelector('.chat-pane')
+    toast: id('toast'), listPane: document.querySelector('.list-pane'), chatPane: document.querySelector('.chat-pane'),
+    dlg: id('dlg'), dlgK: id('dlg-k'), dlgT: id('dlg-t'), dlgB: id('dlg-b'), dlgF: id('dlg-f')
   });
 }
 
@@ -661,6 +867,14 @@ function bindEvents() {
     if (!button) return;
     insertEmoji(button.dataset.emoji || '');
   });
+  // The upload button proxies clicks to a hidden file input; the input is reset
+  // after each pick so the same file can be sent again.
+  el.uploadToggle.addEventListener('click', () => { if (!el.uploadToggle.disabled) el.uploadInput.click(); });
+  el.uploadInput.addEventListener('change', (event) => {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (file) sendImage(file);
+  });
   document.addEventListener('click', (event) => {
     if (el.emojiPicker.contains(event.target) || el.emojiToggle.contains(event.target)) return;
     closeEmojiPicker();
@@ -670,6 +884,23 @@ function bindEvents() {
   });
 
   el.seatForm.addEventListener('submit', createSeat);
+  el.seatRows.addEventListener('click', onSeatAction);
+
+  // Dialog shell: backdrop and the × both dismiss; Escape closes, Enter submits
+  // from any field. Mirrors the platform console so every console behaves alike.
+  el.dlg.addEventListener('click', (event) => {
+    if (event.target.closest('[data-dlg-close]')) closeDialog(null);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (el.dlg.hidden) return;
+    if (event.key === 'Escape') { closeDialog(null); return; }
+    if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+      const go = el.dlgF.querySelector('button.go');
+      if (go) { event.preventDefault(); go.click(); }
+    }
+  });
+  el.reportApply.addEventListener('click', loadReports);
+  el.reportExport.addEventListener('click', exportReports);
 
   el.claim.addEventListener('click', () => {
     if (!state.current) return;
@@ -736,6 +967,9 @@ function navLabel(item) {
   if (item.target === 'inbox') return t('nav.inbox');
   if (item.target === 'settings') return t('nav.settings');
   if (item.target === 'marketplace') return t('nav.marketplace');
+  if (item.target === 'dashboard') return t('nav.dashboard');
+  if (item.target === 'reports') return t('nav.reports');
+  if (item.target === 'audit') return t('nav.audit');
   return item.target;
 }
 
@@ -750,7 +984,11 @@ function renderTopnav() {
   let items;
   if (state.agent.role === 'admin') {
     items = navItems().slice();
-    if (!items.some((item) => item.target === 'marketplace')) items.push({ target: 'marketplace' });
+    // Built-in admin views are always offered even when they are absent from the
+    // stored site configuration.
+    ['dashboard', 'reports', 'audit', 'marketplace'].forEach((target) => {
+      if (!items.some((item) => item.target === target)) items.push({ target: target });
+    });
   } else {
     items = [{ target: 'inbox' }];
   }
@@ -770,7 +1008,10 @@ function renderTopnav() {
   });
 }
 
-const VIEW_TITLE_KEYS = { inbox: 'nav.inbox', settings: 'nav.settings', marketplace: 'nav.marketplace' };
+const VIEW_TITLE_KEYS = {
+  inbox: 'nav.inbox', settings: 'nav.settings', marketplace: 'nav.marketplace',
+  dashboard: 'nav.dashboard', reports: 'nav.reports', audit: 'nav.audit'
+};
 
 function renderViewTitle() {
   if (!el.viewTitle) return;
@@ -790,10 +1031,16 @@ function setView(view) {
   el.layout.hidden = view !== 'inbox';
   el.settings.hidden = view !== 'settings';
   if (el.marketplace) el.marketplace.hidden = view !== 'marketplace';
+  if (el.dashboard) el.dashboard.hidden = view !== 'dashboard';
+  if (el.reports) el.reports.hidden = view !== 'reports';
+  if (el.audit) el.audit.hidden = view !== 'audit';
   renderViewTitle();
   renderTopnav();
   if (view === 'settings') loadSiteConfig();
   if (view === 'marketplace') renderMarketplace();
+  if (view === 'dashboard') { renderDashboard(); refreshAll(); }
+  if (view === 'reports') initReports();
+  if (view === 'audit') loadAudit();
 }
 
 /* -------------------------------------------------------- marketplace view */
@@ -902,6 +1149,226 @@ function marketCard(item) {
 
   card.append(head, desc, foot);
   return card;
+}
+
+/* ---------------------------------------------------- live dashboard view */
+
+// The dashboard reuses the same live state the inbox polls every 15 seconds, so
+// it stays current without its own timer.
+function renderDashboard() {
+  if (!el.dashStats) return;
+  const stats = state.stats || {};
+  const boxes = [
+    ['dash.active', stats.open],
+    ['dash.waiting', stats.queued],
+    ['dash.online', stats.onlineAgents],
+    ['dash.busy', stats.busyAgents],
+    ['dash.offline', stats.offlineAgents],
+    ['dash.visitors', stats.visitors]
+  ];
+  el.dashStats.innerHTML = '';
+  boxes.forEach(([key, value]) => {
+    const box = document.createElement('div');
+    box.className = 'stat';
+    const strong = document.createElement('b');
+    strong.textContent = String(value == null ? 0 : value);
+    const label = document.createElement('span');
+    label.textContent = t(key);
+    box.append(strong, label);
+    el.dashStats.appendChild(box);
+  });
+
+  el.dashAgents.innerHTML = '';
+  if (!state.agents.length) {
+    el.dashAgents.appendChild(emptyNote(t('dash.empty')));
+  } else {
+    state.agents.forEach((agent) => el.dashAgents.appendChild(agentItem(agent)));
+  }
+
+  el.dashQueue.innerHTML = '';
+  if (!state.queue.length) {
+    el.dashQueue.appendChild(emptyNote(t('dash.noqueue')));
+  } else {
+    state.queue.forEach((conv, index) => el.dashQueue.appendChild(queueItem(conv, index)));
+  }
+}
+
+/* -------------------------------------------------------- reports view */
+
+function isoDate(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+}
+
+function initReports() {
+  if (el.reportFrom && !el.reportFrom.value) {
+    const to = new Date();
+    const from = new Date(to.getTime() - 29 * 86400000);
+    el.reportFrom.value = isoDate(from);
+    el.reportTo.value = isoDate(to);
+  }
+  loadReports();
+}
+
+function reportParams() {
+  const params = new URLSearchParams();
+  if (el.reportFrom && el.reportFrom.value) params.set('from', el.reportFrom.value);
+  if (el.reportTo && el.reportTo.value) params.set('to', el.reportTo.value);
+  return params;
+}
+
+function loadReports() {
+  return api('/api/v1/agent/reports?' + reportParams().toString())
+    .then((report) => {
+      state.report = report;
+      renderReports();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function renderReports() {
+  if (!el.reportStats) return;
+  const r = state.report;
+  const boxes = [
+    ['rep.conversations', r ? r.conversations : 0],
+    ['rep.closed', r ? r.closed : 0],
+    ['rep.messages', r ? r.messages : 0],
+    ['rep.ratings', r ? r.ratings : 0],
+    ['rep.avgRating', r ? formatRating(r.avgRating) : '—'],
+    ['rep.avgFirst', r ? Math.round(r.avgFirstResponseSec || 0) : 0],
+    ['rep.avgResolution', r ? Math.round(r.avgResolutionSec || 0) : 0]
+  ];
+  el.reportStats.innerHTML = '';
+  boxes.forEach(([key, value]) => {
+    const box = document.createElement('div');
+    box.className = 'stat';
+    const strong = document.createElement('b');
+    strong.textContent = String(value);
+    const label = document.createElement('span');
+    label.textContent = t(key);
+    box.append(strong, label);
+    el.reportStats.appendChild(box);
+  });
+
+  el.reportAgents.innerHTML = '';
+  const perAgent = (r && r.perAgent) || [];
+  if (!perAgent.length) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 5;
+    cell.className = 'muted';
+    cell.textContent = t('rep.none');
+    row.appendChild(cell);
+    el.reportAgents.appendChild(row);
+  } else {
+    perAgent.forEach((item) => {
+      const row = document.createElement('tr');
+      const values = [
+        item.agentName || item.agentId,
+        String(item.conversations || 0),
+        String(item.messages || 0),
+        item.avgResponseSec ? Math.round(item.avgResponseSec) + 's' : '—',
+        item.avgRating ? formatRating(item.avgRating) : '—'
+      ];
+      values.forEach((value) => {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+      el.reportAgents.appendChild(row);
+    });
+  }
+
+  renderReportTrend((r && r.daily) || []);
+}
+
+function renderReportTrend(daily) {
+  if (!el.reportTrend) return;
+  el.reportTrend.innerHTML = '';
+  if (!daily.length) {
+    el.reportTrend.appendChild(emptyNote(t('rep.none')));
+    return;
+  }
+  const max = daily.reduce((m, point) => Math.max(m, point.conversations || 0), 0) || 1;
+  daily.forEach((point) => {
+    const col = document.createElement('div');
+    col.className = 'trend-col';
+    const bar = document.createElement('div');
+    bar.className = 'trend-bar';
+    bar.style.height = Math.max(3, Math.round(((point.conversations || 0) / max) * 100)) + '%';
+    bar.title = point.date + ' · ' + (point.conversations || 0) + ' / ' + (point.messages || 0);
+    const label = document.createElement('span');
+    label.className = 'trend-label';
+    label.textContent = point.date.slice(5);
+    col.append(bar, label);
+    el.reportTrend.appendChild(col);
+  });
+}
+
+function formatRating(value) {
+  return value ? value.toFixed(1) : '—';
+}
+
+// The CSV export carries the same window as the report. It streams a file, so it
+// uses fetch directly rather than the JSON helper.
+function exportReports() {
+  fetch('/api/v1/agent/reports.csv?' + reportParams().toString(), {
+    headers: { Authorization: 'Bearer ' + state.token }
+  }).then(async (res) => {
+    if (!res.ok) throw new Error(res.statusText);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'conversations.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }).catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+/* ----------------------------------------------------------- audit view */
+
+function loadAudit() {
+  return api('/api/v1/admin/audit?limit=200')
+    .then((body) => {
+      state.audit = body.entries || [];
+      renderAudit();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function renderAudit() {
+  if (!el.auditRows) return;
+  el.auditRows.innerHTML = '';
+  const entries = state.audit || [];
+  if (!entries.length) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 5;
+    cell.className = 'muted';
+    cell.textContent = t('audit.empty');
+    row.appendChild(cell);
+    el.auditRows.appendChild(row);
+    return;
+  }
+  entries.forEach((entry) => {
+    const row = document.createElement('tr');
+    const values = [
+      dateTimeText(entry.createdAt),
+      entry.actorName || entry.actorId || '—',
+      entry.action,
+      entry.target || '—',
+      entry.detail || '—'
+    ];
+    values.forEach((value) => {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+    el.auditRows.appendChild(row);
+  });
 }
 
 /* -------------------------------------------------------- site config view */
@@ -1208,7 +1675,9 @@ function showLogin() {
 }
 
 // loadCaptcha refreshes the challenge shown next to the login form. When the
-// server reports the captcha as disabled the whole field is hidden.
+// server reports the captcha as disabled the whole field is hidden. The same
+// response tells us whether the host is a company sub-domain that also wants
+// the company name typed in.
 function loadCaptcha() {
   el.captchaInput.value = '';
   fetch('/api/v1/auth/captcha')
@@ -1219,11 +1688,16 @@ function loadCaptcha() {
       el.captchaField.hidden = !state.captchaEnabled;
       el.captchaInput.required = state.captchaEnabled;
       el.captchaImage.innerHTML = body.image || '';
+      state.companyRequired = !!body.companyRequired;
+      el.companyField.hidden = !state.companyRequired;
+      el.loginCompany.required = state.companyRequired;
     })
     .catch(() => {
       state.captchaEnabled = false;
       state.captchaId = '';
       el.captchaField.hidden = true;
+      state.companyRequired = false;
+      el.companyField.hidden = true;
     });
 }
 
@@ -1235,6 +1709,7 @@ function login(username, password) {
     body: JSON.stringify({
       username,
       password,
+      company: el.loginCompany.value.trim(),
       captchaId: state.captchaId,
       captchaAnswer: el.captchaInput.value.trim()
     })
@@ -1339,6 +1814,9 @@ function handleFrame(frame) {
     case 'message.ack':
       confirmMessage(frame.data);
       break;
+    case 'message.recalled':
+      removeMessage(frame.data);
+      break;
     case 'message.read':
       applyReadReceipt();
       break;
@@ -1366,7 +1844,9 @@ function scheduleRefresh() {
 /* -------------------------------------------------------------- data load */
 
 function refreshAll() {
-  return Promise.all([loadConversations(), loadAgents(), loadStats(), loadQueue()]).catch(() => {});
+  return Promise.all([loadConversations(), loadAgents(), loadStats(), loadQueue()])
+    .then(() => { if (state.view === 'dashboard') renderDashboard(); })
+    .catch(() => {});
 }
 
 function loadConversations() {
@@ -1454,6 +1934,11 @@ function renderList() {
     const avatar = document.createElement('div');
     avatar.className = 'avatar';
     avatar.textContent = initials(conv.visitorName || conv.visitorId);
+    const dot = document.createElement('span');
+    dot.className = 'presence-dot';
+    dot.setAttribute('data-online', conv.visitorOnline ? '1' : '0');
+    dot.title = conv.visitorOnline ? t('chat.visitorOnline') : t('chat.visitorOffline');
+    avatar.appendChild(dot);
 
     const grow = document.createElement('div');
     grow.className = 'grow';
@@ -1470,7 +1955,12 @@ function renderList() {
 
     const preview = document.createElement('div');
     preview.className = 'preview';
-    preview.textContent = conv.lastMessage || (conv.agentName ? t('chat.assigned', { name: conv.agentName }) : t('chat.unassigned'));
+    // An image-only last message carries a URL, which reads as noise in the
+    // list, so it is swapped for a "[Image]" placeholder.
+    const previewText = conv.lastMessageType === 'image'
+      ? t('chat.image')
+      : (conv.lastMessage || (conv.agentName ? t('chat.assigned', { name: conv.agentName }) : t('chat.unassigned')));
+    preview.textContent = previewText;
 
     grow.append(row1, preview);
     item.append(avatar, grow);
@@ -1482,63 +1972,288 @@ function renderList() {
       item.appendChild(badge);
     }
 
+    // Administrators dispatch from the list itself: pick any sub-account, even
+    // one who is offline or busy, and the conversation is routed to them.
+    if (state.agent && state.agent.role === 'admin' && conv.status !== 'closed') {
+      const assign = document.createElement('select');
+      assign.className = 'assign-select';
+      assign.title = t('actions.assign');
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = t('actions.assign');
+      assign.appendChild(placeholder);
+      state.agents
+        .filter((agent) => agent.id !== conv.agentId)
+        .forEach((agent) => {
+          const option = document.createElement('option');
+          option.value = agent.id;
+          option.textContent = agent.displayName + ' · ' + t('status.' + (agent.status || 'offline'));
+          assign.appendChild(option);
+        });
+      assign.addEventListener('click', (event) => event.stopPropagation());
+      assign.addEventListener('change', (event) => {
+        event.stopPropagation();
+        const target = assign.value;
+        if (!target) return;
+        const picked = state.agents.find((agent) => agent.id === target);
+        api('/api/v1/agent/conversations/' + conv.id + '/assign', {
+          method: 'POST',
+          body: JSON.stringify({ agentId: target })
+        })
+          .then(() => {
+            toast(t('notice.assigned', { name: picked ? picked.displayName : '' }));
+            refreshAll();
+          })
+          .catch((err) => {
+            toast(t('notice.failed', { msg: err.message }));
+            assign.value = '';
+          });
+      });
+      item.appendChild(assign);
+    }
+
     item.addEventListener('click', () => selectConversation(conv.id));
     el.list.appendChild(item);
   });
 }
 
+function agentItem(agent) {
+  const item = document.createElement('div');
+  item.className = 'agent-item';
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = initials(agent.displayName);
+
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  const nm = document.createElement('div');
+  nm.className = 'nm';
+  nm.textContent = agent.displayName;
+  const sub = document.createElement('div');
+  sub.className = 'sub';
+  sub.textContent = t('status.' + (agent.status || 'offline'));
+  meta.append(nm, sub);
+
+  const pill = document.createElement('span');
+  pill.className = 'badge-pill status-' + (agent.status || 'offline');
+  const dot = document.createElement('span');
+  dot.className = 'dot';
+  pill.append(dot, document.createTextNode(''));
+  item.append(avatar, meta, pill);
+  return item;
+}
+
+function queueItem(conv, index) {
+  const item = document.createElement('div');
+  item.className = 'queue-item';
+  const position = document.createElement('span');
+  position.className = 'badge-pill status-queued';
+  position.textContent = '#' + (index + 1);
+  const name = document.createElement('span');
+  name.className = 'qname';
+  name.textContent = conv.visitorName || (t('chat.visitor') + ' ' + String(conv.visitorId).slice(-4));
+  item.append(position, name);
+  item.addEventListener('click', () => selectConversation(conv.id));
+  return item;
+}
+
+function emptyNote(text) {
+  const empty = document.createElement('div');
+  empty.className = 'empty';
+  empty.textContent = text;
+  return empty;
+}
+
 function renderAgents() {
   el.agentList.innerHTML = '';
   if (el.agentCount) el.agentCount.textContent = String(state.agents.length);
-  state.agents.forEach((agent) => {
-    const item = document.createElement('div');
-    item.className = 'agent-item';
-    const avatar = document.createElement('div');
-    avatar.className = 'avatar';
-    avatar.textContent = initials(agent.displayName);
-
-    const meta = document.createElement('div');
-    meta.className = 'meta';
-    const nm = document.createElement('div');
-    nm.className = 'nm';
-    nm.textContent = agent.displayName;
-    const sub = document.createElement('div');
-    sub.className = 'sub';
-    sub.textContent = t('status.' + (agent.status || 'offline'));
-    meta.append(nm, sub);
-
-    const pill = document.createElement('span');
-    pill.className = 'badge-pill status-' + (agent.status || 'offline');
-    const dot = document.createElement('span');
-    dot.className = 'dot';
-    pill.append(dot, document.createTextNode(''));
-    item.append(avatar, meta, pill);
-    el.agentList.appendChild(item);
-  });
+  state.agents.forEach((agent) => el.agentList.appendChild(agentItem(agent)));
 }
 
 // Mirror of the roster for the settings page: the same agents, shown as seats
-// an administrator can grow.
+// an administrator can edit, reset the password of, or remove.
 function renderSeats() {
   if (!el.seatRows) return;
   el.seatRows.innerHTML = '';
   state.agents.forEach((agent) => {
     const row = document.createElement('tr');
+    row.dataset.agentId = agent.id;
     const cells = [
-      agent.displayName || agent.username,
-      agent.username,
-      agent.role || 'agent',
-      (agent.connected ? t('seats.online') : t('status.' + (agent.status || 'offline'))),
-      String(agent.maxConcurrent || 0)
+      ['name', agent.displayName || agent.username],
+      ['username', agent.username],
+      ['role', agent.role || 'agent'],
+      ['status', (agent.connected ? t('seats.online') : t('status.' + (agent.status || 'offline')))],
+      ['max', String(agent.maxConcurrent || 0)]
     ];
-    cells.forEach((value, index) => {
+    cells.forEach(([field, value]) => {
       const cell = document.createElement('td');
+      cell.dataset.field = field;
       cell.textContent = value;
-      if (index === 3) cell.dataset.state = agent.connected ? 'online' : 'offline';
+      if (field === 'status') cell.dataset.state = agent.connected ? 'online' : 'offline';
       row.appendChild(cell);
     });
+    const act = document.createElement('td');
+    act.className = 'col-act';
+    act.innerHTML = [
+      '<div class="seat-actions">',
+      '<button class="seat-btn" type="button" data-seat-edit>' + t('seats.edit') + '</button>',
+      '<button class="seat-btn" type="button" data-seat-pw>' + t('seats.changepw') + '</button>',
+      '<button class="seat-btn danger" type="button" data-seat-del>' + t('seats.delete') + '</button>',
+      '</div>'
+    ].join('');
+    row.appendChild(act);
     el.seatRows.appendChild(row);
   });
+}
+
+function onSeatAction(event) {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const row = button.closest('tr');
+  if (!row) return;
+  const agent = state.agents.find((item) => item.id === row.dataset.agentId);
+  if (!agent) return;
+  if (button.hasAttribute('data-seat-edit')) editSeat(row, agent);
+  else if (button.hasAttribute('data-seat-pw')) resetSeatPassword(agent);
+  else if (button.hasAttribute('data-seat-del')) deleteSeat(agent);
+  else if (button.hasAttribute('data-seat-save')) saveSeat(row, agent);
+  else if (button.hasAttribute('data-seat-cancel')) renderSeats();
+}
+
+function editSeat(row, agent) {
+  if (row.dataset.editing === '1') return;
+  row.dataset.editing = '1';
+  const nameCell = row.querySelector('[data-field="name"]');
+  const roleCell = row.querySelector('[data-field="role"]');
+  const maxCell = row.querySelector('[data-field="max"]');
+
+  nameCell.innerHTML = '<input class="seat-inline" data-in="name" maxlength="60" />';
+  nameCell.querySelector('input').value = agent.displayName || '';
+
+  roleCell.innerHTML = '<select class="seat-inline" data-in="role"><option value="agent">agent</option><option value="admin">admin</option></select>';
+  roleCell.querySelector('select').value = agent.role === 'admin' ? 'admin' : 'agent';
+
+  maxCell.innerHTML = '<input class="seat-inline" type="number" min="1" max="100" data-in="max" />';
+  maxCell.querySelector('input').value = String(agent.maxConcurrent || 1);
+
+  row.querySelector('.seat-actions').innerHTML = [
+    '<button class="seat-btn primary" type="button" data-seat-save>' + t('seats.save') + '</button>',
+    '<button class="seat-btn" type="button" data-seat-cancel>' + t('seats.cancel') + '</button>'
+  ].join('');
+}
+
+function saveSeat(row, agent) {
+  const displayName = (row.querySelector('[data-in="name"]').value || '').trim();
+  const role = row.querySelector('[data-in="role"]').value === 'admin' ? 'admin' : 'agent';
+  const maxConcurrent = parseInt(row.querySelector('[data-in="max"]').value, 10) || 1;
+  api('/api/v1/admin/agents/' + agent.id, {
+    method: 'PATCH',
+    body: JSON.stringify({ displayName, role, maxConcurrent })
+  }).then(() => {
+    toast(t('seats.updated'));
+    return loadAgents();
+  }).catch((err) => toast(err.message));
+}
+
+/* The ledger dialog: one shell every console action opens into, so the console
+   never drops back to a native prompt. openDialog resolves with the picked
+   value, or null when the action is dismissed. */
+let dlgDone = null;
+
+function lgRow(label, value) {
+  return '<div class="r"><span class="lab">' + label + '</span><span class="val">' + value + '</span></div>';
+}
+
+function closeDialog(value) {
+  const resolve = dlgDone;
+  dlgDone = null;
+  el.dlg.hidden = true;
+  el.dlgB.innerHTML = '';
+  el.dlgF.innerHTML = '';
+  if (resolve) resolve(value === undefined ? null : value);
+}
+
+function openDialog(opt) {
+  return new Promise((resolve) => {
+    dlgDone = resolve;
+    el.dlgK.textContent = opt.kicker || '';
+    el.dlgT.textContent = opt.title;
+    el.dlgB.innerHTML = opt.html || '';
+    el.dlgF.innerHTML = '<span class="ferr"></span>' +
+      opt.actions.map((a, i) => '<button type="button" data-i="' + i + '" class="' +
+        (a.primary ? 'go' : 'ghost') + (a.danger ? ' danger' : '') + '">' + esc(a.label) + '</button>').join('');
+    el.dlg.hidden = false;
+    if (opt.onMount) opt.onMount(el.dlgB);
+    const first = el.dlgB.querySelector('input, select, textarea');
+    if (first) first.focus();
+    el.dlgF.querySelectorAll('button[data-i]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const action = opt.actions[Number(button.dataset.i)];
+        if (action.cancel) { closeDialog(null); return; }
+        if (action.validate) {
+          const message = action.validate(el.dlgB);
+          if (message) { el.dlgF.querySelector('.ferr').textContent = message; return; }
+        }
+        closeDialog(action.pick ? action.pick(el.dlgB) : true);
+      });
+    });
+  });
+}
+
+function seatKicker(agent) {
+  return 'SEAT · ' + String(agent.username || '').toUpperCase();
+}
+
+async function resetSeatPassword(agent) {
+  const password = await openDialog({
+    kicker: seatKicker(agent),
+    title: t('seats.changepw'),
+    html: '<div class="lg">' +
+        lgRow(t('seats.name'), esc(agent.displayName || agent.username)) +
+        lgRow(t('seats.username'), esc(agent.username)) +
+        lgRow(t('seats.role'), esc(agent.role || 'agent')) +
+      '</div>' +
+      '<label class="fld"><span>' + t('seats.newPassword') + '</span>' +
+        '<input id="dlg-pw" type="password" minlength="8" maxlength="100" autocomplete="new-password" /></label>',
+    actions: [
+      { label: t('dlg.cancel'), cancel: true },
+      { label: t('seats.changepw'), primary: true,
+        validate: (root) => (root.querySelector('#dlg-pw').value.length < 8 ? t('seats.errPassword') : ''),
+        pick: (root) => root.querySelector('#dlg-pw').value }
+    ]
+  });
+  if (password == null) return;
+  try {
+    await api('/api/v1/admin/agents/' + agent.id + '/password', {
+      method: 'POST', body: JSON.stringify({ password })
+    });
+    toast(t('seats.pwUpdated'));
+  } catch (err) { toast(err.message); }
+}
+
+async function deleteSeat(agent) {
+  const ok = await openDialog({
+    kicker: seatKicker(agent),
+    title: t('seats.delTitle'),
+    html: '<div class="lg">' +
+        lgRow(t('seats.username'), esc(agent.username)) +
+        lgRow(t('seats.name'), esc(agent.displayName || agent.username)) +
+        lgRow(t('seats.status'), agent.connected ? t('seats.online') : t('status.' + (agent.status || 'offline'))) +
+      '</div>' +
+      '<div class="out dead"><span class="lab">' + t('seats.removeAfter') + '</span>' +
+        '<span class="n">' + t('seats.removeNoLogin') + '<span class="u">' + t('seats.removeKeep') + '</span></span></div>' +
+      '<p class="hint">' + t('seats.confirmDelete') + '</p>',
+    actions: [
+      { label: t('dlg.cancel'), cancel: true },
+      { label: t('seats.delete'), primary: true, danger: true, pick: () => true }
+    ]
+  });
+  if (!ok) return;
+  try {
+    await api('/api/v1/admin/agents/' + agent.id, { method: 'DELETE' });
+    toast(t('seats.deleted'));
+    await loadAgents();
+  } catch (err) { toast(err.message); }
 }
 
 function createSeat(event) {
@@ -1577,25 +2292,10 @@ function renderQueue() {
   el.queueList.innerHTML = '';
   if (el.queueCount) el.queueCount.textContent = String(state.queue.length);
   if (!state.queue.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty';
-    empty.textContent = t('queue.empty');
-    el.queueList.appendChild(empty);
+    el.queueList.appendChild(emptyNote(t('queue.empty')));
     return;
   }
-  state.queue.forEach((conv, index) => {
-    const item = document.createElement('div');
-    item.className = 'queue-item';
-    const position = document.createElement('span');
-    position.className = 'badge-pill status-queued';
-    position.textContent = '#' + (index + 1);
-    const name = document.createElement('span');
-    name.className = 'qname';
-    name.textContent = conv.visitorName || (t('chat.visitor') + ' ' + String(conv.visitorId).slice(-4));
-    item.append(position, name);
-    item.addEventListener('click', () => selectConversation(conv.id));
-    el.queueList.appendChild(item);
-  });
+  state.queue.forEach((conv, index) => el.queueList.appendChild(queueItem(conv, index)));
 }
 
 function renderTransferOptions() {
@@ -1623,6 +2323,7 @@ function renderChatHead() {
   el.composer.disabled = true;
   el.send.disabled = true;
   el.emojiToggle.disabled = true;
+  el.uploadToggle.disabled = true;
   closeEmojiPicker();
 
   if (!conv) {
@@ -1646,6 +2347,7 @@ function renderChatHead() {
     const position = state.queue.findIndex((item) => item.id === conv.id);
     bits.push(position >= 0 ? t('chat.waiting', { n: position }) : t('chat.unassigned'));
   }
+  bits.push(conv.visitorOnline ? t('chat.visitorOnline') : t('chat.visitorOffline'));
   bits.push('ID ' + conv.id.slice(-6));
   el.chatSub.textContent = bits.join(' · ');
 
@@ -1655,6 +2357,7 @@ function renderChatHead() {
   el.composer.disabled = false;
   el.send.disabled = false;
   el.emojiToggle.disabled = false;
+  el.uploadToggle.disabled = false;
   if (!conv.agentId) el.claim.hidden = false;
   el.close.hidden = false;
   el.transferSelect.hidden = false;
@@ -1669,6 +2372,9 @@ function renderDetail() {
     el.detailAvatar.textContent = 'V';
     el.detailName.textContent = t('chat.empty');
     el.detailSub.textContent = '';
+    state.profile = null;
+    state.profileVisitorId = '';
+    hideProfile();
     return;
   }
 
@@ -1679,6 +2385,7 @@ function renderDetail() {
   const rows = [
     [t('detail.visitorId'), conv.visitorId],
     [t('detail.status'), t('conv.' + conv.status)],
+    [t('detail.visitorStatus'), conv.visitorOnline ? t('status.online') : t('status.offline')],
     [t('detail.agent'), conv.agentName || t('chat.unassigned')],
     [t('detail.opened'), dateTimeText(conv.createdAt)],
     [t('detail.lastActive'), dateTimeText(conv.lastMessageAt || conv.updatedAt)]
@@ -1693,6 +2400,89 @@ function renderDetail() {
     dd.title = dd.textContent;
     row.append(dt, dd);
     el.detailFields.appendChild(row);
+  });
+
+  loadVisitorProfile(conv.visitorId);
+}
+
+// The profile card aggregates everything the back office knows about the
+// visitor across their whole history, not just the open thread.
+function loadVisitorProfile(visitorId) {
+  if (!visitorId) {
+    state.profile = null;
+    state.profileVisitorId = '';
+    hideProfile();
+    return;
+  }
+  if (state.profileVisitorId === visitorId) return;
+  state.profileVisitorId = visitorId;
+  api('/api/v1/agent/visitors/' + encodeURIComponent(visitorId))
+    .then((profile) => {
+      if (state.profileVisitorId !== visitorId) return;
+      state.profile = profile;
+      renderProfile(profile);
+    })
+    .catch(() => {
+      if (state.profileVisitorId === visitorId) hideProfile();
+    });
+}
+
+function hideProfile() {
+  if (!el.profileCard) return;
+  el.profileCard.hidden = true;
+  el.profileFields.innerHTML = '';
+  el.profileHistory.innerHTML = '';
+}
+
+function ratingText(score) {
+  if (!score) return t('rating.none');
+  return '★'.repeat(score) + '☆'.repeat(Math.max(0, 5 - score)) + ' ' + score + '/5';
+}
+
+function renderProfile(profile) {
+  if (!el.profileCard) return;
+  if (!profile || !profile.visitor) {
+    hideProfile();
+    return;
+  }
+  const visitor = profile.visitor;
+  const rating = profile.lastRating;
+  el.profileCard.hidden = false;
+
+  const rows = [
+    [t('profile.channel'), t('channel.' + (visitor.channel || 'web'))],
+    [t('profile.firstSeen'), dateTimeText(visitor.firstSeen)],
+    [t('profile.lastSeen'), dateTimeText(visitor.lastSeen)],
+    [t('profile.convs'), String(profile.conversationCount || 0)],
+    [t('profile.msgs'), String(profile.messageCount || 0)],
+    [t('profile.rating'), rating ? (ratingText(rating.score) + (rating.comment ? ' · ' + rating.comment : '')) : t('rating.none')]
+  ];
+  el.profileFields.innerHTML = '';
+  rows.forEach(([label, value]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const dt = document.createElement('dt');
+    dt.textContent = label;
+    const dd = document.createElement('dd');
+    dd.textContent = value == null || value === '' ? '—' : String(value);
+    dd.title = dd.textContent;
+    row.append(dt, dd);
+    el.profileFields.appendChild(row);
+  });
+
+  el.profileHistory.innerHTML = '';
+  (profile.conversations || []).slice(0, 6).forEach((conv) => {
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    const status = document.createElement('span');
+    status.className = 'badge-pill status-' + (conv.status || 'closed');
+    status.textContent = t('conv.' + conv.status);
+    const time = document.createElement('span');
+    time.className = 'history-time';
+    time.textContent = dateTimeText(conv.createdAt);
+    item.append(status, time);
+    item.addEventListener('click', () => selectConversation(conv.id));
+    el.profileHistory.appendChild(item);
   });
 }
 
@@ -1755,7 +2545,18 @@ function appendMessage(message, live) {
   const wrap = document.createElement('div');
   const bubble = document.createElement('div');
   bubble.className = 'msg';
-  bubble.textContent = message.content;
+  if (message.contentType === 'image') {
+    bubble.classList.add('is-image');
+    const img = document.createElement('img');
+    // The console runs on the same origin as the chat server, so the stored
+    // root-relative path resolves as-is; a local blob preview is left alone.
+    img.src = message.content || '';
+    img.alt = t('chat.image');
+    img.loading = 'lazy';
+    bubble.appendChild(img);
+  } else {
+    bubble.textContent = message.content;
+  }
 
   const meta = document.createElement('div');
   meta.className = 'msg-meta';
@@ -1770,6 +2571,22 @@ function appendMessage(message, live) {
   if (message.senderType === 'agent') setTick(meta, message.status);
 
   wrap.append(bubble, meta);
+  // Whoever is handling the conversation — the assigned agent or an admin — may
+  // withdraw the visitor's messages as well as any message written on the agent
+  // side, so the button rides on both bubbles.
+  const handles = state.agent && (state.agent.role === 'admin' ||
+    (state.current && (!state.current.agentId || state.current.agentId === state.agent.id)));
+  if (handles) {
+    const recall = document.createElement('button');
+    recall.type = 'button';
+    recall.className = 'msg-recall';
+    recall.textContent = t('actions.recall');
+    recall.addEventListener('click', (event) => {
+      event.stopPropagation();
+      recallMessage(row);
+    });
+    wrap.appendChild(recall);
+  }
   row.appendChild(wrap);
   el.messages.appendChild(row);
   if (live) scrollToEnd();
@@ -1862,6 +2679,7 @@ function sendMessage() {
     id: tempId,
     clientMsgId: tempId,
     senderType: 'agent',
+    senderId: state.agent.id,
     content: text,
     contentType: 'text',
     status: 'sending',
@@ -1872,12 +2690,88 @@ function sendMessage() {
   send('message.send', { tempId: tempId, conversationId: state.current.id, content: text, contentType: 'text' });
 }
 
+// sendImage validates a picked image, uploads it, then posts the returned
+// attachment URL as an image message. The client checks mirror the server so a
+// bad file fails instantly.
+function sendImage(file) {
+  if (!state.current) return;
+  if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
+    toast(t('notice.imageType'));
+    return;
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    toast(t('notice.imageSize'));
+    return;
+  }
+
+  const tempId = uid('tmp');
+  const previewURL = URL.createObjectURL(file);
+  appendMessage({
+    id: tempId,
+    clientMsgId: tempId,
+    senderType: 'agent',
+    senderId: state.agent.id,
+    content: previewURL,
+    contentType: 'image',
+    status: 'sending',
+    senderName: state.agent.displayName,
+    createdAt: new Date().toISOString()
+  }, true);
+
+  uploadImageFile(file)
+    .then((url) => {
+      send('message.send', { tempId: tempId, conversationId: state.current.id, content: url, contentType: 'image' });
+    })
+    .catch(() => {
+      toast(t('notice.imageFailed'));
+      const row = findRow(tempId);
+      if (row) row.remove();
+    });
+}
+
+// uploadImageFile posts one file to the upload endpoint with the agent token.
+// It bypasses the JSON api() helper because FormData must set its own boundary.
+function uploadImageFile(file) {
+  const form = new FormData();
+  form.append('file', file);
+  return fetch('/api/v1/upload', {
+    method: 'POST',
+    headers: state.token ? { Authorization: 'Bearer ' + state.token } : {},
+    body: form
+  }).then(async (res) => {
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.message || res.statusText);
+    if (!body.url) throw new Error('upload_failed');
+    return body.url;
+  });
+}
+
 function confirmMessage(ack) {
   const row = findRow(ack.tempId);
   if (!row || !ack.message) return;
   row.dataset.id = ack.message.id;
   row.removeAttribute('data-client-msg-id');
   setTick(row.querySelector('.msg-meta'), ack.message.status);
+}
+
+// Withdraw a message the agent themself sent. The bubble carries the server id
+// once the ack lands; until then it still holds a temp id and the click is
+// ignored so a half-sent message cannot be recalled.
+function recallMessage(row) {
+  if (!state.current) return;
+  const id = row && row.dataset.id;
+  if (!id || id.indexOf('tmp') === 0) return;
+  send('message.recall', { conversationId: state.current.id, messageId: id });
+}
+
+// A withdrawn message is dropped from the thread; the conversation list is
+// refreshed so its preview and ordering stay in sync.
+function removeMessage(data) {
+  if (!data || !data.messageId) return;
+  state.messages = state.messages.filter((m) => m.id !== data.messageId);
+  const row = findRow(data.messageId);
+  if (row) row.remove();
+  scheduleRefresh();
 }
 
 function applyReadReceipt() {

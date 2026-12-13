@@ -12,6 +12,14 @@ import (
 	"time"
 )
 
+// DefaultJWTSecret and DefaultAdminPassword are the placeholders shipped in
+// .env.example. Production refuses to boot while either is still in place, so
+// a forgotten `.env` can never run with a publicly known secret.
+const (
+	DefaultJWTSecret     = "change-me-in-production-please-use-32-bytes"
+	DefaultAdminPassword = "admin123"
+)
+
 // Config holds every tunable value of the service.
 type Config struct {
 	Addr           string
@@ -31,10 +39,52 @@ type Config struct {
 	// has been idle for that long. Zero disables the sweep.
 	QueueTimeout   time.Duration
 	CaptchaEnabled bool
+	// UploadDir is the writable directory holding attachments sent in chat.
+	// It must live outside the embedded front-end (which is read-only).
+	UploadDir string
+	// MaxUploadBytes caps a single uploaded attachment.
+	MaxUploadBytes int64
+	// ChannelSecret authenticates inbound webhooks arriving from the external
+	// bridges (email / WhatsApp / WeChat / app push). An empty value disables
+	// the channel inbound endpoint entirely.
+	ChannelSecret string
+	// ChannelWebhookURL receives agent replies written to a non-web channel so
+	// an external bridge can deliver them. Empty disables outbound delivery.
+	ChannelWebhookURL string
+
+	// RootDomain turns the process into a multi-tenant platform. When set
+	// (e.g. "masion.work") each company gets its own sub-domain
+	// (`<company>.<RootDomain>`) backed by an isolated database, while the bare
+	// domain serves the platform console that provisions those companies. An
+	// empty value keeps the classic single-tenant behaviour.
+	RootDomain string
+	// TenantsFile is the JSON registry listing the provisioned companies.
+	TenantsFile string
+	// TenantsDir holds one SQLite database per company.
+	TenantsDir string
+	// PlatformUser / PlatformPassword guard the platform console. The password
+	// is mandatory once RootDomain is set.
+	PlatformUser     string
+	PlatformPassword string
+	// PlatformSecret keys the reversible encryption of the company
+	// administrator passwords shown on the platform console. When empty the
+	// JWT secret is used instead, so changing it later makes every password
+	// stored beforehand undecryptable.
+	PlatformSecret string
+	// CompanyName / CompanyLabel describe the company this process serves when
+	// running in multi-tenant mode. They are filled in by the tenant manager,
+	// not from the environment. When CompanyName is set, the console login
+	// additionally requires the operator to type the company name.
+	CompanyName  string
+	CompanyLabel string
 }
 
 // IsProduction reports whether the service runs in production mode.
 func (c *Config) IsProduction() bool { return c.Env == "production" }
+
+// IsPlatform reports whether the process serves several companies, one per
+// sub-domain, from a shared root domain.
+func (c *Config) IsPlatform() bool { return c.RootDomain != "" }
 
 // Load reads the `.env` file (best effort) and materialises a Config.
 func Load() (*Config, error) {
@@ -56,27 +106,54 @@ func Load() (*Config, error) {
 	if err != nil {
 		return nil, fmt.Errorf("parse TEXTAI_MAX_CONCURRENT: %w", err)
 	}
+	maxUploadMB, err := strconv.Atoi(env("TEXTAI_MAX_UPLOAD_MB", "10"))
+	if err != nil {
+		return nil, fmt.Errorf("parse TEXTAI_MAX_UPLOAD_MB: %w", err)
+	}
+	if maxUploadMB < 1 {
+		maxUploadMB = 1
+	}
 
 	cfg := &Config{
 		Addr:           env("TEXTAI_ADDR", ":8080"),
 		PublicURL:      strings.TrimRight(env("TEXTAI_PUBLIC_URL", "http://localhost:8080"), "/"),
 		Env:            env("TEXTAI_ENV", "development"),
-		JWTSecret:      []byte(env("TEXTAI_JWT_SECRET", "change-me-in-production-please-use-32-bytes")),
+		JWTSecret:      []byte(env("TEXTAI_JWT_SECRET", DefaultJWTSecret)),
 		JWTTTL:         ttl,
 		DBPath:         env("TEXTAI_DB_PATH", "./data/textai.db"),
 		AllowedOrigins: splitList(env("TEXTAI_ALLOWED_ORIGINS", "*")),
 		AdminUser:      env("TEXTAI_ADMIN_USER", "admin"),
-		AdminPassword:  env("TEXTAI_ADMIN_PASSWORD", "admin123"),
+		AdminPassword:  env("TEXTAI_ADMIN_PASSWORD", DefaultAdminPassword),
 		DefaultSiteKey: env("TEXTAI_DEFAULT_SITE_KEY", "demo-site"),
 		DefaultSite:    env("TEXTAI_DEFAULT_SITE_NAME", "Demo Site"),
 		MaxConcurrent:  maxConcurrent,
 		WSIdleTimeout:  idle,
 		QueueTimeout:   queueTimeout,
 		CaptchaEnabled: envBool("TEXTAI_CAPTCHA_ENABLED", true),
+		UploadDir:      env("TEXTAI_UPLOAD_DIR", "./data/uploads"),
+		MaxUploadBytes: int64(maxUploadMB) << 20,
+
+		ChannelSecret:     env("TEXTAI_CHANNEL_SECRET", ""),
+		ChannelWebhookURL: strings.TrimRight(env("TEXTAI_CHANNEL_WEBHOOK_URL", ""), "/"),
+
+		RootDomain:       strings.Trim(strings.ToLower(env("TEXTAI_ROOT_DOMAIN", "")), ". "),
+		TenantsFile:      env("TEXTAI_TENANTS_FILE", "./data/tenants.json"),
+		TenantsDir:       env("TEXTAI_TENANTS_DIR", "./data/tenants"),
+		PlatformUser:     env("TEXTAI_PLATFORM_USER", "platform"),
+		PlatformPassword: env("TEXTAI_PLATFORM_PASSWORD", ""),
+		PlatformSecret:   env("TEXTAI_PLATFORM_SECRET", ""),
 	}
 
-	if cfg.IsProduction() && len(cfg.JWTSecret) < 32 {
-		return nil, fmt.Errorf("TEXTAI_JWT_SECRET must be at least 32 bytes in production")
+	if cfg.IsProduction() {
+		if len(cfg.JWTSecret) < 32 {
+			return nil, fmt.Errorf("TEXTAI_JWT_SECRET must be at least 32 bytes in production")
+		}
+		if string(cfg.JWTSecret) == DefaultJWTSecret {
+			return nil, fmt.Errorf("TEXTAI_JWT_SECRET is still the built-in default; set a unique secret before running in production")
+		}
+	}
+	if cfg.IsPlatform() && cfg.PlatformPassword == "" {
+		return nil, fmt.Errorf("TEXTAI_PLATFORM_PASSWORD must be set when TEXTAI_ROOT_DOMAIN is configured")
 	}
 	if cfg.MaxConcurrent < 1 {
 		cfg.MaxConcurrent = 1
@@ -98,6 +175,10 @@ func (c *Config) Banner() string {
 		{"queue timeout", c.QueueTimeout.String()},
 		{"captcha", strconv.FormatBool(c.CaptchaEnabled)},
 		{"origins", strings.Join(c.AllowedOrigins, ", ")},
+	}
+	if c.IsPlatform() {
+		rows = append(rows, [2]string{"root domain", c.RootDomain},
+			[2]string{"platform", c.PlatformUser + " / " + mask(c.PlatformPassword)})
 	}
 
 	width := len("  TextAI realtime live chat  ")

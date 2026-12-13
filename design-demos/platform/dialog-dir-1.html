@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方向 1 · 续期台账 —— TextAI 平台控制台弹窗</title>
+<style>
+  :root{
+    --paper:#f1f1ef; --panel:#fff; --ink:#0b0b0c; --ink2:#2f2f33;
+    --muted:#5f5f64; --faint:#66666b;
+    --line:#d9d9d4; --line2:#c4c4be;
+    --blue:#1a63d8; --danger:#d946ef; --danger-ink:#a2188f; --amber:#f5a524; --gold:#d4af37;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:13px; line-height:1.45;
+    -webkit-font-smoothing:antialiased}
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  button{font:inherit; cursor:pointer; border-radius:0}
+
+  /* ---------- backdrop: the console behind ---------- */
+  .app{display:grid; grid-template-columns:212px 1fr; min-height:100vh}
+  .rail{background:var(--panel); border-right:1px solid var(--line2); padding:0}
+  .rail .brand{padding:18px; border-bottom:1px solid var(--line); font-weight:600; font-size:14px}
+  .rail .brand .p{color:var(--gold)}
+  .rail .nav{padding:12px 0}
+  .rail .nv{padding:8px 18px; color:var(--ink2); border-left:2px solid transparent}
+  .rail .nv.on{background:#f0f4fd; border-left-color:var(--blue); font-weight:600}
+  .main{min-width:0}
+  .top{height:49px; background:var(--panel); border-bottom:1px solid var(--line2); display:flex; align-items:center;
+    gap:14px; padding:0 20px}
+  .top h1{margin:0; font-size:14px; font-weight:600}
+  .top .sp{flex:1}
+  .top .stamp{font-size:12px; color:var(--faint)}
+  .top .new{background:var(--ink); color:#fff; border:0; padding:6px 12px; font-size:12px}
+  .canvas{padding:14px}
+  .kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+  .kpi{background:var(--panel); padding:12px 13px}
+  .kpi .lab{font-size:12px; color:var(--muted)}
+  .kpi .v{font-family:var(--mono); font-size:27px; margin-top:8px; letter-spacing:-.02em}
+  .panel{background:var(--panel); border:1px solid var(--line); margin-top:14px}
+  .ph{display:flex; align-items:center; padding:9px 12px; border-bottom:1px solid var(--line)}
+  .ph h2{margin:0; font-size:12px; font-weight:600}
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  th{text-align:left; font-size:12px; color:var(--muted); padding:8px 12px; border-bottom:1px solid var(--ink)}
+  td{padding:9px 12px; border-bottom:1px solid var(--line)}
+  .nm{font-weight:600} .lb{font-family:var(--mono); font-size:12px; color:var(--faint)}
+  .ops{display:flex; gap:2px; justify-content:flex-end}
+  .ops button{border:1px solid var(--line2); background:#fff; padding:3px 8px; font-size:12px}
+
+  /* ---------- scrim + centered dialog ---------- */
+  .scrim{position:fixed; inset:0; background:rgba(11,11,12,.5); z-index:40}
+  .dlg{position:fixed; inset:0; z-index:41; display:grid; place-items:center; padding:20px}
+  .card{position:relative; width:100%; max-width:460px; background:var(--panel); border:1px solid var(--ink);
+    max-height:90vh; overflow:auto}
+
+  .dh{display:flex; align-items:center; gap:10px; padding:11px 16px; border-bottom:1px solid var(--line)}
+  .dh .k{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--faint); text-transform:uppercase}
+  .dh h2{margin:0; font-size:13px; font-weight:600}
+  .dh .sp{flex:1}
+  .dh .x{border:1px solid var(--line2); background:#fff; padding:2px 9px; font-size:12px}
+  .dh .x:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
+
+  .db{padding:16px}
+  .ledger{border-top:1px solid var(--ink)}
+  .row{display:flex; align-items:baseline; gap:12px; padding:8px 0; border-bottom:1px dotted var(--line)}
+  .row .lab{font-size:12px; color:var(--muted); min-width:82px}
+  .row .val{margin-left:auto; font-family:var(--mono); font-size:12.5px; color:var(--ink)}
+  .row .val .u{color:var(--faint)}
+
+  .sec{margin-top:16px}
+  .sec .cap{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); margin-bottom:8px}
+  .sec .cap::before{content:""; width:6px; height:6px; background:var(--gold)}
+  .segs{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+  .seg{background:var(--panel); padding:12px 8px; text-align:center; border:0}
+  .seg .n{font-family:var(--mono); font-size:19px; letter-spacing:-.02em}
+  .seg .n .u{font-size:12px; color:var(--faint)}
+  .seg .d{font-size:11px; color:var(--faint); margin-top:3px}
+  .seg[aria-pressed="true"]{background:var(--ink); color:#fff}
+  .seg[aria-pressed="true"] .n .u,.seg[aria-pressed="true"] .d{color:#c9c9c5}
+  .seg:hover:not([aria-pressed="true"]){background:#f7f7f5}
+
+  .out{margin-top:14px; border:1px solid var(--line); border-left:3px solid var(--gold); background:#fcfcfa; padding:11px 13px;
+    display:flex; align-items:baseline; gap:10px}
+  .out .lab{font-size:12px; color:var(--muted)}
+  .out .n{margin-left:auto; font-family:var(--mono); font-size:16px; letter-spacing:-.01em}
+  .out .n .u{font-size:12px; color:var(--faint); margin-left:4px}
+  .out.dead{border-left-color:var(--danger)}
+  .out.dead .n{color:var(--danger-ink)}
+
+  .fld{display:block; margin-top:14px}
+  .fld > span{display:block; font-size:12px; color:var(--muted); margin-bottom:5px}
+  .fld input{width:100%; padding:8px 10px; border:1px solid var(--line2); border-radius:0; font:inherit; font-size:13px; outline:none; background:#fff}
+  .fld input:focus{border-color:var(--blue)}
+  .note{font-size:12px; color:var(--faint); margin:8px 0 0}
+  .warn{font-size:12px; color:var(--danger-ink); margin:8px 0 0}
+
+  .df{display:flex; gap:8px; justify-content:flex-end; padding:12px 16px; border-top:1px solid var(--line); background:#fbfbf9}
+  .df button{padding:8px 16px; font-size:13px; border:1px solid var(--ink)}
+  .df .ghost{background:#fff; color:var(--ink)}
+  .df .go{background:var(--ink); color:#fff}
+  .df .go.danger{background:var(--danger-ink); border-color:var(--danger-ink)}
+
+  /* dev switcher */
+  .picks{position:fixed; left:14px; top:64px; z-index:42; display:flex; gap:1px; background:var(--line); border:1px solid var(--ink)}
+  .picks button{border:0; background:#fff; padding:5px 11px; font-size:12px}
+  .picks button[aria-pressed="true"]{background:var(--ink); color:#fff}
+</style>
+</head>
+<body>
+  <!-- backdrop console (static replica, to judge the dialog in context) -->
+  <div class="app">
+    <aside class="rail">
+      <div class="brand">TextAI<span class="p">·</span>平台</div>
+      <div class="nav">
+        <div class="nv on">公司总览</div>
+        <div class="nv">到期视角</div>
+        <div class="nv">坐席视角</div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="top">
+        <h1>公司总览</h1>
+        <div class="sp"></div>
+        <div class="stamp mono">masion.work · 2026-12-14</div>
+        <button class="new">＋ 开通公司</button>
+      </div>
+      <div class="canvas">
+        <div class="kpis">
+          <div class="kpi"><div class="lab">公司总数</div><div class="v">10</div></div>
+          <div class="kpi"><div class="lab">坐席占用</div><div class="v">52<span style="font-size:13px;color:var(--faint)"> / 84</span></div></div>
+          <div class="kpi"><div class="lab">占用率</div><div class="v">62<span style="font-size:13px;color:var(--faint)">%</span></div></div>
+          <div class="kpi"><div class="lab">14 天内到期</div><div class="v">2</div></div>
+          <div class="kpi"><div class="lab">已过期</div><div class="v">2</div></div>
+          <div class="kpi"><div class="lab">不限坐席</div><div class="v">1</div></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h2>公司明细</h2></div>
+          <table>
+            <thead><tr><th>公司</th><th>后台地址</th><th>坐席</th><th>到期</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr><td><span class="nm">阿里巴巴</span><br><span class="lb">alibaba</span></td><td class="mono">alibaba.masion.work</td><td class="mono">4 / 10</td><td class="mono">2027-01-08</td><td>正常</td>
+                <td><div class="ops"><button>续期</button><button>上限</button><button>改密</button><button>移除</button></div></td></tr>
+              <tr><td><span class="nm">小米商城</span><br><span class="lb">xiaomi</span></td><td class="mono">xiaomi.masion.work</td><td class="mono">3 / 5</td><td class="mono">2026-12-26</td><td>正常</td>
+                <td><div class="ops"><button>续期</button><button>上限</button><button>改密</button><button>移除</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim"></div>
+
+  <!-- ---------- dialog ---------- -->
+  <div class="dlg">
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="t">
+      <div class="dh">
+        <span class="k mono" id="k">TENANT · ALIBABA</span>
+        <h2 id="t">续期</h2>
+        <div class="sp"></div>
+        <button class="x">关闭</button>
+      </div>
+      <div class="db" id="body"><!-- filled by JS --></div>
+      <div class="df" id="foot"><!-- filled by JS --></div>
+    </div>
+  </div>
+
+  <div class="picks" role="group" aria-label="切换演示">
+    <button data-act="renew" aria-pressed="true">续期</button>
+    <button data-act="limit" aria-pressed="false">上限</button>
+    <button data-act="pass" aria-pressed="false">改密</button>
+    <button data-act="remove" aria-pressed="false">移除</button>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var C = { name: '阿里巴巴', label: 'alibaba', seats: 4, seatLimit: 10, expires: '2027-01-08', days: 25 };
+  var MONTHS = [3, 6, 12];
+  var addMonths = function (iso, n) {
+    var d = new Date(iso + 'T00:00:00'); d.setMonth(d.getMonth() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  var daysBetween = function (a, b) {
+    return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+  };
+  var TODAY = '2026-12-14';
+  var pick = 12;
+
+  var V = {
+    renew: {
+      k: 'TENANT · ' + C.label.toUpperCase(), t: '续期',
+      body: function () {
+        var to = addMonths(C.expires, pick);
+        return '' +
+          '<div class="ledger">' +
+            '<div class="row"><span class="lab">公司</span><span class="val">' + C.name + '</span></div>' +
+            '<div class="row"><span class="lab">当前到期</span><span class="val">' + C.expires + '<span class="u"> · 剩 ' + C.days + ' 天</span></span></div>' +
+          '</div>' +
+          '<div class="sec">' +
+            '<div class="cap">续期时长</div>' +
+            '<div class="segs" id="segs" role="group">' +
+              MONTHS.map(function (m) {
+                return '<button class="seg" data-m="' + m + '" aria-pressed="' + (m === pick) + '">' +
+                  '<span class="n">' + m + '<span class="u"> 月</span></span>' +
+                  '<span class="d">' + (m === pick ? '已选' : '至 ' + addMonths(C.expires, m).slice(0, 7)) + '</span></button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="out" id="out"><span class="lab">续期后到期</span>' +
+            '<span class="n">' + to + '<span class="u">剩 ' + daysBetween(TODAY, to) + ' 天</span></span></div>';
+      },
+      foot: '<button class="ghost">取消</button><button class="go">确认续期</button>',
+      wire: function () {
+        document.querySelectorAll('#segs .seg').forEach(function (b) {
+          b.addEventListener('click', function () { pick = Number(b.dataset.m); paint(); });
+        });
+      }
+    },
+    limit: {
+      k: 'TENANT · ' + C.label.toUpperCase(), t: '子账号上限',
+      body: function () {
+        return '' +
+          '<div class="ledger">' +
+            '<div class="row"><span class="lab">公司</span><span class="val">' + C.name + '</span></div>' +
+            '<div class="row"><span class="lab">当前占用</span><span class="val">' + C.seats + '<span class="u"> / ' + C.seatLimit + ' 席</span></span></div>' +
+          '</div>' +
+          '<label class="fld"><span>子账号上限（0 = 不限）</span>' +
+            '<input id="lim" type="number" min="0" max="9999" step="1" value="' + C.seatLimit + '" /></label>' +
+          '<p class="note" id="out">占用率将变为 <span class="mono">40%</span>（4 / 10）。</p>';
+      },
+      foot: '<button class="ghost">取消</button><button class="go">保存上限</button>',
+      wire: function () {
+        var i = document.getElementById('lim'), o = document.getElementById('out');
+        i.addEventListener('input', function () {
+          var v = Number(i.value) || 0;
+          o.innerHTML = v === 0
+            ? '不限制子账号数量。'
+            : '占用率将变为 <span class="mono">' + Math.round(C.seats / v * 100) + '%</span>（' + C.seats + ' / ' + v + '）。';
+        });
+      }
+    },
+    pass: {
+      k: 'TENANT · ' + C.label.toUpperCase(), t: '重置管理员密码',
+      body: function () {
+        return '' +
+          '<div class="ledger">' +
+            '<div class="row"><span class="lab">公司</span><span class="val">' + C.name + '</span></div>' +
+          '</div>' +
+          '<label class="fld"><span>管理员账号</span><input value="admin" /></label>' +
+          '<label class="fld"><span>新密码（至少 6 位）</span><input type="password" value="••••••••" /></label>' +
+          '<p class="warn">重置后该公司的现有登录会话不会被踢出，请在后台通知管理员。</p>';
+      },
+      foot: '<button class="ghost">取消</button><button class="go">重置密码</button>',
+      wire: function () {}
+    },
+    remove: {
+      k: 'TENANT · ' + C.label.toUpperCase(), t: '移除公司',
+      body: function () {
+        return '' +
+          '<div class="ledger">' +
+            '<div class="row"><span class="lab">公司</span><span class="val">' + C.name + '</span></div>' +
+            '<div class="row"><span class="lab">后台地址</span><span class="val">' + C.label + '.masion.work</span></div>' +
+            '<div class="row"><span class="lab">坐席占用</span><span class="val">' + C.seats + ' / ' + C.seatLimit + '</span></div>' +
+          '</div>' +
+          '<div class="out dead"><span class="lab">移除后</span>' +
+            '<span class="n">不可访问<span class="u">数据库保留在磁盘</span></span></div>' +
+          '<p class="note">子域名与后台将立即停用；SQLite 数据文件保留，可由运维手工恢复。</p>';
+      },
+      foot: '<button class="ghost">取消</button><button class="go danger">确认移除</button>',
+      wire: function () {}
+    }
+  };
+
+  function paint() {
+    var v = V[current];
+    document.getElementById('k').textContent = v.k;
+    document.getElementById('t').textContent = v.t;
+    document.getElementById('body').innerHTML = v.body();
+    document.getElementById('foot').innerHTML = v.foot;
+    v.wire();
+  }
+  var current = 'renew';
+  paint();
+
+  document.querySelectorAll('.picks button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      current = b.dataset.act;
+      document.querySelectorAll('.picks button').forEach(function (x) {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      paint();
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,14 +1,13 @@
-// Package routing decides which agent receives a conversation. The default
-// strategy is "least load with round-robin tie-break": pick the online agent
-// that currently owns the fewest open conversations, and when several agents
-// share the same load, rotate evenly between them.
+// Package routing decides which agent receives a conversation. New
+// conversations are spread randomly across the available sub-accounts (agents
+// with role "agent"). The administrator account is never auto-assigned: admins
+// supervise the desk and may still view, claim or reply to every conversation.
 package routing
 
 import (
 	"context"
 	"fmt"
-	"sort"
-	"sync"
+	"math/rand/v2"
 
 	"github.com/masion/textai/internal/hub"
 	"github.com/masion/textai/internal/model"
@@ -19,9 +18,6 @@ import (
 type Router struct {
 	store *store.Store
 	hub   *hub.Hub
-
-	mu      sync.Mutex
-	rrIndex int
 }
 
 // New builds a router.
@@ -29,16 +25,10 @@ func New(s *store.Store, h *hub.Hub) *Router {
 	return &Router{store: s, hub: h}
 }
 
-// Candidate is an agent that could take the conversation together with its
-// current load.
-type Candidate struct {
-	Agent model.Agent
-	Load  int
-}
-
-// Available returns every agent able to receive new work, sorted by ascending
-// load then by id so the result is stable.
-func (r *Router) Available(ctx context.Context) ([]Candidate, error) {
+// available returns every sub-account able to receive new work. The
+// administrator role is skipped on purpose so visitors are only ever routed to
+// sub-accounts; admins keep full access to the conversations they claim.
+func (r *Router) available(ctx context.Context) ([]model.Agent, error) {
 	agents, err := r.store.Agents(ctx)
 	if err != nil {
 		return nil, err
@@ -48,35 +38,30 @@ func (r *Router) Available(ctx context.Context) ([]Candidate, error) {
 		return nil, err
 	}
 
-	out := make([]Candidate, 0, len(agents))
+	out := make([]model.Agent, 0, len(agents))
 	for _, a := range agents {
+		if a.Role != "agent" {
+			continue
+		}
 		if a.Status != model.StatusOnline {
 			continue
 		}
 		if !r.hub.IsAgentOnline(a.ID) {
 			continue
 		}
-		load := loads[a.ID]
-		if a.MaxConcurrent > 0 && load >= a.MaxConcurrent {
+		if a.MaxConcurrent > 0 && loads[a.ID] >= a.MaxConcurrent {
 			continue
 		}
-		out = append(out, Candidate{Agent: a, Load: load})
+		out = append(out, a)
 	}
-
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].Load != out[j].Load {
-			return out[i].Load < out[j].Load
-		}
-		return out[i].Agent.ID < out[j].Agent.ID
-	})
 	return out, nil
 }
 
-// Assign binds a conversation to the best available agent. It returns the
-// chosen agent, and `false` when nobody is available (the conversation stays
-// queued).
+// Assign binds a conversation to a randomly chosen available sub-account. It
+// returns the chosen agent, and `false` when nobody is available (the
+// conversation stays queued).
 func (r *Router) Assign(ctx context.Context, convID string) (model.Agent, bool, error) {
-	candidates, err := r.Available(ctx)
+	candidates, err := r.available(ctx)
 	if err != nil {
 		return model.Agent{}, false, err
 	}
@@ -84,26 +69,11 @@ func (r *Router) Assign(ctx context.Context, convID string) (model.Agent, bool, 
 		return model.Agent{}, false, nil
 	}
 
-	// Every candidate here shares the minimal load because the slice is sorted,
-	// so simply rotate over the ones matching the best load.
-	best := candidates[0].Load
-	pool := candidates
-	for i, c := range candidates {
-		if c.Load != best {
-			pool = candidates[:i]
-			break
-		}
-	}
-
-	r.mu.Lock()
-	pick := pool[r.rrIndex%len(pool)]
-	r.rrIndex++
-	r.mu.Unlock()
-
-	if err := r.store.AssignAgent(ctx, convID, pick.Agent.ID); err != nil {
+	pick := candidates[rand.IntN(len(candidates))]
+	if err := r.store.AssignAgent(ctx, convID, pick.ID); err != nil {
 		return model.Agent{}, false, fmt.Errorf("assign conversation %s: %w", convID, err)
 	}
-	return pick.Agent, true, nil
+	return pick, true, nil
 }
 
 // ValidateTransferTarget makes sure a manual transfer points at an agent that

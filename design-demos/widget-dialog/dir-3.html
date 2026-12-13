@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TextAI widget · Dir 3 · Live Terminal</title>
+<style>
+  :root{
+    --ink:#0b0b0c; --gold:#d4af37; --panel:#0e1014; --bar:#12141a; --body:#0b0d10;
+    --line:#20242b; --soft:#171a20; --txt:#e9e6df; --dim:#828a95;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--sans);color:var(--ink);background:#fff}
+  .stage{position:relative;width:1440px;height:900px;overflow:hidden;background:#fff}
+
+  .host{position:absolute;inset:0;padding:0 64px}
+  .host .bar{display:flex;align-items:center;gap:28px;height:64px;border-bottom:1px solid #ececec}
+  .host .brand{font-weight:700;letter-spacing:.04em;color:#111}
+  .host .nav{display:flex;gap:22px;font-size:14px;color:#6b6b6b}
+  .host .cta{margin-left:auto;font-size:14px;color:#111;border:1px solid #ddd;border-radius:8px;padding:8px 14px}
+  .host h1{margin:96px 0 18px;font-size:52px;line-height:1.06;letter-spacing:-.03em;color:#1a1a1a;max-width:16ch}
+  .host p.lede{margin:0;max-width:52ch;font-size:15px;line-height:1.6;color:#6b6b6b}
+  .host .row{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:56px;max-width:500px}
+  .host .c{flex:1;border:1px solid #eee;border-radius:12px;padding:20px}
+  .host .c b{display:block;font-size:14px;color:#333;margin-bottom:8px}
+  .host .c span{font-size:14px;color:#6b6b6b;line-height:1.5}
+
+  .tag{position:absolute;left:64px;bottom:40px;max-width:440px;font-family:var(--mono);font-size:14px;line-height:1.6;
+    letter-spacing:.1em;color:#6b6b6b}
+  .tag b{color:#0b0b0c}
+
+  /* console window */
+  .panel{position:absolute;width:400px;height:560px;background:var(--panel);display:flex;flex-direction:column;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--txt);
+    box-shadow:0 0 0 1px rgba(212,175,55,.05),0 0 70px rgba(212,175,55,.10),0 28px 70px rgba(0,0,0,.5)}
+  .panel.chat{right:48px;bottom:48px}
+  .panel.welcome{right:472px;bottom:48px}
+  .cap{position:absolute;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:#6b6b6b;bottom:614px}
+  .cap.welcome{right:472px}
+  .cap.chat{right:48px;width:400px;text-align:right}
+
+  /* title bar */
+  .tbar{height:38px;background:var(--bar);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;
+    padding:0 12px;flex:0 0 auto}
+  .mk{width:15px;height:15px;background:var(--gold);position:relative;border-radius:2px;flex:0 0 auto}
+  .mk::before,.mk::after{content:"";position:absolute;left:3px;right:3px;height:1.6px;background:var(--ink)}
+  .mk::before{top:4px}.mk::after{top:8px}
+  .tbar b{font-family:var(--mono);font-size:12px;letter-spacing:.14em;font-weight:600;color:#cfccc4}
+  .tbar .secure{margin-left:auto;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--dim)}
+  .dots{display:flex;gap:5px;margin-left:10px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#2a2f37;display:block}
+  .dots i:first-child{background:var(--gold);opacity:.85}
+
+  /* readout */
+  .read{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--dim);padding:9px 12px 8px;flex:0 0 auto;
+    border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .read .ln{display:flex;gap:12px;flex-wrap:wrap}
+  .read b{color:#cfccc4;font-weight:600}
+  .read .on{display:inline-flex;align-items:center;gap:5px;color:var(--gold)}
+  .read .on i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:block;
+    box-shadow:0 0 8px rgba(212,175,55,.9);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .track{height:2px;background:#20242b;margin-top:8px;position:relative}
+  .track i{position:absolute;left:0;top:0;bottom:0;width:42%;background:var(--gold)}
+
+  /* log */
+  .log{flex:1 1 auto;min-height:0;overflow:hidden;font-family:var(--mono)}
+  .ln2{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:9px 12px;border-bottom:1px solid var(--soft)}
+  .ln2 .t{font-size:12px;color:var(--dim);padding-top:2px;font-variant-numeric:tabular-nums}
+  .ln2 .m{font-size:14px;line-height:1.55;color:var(--txt);word-break:break-word}
+  .ln2 .pfx{color:var(--gold)}
+  .ln2.agent .pfx{color:var(--dim)}
+  .ln2 .id{color:var(--gold)}
+  .ln2 .sys{color:var(--dim);font-style:normal}
+  .cur{display:inline-block;width:7px;height:13px;background:var(--gold);vertical-align:-2px;margin-left:3px;
+    animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+
+  .quick{display:flex;gap:8px;padding:10px 12px 0;flex-wrap:wrap;flex:0 0 auto}
+  .qk{font-family:var(--mono);font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:4px;
+    padding:5px 9px;background:var(--soft)}
+  .qk b{color:#cfccc4;font-weight:600}
+  .qk.human{border-color:rgba(212,175,55,.5);color:var(--gold)}
+
+  /* prompt / composer */
+  .foot{border-top:1px solid var(--line);padding:12px;flex:0 0 auto;background:var(--bar)}
+  .pin{display:flex;align-items:center;gap:9px}
+  .pin .car{font-family:var(--mono);font-size:15px;color:var(--gold);flex:0 0 auto}
+  .pin .ph{flex:1;font-family:var(--mono);font-size:14px;color:var(--dim);min-width:0}
+  .pin .att{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--dim);flex:0 0 auto}
+  .pin .snd{font-family:var(--mono);font-size:12px;letter-spacing:.12em;font-weight:600;color:var(--ink);
+    background:var(--gold);border-radius:4px;padding:5px 9px;flex:0 0 auto}
+
+  /* welcome bits */
+  .wbody{flex:1 1 auto;min-height:0;padding:16px 12px 12px;font-family:var(--mono);display:flex;flex-direction:column;gap:12px}
+  .wbody .big{font-size:23px;letter-spacing:.02em;line-height:1.15;color:var(--txt);font-weight:600}
+  .wbody .big em{font-style:normal;color:var(--gold)}
+  .wbody .rule{height:1px;background:var(--line)}
+  .wbody .passage{font-size:14px;color:var(--dim);line-height:1.65}
+  .menu{margin-top:auto;display:flex;flex-direction:column}
+  .mi{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--soft);font-size:14px;color:var(--txt)}
+  .mi .n{color:var(--gold)}
+  .mi small{margin-left:auto;font-size:12px;color:var(--dim);letter-spacing:.08em}
+
+  .launch{position:absolute;right:48px;bottom:660px;height:46px;background:var(--bar);color:var(--txt);
+    border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 16px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.12em;box-shadow:0 0 40px rgba(212,175,55,.12),0 16px 40px rgba(0,0,0,.35)}
+  .launch .c2{color:var(--gold)}
+  .cap.top{right:48px;bottom:718px;width:400px;text-align:right}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="host">
+    <div class="bar">
+      <div class="brand">NORTHWIND</div>
+      <div class="nav"><span>Platform</span><span>Solutions</span><span>Pricing</span><span>Docs</span></div>
+      <div class="cta">Get started</div>
+    </div>
+    <h1>Logistics for modern commerce</h1>
+    <p class="lede">Route, track and settle every shipment from a single operations layer. Built for teams that ship daily.</p>
+    <div class="row">
+      <div class="c"><b>Realtime tracking</b><span>Warehouse to doorstep, every scan event streamed.</span></div>
+      <div class="c"><b>Returns</b><span>Self-serve labels and instant refunds.</span></div>
+      <div class="c"><b>Coverage</b><span>42 carriers, 19 markets, one contract.</span></div>
+    </div>
+  </div>
+
+  <div class="tag"><b>DIR 3</b>&nbsp;&nbsp;LIVE TERMINAL<br>style roulette #16 — terminal-core</div>
+
+  <div class="cap top">COLLAPSED</div>
+  <div class="launch"><span class="mk"></span><span class="c2">›</span>&nbsp;OPEN LIVE CHAT</div>
+
+  <!-- WELCOME -->
+  <div class="cap welcome">OPEN · WELCOME</div>
+  <div class="panel welcome">
+    <div class="tbar">
+      <span class="mk"></span><b>TEXTAI — LIVE SESSION</b>
+      <span class="secure">SECURE</span>
+      <span class="dots"><i></i><i></i><i></i></span>
+    </div>
+    <div class="read">
+      <div class="ln"><span class="on"><i></i>CONNECTED</span><span>AGENT <b>MAYA</b></span><span>QUEUE <b>1</b></span><span>RTT <b>42ms</b></span></div>
+      <div class="track"><i></i></div>
+    </div>
+    <div class="wbody">
+      <div class="big">Live support.<br>Write to a <em>human</em>.</div>
+      <div class="rule"></div>
+      <div class="passage">// six agents online · average reply 42s · no account needed<br>// your session is end-to-end encrypted and never resold</div>
+      <div class="menu">
+        <div class="mi"><span class="n">›</span> Track an order <small>NO ACCOUNT</small></div>
+        <div class="mi"><span class="n">›</span> Returns &amp; refunds <small>2 MIN</small></div>
+        <div class="mi"><span class="n">›</span> Talk to a human <small>HUMAN</small></div>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="pin">
+        <span class="car">›</span>
+        <span class="ph">press enter to start…</span>
+        <span class="att">[+IMG]</span>
+        <span class="snd">START ↵</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="cap chat">OPEN · CHAT</div>
+  <div class="panel chat">
+    <div class="tbar">
+      <span class="mk"></span><b>TEXTAI — LIVE SESSION</b>
+      <span class="secure">SECURE</span>
+      <span class="dots"><i></i><i></i><i></i></span>
+    </div>
+    <div class="read">
+      <div class="ln"><span class="on"><i></i>CONNECTED</span><span>AGENT <b>MAYA</b></span><span>QUEUE <b>1</b></span><span>RTT <b>42ms</b></span></div>
+      <div class="track"><i></i></div>
+    </div>
+    <div class="log">
+      <div class="ln2 agent"><div class="t">09:41</div><div class="m"><span class="pfx">maya ▸</span> Hi, how can we help today?</div></div>
+      <div class="ln2 agent"><div class="t">09:41</div><div class="m"><span class="pfx">maya ▸</span> You can paste an order id any time.</div></div>
+      <div class="ln2"><div class="t">09:41</div><div class="m"><span class="pfx">you ▸</span> order <span class="id">#48213</span> hasn't shipped yet.</div></div>
+      <div class="ln2 agent"><div class="t">09:41</div><div class="m"><span class="pfx">maya ▸</span> <span class="id">#48213</span> left the warehouse this morning — tracking updates tonight.</div></div>
+      <div class="ln2"><div class="t">09:42</div><div class="m"><span class="pfx">you ▸</span> good to know.</div></div>
+      <div class="ln2 agent"><div class="t">09:42</div><div class="m"><span class="pfx">maya ▸</span> watching the scan for you<span class="cur"></span></div></div>
+    </div>
+    <div class="quick">
+      <span class="qk"><b>track</b> my order</span>
+      <span class="qk human">→ talk to a human</span>
+    </div>
+    <div class="foot">
+      <div class="pin">
+        <span class="car">›</span>
+        <span class="ph">type a message…</span>
+        <span class="att">[+IMG]</span>
+        <span class="snd">SEND ↵</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

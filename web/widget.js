@@ -18,130 +18,154 @@
       welcomeTitle: '欢迎回来！', welcomePrompt: '需要继续之前的咨询吗？', welcomeStart: '开始聊天', assistant: '在线客服',
       greeting: '你好，有什么可以帮您？',
       launcher: '在线客服', send: '发送', placeholder: '请输入消息…', connecting: '连接中…',
-      online: '客服在线', offline: '客服离线', you: '我',
+      online: '客服在线', offline: '客服离线', you: '我', agent: '客服',
       queue: '正在为你接入客服，前方还有 {n} 人', queueWait: '正在为你接入客服…',
       joined: '{name} 已接入会话', transferred: '{name} 为你服务',
       closed: '会话已结束', agentOffline: '客服已离线，我们会尽快回复你',
       queueTimeout: '排队超时，本次会话已自动结束',
       queued: '已进入排队，请稍候', newSession: '开始新会话', retry: '重连中…',
-      quickTitle: '常见问题', talkToHuman: '转人工客服', restartFAQ: '重新开始', humanRequestMessage: '我想转人工客服。'
+      quickTitle: '常见问题', talkToHuman: '转人工客服', restartFAQ: '重新开始', humanRequestMessage: '我想转人工客服。', recall: '撤回',
+      attach: '发送图片', image: '[图片]', errImageType: '仅支持 PNG / JPG 图片', errImageSize: '图片需小于 10MB', errImageSend: '图片发送失败，请重试',
+      rateTitle: '本次服务满意吗？', rateHint: '您的评价能帮助我们做得更好', rateComment: '补充说明（选填）', rateSubmit: '提交评价', rateThanks: '感谢您的评价！'
     },
     'zh-TW': {
       title: '線上客服', subtitle: '通常幾分鐘內回覆',
       welcomeTitle: '歡迎回來！', welcomePrompt: '需要繼續之前的諮詢嗎？', welcomeStart: '開始聊天', assistant: '線上客服',
       greeting: '你好，有什麼可以幫您？',
       launcher: '線上客服', send: '傳送', placeholder: '請輸入訊息…', connecting: '連線中…',
-      online: '客服在線', offline: '客服離線', you: '我',
+      online: '客服在線', offline: '客服離線', you: '我', agent: '客服',
       queue: '正在為你接入客服，前方還有 {n} 人', queueWait: '正在為你接入客服…',
       joined: '{name} 已接入會話', transferred: '由 {name} 為你服務',
       closed: '會話已結束', agentOffline: '客服已離線，我們會盡快回覆你',
       queueTimeout: '排隊逾時，本次會話已自動結束',
       queued: '已進入排隊，請稍候', newSession: '開始新會話', retry: '重新連線中…',
-      quickTitle: '常見問題', talkToHuman: '轉人工客服', restartFAQ: '重新開始', humanRequestMessage: '我想轉真人客服。'
+      quickTitle: '常見問題', talkToHuman: '轉人工客服', restartFAQ: '重新開始', humanRequestMessage: '我想轉真人客服。', recall: '收回',
+      attach: '傳送圖片', image: '[圖片]', errImageType: '僅支援 PNG / JPG 圖片', errImageSize: '圖片需小於 10MB', errImageSend: '圖片傳送失敗，請重試',
+      rateTitle: '本次服務滿意嗎？', rateHint: '您的評價能幫助我們做得更好', rateComment: '補充說明（選填）', rateSubmit: '提交評價', rateThanks: '感謝您的評價！'
     },
     en: {
-      title: '在线客服', subtitle: '通常几分钟内回复',
-      welcomeTitle: '欢迎回来！', welcomePrompt: '需要继续之前的咨询吗？', welcomeStart: '开始聊天', assistant: '在线客服',
-      greeting: '你好，有什么可以帮您？',
-      launcher: '在线客服', send: '发送', placeholder: '请输入消息…', connecting: '连接中…',
-      online: '客服在线', offline: '客服离线', you: '我',
-      queue: '正在为你接入客服，前方还有 {n} 人', queueWait: '正在为你接入客服…',
-      joined: '{name} 已接入会话', transferred: '{name} 为你服务',
-      closed: '会话已结束', agentOffline: '客服已离线，我们会尽快回复你',
-      queueTimeout: '排队超时，本次会话已自动结束',
-      queued: '已进入排队，请稍候', newSession: '开始新会话', retry: '重连中…',
-      quickTitle: '常见问题', talkToHuman: '转人工客服', restartFAQ: '重新开始', humanRequestMessage: '我想转人工客服。'
+      title: 'Live support', subtitle: 'Usually replies in a few minutes',
+      welcomeTitle: 'Welcome back!', welcomePrompt: 'Continue your previous conversation?', welcomeStart: 'Start chatting', assistant: 'Live support',
+      greeting: 'Hi! How can we help you?',
+      launcher: 'Live chat', send: 'Send', placeholder: 'Type a message…', connecting: 'Connecting…',
+      online: 'Agent online', offline: 'Agent offline', you: 'You', agent: 'Agent',
+      queue: 'Connecting you to an agent — {n} ahead', queueWait: 'Connecting you to an agent…',
+      joined: '{name} joined the conversation', transferred: '{name} is helping you',
+      closed: 'Conversation ended', agentOffline: 'The agent went offline — we will reply soon',
+      queueTimeout: 'This conversation ended automatically after a long wait',
+      queued: 'You are in the queue, please wait', newSession: 'Start a new conversation', retry: 'Reconnecting…',
+      quickTitle: 'FAQ', talkToHuman: 'Talk to a human', restartFAQ: 'Start over', humanRequestMessage: 'I would like to talk to a human agent.', recall: 'Recall',
+      attach: 'Send an image', image: '[Image]', errImageType: 'Only PNG / JPG images are supported', errImageSize: 'The image must be under 10MB', errImageSend: 'Could not send the image, please try again',
+      rateTitle: 'How was this conversation?', rateHint: 'Your feedback helps us improve', rateComment: 'Add a comment (optional)', rateSubmit: 'Submit', rateThanks: 'Thanks for your feedback!'
     },
     ja: {
       title: 'サポート', subtitle: '通常数分以内に返信します',
       welcomeTitle: 'おかえりなさい！', welcomePrompt: '前回の続きからお手伝いしましょうか？', welcomeStart: 'チャットを始める', assistant: 'サポート',
       greeting: 'こんにちは。ご用件をお聞かせください。',
       launcher: 'チャット', send: '送信', placeholder: 'メッセージを入力…', connecting: '接続中…',
-      online: '担当者オンライン', offline: '担当者オフライン', you: 'あなた',
+      online: '担当者オンライン', offline: '担当者オフライン', you: 'あなた', agent: '担当',
       queue: '担当者に接続しています（先に {n} 名）', queueWait: '担当者に接続しています…',
       joined: '{name} が参加しました', transferred: '{name} が対応します',
       closed: 'このチャットは終了しました', agentOffline: '担当者がオフラインです。後ほど返信します',
       queueTimeout: '待機が長すぎたため、このチャットは自動的に終了しました',
       queued: '順番待ちです', newSession: '新しいチャット', retry: '再接続中…',
-      quickTitle: 'よくある質問', talkToHuman: '担当者につなぐ', restartFAQ: '最初から', humanRequestMessage: '担当者と話したいです。'
+      quickTitle: 'よくある質問', talkToHuman: '担当者につなぐ', restartFAQ: '最初から', humanRequestMessage: '担当者と話したいです。', recall: '取り消し',
+      attach: '画像を送信', image: '[画像]', errImageType: 'PNG / JPG のみ対応しています', errImageSize: '画像は 10MB 未満にしてください', errImageSend: '画像の送信に失敗しました。もう一度お試しください',
+      rateTitle: '今回の対応はいかがでしたか？', rateHint: 'ご意見はサービス向上に役立ちます', rateComment: 'ご意見（任意）', rateSubmit: '送信', rateThanks: 'ご評価ありがとうございます！'
     },
     ko: {
       title: '고객 지원', subtitle: '보통 몇 분 안에 답변드립니다',
       welcomeTitle: '다시 오신 것을 환영합니다!', welcomePrompt: '이전 상담을 이어서 도와드릴까요?', welcomeStart: '채팅하기', assistant: '상담 채팅',
       greeting: '안녕하세요! 무엇을 도와드릴까요?',
       launcher: '상담 채팅', send: '보내기', placeholder: '메시지를 입력하세요…', connecting: '연결 중…',
-      online: '상담원 온라인', offline: '상담원 오프라인', you: '나',
+      online: '상담원 온라인', offline: '상담원 오프라인', you: '나', agent: '상담원',
       queue: '상담원 연결 중 (앞에 {n}명)', queueWait: '상담원에게 연결 중…',
       joined: '{name} 님이 참여했습니다', transferred: '{name} 님이 응대합니다',
       closed: '상담이 종료되었습니다', agentOffline: '상담원이 오프라인입니다. 곧 답변드립니다',
       queueTimeout: '대기 시간이 길어 이 상담이 자동으로 종료되었습니다',
       queued: '대기 중입니다', newSession: '새 상담 시작', retry: '다시 연결 중…',
-      quickTitle: '자주 묻는 질문', talkToHuman: '상담원 연결', restartFAQ: '처음부터', humanRequestMessage: '상담원과 직접 이야기하고 싶어요.'
+      quickTitle: '자주 묻는 질문', talkToHuman: '상담원 연결', restartFAQ: '처음부터', humanRequestMessage: '상담원과 직접 이야기하고 싶어요.', recall: '회수',
+      attach: '이미지 보내기', image: '[이미지]', errImageType: 'PNG / JPG 이미지만 지원합니다', errImageSize: '이미지는 10MB 미만이어야 합니다', errImageSend: '이미지 전송에 실패했습니다. 다시 시도해 주세요',
+      rateTitle: '이번 상담은 어떠셨나요?', rateHint: '의견은 서비스 개선에 도움이 됩니다', rateComment: '의견 (선택)', rateSubmit: '제출', rateThanks: '평가해 주셔서 감사합니다!'
     },
     fr: {
       title: 'Assistance', subtitle: 'Nous répondons en quelques minutes',
       welcomeTitle: 'Bon retour !', welcomePrompt: 'Besoin de reprendre là où vous en étiez ?', welcomeStart: 'Discutons', assistant: 'Assistance',
       greeting: 'Bonjour ! Comment puis-je vous aider ?',
       launcher: 'Chat', send: 'Envoyer', placeholder: 'Écrivez un message…', connecting: 'Connexion…',
-      online: 'Agent en ligne', offline: 'Agent hors ligne', you: 'Vous',
+      online: 'Agent en ligne', offline: 'Agent hors ligne', you: 'Vous', agent: 'Agent',
       queue: 'Mise en relation — {n} devant vous', queueWait: 'Mise en relation avec un agent…',
       joined: '{name} a rejoint la discussion', transferred: '{name} vous répond',
       closed: 'Cette conversation est terminée', agentOffline: "L'agent est hors ligne, nous répondrons bientôt",
       queueTimeout: "Cette conversation s'est terminée automatiquement après une attente trop longue",
       queued: 'Vous êtes dans la file', newSession: 'Nouvelle discussion', retry: 'Reconnexion…',
-      quickTitle: 'Questions fréquentes', talkToHuman: 'Parler à un agent', restartFAQ: 'Recommencer', humanRequestMessage: 'Je souhaite parler à un agent humain.'
+      quickTitle: 'Questions fréquentes', talkToHuman: 'Parler à un agent', restartFAQ: 'Recommencer', humanRequestMessage: 'Je souhaite parler à un agent humain.', recall: 'Retirer',
+      attach: 'Envoyer une image', image: '[Image]', errImageType: 'Seules les images PNG / JPG sont acceptées', errImageSize: "L'image doit faire moins de 10 Mo", errImageSend: "L'envoi de l'image a échoué, veuillez réessayer",
+      rateTitle: 'Comment s\u2019est passé cet échange ?', rateHint: 'Votre avis nous aide à progresser', rateComment: 'Un commentaire (facultatif)', rateSubmit: 'Envoyer', rateThanks: 'Merci pour votre retour !'
     },
     es: {
       title: 'Soporte', subtitle: 'Normalmente respondemos en minutos',
       welcomeTitle: '¡Te damos la bienvenida!', welcomePrompt: '¿Quieres continuar donde lo dejaste?', welcomeStart: 'Hablemos', assistant: 'Soporte',
       greeting: '¡Hola! ¿En qué puedo ayudarte?',
       launcher: 'Chat', send: 'Enviar', placeholder: 'Escribe un mensaje…', connecting: 'Conectando…',
-      online: 'Agente en línea', offline: 'Agente desconectado', you: 'Tú',
+      online: 'Agente en línea', offline: 'Agente desconectado', you: 'Tú', agent: 'Agente',
       queue: 'Conectándote con un agente — {n} delante', queueWait: 'Conectándote con un agente…',
       joined: '{name} se ha unido al chat', transferred: '{name} te atiende ahora',
       closed: 'Esta conversación ha finalizado', agentOffline: 'El agente se desconectó, responderemos pronto',
       queueTimeout: 'Esta conversación finalizó automáticamente tras esperar demasiado',
       queued: 'Estás en la cola', newSession: 'Nueva conversación', retry: 'Reconectando…',
-      quickTitle: 'Preguntas frecuentes', talkToHuman: 'Hablar con una persona', restartFAQ: 'Empezar de nuevo', humanRequestMessage: 'Quiero hablar con un agente humano.'
+      quickTitle: 'Preguntas frecuentes', talkToHuman: 'Hablar con una persona', restartFAQ: 'Empezar de nuevo', humanRequestMessage: 'Quiero hablar con un agente humano.', recall: 'Retirar',
+      attach: 'Enviar una imagen', image: '[Imagen]', errImageType: 'Solo se admiten imágenes PNG / JPG', errImageSize: 'La imagen debe pesar menos de 10 MB', errImageSend: 'No se pudo enviar la imagen, inténtalo de nuevo',
+      rateTitle: '¿Cómo fue esta conversación?', rateHint: 'Tu opinión nos ayuda a mejorar', rateComment: 'Añade un comentario (opcional)', rateSubmit: 'Enviar', rateThanks: '¡Gracias por tu valoración!'
     }
   };
 
   var STYLE = `
     :host { all: initial; }
     * { box-sizing: border-box; }
+    /* Wire Transcript: the panel reads as a teletype transcript on ruled paper.
+       Brand ink + gold only; gold never carries body text (2.1:1 on light). */
     .root {
-      --primary: #0b0b0c;
-      --accent: #d4af37;
-      --bg: #ffffff;
-      --fg: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --bubble-in: #f1f5f9;
-      --bubble-out: var(--primary);
-      --shadow: 0 18px 40px rgba(15, 23, 42, .18);
+      --ink: #0b0b0c;
+      --gold: #d4af37;
+      --paper: #fbfbfa;
+      --rule: #e4e2dd;
+      --muted: #6f6c64;
+      --bone: #f5f3ee;
+      --warn: #f5a524;
+      --alert: #d946ef;
+      --bg: var(--paper);
+      --fg: var(--ink);
+      --line: var(--rule);
+      --bubble-in: var(--bone);
+      --bubble-out: var(--ink);
+      --primary: var(--ink);
+      --accent: var(--gold);
+      --shadow: 10px 12px 0 rgba(11, 11, 12, .06);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
       position: fixed;
       right: 20px;
       bottom: 20px;
       z-index: 2147483000;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+      font-family: var(--sans);
       font-size: 14px;
       line-height: 1.5;
       color: var(--fg);
     }
+    /* Dark is the same transcript inverted: warm white type on charcoal. */
     .root[data-theme="dark"] {
-      --bg: #0f172a;
-      --fg: #e2e8f0;
-      --muted: #94a3b8;
-      --line: #1e293b;
-      --bubble-in: #1e293b;
-      --accent: #e8c766;
+      --ink: #e9e6df;
+      --paper: #0e1014;
+      --rule: #2a2d33;
+      --muted: #9aa0aa;
+      --bone: #15181d;
       --shadow: 0 18px 40px rgba(0, 0, 0, .5);
     }
     .root[data-position="left"] { left: max(12px, env(safe-area-inset-left)); right: auto; }
-    /* Two launcher skins are offered to embedding sites. "bar" (the default)
-       shows the full-width input bar together with the round button, while
-       "bubble" hides the bar and keeps only the round button, so the widget
-       takes minimal screen space on mobile apps and in-app webviews. */
+    /* Two launcher skins are offered to embedding sites. "bubble" (the default)
+       keeps only the square button so the widget takes minimal screen space on
+       mobile apps and in-app webviews; "bar" adds the full-width entry bar. */
     .root[data-style="bubble"] .launcher-shell { display: none; }
     .launcher-wrap {
       display: flex; align-items: center; gap: 8px;
@@ -151,252 +175,326 @@
       opacity: 0; transform: translateY(8px); pointer-events: none;
     }
     .launcher-shell {
-      width: 280px; height: 68px; border-radius: 24px;
-      background: linear-gradient(90deg, rgba(25, 25, 27, .98), rgba(37, 37, 39, .98));
-      color: rgba(255, 255, 255, .72); border: none; cursor: pointer;
+      width: 280px; height: 56px; border-radius: 3px;
+      background: var(--ink); color: var(--paper);
+      border: none; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 12px 0 20px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+      padding: 0 10px 0 16px;
       text-align: left;
     }
     .launcher-shell:hover { transform: translateY(-1px); }
     .launcher-text {
-      display: block; font-size: 16px; line-height: 1; letter-spacing: -.02em;
+      display: block;
+      font-family: var(--mono); font-size: 12px; line-height: 1;
+      letter-spacing: .18em; text-transform: uppercase;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      max-width: 176px;
+      max-width: 190px; opacity: .78;
     }
     .launcher-send {
-      width: 44px; height: 44px; border-radius: 50%;
+      width: 32px; height: 32px; border-radius: 2px;
       flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(255, 255, 255, .05); color: rgba(255, 255, 255, .8);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+      border: 1px solid rgba(127, 127, 127, .45); color: inherit;
     }
-    .launcher-send svg { width: 22px; height: 22px; }
+    .launcher-send svg { width: 18px; height: 18px; }
     .launcher {
-      width: 68px; height: 68px; border-radius: 50%;
-      background: linear-gradient(180deg, #2c2d37, #24252d);
-      color: #fff; border: none; cursor: pointer;
+      width: 56px; height: 56px; border-radius: 3px;
+      background: var(--ink);
+      color: var(--paper); border: none; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: var(--shadow); transition: transform .18s ease;
+      box-shadow: var(--shadow), inset 0 -3px 0 var(--gold);
+      transition: transform .18s ease;
       position: relative; flex: 0 0 auto;
     }
-    .launcher:hover { transform: scale(1.04); }
-    .launcher svg { width: 30px; height: 30px; }
+    .launcher:hover { transform: translateY(-2px); }
+    .launcher svg { width: 24px; height: 24px; }
+    /* The unread count floats clear of the glyph corner, ringed by the paper so
+       it reads on top of the ink entry. */
     .badge {
-      position: absolute; top: 6px; right: 6px; min-width: 22px; height: 22px;
-      border-radius: 9px; background: #d946ef; color: #fff; font-size: 11px;
-      display: none; align-items: center; justify-content: center; padding: 0 5px;
-      font-weight: 600;
+      position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px;
+      border-radius: 2px; background: var(--alert); color: #fff; font-size: 12px;
+      display: none; align-items: center; justify-content: center; padding: 0 4px;
+      font-weight: 600; font-variant-numeric: tabular-nums;
+      box-shadow: 0 0 0 2px var(--paper);
     }
     .badge[data-show="1"] { display: flex; }
     .panel {
       position: absolute; bottom: 72px; right: 0; width: 400px; height: 560px;
-      background: var(--bg); border-radius: 16px; box-shadow: var(--shadow);
+      background: var(--paper); border-radius: 3px;
+      border: 1px solid var(--ink); box-shadow: var(--shadow);
       display: none; flex-direction: column; overflow: hidden;
-      border: 1px solid var(--line);
     }
     .root[data-position="left"] .panel { left: 0; right: auto; }
     .panel[data-open="1"] { display: flex; animation: pop .18s ease; }
     @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* ---- welcome state ---- */
     .welcome-head { display: none; }
     .welcome-view { display: none; }
-    .panel[data-view="welcome"] {
-      background: #111114;
-      border-color: #29292d;
-    }
+    .panel[data-view="welcome"] { background: var(--paper); border-color: var(--ink); }
     .panel[data-view="welcome"] .head,
     .panel[data-view="welcome"] .body,
     .panel[data-view="welcome"] .typing,
-    .panel[data-view="welcome"] .quick { display: none; }
+    .panel[data-view="welcome"] .rating { display: none; }
     .panel[data-view="welcome"] .welcome-view { display: flex; }
     .panel[data-view="welcome"] .welcome-head {
-      display: flex; align-items: center; justify-content: space-between;
-      min-height: 48px; padding: 10px 12px 8px; color: #fff;
+      display: flex; align-items: center; gap: 10px;
+      min-height: 46px; padding: 0 14px;
+      border-bottom: 1px solid var(--ink); color: var(--ink);
     }
     .welcome-brand {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 9px 4px 5px; border-radius: 999px;
-      background: #29292c; color: rgba(255, 255, 255, .84);
-      font-size: 11px; line-height: 1.2;
+      font-family: var(--mono); font-size: 12px; letter-spacing: .2em;
+      font-weight: 600; text-transform: uppercase; color: var(--ink);
     }
-    .welcome-star {
-      width: 17px; height: 17px; display: grid; place-items: center;
-      border-radius: 50%; color: #111114; background: #f3d900; font-size: 12px;
-    }
-    .welcome-head .close {
-      width: 26px; height: 26px; border-radius: 50%;
-      display: grid; place-items: center; padding: 0;
-      color: #161619; background: #d7d7d8; opacity: 1; font-size: 19px;
-    }
+    .welcome-head .close { margin-left: auto; }
     .welcome-view {
       flex: 1 1 auto; min-height: 0; display: none; flex-direction: column;
-      padding: 0 12px; gap: 8px; color: #fff;
+      padding: 34px 22px 0; color: var(--ink); background: var(--paper);
     }
+    /* The headline sits on the one gold rule in this block; the prompt follows as
+       a plain mono line so it never reads as an input. */
     .welcome-hero {
-      min-height: 188px; flex: 1 1 auto; display: grid; place-items: center;
-      padding: 24px; border: 3px solid #262528; border-radius: 22px;
-      background:
-        radial-gradient(ellipse at 83% 7%, rgba(205, 188, 117, .5), transparent 38%),
-        linear-gradient(145deg, #efebe6 0%, #f7f4ef 52%, #fff 100%);
-      color: #0b0b0c; text-align: center;
+      display: block; padding: 0 0 14px;
+      border: 0; border-bottom: 3px solid var(--gold); background: none;
     }
     .welcome-title {
-      max-width: 9ch; margin: 0; font-size: clamp(27px, 8vw, 34px);
-      line-height: .98; letter-spacing: -.055em; font-weight: 750;
+      max-width: 16ch; margin: 0; font-size: 34px;
+      line-height: 1.04; letter-spacing: -.035em; font-weight: 650; color: var(--ink);
     }
     .welcome-prompt {
-      min-height: 48px; padding: 10px 12px; border-radius: 10px;
-      background: #29292c; color: rgba(255, 255, 255, .62);
-      font-size: 13px; line-height: 1.35;
+      margin-top: 16px; padding: 0;
+      font-family: var(--mono); font-size: 14px; line-height: 1.5;
+      letter-spacing: .01em; color: var(--muted);
     }
     .welcome-start {
-      min-height: 42px; flex: 0 0 auto; border: 0; border-radius: 12px;
-      background: #29292c; color: rgba(255, 255, 255, .86);
-      font: inherit; font-size: 12px; font-weight: 650; cursor: pointer;
+      margin: auto 0 22px; min-height: 48px; flex: 0 0 auto;
+      border: 1px solid var(--ink); border-radius: 2px;
+      background: var(--ink); color: var(--paper);
+      font-family: var(--mono); font-size: 12px; font-weight: 600;
+      letter-spacing: .18em; text-transform: uppercase;
+      text-align: left; padding: 15px 18px; cursor: pointer;
     }
-    .welcome-start:hover { background: #353539; }
+    .welcome-start:hover { background: var(--paper); color: var(--ink); }
+
+    /* ---- ruled masthead (chat state) ---- */
     .head {
-      background: var(--primary); color: #fff; padding: 16px; display: flex; gap: 12px;
-      align-items: center; padding-top: max(16px, env(safe-area-inset-top));
+      display: flex; align-items: center; gap: 10px;
+      min-height: 46px; padding: 0 14px;
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper); color: var(--ink);
+      padding-top: max(0px, env(safe-area-inset-top));
     }
-    .head .title { font-weight: 600; font-size: 15px; }
-    .head .sub { font-size: 12px; opacity: .85; display: flex; align-items: center; gap: 6px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block; }
-    .dot[data-online="0"] { background: #f59e0b; }
-    .head .grow { flex: 1; min-width: 0; }
+    .mk { width: 11px; height: 11px; background: var(--ink); position: relative; flex: 0 0 auto; }
+    .mk::before, .mk::after { content: ""; position: absolute; left: 2px; right: 2px; height: 1.5px; background: var(--gold); }
+    .mk::before { top: 3px; }
+    .mk::after { top: 6px; }
+    .head .grow { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+    .head .title {
+      font-family: var(--mono); font-size: 12px; font-weight: 600;
+      letter-spacing: .2em; text-transform: uppercase; white-space: nowrap;
+    }
+    .head .sub {
+      margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 7px;
+      font-family: var(--mono); font-size: 12px; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .head .status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; flex: 0 0 auto; }
+    .dot[data-online="0"] { background: var(--warn); }
     .close {
-      width: 32px; height: 32px; border-radius: 50%;
+      width: 22px; height: 22px; border-radius: 2px;
       display: grid; place-items: center; padding: 0;
-      border: none; color: #161619; background: #fff;
-      cursor: pointer; opacity: .95; font-size: 22px; line-height: 1;
-      flex: 0 0 auto;
+      border: 1px solid var(--rule); color: var(--ink); background: transparent;
+      cursor: pointer; font-size: 13px; line-height: 1; flex: 0 0 auto;
     }
-    .close:hover { background: #f0f0f2; }
-    .body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
-    .sys { align-self: center; font-size: 12px; color: var(--muted); background: var(--bubble-in); padding: 4px 10px; border-radius: 999px; text-align: center; max-width: 90%; }
-    .row { display: flex; }
-    .row[data-who="visitor"] { justify-content: flex-end; }
-    .row > div { width: fit-content; max-width: 82%; }
-    .bubble {
-      max-width: 100%; padding: 11px 14px; font-size: 14.5px; border-radius: 14px; white-space: pre-wrap;
-      overflow-wrap: anywhere; background: var(--bubble-in); color: var(--fg);
-      border-bottom-left-radius: 4px;
+    .close:hover { border-color: var(--ink); }
+
+    /* ---- transcript thread ---- */
+    .body { flex: 1; overflow-y: auto; padding: 0; display: flex; flex-direction: column; gap: 0; background: var(--paper); }
+    .sys {
+      align-self: stretch; display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px 8px; font-family: var(--mono); font-size: 12px;
+      letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+      background: none; border-radius: 0; text-align: center; max-width: none;
     }
-    .row[data-who="visitor"] .bubble { background: var(--bubble-out); color: #fff; border-bottom-left-radius: 14px; border-bottom-right-radius: 4px; }
-    .meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; gap: 6px; align-items: center; }
-    .row[data-who="visitor"] .meta { justify-content: flex-end; }
-    .meta .tick[data-status="read"] { color: var(--accent); }
-    .typing { font-size: 12px; color: var(--muted); padding: 0 4px; height: 16px; }
+    .sys::before, .sys::after { content: ""; height: 1px; background: var(--rule); flex: 1; }
+    .row {
+      display: grid; grid-template-columns: 60px 1fr; align-items: start;
+      padding: 11px 16px; border-bottom: 1px solid var(--rule); position: relative;
+    }
+    .row .gut { font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--muted); }
+    .row .gut .who { display: block; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+    .row .gut .clock { font-variant-numeric: tabular-nums; }
+    .row .txt {
+      font-size: 14px; line-height: 1.52; letter-spacing: -.005em; color: var(--ink);
+      min-width: 0; overflow-wrap: anywhere;
+    }
+    .row[data-who="agent"] { background: var(--bone); }
+    .row[data-who="agent"] .txt { border-left: 2px solid var(--gold); padding-left: 11px; }
+    .bubble { font-size: 14px; line-height: 1.52; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+    .bubble.is-image img {
+      display: block; max-width: 240px; width: 100%; height: auto;
+      border-radius: 2px; background: var(--bone);
+    }
+    .row .txt .id { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .meta {
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      margin-top: 3px; padding-left: 4px; display: flex; gap: 6px; align-items: center; justify-content: flex-start;
+      font-variant-numeric: tabular-nums;
+    }
+    .meta .tick[data-status="read"] { color: var(--ink); }
+    /* The recall control floats at the row's top-right corner and stays hidden
+       until the row is hovered or the control is focused, so touch screens stay
+       calm. */
+    .msg-recall {
+      position: absolute; top: 7px; right: 14px;
+      padding: 3px 7px; border-radius: 2px; border: 1px solid var(--rule);
+      background: var(--paper); color: var(--muted); font-family: var(--mono); font-size: 12px; white-space: nowrap;
+      cursor: pointer; opacity: 0; transition: opacity .12s ease, color .12s ease, border-color .12s ease;
+    }
+    .row:hover .msg-recall, .msg-recall:focus-visible { opacity: 1; }
+    .msg-recall:hover { color: var(--ink); border-color: var(--ink); }
+    @media (hover: none) { .msg-recall { opacity: 1; } }
+    /* The agent's "typing" line is a further transcript row: a gutter label, the
+       gold rule on the text column, and the gold cursor that runs through this
+       design. */
+    .typing { display: none; }
+    .typing[data-show="1"] {
+      display: grid; grid-template-columns: 60px 1fr; align-items: start;
+      padding: 11px 16px; border-bottom: 1px solid var(--rule); background: var(--bone);
+    }
+    .typing .typing-gut {
+      font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1.6;
+      letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+    }
+    .typing .typing-line {
+      border-left: 2px solid var(--gold); padding-left: 11px;
+      font-family: var(--mono); font-size: 12px; line-height: 1.6;
+      letter-spacing: .2em; color: var(--muted);
+    }
+    .typing .typing-line::after {
+      content: ""; display: inline-block; width: 7px; height: 13px; margin-left: 7px;
+      vertical-align: -2px; background: var(--gold); animation: blink 1.05s steps(1) infinite;
+    }
+    @keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+
+    /* ---- quick answers read as further transcript rows ---- */
     .quick {
-      padding: 0 12px 10px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
+      padding: 0; display: none; flex-direction: column; gap: 0;
+      border-top: 1px solid var(--rule);
     }
     .quick[data-show="1"] { display: flex; }
     .quick-title {
-      font-size: 12px;
-      color: var(--muted);
-      padding: 0 4px;
-      text-align: right;
+      font-family: var(--mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--muted); padding: 12px 16px 2px; text-align: left;
     }
     .quick-list {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-      /* Eight siblings can wrap into a tall stack; scroll them instead of
-         letting the list push the composer out of the fixed-height panel. */
-      max-height: 148px;
-      overflow-y: auto;
+      display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start;
+      gap: 0; padding: 0 16px 8px; max-height: 168px; overflow-y: auto;
     }
     .quick-btn {
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--fg);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 12px;
-      line-height: 1.3;
-      cursor: pointer;
-      text-align: left;
-      max-width: 100%;
+      border: 0; border-top: 1px solid var(--rule); border-radius: 0;
+      background: transparent; color: var(--ink);
+      padding: 11px 0; font-size: 14px; line-height: 1.3; cursor: pointer;
+      text-align: left; max-width: 100%;
     }
-    .quick-btn:hover { border-color: var(--accent); }
-    .quick-btn[data-kind="restart"] {
-      color: var(--muted);
-      border-style: dashed;
-    }
+    .quick-btn:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+    .quick-btn[data-kind="restart"] { color: var(--muted); }
     .quick-btn[data-kind="human"] {
-      border-color: var(--accent);
-      color: var(--accent);
+      text-decoration: underline; text-decoration-color: var(--gold);
+      text-decoration-thickness: 2px; text-underline-offset: 3px;
     }
+
+    /* ---- satisfaction (CSAT) ---- */
+    .rating {
+      padding: 14px 16px 16px; border-top: 1px solid var(--ink);
+      background: var(--bone); display: none; flex-direction: column; gap: 8px;
+    }
+    .rating[data-show="1"] { display: flex; }
+    .rating-title { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+    .rating-hint { font-size: 12px; color: var(--muted); }
+    .rating-stars { display: flex; gap: 6px; }
+    .rating-stars button {
+      border: none; background: none; cursor: pointer;
+      font-size: 26px; line-height: 1; padding: 0 2px; color: var(--rule);
+      transition: color .12s ease, transform .12s ease;
+    }
+    .rating-stars button[data-active="1"] { color: var(--gold); }
+    .rating-stars button:hover { transform: translateY(-2px); }
+    .rating-comment {
+      width: 100%; resize: vertical; min-height: 54px;
+      border: 1px solid var(--rule); border-radius: 2px; padding: 8px 10px;
+      font: inherit; font-size: 14px; color: var(--ink); background: var(--paper);
+    }
+    .rating-comment:focus { outline: none; border-color: var(--ink); }
+    .rating-submit {
+      align-self: flex-end; border: 1px solid var(--ink); border-radius: 2px;
+      background: var(--ink); color: var(--paper); padding: 9px 16px;
+      font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+      font-weight: 600; cursor: pointer;
+    }
+    .rating-submit:disabled { opacity: .45; cursor: default; }
+    .rating-thanks { font-family: var(--mono); font-size: 12px; color: var(--ink); font-weight: 600; }
+
+    /* ---- composer: a ruled input line with a plain mono send ---- */
     .foot {
-      /* Single source of truth for the emoji toggle, the field and the send
-         button so they always share the exact same height. */
-      --field-h: 40px;
-      padding: 10px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: flex-end; padding-bottom: max(10px, env(safe-area-inset-bottom));
+      padding: 12px 16px 14px; border-top: 1px solid var(--ink);
+      background: var(--paper); display: flex; gap: 12px; align-items: flex-end;
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
     }
     .emoji-toggle {
-      width: var(--field-h); height: var(--field-h); border-radius: 12px;
-      border: 1px solid var(--line); background: var(--bg); color: var(--muted);
-      cursor: pointer; font-size: 19px; line-height: 1; flex: 0 0 auto;
+      width: 28px; height: 28px; padding: 0; border: 0; background: transparent;
+      color: var(--muted); cursor: pointer; font-size: 17px; line-height: 1;
+      flex: 0 0 auto; display: grid; place-items: center; border-radius: 2px;
     }
-    .emoji-toggle[data-open="1"] { border-color: var(--accent); color: var(--accent); }
+    .emoji-toggle[data-open="1"] { color: var(--ink); }
     .emoji-toggle:disabled { opacity: .5; cursor: not-allowed; }
-    .composer {
-      position: relative; flex: 1 1 auto; min-width: 0;
-      /* Flex + bottom alignment keeps the emoji toggle, the field and the send
-         button flush on all sides; a block level textarea drops the inline
-         baseline gap that used to lift the field a few pixels. */
-      display: flex; align-items: flex-end;
+    .upload-toggle {
+      width: 28px; height: 28px; padding: 0; border: 0; background: transparent;
+      color: var(--muted); cursor: pointer; flex: 0 0 auto; display: grid; place-items: center;
+      border-radius: 2px;
     }
+    .upload-toggle:hover, .emoji-toggle:hover { color: var(--ink); }
+    .upload-toggle:disabled { opacity: .5; cursor: not-allowed; }
+    .upload-toggle svg { width: 16px; height: 16px; }
+    .composer { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; }
     textarea {
-      display: block; width: 100%; resize: none; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
-      /* 20 + 18 padding + 2 border = 40px, exactly the emoji/send height. */
-      line-height: 20px;
-      font: inherit; color: var(--fg); background: var(--bg); max-height: 96px; min-height: var(--field-h); outline: none;
-      /* Keep the composer wide enough for 20+ characters on every screen. */
-      min-width: 20ch;
+      display: block; width: 100%; resize: none;
+      border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+      padding: 4px 0 7px; line-height: 20px;
+      font: inherit; font-size: 14px; color: var(--ink); background: transparent;
+      max-height: 96px; min-height: 32px; outline: none; min-width: 20ch;
     }
-    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--muted); }
+    textarea:focus { border-bottom-color: var(--ink); }
     textarea:disabled { opacity: .6; cursor: not-allowed; }
+    .send {
+      background: transparent; border: 0; border-radius: 0; color: var(--ink);
+      padding: 0 0 7px; cursor: pointer;
+      font-family: var(--mono); font-size: 12px; font-weight: 600;
+      letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
+    }
+    .send:hover { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+    .send:disabled { opacity: .45; cursor: not-allowed; }
+    .send svg { display: none; }
     .emoji-picker {
-      position: absolute; left: 0; bottom: calc(100% + 8px);
-      width: 220px; padding: 10px; border-radius: 16px; background: var(--bg);
-      border: 1px solid var(--line); box-shadow: var(--shadow);
+      position: absolute; left: 0; bottom: calc(100% + 10px);
+      width: 220px; padding: 10px; border-radius: 3px; background: var(--paper);
+      border: 1px solid var(--ink); box-shadow: var(--shadow);
       display: none; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
     }
     .emoji-picker[data-open="1"] { display: grid; }
     .emoji-item {
-      height: 34px; border: none; border-radius: 10px; background: transparent;
-      cursor: pointer; font-size: 19px; line-height: 1;
+      height: 34px; border: none; border-radius: 2px; background: transparent;
+      cursor: pointer; font-size: 18px; line-height: 1;
     }
-    .emoji-item:hover { background: var(--bubble-in); }
-    .send {
-      background: var(--accent); color: var(--primary); border: none; border-radius: 10px; height: var(--field-h);
-      padding: 0 14px; cursor: pointer; font-weight: 600; white-space: nowrap;
-    }
-    .send:disabled { opacity: .5; cursor: not-allowed; }
-    .send svg { display: none; }
-    .panel[data-view="welcome"] .foot {
-      min-height: 56px; border-top: 0; padding: 6px 12px 10px;
-      align-items: center; gap: 8px;
-    }
-    .panel[data-view="welcome"] .emoji-toggle { display: none; }
-    .panel[data-view="welcome"] .composer { min-width: 0; }
-    .panel[data-view="welcome"] textarea {
-      min-width: 0; min-height: 34px; max-height: 34px; padding: 7px 2px;
-      border: 0; border-radius: 0; background: transparent; color: #fff;
-      font-size: 11px;
-    }
-    .panel[data-view="welcome"] textarea::placeholder { color: rgba(255, 255, 255, .62); }
-    .panel[data-view="welcome"] textarea:focus { border: 0; }
-    .panel[data-view="welcome"] .send {
-      width: 34px; height: 34px; padding: 0; border-radius: 50%;
-      display: grid; place-items: center; background: #29292c; color: #c8c8ca;
-    }
-    .panel[data-view="welcome"] .send .send-label { display: none; }
-    .panel[data-view="welcome"] .send svg { display: block; width: 18px; height: 18px; }
+    .emoji-item:hover { background: var(--bone); }
+
+    /* In the welcome state the two pickers are hidden; the input keeps the same
+       ruled line so the panel reads as one continuous sheet. */
+    .panel[data-view="welcome"] .emoji-toggle,
+    .panel[data-view="welcome"] .upload-toggle { display: none; }
+    .panel[data-view="welcome"] .foot { align-items: center; }
+
     @media (max-width: 768px) {
       .root {
         right: max(10px, env(safe-area-inset-right));
@@ -405,66 +503,56 @@
       .root[data-position="left"] { left: max(10px, env(safe-area-inset-left)); }
       .launcher-wrap { gap: 6px; }
       .launcher-shell {
-        width: calc(100vw - 92px - env(safe-area-inset-left) - env(safe-area-inset-right));
-        max-width: 250px; height: 58px; padding: 0 10px 0 16px; border-radius: 20px;
+        width: calc(100vw - 84px - env(safe-area-inset-left) - env(safe-area-inset-right));
+        max-width: 250px; height: 50px; padding: 0 10px 0 14px;
       }
-      .launcher-text { font-size: 14px; max-width: 156px; }
-      .launcher-send { width: 38px; height: 38px; }
-      .launcher-send svg { width: 18px; height: 18px; }
-      .launcher { width: 58px; height: 58px; }
-      .launcher svg { width: 24px; height: 24px; }
-      .badge {
-        top: 3px; right: 3px; min-width: 18px; height: 18px;
-        font-size: 10px; padding: 0 4px;
-      }
+      .launcher-text { max-width: 160px; }
+      .launcher-send { width: 30px; height: 30px; }
+      .launcher-send svg { width: 16px; height: 16px; }
+      .launcher { width: 50px; height: 50px; }
+      .launcher svg { width: 22px; height: 22px; }
+      .badge { top: -6px; right: -6px; min-width: 18px; height: 18px; font-size: 11px; padding: 0 4px; }
       .panel {
         width: calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));
-        height: min(84vh, 620px); bottom: 64px; border-radius: 18px;
+        height: min(84vh, 620px); bottom: 64px;
       }
-      .head { padding: 14px; padding-top: max(14px, env(safe-area-inset-top)); }
-      .body { padding: 14px; }
-      .quick { padding: 0 10px 8px; }
-      .foot {
-        --field-h: 38px;
-        padding: 8px;
-        padding-bottom: max(8px, env(safe-area-inset-bottom));
-      }
-      textarea { padding: 8px 11px; }
-      .send { padding: 0 12px; }
+      .head { padding: 0 12px; }
+      .welcome-view { padding: 26px 16px 0; }
+      .foot { padding: 10px 12px 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
       .emoji-picker { width: min(220px, calc(100vw - 44px)); }
     }
     @media (max-width: 480px) {
       .root { right: max(4px, env(safe-area-inset-right)); }
       .root[data-position="left"] { left: max(4px, env(safe-area-inset-left)); }
       .launcher-shell {
-        width: calc(100vw - 82px - env(safe-area-inset-left) - env(safe-area-inset-right));
-        max-width: 220px; height: 52px; padding: 0 8px 0 14px; border-radius: 18px;
+        width: calc(100vw - 74px - env(safe-area-inset-left) - env(safe-area-inset-right));
+        max-width: 220px; height: 46px; padding: 0 8px 0 12px;
       }
-      .launcher-text { font-size: 13px; max-width: 132px; }
-      .launcher-send { width: 34px; height: 34px; }
-      .launcher-send svg { width: 16px; height: 16px; }
-      .launcher { width: 52px; height: 52px; }
-      .launcher svg { width: 22px; height: 22px; }
+      .launcher-text { max-width: 132px; }
+      .launcher-send { width: 28px; height: 28px; }
+      .launcher-send svg { width: 15px; height: 15px; }
+      .launcher { width: 46px; height: 46px; }
+      .launcher svg { width: 20px; height: 20px; }
       .panel {
         width: calc(84vw - env(safe-area-inset-left) - env(safe-area-inset-right));
         right: calc(8vw - 4px);
-        height: min(86vh, 620px); bottom: 58px; border-radius: 18px;
+        height: min(86vh, 620px); bottom: 58px;
       }
-      .foot { --field-h: 36px; gap: 6px; padding: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-      textarea { padding: 7px 10px; }
-      .emoji-toggle { font-size: 16px; border-radius: 10px; }
-      .send { padding: 0 9px; font-size: 13px; }
+      .foot { padding: 8px 12px 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
       .emoji-picker { width: min(200px, calc(100vw - 36px)); }
-      .welcome-head { min-height: 43px; padding: 8px 10px 6px; }
-      .welcome-view { padding: 0 10px; gap: 7px; }
-      .welcome-hero { min-height: 160px; border-radius: 19px; }
-      .welcome-prompt { min-height: 46px; padding: 9px 10px; }
-      .welcome-start { min-height: 40px; }
-      .panel[data-view="welcome"] .foot { min-height: 50px; padding: 4px 12px 8px; }
+      .welcome-view { padding: 22px 14px 0; }
+      .welcome-title { font-size: 27px; }
+      .welcome-start { min-height: 44px; padding: 13px 14px; }
+      .row { grid-template-columns: 52px 1fr; padding: 10px 12px; }
+      .sys { padding: 12px 12px 6px; }
     }
   `;
 
   var EMOJIS = ['😀', '😂', '😍', '😎', '🤝', '👍', '🔥', '🎉', '❤️', '🙏', '👀', '😊'];
+
+  // MAX_IMAGE_BYTES mirrors the server-side cap so an oversized file is
+  // rejected instantly instead of being uploaded only to be refused.
+  var MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
   function interpolate(text, vars) {
     return Object.keys(vars || {}).reduce(function (acc, key) {
@@ -537,7 +625,9 @@
       attempts: 0,
       faqPath: [],
       started: false,
-      closed: false
+      closed: false,
+      rated: false,
+      ratingScore: 0
     };
     this.storageKey = 'textai.visitor.' + (options.site || 'default');
     this.build();
@@ -569,7 +659,8 @@
       '</div>',
       '<section class="panel" role="dialog" aria-label="live chat">',
       '  <div class="welcome-head">',
-      '    <span class="welcome-brand"><span class="welcome-star" aria-hidden="true">✦</span><span class="welcome-assistant"></span></span>',
+      '    <span class="mk" aria-hidden="true"></span>',
+      '    <span class="welcome-brand welcome-assistant"></span>',
       '    <button class="close welcome-close" type="button" aria-label="close">&#215;</button>',
       '  </div>',
       '  <div class="welcome-view">',
@@ -578,17 +669,34 @@
       '    <button class="welcome-start" type="button"></button>',
       '  </div>',
       '  <header class="head">',
+      '    <span class="mk" aria-hidden="true"></span>',
       '    <div class="grow"><div class="title"></div><div class="sub"><span class="dot"></span><span class="status"></span></div></div>',
       '    <button class="close" type="button" aria-label="close">&#215;</button>',
       '  </header>',
       '  <div class="body"></div>',
-      '  <div class="typing"></div>',
+      '  <div class="typing" data-show="0"><span class="typing-gut"></span><span class="typing-line"></span></div>',
       '  <div class="quick" data-show="0">',
       '    <div class="quick-title"></div>',
       '    <div class="quick-list"></div>',
       '  </div>',
+      '  <div class="rating" data-show="0">',
+      '    <div class="rating-title"></div>',
+      '    <div class="rating-hint"></div>',
+      '    <div class="rating-stars">',
+      '      <button type="button" data-score="1">★</button>',
+      '      <button type="button" data-score="2">★</button>',
+      '      <button type="button" data-score="3">★</button>',
+      '      <button type="button" data-score="4">★</button>',
+      '      <button type="button" data-score="5">★</button>',
+      '    </div>',
+      '    <textarea class="rating-comment" rows="2" maxlength="500"></textarea>',
+      '    <button class="rating-submit" type="button" disabled></button>',
+      '    <div class="rating-thanks" hidden></div>',
+      '  </div>',
       '  <footer class="foot">',
       '    <button class="emoji-toggle" type="button" aria-label="Insert emoji">☺</button>',
+      '    <button class="upload-toggle" type="button" aria-label="Send image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></button>',
+      '    <input class="upload-input" type="file" accept="image/png,image/jpeg" hidden>',
       '    <div class="composer">',
       '      <div class="emoji-picker" data-open="0"></div>',
       '      <textarea rows="1" maxlength="4000"></textarea>',
@@ -617,12 +725,23 @@
       close: root.querySelector('.head .close'),
       body: root.querySelector('.body'),
       typing: root.querySelector('.typing'),
+      typingGut: root.querySelector('.typing-gut'),
+      typingLine: root.querySelector('.typing-line'),
       quick: root.querySelector('.quick'),
       quickTitle: root.querySelector('.quick-title'),
       quickList: root.querySelector('.quick-list'),
+      rating: root.querySelector('.rating'),
+      ratingTitle: root.querySelector('.rating-title'),
+      ratingHint: root.querySelector('.rating-hint'),
+      ratingStars: root.querySelector('.rating-stars'),
+      ratingComment: root.querySelector('.rating-comment'),
+      ratingSubmit: root.querySelector('.rating-submit'),
+      ratingThanks: root.querySelector('.rating-thanks'),
       emojiToggle: root.querySelector('.emoji-toggle'),
       emojiPicker: root.querySelector('.emoji-picker'),
-      input: root.querySelector('textarea'),
+      upload: root.querySelector('.upload-toggle'),
+      uploadInput: root.querySelector('.upload-input'),
+      input: root.querySelector('.composer textarea'),
       send: root.querySelector('.send')
     };
 
@@ -643,6 +762,15 @@
       if (!btn) return;
       self.insertEmoji(btn.getAttribute('data-emoji') || '');
     });
+    // The upload control is a styled button that proxies clicks to a hidden
+    // file input; the input is cleared on every pick so the same file can be
+    // chosen twice in a row.
+    this.el.upload.addEventListener('click', function () { self.el.uploadInput.click(); });
+    this.el.uploadInput.addEventListener('change', function (event) {
+      var file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (file) self.handleImageFile(file);
+    });
     this.el.send.addEventListener('click', function () { self.submit(); });
     this.el.input.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' && !event.shiftKey) {
@@ -656,16 +784,77 @@
       self.resizeInput();
       self.sendTyping(true);
     });
+    this.el.ratingStars.addEventListener('click', function (event) {
+      var btn = event.target.closest('button[data-score]');
+      if (!btn) return;
+      self.setRating(parseInt(btn.getAttribute('data-score'), 10) || 0);
+    });
+    this.el.ratingSubmit.addEventListener('click', function () { self.submitRating(); });
     this.shadow.addEventListener('click', function (event) {
       if (self.el.emojiPicker.contains(event.target) || self.el.emojiToggle.contains(event.target)) return;
       self.closeEmojiPicker();
     });
   };
 
+  // ------------------------------------------------------ satisfaction (CSAT)
+  // The rating block is shown once a conversation is closed. The visitor picks
+  // a star score and may add a comment; the widget posts it to the server with
+  // the session token, which is what proves they own the conversation.
+  Widget.prototype.showRating = function () {
+    if (this.state.rated) return;
+    this.el.ratingTitle.textContent = this.t.rateTitle || LOCALES.en.rateTitle;
+    this.el.ratingHint.textContent = this.t.rateHint || LOCALES.en.rateHint;
+    this.el.ratingComment.placeholder = this.t.rateComment || LOCALES.en.rateComment;
+    this.el.ratingSubmit.textContent = this.t.rateSubmit || LOCALES.en.rateSubmit;
+    this.el.ratingThanks.textContent = this.t.rateThanks || LOCALES.en.rateThanks;
+    this.el.rating.setAttribute('data-show', '1');
+    this.el.quick.setAttribute('data-show', '0');
+    this.setComposerEnabled(false);
+  };
+
+  Widget.prototype.setRating = function (score) {
+    this.state.ratingScore = score;
+    var buttons = this.el.ratingStars.querySelectorAll('button[data-score]');
+    Array.prototype.forEach.call(buttons, function (btn) {
+      var value = parseInt(btn.getAttribute('data-score'), 10) || 0;
+      btn.setAttribute('data-active', value <= score ? '1' : '0');
+    });
+    this.el.ratingSubmit.disabled = score < 1;
+  };
+
+  Widget.prototype.submitRating = function () {
+    var self = this;
+    var score = this.state.ratingScore || 0;
+    if (score < 1) return;
+    var session = this.state.session;
+    var token = session && session.token;
+    if (!token) return;
+    var convID = session && session.conversation && session.conversation.id;
+    this.el.ratingSubmit.disabled = true;
+    fetch(this.api('/api/v1/visitor/rating'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ conversationId: convID, score: score, comment: this.el.ratingComment.value || '' })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('rating failed');
+        self.state.rated = true;
+        self.el.ratingStars.hidden = true;
+        self.el.ratingComment.hidden = true;
+        self.el.ratingSubmit.hidden = true;
+        self.el.ratingHint.hidden = true;
+        self.el.ratingThanks.hidden = false;
+      })
+      .catch(function () {
+        self.el.ratingSubmit.disabled = false;
+      });
+  };
+
   Widget.prototype.setComposerEnabled = function (enabled) {
     this.el.input.disabled = !enabled;
     this.el.send.disabled = !enabled;
     this.el.emojiToggle.disabled = !enabled;
+    this.el.upload.disabled = !enabled;
     if (!enabled) this.closeEmojiPicker();
   };
 
@@ -685,6 +874,8 @@
     this.el.launcher.setAttribute('aria-label', this.t.launcher);
     this.el.launcherShell.setAttribute('aria-label', this.t.placeholder || LOCALES.en.placeholder);
     this.el.panel.setAttribute('aria-label', this.t.launcher);
+    this.el.upload.setAttribute('aria-label', this.t.attach || LOCALES.en.attach);
+    this.el.upload.title = this.t.attach || LOCALES.en.attach;
     if (config.primaryColor) this.el.root.style.setProperty('--primary', config.primaryColor);
     this.el.root.setAttribute('data-position', config.position === 'left' ? 'left' : 'right');
     // "bar" keeps the input bar + round button; "bubble" keeps the round button
@@ -1101,6 +1292,9 @@
       case 'message.read':
         this.applyReadReceipt(frame.data);
         break;
+      case 'message.recalled':
+        this.removeMessage(frame.data);
+        break;
       case 'typing.state':
         this.showTyping(frame.data);
         break;
@@ -1118,6 +1312,7 @@
       case 'conversation.closed':
         this.state.closed = true;
         this.setStatus(this.t.closed, false);
+        this.showRating();
         break;
       case 'error':
         this.appendSystem((frame.data && frame.data.message) || 'error');
@@ -1155,10 +1350,13 @@
   Widget.prototype.showTyping = function (data) {
     var self = this;
     if (data.from !== 'agent') return;
-    this.el.typing.textContent = data.isTyping ? '···' : '';
-    if (data.isTyping) {
+    var on = !!data.isTyping;
+    this.el.typing.setAttribute('data-show', on ? '1' : '0');
+    this.el.typingGut.textContent = this.state.agentName || this.t.agent || LOCALES.en.agent;
+    this.el.typingLine.textContent = on ? '···' : '';
+    if (on) {
       clearTimeout(this.state.typingTimer);
-      this.state.typingTimer = setTimeout(function () { self.el.typing.textContent = ''; }, 4000);
+      this.state.typingTimer = setTimeout(function () { self.el.typing.setAttribute('data-show', '0'); }, 4000);
     }
   };
 
@@ -1190,6 +1388,64 @@
     }
   };
 
+  // handleImageFile validates a picked file, shows a local preview bubble, then
+  // uploads it and sends the resulting attachment URL as an image message. The
+  // checks mirror the server so a bad file fails fast without a round trip.
+  Widget.prototype.handleImageFile = function (file) {
+    var self = this;
+    if (!file) return;
+    if (file.type !== 'image/png' && file.type !== 'image/jpeg') {
+      this.appendSystem(this.t.errImageType || LOCALES.en.errImageType);
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      this.appendSystem(this.t.errImageSize || LOCALES.en.errImageSize);
+      return;
+    }
+
+    this.startChat();
+    var tempId = uid('tmp');
+    var previewURL = URL.createObjectURL(file);
+    this.appendMessage({
+      id: tempId,
+      clientMsgId: tempId,
+      senderType: 'visitor',
+      content: previewURL,
+      contentType: 'image',
+      status: 'sending',
+      createdAt: new Date().toISOString()
+    }, true);
+
+    this.uploadImage(file).then(function (url) {
+      if (!self.send('message.send', { tempId: tempId, content: url, contentType: 'image' })) {
+        self.scheduleReconnect();
+      }
+    }).catch(function () {
+      self.appendSystem(self.t.errImageSend || LOCALES.en.errImageSend);
+      self.removeMessage({ messageId: tempId });
+    });
+  };
+
+  // uploadImage posts one file to the upload endpoint and resolves with the
+  // stored URL. It needs the visitor's session token, which every open widget
+  // already holds by the time the composer is usable.
+  Widget.prototype.uploadImage = function (file) {
+    var token = this.state.session && this.state.session.token;
+    var form = new FormData();
+    form.append('file', file);
+    return fetch(this.api('/api/v1/upload'), {
+      method: 'POST',
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+      body: form
+    }).then(function (res) {
+      if (!res.ok) throw new Error('upload_failed');
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.url) throw new Error('upload_failed');
+      return data.url;
+    });
+  };
+
   Widget.prototype.submit = function () {
     var text = this.el.input.value.trim();
     if (!text) return;
@@ -1206,6 +1462,9 @@
   Widget.prototype.runFAQ = function (id) {
     var item = this.faqAt(id);
     if (!item || !item.question || !item.answer) return;
+    // The questions are answerable straight from the welcome sheet, so asking one
+    // opens the transcript before the reply lands.
+    this.startChat();
     this.sendText(item.question);
     this.appendMessage({
       id: uid('faqa'),
@@ -1224,6 +1483,7 @@
   };
 
   Widget.prototype.requestHuman = function () {
+    this.startChat();
     this.sendText(this.t.humanRequestMessage || LOCALES.en.humanRequestMessage);
     if (this.options.demoQueue) this.startDemoQueue();
     this.renderQuickReplies();
@@ -1234,22 +1494,70 @@
     row.className = 'row';
     row.setAttribute('data-who', message.senderType);
 
-    var wrap = document.createElement('div');
+    // The left gutter carries the sender code and the timestamp so the message
+    // body owns its own column, the way a printed transcript reads.
+    var gut = document.createElement('div');
+    gut.className = 'gut';
+    var who = document.createElement('b');
+    who.className = 'who';
+    who.textContent = message.senderType === 'visitor'
+      ? (this.t.you || LOCALES.en.you)
+      : (this.state.agentName || this.t.agent || LOCALES.en.agent);
+    var clock = document.createElement('span');
+    clock.className = 'clock';
+    clock.textContent = new Date(message.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    gut.appendChild(who);
+    gut.appendChild(clock);
+
+    var text = document.createElement('div');
+    text.className = 'txt';
     var bubble = document.createElement('div');
     bubble.className = 'bubble';
-    // textContent keeps visitor and agent input inert, which removes any XSS
-    // vector coming from the message body.
-    bubble.textContent = message.content;
-    wrap.appendChild(bubble);
+    if (message.contentType === 'image') {
+      bubble.classList.add('is-image');
+      var img = document.createElement('img');
+      // Stored attachments are served as root-relative paths, which would
+      // resolve against the embedding site rather than the chat server, so the
+      // API origin is prepended. A local blob preview is left untouched.
+      var src = message.content || '';
+      if (src.charAt(0) === '/') src = this.api(src);
+      img.src = src;
+      img.alt = this.t.image || LOCALES.en.image;
+      img.loading = 'lazy';
+      bubble.appendChild(img);
+    } else {
+      // textContent keeps visitor and agent input inert, which removes any XSS
+      // vector coming from the message body.
+      bubble.textContent = message.content;
+    }
+    text.appendChild(bubble);
 
+    // meta now carries only the delivery tick: the clock moved to the gutter,
+    // and the read receipt still targets this node.
     var meta = document.createElement('div');
     meta.className = 'meta';
-    var clock = document.createElement('span');
-    clock.textContent = new Date(message.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    meta.appendChild(clock);
-    wrap.appendChild(meta);
+    text.appendChild(meta);
 
-    row.appendChild(wrap);
+    row.appendChild(gut);
+    row.appendChild(text);
+
+    // A visitor may withdraw their own message. The control is bound to visitor
+    // rows only and stays hidden until the row is hovered so the transcript
+    // keeps its calm, uncluttered feel.
+    if (message.senderType === 'visitor') {
+      var recall = document.createElement('button');
+      recall.type = 'button';
+      recall.className = 'msg-recall';
+      recall.textContent = this.t.recall || LOCALES.en.recall;
+      recall.addEventListener('click', (function (self) {
+        return function (event) {
+          event.stopPropagation();
+          self.recallMessage(message.id || message.clientMsgId);
+        };
+      })(this));
+      row.appendChild(recall);
+    }
+
     row.dataset.id = message.id || '';
     if (message.clientMsgId) row.dataset.clientMsgId = message.clientMsgId;
     return { row: row, meta: meta };
@@ -1321,6 +1629,24 @@
     row.removeAttribute('data-client-msg-id');
     var meta = row.querySelector('.meta');
     this.setStatusIcon(meta, ack.message.status);
+  };
+
+  Widget.prototype.recallMessage = function (key) {
+    if (!key) return;
+    // The bubble holds a temp id until the server acknowledges the send; the ack
+    // rewrites it on the row, so a half-sent message can never be recalled.
+    var row = this.findRow(key);
+    var id = row ? row.dataset.id : key;
+    if (!id || id.indexOf('tmp') === 0) return;
+    this.send('message.recall', { messageId: id });
+  };
+
+  Widget.prototype.removeMessage = function (data) {
+    if (!data || !data.messageId) return;
+    var id = data.messageId;
+    this.state.messages = this.state.messages.filter(function (m) { return m.id !== id; });
+    var row = this.findRow(id);
+    if (row && row.parentNode) row.parentNode.removeChild(row);
   };
 
   Widget.prototype.applyReadReceipt = function (receipt) {

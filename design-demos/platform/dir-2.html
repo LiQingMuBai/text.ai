@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TextAI 平台控制台 · 矩阵</title>
+<style>
+  :root{
+    --paper:#f1f1ef; --panel:#fff; --ink:#0b0b0c; --ink2:#2f2f33;
+    --muted:#5f5f64; --faint:#66666b;
+    --line:#d9d9d4; --line2:#c4c4be;
+    --blue:#1a63d8; --danger:#d946ef; --amber:#f5a524; --gold:#d4af37;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:13px;
+    line-height:1.45; -webkit-font-smoothing:antialiased}
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  a{color:var(--blue); text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font:inherit; cursor:pointer}
+
+  .layout{display:grid; grid-template-columns:212px 1fr; min-height:100vh; position:relative}
+  .layout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:212px;
+    background:var(--panel); border-right:1px solid var(--line2); z-index:0}
+
+  /* ---------------- rail ---------------- */
+  .rail{display:flex; flex-direction:column; position:sticky; top:0; height:100vh; z-index:1;
+    background:var(--panel); border-right:1px solid var(--line2)}
+  .rail .brand{padding:18px 18px 16px; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:center}
+  .rail .brand .wm{font-weight:600; font-size:14px}
+  .rail .brand .wm .p{color:var(--gold)}
+  .rail .rootdomain{padding:12px 18px; border-bottom:1px solid var(--line);
+    font-size:12px; color:var(--faint)}
+  .rail .rootdomain b{display:block; font-family:var(--mono); font-size:12px; color:var(--ink); margin-top:3px; font-weight:600}
+  .rail nav{padding:12px 0; flex:1; overflow:auto}
+  .rail .navlabel{font-size:12px; color:var(--faint); padding:8px 18px 6px}
+  .rail .navitem{display:flex; align-items:center; gap:9px; padding:8px 18px; color:var(--ink2);
+    border-left:2px solid transparent; font-size:13px; width:100%; text-align:left; background:none; border-top:0;border-right:0;border-bottom:0}
+  .rail .navitem:hover{background:#f6f6f4}
+  .rail .navitem[aria-current="true"]{background:#f0f4fd; border-left-color:var(--blue); color:var(--ink); font-weight:600}
+  .rail .navitem .ct{margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--faint)}
+  .rail .railfoot{padding:14px 18px; border-top:1px solid var(--line)}
+  .rail .newbtn{width:100%; background:var(--ink); color:#fff; border:0; padding:10px; font-size:13px; border-radius:0}
+
+  /* ---------------- main ---------------- */
+  .main{min-width:0; display:flex; flex-direction:column}
+  .top{height:49px; background:var(--panel); border-bottom:1px solid var(--line2);
+    display:flex; align-items:center; gap:14px; padding:0 20px; position:sticky; top:0; z-index:5}
+  .top h1{margin:0; font-size:14px; font-weight:600}
+  .top .crumb{font-size:12px; color:var(--faint)}
+  .top .spacer{flex:1}
+  .top .stamp{font-size:12px; color:var(--faint)}
+  .top .stamp b{font-family:var(--mono); color:var(--ink2); font-weight:600}
+  .top .ghost{border:1px solid var(--line2); background:#fff; padding:6px 12px; font-size:12px; border-radius:0}
+
+  .canvas{padding:14px; display:grid; gap:1px; background:var(--line); border-bottom:1px solid var(--line)}
+  .panel{background:var(--panel); min-width:0}
+  .panel .ph{display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--line)}
+  .panel .ph h2{margin:0; font-size:12px; font-weight:600}
+  .panel .ph .note{font-size:12px; color:var(--faint)}
+  .panel .ph .spacer{flex:1}
+  .panel .pb{padding:12px}
+
+  /* KPI strip */
+  .kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+  .kpi{background:var(--panel); padding:12px 13px 13px}
+  .kpi .lab{font-size:12px; color:var(--muted)}
+  .kpi .v{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:29px; line-height:1.1; margin-top:9px; letter-spacing:-.02em}
+  .kpi .v .u{font-size:13px; color:var(--faint); margin-left:2px}
+  .kpi .v .d{color:var(--faint); font-weight:400}
+  .kpi .f{font-size:12px; color:var(--faint); margin-top:6px; border-top:1px dotted var(--line); padding-top:6px}
+  .kpi.warn .v{color:#b06d05}
+  .kpi.dang .v{color:var(--danger)}
+
+  /* two-up */
+  .two{display:grid; grid-template-columns:7fr 5fr; gap:1px; background:var(--line); border:1px solid var(--line)}
+
+  /* histogram */
+  .hist{display:flex; align-items:flex-end; gap:10px; height:148px; padding-top:6px}
+  .hist .col{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px; height:100%}
+  .hist .stackbar{width:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; flex:1}
+  .hist .b{width:70%; background:var(--ink); min-height:2px}
+  .hist .b.zero{background:var(--line2); height:2px}
+  .hist .b.dead{background:var(--danger)}
+  .hist .b.warn{background:var(--amber)}
+  .hist .n{font-family:var(--mono); font-size:12px; color:var(--ink2)}
+  .hist .cap{font-size:12px; color:var(--muted); white-space:nowrap}
+  .hist .cap.dead{color:#a2188f}
+
+  /* seat ranking */
+  .rank{display:flex; flex-direction:column}
+  .rank .row{display:grid; grid-template-columns:78px 1fr 66px; align-items:center; gap:10px;
+    padding:5px 0; border-bottom:1px dotted var(--line); font-size:12px}
+  .rank .row:last-child{border-bottom:0}
+  .rank .nm{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .rank .track{height:9px; background:#efefec; position:relative}
+  .rank .track i{position:absolute; left:0; top:0; bottom:0; background:var(--ink)}
+  .rank .track i.mid{background:var(--amber)}
+  .rank .track i.full{background:var(--danger)}
+  .rank .val{text-align:right; font-family:var(--mono); font-size:12px; color:var(--ink2)}
+  .rank .val .inf{color:var(--faint)}
+
+  /* table */
+  .tbl{width:100%; border-collapse:collapse; font-size:12.5px}
+  .tbl th{text-align:left; font-size:12px; font-weight:600; color:var(--muted); padding:8px 12px;
+    border-bottom:1px solid var(--ink); white-space:nowrap; cursor:pointer; user-select:none}
+  .tbl th.r{text-align:right} .tbl th.c{text-align:center}
+  .tbl th .arw{color:var(--faint); margin-left:4px}
+  .tbl th.sorted{color:var(--ink)}
+  .tbl td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:middle}
+  .tbl tr:hover td{background:#f7f7f5}
+  .tbl tr.dead td{background:#fdf6fd}
+  .co{display:flex; flex-direction:column}
+  .co .nm{font-weight:600}
+  .co .lb{font-family:var(--mono); font-size:12px; color:var(--faint)}
+  .host{font-family:var(--mono); font-size:12px}
+  .r{text-align:right} .c{text-align:center}
+  .sbar{display:inline-flex; align-items:center; gap:8px}
+  .sbar .t{width:56px; height:7px; background:#efefec; position:relative; display:inline-block}
+  .sbar .t i{position:absolute; left:0; top:0; bottom:0}
+  .sbar .t i.ok{background:var(--ink)} .sbar .t i.mid{background:var(--amber)} .sbar .t i.full{background:var(--danger)}
+  .sbar .n{font-family:var(--mono); font-size:12px}
+  .sbar .n .lim{color:var(--faint)}
+  .pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; border:1px solid var(--line2); padding:2px 8px}
+  .pill i{width:7px; height:7px; border-radius:50%}
+  .pill.ok{color:var(--muted)} .pill.ok i{background:var(--gold)}
+  .pill.warn{color:#a2680a; border-color:#eccb95} .pill.warn i{background:var(--amber)}
+  .pill.dead{color:#a2188f; border-color:#e9b3e0} .pill.dead i{background:var(--danger)}
+  .ops{display:flex; gap:2px; justify-content:flex-end}
+  .ops button{border:1px solid var(--line2); background:#fff; padding:3px 8px; font-size:12px}
+  .ops button:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .ops button.del:hover{background:var(--danger); border-color:var(--danger)}
+
+  .foot{padding:12px 20px; display:flex; justify-content:space-between; font-size:12px; color:var(--faint)}
+
+  #toast{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--ink); color:#fff;
+    padding:9px 16px; font-size:12px; opacity:0; pointer-events:none; transition:.18s; z-index:20}
+
+  @media (max-width:1024px){
+    .layout{grid-template-columns:1fr}
+    .layout::before{display:none}
+    .rail{position:static; height:auto; flex-direction:row; align-items:center; overflow-x:auto;
+      background:var(--panel); border-right:0; border-bottom:1px solid var(--line2); padding-right:12px}
+    .rail .brand{border-bottom:0; flex:none}
+    .rail .rootdomain{display:none}
+    .rail nav{display:flex; flex:none; padding:0; overflow:visible}
+    .rail .navlabel{display:none}
+    .rail .navitem{width:auto; border-left:0; border-bottom:2px solid transparent;
+      padding:9px 11px; white-space:nowrap}
+    .rail .navitem[aria-current="true"]{border-bottom-color:var(--blue); background:transparent}
+    .rail .navitem .ct{margin-left:6px}
+    .rail .railfoot{border-top:0; margin-left:auto; flex:none; padding:8px 12px}
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .two{grid-template-columns:1fr}
+  }
+  @media (max-width:680px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .kpi .v{font-size:24px}
+    .hide-sm{display:none}
+    .tablewrap{overflow-x:auto}
+    .tablewrap table{min-width:700px}
+    .tablewrap td{white-space:nowrap}
+    .sbar .n{white-space:nowrap}
+    .co .nm,.co .lb,.host{white-space:nowrap}
+    .top{gap:10px; padding:0 14px}
+    .top .crumb{display:none}
+    .top h1{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .top .stamp{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .top .ghost{flex:none; white-space:nowrap}
+    .foot{flex-direction:column; gap:6px}
+    .foot span{white-space:nowrap}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ============ rail ============ -->
+  <aside class="rail">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0b0b0c"/>
+        <path d="M9 12h14M9 17h9" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span class="wm">TextAI<span class="p"> | </span>平台</span>
+    </div>
+    <div class="rootdomain">根域<b>masion.work</b></div>
+    <nav>
+      <div class="navlabel">舰队视图</div>
+      <button class="navitem" aria-current="true" data-view="all">概览<span class="ct">10</span></button>
+      <button class="navitem" data-view="expiry">到期<span class="ct">2</span></button>
+      <button class="navitem" data-view="seat">坐席<span class="ct">52/84</span></button>
+      <div class="navlabel" style="margin-top:10px">状态筛选</div>
+      <button class="navitem" data-filter="dead">已过期<span class="ct">2</span></button>
+      <button class="navitem" data-filter="warn">14 天内<span class="ct">2</span></button>
+      <button class="navitem" data-filter="ok">正常<span class="ct">6</span></button>
+    </nav>
+    <div class="railfoot">
+      <button class="newbtn" onclick="toast('打开开通公司表单（示意）')">＋ 开通公司</button>
+    </div>
+  </aside>
+
+  <!-- ============ main ============ -->
+  <div class="main">
+    <div class="top">
+      <h1>平台控制台</h1>
+      <span class="crumb">舰队 / 全部公司号</span>
+      <div class="spacer"></div>
+      <span class="stamp">数据截至 <b>2026-12-14 09:20</b><span class="hide-sm"> · 源 <b>tenants.json</b></span></span>
+      <button class="ghost" onclick="toast('退出登录（示意）')">退出</button>
+    </div>
+
+    <div class="canvas" style="grid-template-columns:1fr">
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div class="canvas" style="grid-template-columns:1fr">
+      <div class="two">
+        <div class="panel">
+          <div class="ph"><h2>到期分布</h2><span class="note">按剩余天数分桶（家）</span>
+            <div class="spacer"></div><span class="note mono">共 10 家</span></div>
+          <div class="pb"><div class="hist" id="hist"></div></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h2>坐席占用排行</h2><span class="note">已用 / 上限</span>
+            <div class="spacer"></div><span class="note mono">52 / 84</span></div>
+          <div class="pb"><div class="rank" id="rank"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas" style="grid-template-columns:1fr">
+      <div class="panel">
+        <div class="ph"><h2>公司明细</h2><span class="note">点击表头排序</span>
+          <div class="spacer"></div><span class="note mono" id="tblcount">10 家</span></div>
+        <div class="tablewrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th data-k="name">公司</th>
+                <th class="hide-sm" data-k="label">子域</th>
+                <th data-k="seatPct">坐席占用</th>
+                <th class="r" data-k="expires">到期日</th>
+                <th data-k="days">剩余天数</th>
+                <th class="c" data-k="status">状态</th>
+                <th class="r">操作</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>TextAI 平台控制台 · 矩阵视图</span>
+      <span class="mono">masion.work · 2026-12-14</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const COMPANIES = [
+  {label:'alibaba',   name:'阿里巴巴',   created:'2026-01-08', expires:'2027-01-08', days:25,  expired:false, agents:6,  seats:4,  limit:10},
+  {label:'tencent',   name:'腾讯云客服', created:'2025-11-20', expires:'2026-11-20', days:0,   expired:true,  agents:3,  seats:2,  limit:5},
+  {label:'bytedance', name:'字节跳动',   created:'2026-03-15', expires:'2027-03-15', days:91,  expired:false, agents:12, seats:11, limit:20},
+  {label:'xiaomi',    name:'小米商城',   created:'2026-06-14', expires:'2026-12-26', days:12,  expired:false, agents:4,  seats:3,  limit:5},
+  {label:'jd',        name:'京东物流',   created:'2026-02-11', expires:'2027-02-11', days:59,  expired:false, agents:9,  seats:9,  limit:10},
+  {label:'netease',   name:'网易严选',   created:'2026-09-01', expires:'2027-09-01', days:261, expired:false, agents:2,  seats:1,  limit:0},
+  {label:'meituan',   name:'美团到店',   created:'2026-04-22', expires:'2027-04-22', days:129, expired:false, agents:7,  seats:7,  limit:8},
+  {label:'sf-express',name:'顺丰速运',   created:'2025-09-10', expires:'2026-09-10', days:0,   expired:true,  agents:5,  seats:0,  limit:5},
+  {label:'pinduoduo', name:'拼多多',     created:'2026-11-05', expires:'2027-11-05', days:326, expired:false, agents:3,  seats:2,  limit:6},
+  {label:'huawei',    name:'华为云',     created:'2026-01-01', expires:'2026-12-17', days:3,   expired:false, agents:15, seats:14, limit:15},
+];
+const st = c => c.expired ? 'dead' : (c.days<=14 ? 'warn' : 'ok');
+const stx = c => c.expired ? '已过期' : (c.days<=14 ? '即将到期' : '正常');
+
+/* ------- KPIs ------- */
+(function(){
+  const lim = COMPANIES.filter(c=>c.limit>0);
+  const seats = lim.reduce((a,c)=>a+c.seats,0), cap = lim.reduce((a,c)=>a+c.limit,0);
+  const data = [
+    {lab:'公司总数', v:COMPANIES.length, f:'全部已开通租户', cls:''},
+    {lab:'坐席占用', v:seats, d:'/'+cap, f:'占用率 '+Math.round(seats/cap*100)+'%', cls:''},
+    {lab:'占用率', v:Math.round(seats/cap*100), u:'%', f:'已占用 / 上限', cls:''},
+    {lab:'14 天内到期', v:COMPANIES.filter(c=>st(c)==='warn').length, f:'华为云 3d / 小米 12d', cls:'warn'},
+    {lab:'已过期', v:COMPANIES.filter(c=>c.expired).length, f:'腾讯云客服 / 顺丰速运', cls:'dang'},
+    {lab:'不限坐席', v:COMPANIES.filter(c=>c.limit===0).length, f:'网易严选', cls:''},
+  ];
+  document.getElementById('kpis').innerHTML = data.map(d=>`
+    <div class="kpi ${d.cls}">
+      <div class="lab">${d.lab}</div>
+      <div class="v">${d.v}${d.d?`<span class="d">${d.d}</span>`:''}${d.u?`<span class="u">${d.u}</span>`:''}</div>
+      <div class="f">${d.f}</div>
+    </div>`).join('');
+})();
+
+/* ------- histogram ------- */
+(function(){
+  const buckets = [
+    {cap:'已过期', cls:'dead', test:c=>c.expired, n:0},
+    {cap:'≤ 30d',  cls:'warn', test:c=>!c.expired && c.days<=30, n:0},
+    {cap:'31–90d', cls:'',     test:c=>!c.expired && c.days>30 && c.days<=90, n:0},
+    {cap:'91–180d',cls:'',     test:c=>c.days>90 && c.days<=180, n:0},
+    {cap:'181–365d',cls:'',    test:c=>c.days>180 && c.days<=365, n:0},
+    {cap:'> 365d', cls:'',     test:c=>c.days>365, n:0},
+  ];
+  COMPANIES.forEach(c=>buckets.forEach(b=>{ if(b.test(c)) b.n++; }));
+  const max = Math.max(...buckets.map(b=>b.n), 1);
+  document.getElementById('hist').innerHTML = buckets.map(b=>{
+    const h = b.n===0 ? 0 : Math.max(6, Math.round(b.n/max*100));
+    const cls = (b.cls?(' '+b.cls):'') + (b.n===0?' zero':'');
+    return `<div class="col">
+      <span class="n">${b.n}</span>
+      <div class="stackbar"><span class="b${cls}" style="height:${h}%"></span></div>
+      <span class="cap ${b.cls}">${b.cap}</span>
+    </div>`;
+  }).join('');
+})();
+
+/* ------- seat ranking ------- */
+(function(){
+  const list = COMPANIES.map(c=>({...c, pct: c.limit===0 ? null : c.seats/c.limit}))
+    .sort((a,b)=>(b.pct===null?-1:b.pct)-(a.pct===null?-1:a.pct));
+  document.getElementById('rank').innerHTML = list.map(c=>{
+    if(c.pct===null){
+      return `<div class="row"><span class="nm">${c.name}</span>
+        <span class="track"></span><span class="val">${c.seats} <span class="inf">/ ∞</span></span></div>`;
+    }
+    const k = c.pct>=1?'full':(c.pct>=0.8?'mid':'');
+    return `<div class="row"><span class="nm">${c.name}</span>
+      <span class="track"><i class="${k}" style="width:${Math.min(100,c.pct*100)}%"></i></span>
+      <span class="val">${c.seats} <span class="inf">/ ${c.limit}</span></span></div>`;
+  }).join('');
+})();
+
+/* ------- table ------- */
+let sortKey='days', sortDir=1, view='all', filter=null;
+function decorate(){
+  return COMPANIES.map(c=>({...c, status:st(c), seatPct: c.limit===0?-1:c.seats/c.limit}));
+}
+function render(){
+  let rows = decorate();
+  if(filter){ rows = rows.filter(c=>c.status===filter); }
+  rows.sort((a,b)=>{
+    let x=a[sortKey], y=b[sortKey];
+    if(sortKey==='status'){ const o={dead:0,warn:1,ok:2}; x=o[a.status]; y=o[b.status]; }
+    if(typeof x==='string') return x.localeCompare(y)*sortDir;
+    return (x-y)*sortDir;
+  });
+  document.getElementById('tblcount').textContent = rows.length+' 家';
+  document.getElementById('rows').innerHTML = rows.map(c=>{
+    const s=st(c), sx=stx(c);
+    const seatPct = c.limit===0?0:Math.min(100, c.seats/c.limit*100);
+    const sk = c.limit===0?'':(seatPct>=100?'full':(seatPct>=80?'mid':'ok'));
+    const seatCell = c.limit===0
+      ? `<span class="sbar"><span class="t"></span><span class="n">${c.seats}<span class="lim"> / ∞</span></span></span>`
+      : `<span class="sbar"><span class="t"><i class="${sk}" style="width:${seatPct}%"></i></span><span class="n">${c.seats}<span class="lim"> / ${c.limit}</span></span></span>`;
+    return `<tr class="${c.expired?'dead':''}">
+      <td><div class="co"><span class="nm">${c.name}</span><span class="lb">${c.label}</span></div></td>
+      <td class="hide-sm"><a class="host" href="#" onclick="return false">${c.label}.masion.work</a></td>
+      <td>${seatCell}</td>
+      <td class="r mono">${c.expires}</td>
+      <td class="mono">${c.expired?'0d':c.days+'d'}</td>
+      <td class="c"><span class="pill ${s}"><i></i>${sx}</span></td>
+      <td><div class="ops">
+        <button onclick="toast('续期 · ${c.name}')">续期</button>
+        <button onclick="toast('上限 · ${c.name}')">上限</button>
+        <button onclick="toast('改密 · ${c.name}')">改密</button>
+        <button class="del" onclick="toast('移除 · ${c.name}')">移除</button>
+      </div></td></tr>`;
+  }).join('') || `<tr><td colspan="7" style="padding:26px; text-align:center; color:#9a9a9e">没有匹配的公司</td></tr>`;
+}
+document.querySelectorAll('.tbl th[data-k]').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const k=th.dataset.k;
+    if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=1; }
+    document.querySelectorAll('.tbl th').forEach(x=>{x.classList.remove('sorted'); const a=x.querySelector('.arw'); if(a)a.remove();});
+    th.classList.add('sorted');
+    const s=document.createElement('span'); s.className='arw'; s.textContent=sortDir>0?'▲':'▼'; th.appendChild(s);
+    render();
+  });
+});
+/* nav view switch */
+document.querySelectorAll('.navitem[data-view]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.navitem').forEach(x=>x.removeAttribute('aria-current'));
+    b.setAttribute('aria-current','true');
+    view=b.dataset.view; filter=null;
+    if(view==='expiry'){ sortKey='days'; sortDir=1; } else if(view==='seat'){ sortKey='seatPct'; sortDir=-1; } else { sortKey='days'; sortDir=1; }
+    render();
+  });
+});
+document.querySelectorAll('.navitem[data-filter]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.navitem').forEach(x=>x.removeAttribute('aria-current'));
+    b.setAttribute('aria-current','true');
+    filter = (filter===b.dataset.filter) ? null : b.dataset.filter;
+    render();
+  });
+});
+render();
+(function(){ const th=document.querySelector('.tbl th[data-k="days"]'); th.classList.add('sorted');
+  const s=document.createElement('span'); s.className='arw'; s.textContent='▲'; th.appendChild(s); })();
+
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m;
+  t.style.opacity='1'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity='0',1600); }
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TextAI widget · Dir 2 · Front Desk</title>
+<style>
+  :root{
+    --ink:#0b0b0c; --gold:#d4af37; --bone:#f7f6f2; --card:#ffffff; --fill:#efece6;
+    --line:#e6e2d8; --muted:#6f6c64;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--sans);color:var(--ink);background:#fff}
+  .stage{position:relative;width:1440px;height:900px;overflow:hidden;background:#fff}
+
+  /* mock embedding site */
+  .host{position:absolute;inset:0;padding:0 64px}
+  .host .bar{display:flex;align-items:center;gap:28px;height:64px;border-bottom:1px solid #ececec}
+  .host .brand{font-weight:700;letter-spacing:.04em;color:#111}
+  .host .nav{display:flex;gap:22px;font-size:14px;color:#6b6b6b}
+  .host .cta{margin-left:auto;font-size:14px;color:#111;border:1px solid #ddd;border-radius:8px;padding:8px 14px}
+  .host h1{margin:96px 0 18px;font-size:52px;line-height:1.06;letter-spacing:-.03em;color:#1a1a1a;max-width:16ch}
+  .host p.lede{margin:0;max-width:52ch;font-size:15px;line-height:1.6;color:#6b6b6b}
+  .host .row{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:56px;max-width:500px}
+  .host .c{flex:1;border:1px solid #eee;border-radius:12px;padding:20px}
+  .host .c b{display:block;font-size:14px;color:#333;margin-bottom:8px}
+  .host .c span{font-size:14px;color:#6b6b6b;line-height:1.5}
+
+  .tag{position:absolute;left:64px;bottom:40px;max-width:440px;font-family:var(--mono);font-size:14px;line-height:1.6;
+    letter-spacing:.1em;color:#6b6b6b}
+  .tag b{color:#0b0b0c}
+
+  /* panel */
+  .panel{position:absolute;width:400px;height:560px;background:var(--bone);display:flex;flex-direction:column;
+    border-radius:20px;overflow:hidden;box-shadow:0 24px 64px rgba(11,11,12,.18),0 2px 6px rgba(11,11,12,.06)}
+  .panel.chat{right:48px;bottom:48px}
+  .panel.welcome{right:472px;bottom:48px}
+  .cap{position:absolute;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:#6b6b6b;bottom:614px}
+  .cap.welcome{right:472px}
+  .cap.chat{right:48px;width:400px;text-align:right}
+
+  /* header */
+  .head{background:var(--ink);color:#fff;padding:13px 14px;display:flex;gap:11px;align-items:center;flex:0 0 auto}
+  .mk{width:32px;height:32px;border-radius:9px;background:var(--gold);position:relative;flex:0 0 auto}
+  .mk::before,.mk::after{content:"";position:absolute;left:8px;right:8px;height:2px;border-radius:2px;background:var(--ink)}
+  .mk::before{top:12px}.mk::after{top:18px}
+  .grow{flex:1;min-width:0}
+  .ttl{font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .ttl i{font-style:normal;color:var(--gold)}
+  .sub{font-size:14px;color:rgba(255,255,255,.66);display:flex;align-items:center;gap:6px;margin-top:2px}
+  .sub .d{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+  .x{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);border:none;color:#fff;
+    display:grid;place-items:center;font-size:15px;line-height:1;flex:0 0 auto}
+
+  /* identity strip */
+  .ident{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--fill);border-bottom:1px solid var(--line);
+    font-size:14px;color:#5f5c55;flex:0 0 auto}
+  .ident .id{font-family:var(--mono);font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .ident .lang{margin-left:auto;font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:#5f5c55}
+
+  .body{flex:1 1 auto;min-height:0;overflow:hidden;padding:14px;display:flex;flex-direction:column;gap:12px}
+
+  /* entries */
+  .entries{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-align:left}
+  .entry svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.5;display:block;margin-bottom:10px}
+  .entry b{display:block;font-size:14px;font-weight:600;letter-spacing:-.01em}
+  .entry span{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .entry.human{border-color:var(--gold)}
+  .entry.human svg{stroke:var(--ink)}
+
+  .topics{margin-top:2px}
+  .topics .lab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;color:var(--ink)}
+  .chip.human{border-color:var(--gold)}
+
+  /* thread */
+  .row{display:flex;gap:8px;align-items:flex-end}
+  .row.you{justify-content:flex-end}
+  .av{width:24px;height:24px;border-radius:7px;background:var(--ink);position:relative;flex:0 0 auto;margin-bottom:2px}
+  .av::before{content:"";position:absolute;left:6px;right:6px;height:1.5px;background:var(--gold);top:9px;border-radius:1px}
+  .av::after{content:"";position:absolute;left:6px;width:6px;height:1.5px;background:var(--gold);top:13px;border-radius:1px}
+  .bub{max-width:78%;padding:10px 13px;font-size:14px;line-height:1.5;border-radius:16px;background:var(--card);
+    border:1px solid var(--line);border-bottom-left-radius:5px}
+  .row.you .bub{background:var(--ink);color:#fff;border-color:var(--ink);border-bottom-left-radius:16px;border-bottom-right-radius:5px}
+  .bub .id{font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+  .row.you .bub .id{color:var(--gold)}
+  .meta{font-size:12px;color:var(--muted);margin:4px 0 0 32px}
+  .typing{display:flex;gap:3px;align-items:center;padding:11px 13px;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;border-bottom-left-radius:5px;width:fit-content;margin-left:32px}
+  .typing i{width:5px;height:5px;border-radius:50%;background:#c3bdb0;display:block;animation:up 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes up{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-3px);opacity:1}}
+
+  /* composer */
+  .foot{padding:10px 12px 12px;background:var(--bone);flex:0 0 auto}
+  .composer{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:6px 6px 6px 12px}
+  .ibtn{width:30px;height:30px;border:none;background:none;display:grid;place-items:center;flex:0 0 auto}
+  .ibtn svg{width:19px;height:19px;stroke:var(--muted);fill:none;stroke-width:1.6}
+  .composer .ph{flex:1;font-size:14px;color:var(--muted);min-width:0}
+  .send{width:36px;height:36px;border-radius:50%;background:var(--gold);border:none;display:grid;place-items:center;flex:0 0 auto}
+  .send svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2}
+
+  .launch{position:absolute;right:48px;bottom:660px;height:52px;background:var(--ink);color:#fff;border-radius:26px;
+    display:flex;align-items:center;gap:10px;padding:0 20px 0 8px;font-size:14px;font-weight:600;
+    box-shadow:0 16px 36px rgba(11,11,12,.22)}
+  .launch .mk{width:34px;height:34px}
+  .launch .badge{width:18px;height:18px;border-radius:6px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:700;
+    display:grid;place-items:center;margin-left:4px}
+  .cap.top{right:48px;bottom:722px;width:400px;text-align:right}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="host">
+    <div class="bar">
+      <div class="brand">NORTHWIND</div>
+      <div class="nav"><span>Platform</span><span>Solutions</span><span>Pricing</span><span>Docs</span></div>
+      <div class="cta">Get started</div>
+    </div>
+    <h1>Logistics for modern commerce</h1>
+    <p class="lede">Route, track and settle every shipment from a single operations layer. Built for teams that ship daily.</p>
+    <div class="row">
+      <div class="c"><b>Realtime tracking</b><span>Warehouse to doorstep, every scan event streamed.</span></div>
+      <div class="c"><b>Returns</b><span>Self-serve labels and instant refunds.</span></div>
+      <div class="c"><b>Coverage</b><span>42 carriers, 19 markets, one contract.</span></div>
+    </div>
+  </div>
+
+  <div class="tag"><b>DIR 2</b>&nbsp;&nbsp;FRONT DESK<br>reference line — Intercom messenger</div>
+
+  <div class="cap top">COLLAPSED</div>
+  <div class="launch"><span class="mk"></span>Chat with us<span class="badge">1</span></div>
+
+  <!-- WELCOME -->
+  <div class="cap welcome">OPEN · WELCOME</div>
+  <div class="panel welcome">
+    <div class="head">
+      <span class="mk"></span>
+      <div class="grow">
+        <div class="ttl">TextAI<i>|</i></div>
+        <div class="sub"><span class="d"></span>Typically replies in a few minutes</div>
+      </div>
+      <span class="x">✕</span>
+    </div>
+    <div class="ident">You're chatting with the <b>&nbsp;Northwind&nbsp;</b> team<span class="lang">EN</span></div>
+    <div class="body">
+      <div class="entries">
+        <div class="entry">
+          <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/><circle cx="12" cy="12" r="3.2"/></svg>
+          <b>Ask the assistant</b><span>Instant answers, 24/7</span>
+        </div>
+        <div class="entry human">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.6-3.6 3.3-5.6 6.5-5.6S17.9 16.4 18.5 20"/></svg>
+          <b>Talk to a person</b><span>Connects you to an agent</span>
+        </div>
+      </div>
+      <div class="topics">
+        <div class="lab">Or pick a topic</div>
+        <div class="chips">
+          <span class="chip">Track an order</span>
+          <span class="chip">Returns &amp; refunds</span>
+          <span class="chip">Change address</span>
+          <span class="chip">Delivery fees</span>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="composer">
+        <button class="ibtn"><svg viewBox="0 0 24 24"><path d="M12 16V5M8 9l4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></button>
+        <span class="ph">Type a message…</span>
+        <button class="ibtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c1.8 1.8 5.2 1.8 7 0"/><circle cx="9" cy="9.7" r=".7" fill="currentColor" stroke="none"/><circle cx="15" cy="9.7" r=".7" fill="currentColor" stroke="none"/></svg></button>
+        <button class="send"><svg viewBox="0 0 24 24"><path d="M12 19V6M7 11l5-5 5 5"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="cap chat">OPEN · CHAT</div>
+  <div class="panel chat">
+    <div class="head">
+      <span class="mk"></span>
+      <div class="grow">
+        <div class="ttl">TextAI<i>|</i></div>
+        <div class="sub"><span class="d"></span>Maya is online · replies in ~1 min</div>
+      </div>
+      <span class="x">✕</span>
+    </div>
+    <div class="ident">Order <span class="id">#48213</span> · Northwind<span class="lang">EN</span></div>
+    <div class="body">
+      <div class="row">
+        <span class="av"></span>
+        <div class="bub">Hi, how can we help today? You can ask me about any shipment.</div>
+      </div>
+      <div class="meta">Maya · 09:41</div>
+      <div class="row you">
+        <div class="bub">Hi — order <span class="id">#48213</span> hasn't shipped yet.</div>
+      </div>
+      <div class="row">
+        <span class="av"></span>
+        <div class="bub">Thanks for flagging. <span class="id">#48213</span> left the warehouse this morning; tracking updates tonight.</div>
+      </div>
+      <div class="meta">Maya · 09:41</div>
+      <div class="typing"><i></i><i></i><i></i></div>
+    </div>
+    <div class="foot" style="padding-top:0">
+      <div class="chips" style="margin-bottom:10px">
+        <span class="chip">Track my order</span>
+        <span class="chip human">Talk to a human</span>
+      </div>
+      <div class="composer">
+        <button class="ibtn"><svg viewBox="0 0 24 24"><path d="M12 16V5M8 9l4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></button>
+        <span class="ph">Type a message…</span>
+        <button class="ibtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c1.8 1.8 5.2 1.8 7 0"/><circle cx="9" cy="9.7" r=".7" fill="currentColor" stroke="none"/><circle cx="15" cy="9.7" r=".7" fill="currentColor" stroke="none"/></svg></button>
+        <button class="send"><svg viewBox="0 0 24 24"><path d="M12 19V6M7 11l5-5 5 5"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS visitors (
     id         TEXT PRIMARY KEY,
     site_key   TEXT NOT NULL,
     name       TEXT NOT NULL DEFAULT '',
+    channel    TEXT NOT NULL DEFAULT 'web',
     meta       TEXT NOT NULL DEFAULT '{}',
     first_seen TEXT NOT NULL,
     last_seen  TEXT NOT NULL
@@ -103,6 +104,7 @@ CREATE TABLE IF NOT EXISTS conversations (
     site_key       TEXT NOT NULL,
     visitor_id     TEXT NOT NULL,
     agent_id       TEXT NOT NULL DEFAULT '',
+    channel        TEXT NOT NULL DEFAULT 'web',
     status         TEXT NOT NULL DEFAULT 'queued',
     unread_agent   INTEGER NOT NULL DEFAULT 0,
     unread_visitor INTEGER NOT NULL DEFAULT 0,
@@ -128,11 +130,43 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 CREATE INDEX IF NOT EXISTS idx_msg_conv ON messages(conversation_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_msg_client ON messages(conversation_id, client_msg_id);
+
+CREATE TABLE IF NOT EXISTS ratings (
+    id              TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL,
+    score           INTEGER NOT NULL,
+    comment         TEXT NOT NULL DEFAULT '',
+    created_at      TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_rating_conv ON ratings(conversation_id);
+CREATE INDEX IF NOT EXISTS idx_rating_created ON ratings(created_at);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    id         TEXT PRIMARY KEY,
+    actor_id   TEXT NOT NULL DEFAULT '',
+    actor_name TEXT NOT NULL DEFAULT '',
+    action     TEXT NOT NULL,
+    target     TEXT NOT NULL DEFAULT '',
+    detail     TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
 `
 
 func (s *Store) migrate(ctx context.Context) error {
 	if _, err := s.db.ExecContext(ctx, schema); err != nil {
 		return fmt.Errorf("apply schema: %w", err)
+	}
+	// Columns added after the first release: SQLite has no "ADD COLUMN IF NOT
+	// EXISTS", so the statement is attempted and a duplicate-column error is
+	// treated as success.
+	for _, stmt := range []string{
+		`ALTER TABLE visitors ADD COLUMN channel TEXT NOT NULL DEFAULT 'web'`,
+		`ALTER TABLE conversations ADD COLUMN channel TEXT NOT NULL DEFAULT 'web'`,
+	} {
+		if _, err := s.db.ExecContext(ctx, stmt); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+			return fmt.Errorf("migrate column: %w", err)
+		}
 	}
 	return nil
 }
@@ -270,11 +304,11 @@ func (s *Store) SiteConfig(ctx context.Context, key string) (string, bool, error
 
 // SetSiteConfig persists the raw JSON widget configuration of a site.
 func (s *Store) SetSiteConfig(ctx context.Context, key, cfg string) error {
-        _, err := s.db.ExecContext(ctx, `UPDATE sites SET config = ? WHERE key = ?`, cfg, key)
-        if err != nil {
-                return fmt.Errorf("set site config: %w", err)
-        }
-        return nil
+	_, err := s.db.ExecContext(ctx, `UPDATE sites SET config = ? WHERE key = ?`, cfg, key)
+	if err != nil {
+		return fmt.Errorf("set site config: %w", err)
+	}
+	return nil
 }
 
 // ---------------------------------------------------------------------------
@@ -287,14 +321,19 @@ func (s *Store) UpsertVisitor(ctx context.Context, v model.Visitor) error {
 	if err != nil {
 		return fmt.Errorf("marshal visitor meta: %w", err)
 	}
+	channel := v.Channel
+	if channel == "" {
+		channel = model.ChannelWeb
+	}
 	_, err = s.db.ExecContext(ctx, `
-        INSERT INTO visitors (id, site_key, name, meta, first_seen, last_seen)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO visitors (id, site_key, name, channel, meta, first_seen, last_seen)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
             name = CASE WHEN excluded.name <> '' THEN excluded.name ELSE visitors.name END,
+            channel = CASE WHEN excluded.channel <> '' THEN excluded.channel ELSE visitors.channel END,
             meta = excluded.meta,
             last_seen = excluded.last_seen`,
-		v.ID, v.SiteKey, v.Name, string(meta), fmtTime(v.FirstSeen), fmtTime(v.LastSeen))
+		v.ID, v.SiteKey, v.Name, channel, string(meta), fmtTime(v.FirstSeen), fmtTime(v.LastSeen))
 	if err != nil {
 		return fmt.Errorf("upsert visitor: %w", err)
 	}
@@ -304,14 +343,15 @@ func (s *Store) UpsertVisitor(ctx context.Context, v model.Visitor) error {
 // Visitor loads a visitor by id.
 func (s *Store) Visitor(ctx context.Context, id string) (model.Visitor, error) {
 	var (
-		v     model.Visitor
-		meta  string
-		first string
-		last  string
+		v       model.Visitor
+		meta    string
+		channel string
+		first   string
+		last    string
 	)
 	err := s.db.QueryRowContext(ctx, `
-        SELECT id, site_key, name, meta, first_seen, last_seen FROM visitors WHERE id = ?`, id).
-		Scan(&v.ID, &v.SiteKey, &v.Name, &meta, &first, &last)
+        SELECT id, site_key, name, channel, meta, first_seen, last_seen FROM visitors WHERE id = ?`, id).
+		Scan(&v.ID, &v.SiteKey, &v.Name, &channel, &meta, &first, &last)
 	if errors.Is(err, sql.ErrNoRows) {
 		return v, ErrNotFound
 	}
@@ -319,6 +359,7 @@ func (s *Store) Visitor(ctx context.Context, id string) (model.Visitor, error) {
 		return v, fmt.Errorf("get visitor: %w", err)
 	}
 	_ = json.Unmarshal([]byte(meta), &v.Meta)
+	v.Channel = channel
 	v.FirstSeen = parseTime(first)
 	v.LastSeen = parseTime(last)
 	return v, nil
@@ -330,10 +371,14 @@ func (s *Store) Visitor(ctx context.Context, id string) (model.Visitor, error) {
 
 // CreateConversation inserts a conversation row.
 func (s *Store) CreateConversation(ctx context.Context, c model.Conversation) error {
+	channel := c.Channel
+	if channel == "" {
+		channel = model.ChannelWeb
+	}
 	_, err := s.db.ExecContext(ctx, `
-        INSERT INTO conversations (id, site_key, visitor_id, agent_id, status, unread_agent, unread_visitor, created_at, updated_at, last_message_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		c.ID, c.SiteKey, c.VisitorID, c.AgentID, c.Status, c.UnreadAgent, c.UnreadVisitor,
+        INSERT INTO conversations (id, site_key, visitor_id, agent_id, channel, status, unread_agent, unread_visitor, created_at, updated_at, last_message_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		c.ID, c.SiteKey, c.VisitorID, c.AgentID, channel, c.Status, c.UnreadAgent, c.UnreadVisitor,
 		fmtTime(c.CreatedAt), fmtTime(c.UpdatedAt), fmtNullableTime(c.LastMessageAt))
 	if err != nil {
 		return fmt.Errorf("insert conversation: %w", err)
@@ -342,10 +387,11 @@ func (s *Store) CreateConversation(ctx context.Context, c model.Conversation) er
 }
 
 const conversationSelect = `
-SELECT c.id, c.site_key, c.visitor_id, c.agent_id, c.status, c.unread_agent, c.unread_visitor,
+SELECT c.id, c.site_key, c.visitor_id, c.agent_id, c.channel, c.status, c.unread_agent, c.unread_visitor,
        c.created_at, c.updated_at, c.last_message_at,
        COALESCE(v.name, ''), COALESCE(a.display_name, ''),
-       COALESCE((SELECT m.content FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1), '')
+       COALESCE((SELECT m.content FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1), ''),
+       COALESCE((SELECT m.content_type FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1), '')
 FROM conversations c
 LEFT JOIN visitors v ON v.id = c.visitor_id
 LEFT JOIN agents   a ON a.id = c.agent_id`
@@ -357,9 +403,10 @@ func (s *Store) scanConversation(row scanner) (model.Conversation, error) {
 		updated  string
 		lastMsg  sql.NullString
 		lastBody string
+		lastType string
 	)
-	err := row.Scan(&c.ID, &c.SiteKey, &c.VisitorID, &c.AgentID, &c.Status, &c.UnreadAgent, &c.UnreadVisitor,
-		&created, &updated, &lastMsg, &c.VisitorName, &c.AgentName, &lastBody)
+	err := row.Scan(&c.ID, &c.SiteKey, &c.VisitorID, &c.AgentID, &c.Channel, &c.Status, &c.UnreadAgent, &c.UnreadVisitor,
+		&created, &updated, &lastMsg, &c.VisitorName, &c.AgentName, &lastBody, &lastType)
 	if errors.Is(err, sql.ErrNoRows) {
 		return c, ErrNotFound
 	}
@@ -373,6 +420,7 @@ func (s *Store) scanConversation(row scanner) (model.Conversation, error) {
 		c.LastMessageAt = &t
 	}
 	c.LastMessage = lastBody
+	c.LastMessageType = lastType
 	return c, nil
 }
 
@@ -421,8 +469,8 @@ func (s *Store) Conversations(ctx context.Context, f ConversationFilter) ([]mode
 		args = append(args, f.AgentID)
 	}
 	if f.Search != "" {
-		query += ` AND (v.name LIKE ? OR c.visitor_id LIKE ? OR c.id LIKE ?)`
-		like := "%" + f.Search + "%"
+		query += ` AND (v.name LIKE ? ESCAPE '\' OR c.visitor_id LIKE ? ESCAPE '\' OR c.id LIKE ? ESCAPE '\')`
+		like := "%" + LikeEscape(f.Search) + "%"
 		args = append(args, like, like, like)
 	}
 
@@ -660,6 +708,18 @@ func (s *Store) CreateMessage(ctx context.Context, m model.Message) error {
 	return nil
 }
 
+// Message loads a single message by its id.
+func (s *Store) Message(ctx context.Context, messageID string) (model.Message, error) {
+	row := s.db.QueryRowContext(ctx, `
+        SELECT id, conversation_id, sender_type, sender_id, sender_name, content_type, content, status, client_msg_id, created_at
+        FROM messages WHERE id = ?`, messageID)
+	m, err := scanMessage(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return m, ErrNotFound
+	}
+	return m, err
+}
+
 // Messages returns the newest `limit` messages of a conversation, oldest first.
 // `before` paginates backwards when non-zero.
 func (s *Store) Messages(ctx context.Context, convID string, before time.Time, limit int) ([]model.Message, error) {
@@ -701,7 +761,8 @@ func (s *Store) Messages(ctx context.Context, convID string, before time.Time, l
 	return out, nil
 }
 
-// SearchMessages looks for a keyword in message bodies, newest first.
+// SearchMessages looks for a keyword in message bodies, newest first. The
+// keyword is escaped here so callers may pass user input verbatim.
 func (s *Store) SearchMessages(ctx context.Context, keyword, visitorID string, limit int) ([]model.Message, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
@@ -710,8 +771,8 @@ func (s *Store) SearchMessages(ctx context.Context, keyword, visitorID string, l
         SELECT m.id, m.conversation_id, m.sender_type, m.sender_id, m.sender_name, m.content_type, m.content, m.status, m.client_msg_id, m.created_at
         FROM messages m
         JOIN conversations c ON c.id = m.conversation_id
-        WHERE m.content LIKE ?`
-	args := []any{"%" + keyword + "%"}
+        WHERE m.content LIKE ? ESCAPE '\'`
+	args := []any{"%" + LikeEscape(keyword) + "%"}
 	if visitorID != "" {
 		query += ` AND c.visitor_id = ?`
 		args = append(args, visitorID)
@@ -764,6 +825,38 @@ func (s *Store) MarkReadUpTo(ctx context.Context, convID, senderType string, upT
 
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit read tx: %w", err)
+	}
+	return nil
+}
+
+// DeleteMessage removes a message and repairs the conversation's activity
+// stamp, so the inbox preview and its ordering never point at a withdrawn
+// entry. The message body preview is derived live from the transcript and
+// therefore heals on its own.
+func (s *Store) DeleteMessage(ctx context.Context, convID, messageID string) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin recall tx: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	result, err := tx.ExecContext(ctx, `DELETE FROM messages WHERE id = ? AND conversation_id = ?`, messageID, convID)
+	if err != nil {
+		return fmt.Errorf("delete message: %w", err)
+	}
+	if affected, err := result.RowsAffected(); err == nil && affected == 0 {
+		return ErrNotFound
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+        UPDATE conversations
+        SET last_message_at = (SELECT MAX(created_at) FROM messages WHERE conversation_id = ?)
+        WHERE id = ?`, convID, convID); err != nil {
+		return fmt.Errorf("touch conversation: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit recall tx: %w", err)
 	}
 	return nil
 }

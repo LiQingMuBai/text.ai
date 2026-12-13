@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TextAI 后台图标 · Dir A 数据形状</title>
+<style>
+  :root{
+    --paper:#fbfbfa; --ink:#0d0d0e; --soft:#3a3a3c; --muted:#6f6f72;
+    --rule:#e2e2df; --rule-strong:#c9c9c5; --blue:#1f6feb; --gold:#d4af37;
+    --mono:ui-monospace,"SF Mono","IBM Plex Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif}
+  .sheet{max-width:1080px;margin:0 auto;padding:44px 40px 72px}
+  .masthead{display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2px solid var(--ink);padding-bottom:10px}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .eyebrow{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{font-size:34px;letter-spacing:-.02em;margin:26px 0 6px}
+  h1 small{font:400 14px/1 var(--mono);color:var(--muted);letter-spacing:.06em;margin-left:10px;text-transform:uppercase}
+  .lede{font-size:15px;color:var(--soft);max-width:64ch;margin:0 0 26px}
+  .meta{display:grid;grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .meta>div{padding:14px 20px 14px 0;border-right:1px solid var(--rule)}
+  .meta>div:last-child{border-right:0}
+  .meta h4{margin:0 0 6px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .meta p{margin:0;font-size:13px;color:var(--soft)}
+  h2{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    margin:40px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .cell{background:var(--paper);padding:20px 18px 16px}
+  .row1{display:flex;align-items:center;gap:14px}
+  .name{font-size:13px;font-weight:600}
+  .en{font:400 10px/1 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+  .sizes{display:flex;align-items:flex-end;gap:20px;margin-top:18px;padding-top:12px;border-top:1px dashed var(--rule)}
+  .sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:7px}
+  .sizes figcaption{font:400 10px/1 var(--mono);color:var(--muted)}
+  svg.ic{display:block;color:var(--ink)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .panel{padding:24px 22px}
+  .panel .cap{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .rails{display:flex;gap:30px;align-items:flex-start}
+  .rail{width:68px;background:#fff;border:1px solid var(--rule);display:flex;flex-direction:column;
+    align-items:center;gap:6px;padding:12px 0}
+  .rail .btn{width:46px;height:46px;display:grid;place-items:center;color:var(--muted)}
+  .rail .btn.active{background:var(--blue);color:#fff}
+  .railnote{font-size:12px;color:var(--muted);max-width:24ch}
+  .railnote b{display:block;color:var(--ink);font-size:13px;margin-bottom:6px}
+  .dark{background:#0f0f10;color:#f3f3f0}
+  .dark svg.ic{color:#f3f3f0}
+  .dark .rail{background:#161618;border-color:#2a2a2c}
+  .dark .rail .btn{color:#8f8f92}
+  .dark .rail .btn.active{background:var(--blue);color:#fff}
+  .dark .cap{color:#8f8f92}
+  .dark .railnote{color:#8f8f92}
+  .dark .railnote b{color:#f3f3f0}
+  .mask{position:absolute;width:0;height:0;overflow:hidden}
+  .alt{margin-top:38px;border-top:2px solid var(--ink);padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .alt h3{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .alt p{margin:0;font-size:13px;color:var(--soft)}
+  .src{margin-top:26px;font:400 11px/1.6 var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<svg class="mask" aria-hidden="true">
+  <!-- Dir A · 数据形状：统一 1.5px 墨线、方角、每枚图标恰有一处信号蓝的“值” -->
+  <symbol id="a-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M3.5 6.5h13"/>
+    <path d="M5.5 9.5h9" stroke="#1f6feb" stroke-width="2"/>
+    <path d="M3.5 13.5h17v6h-17z"/>
+    <path d="M3.5 13.5h4.3l1.2 2h6l1.2-2h4.3"/>
+  </symbol>
+  <symbol id="a-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M4 7.5h16M4 12h16M4 16.5h16"/>
+    <path d="M16 5.8v3.4" stroke="#1f6feb" stroke-width="2.4"/>
+    <path d="M10 10.3v3.4M7 14.8v3.4"/>
+  </symbol>
+  <symbol id="a-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M3.5 17a8.5 8.5 0 0 1 17 0"/>
+    <path d="M3.5 17h3M17.5 17h3M12 8.5v1.6"/>
+    <path d="M12 17l4.6-4.6" stroke="#1f6feb" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="a-reports" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M4 20h17"/>
+    <rect x="4.5" y="15" width="3" height="5"/>
+    <rect x="9" y="12" width="3" height="8"/>
+    <rect x="13.5" y="9.5" width="3" height="10.5"/>
+    <rect x="18" y="6" width="3" height="14" fill="#1f6feb" stroke="#1f6feb"/>
+  </symbol>
+  <symbol id="a-audit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+    <rect x="3.5" y="5.5" width="3" height="3" fill="#1f6feb" stroke="#1f6feb"/>
+    <path d="M9 7h11.5"/>
+    <rect x="3.5" y="11" width="3" height="3"/>
+    <path d="M9 12.5h11.5"/>
+    <rect x="3.5" y="16.5" width="3" height="3"/>
+    <path d="M9 18h8"/>
+  </symbol>
+  <symbol id="a-market" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+    <rect x="3.5" y="3.5" width="7" height="7" fill="#1f6feb" stroke="#1f6feb"/>
+    <rect x="13.5" y="3.5" width="7" height="7"/>
+    <rect x="3.5" y="13.5" width="7" height="7"/>
+    <rect x="13.5" y="13.5" width="7" height="7"/>
+  </symbol>
+  <symbol id="a-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M10 4.5H5.5v14h14V14"/>
+    <path d="M13.5 4.5h6.5V11"/>
+    <path d="M20 4.5 12.5 12" stroke="#1f6feb" stroke-width="2"/>
+  </symbol>
+  <symbol id="a-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M4 5.5h16v10H10L6 19v-3.5H4z"/>
+    <circle cx="9" cy="10.5" r="1.15" fill="#1f6feb" stroke="none"/>
+    <circle cx="12" cy="10.5" r="1.15" fill="currentColor" stroke="none"/>
+    <circle cx="15" cy="10.5" r="1.15" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="a-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+    <rect x="3.5" y="4.5" width="17" height="15"/>
+    <path d="M4 16 8.5 11.5l4 4 3-2.6L20 16.5"/>
+    <circle cx="15.5" cy="8.5" r="1.6" fill="#1f6feb" stroke="#1f6feb"/>
+  </symbol>
+</svg>
+
+<div class="sheet">
+  <div class="masthead">
+    <span class="eyebrow">TextAI Console · Icon Study</span>
+    <span class="eyebrow">Dir A / 3</span>
+  </div>
+
+  <h1>数据形状<small>Glyph-as-Chart</small></h1>
+  <p class="lede">每一枚图标本身就是一张微型图：底部是量出来的基准，内容的形状被当成数据来画。整套共用一个尺度——1.5px 墨线、方角接头，以及每枚恰有一处信号蓝，用来标出那一个“值”。分析人员扫一眼就认出这是数据工具，而不是又一个聊天气泡。</p>
+
+  <div class="meta">
+    <div><h4>借的机制</h4><p>统计图形传统（Tufte／Feltron 线稿）：基准线、刻度、可量测的线段，把语义拆成可读的形状。</p></div>
+    <div><h4>自己长的部分</h4><p>不给图标上色块；蓝只做“当前值”的锚点，其余全部为墨线与留白，沿用数据年报的纸白底。</p></div>
+    <div><h4>form 来自</h4><p>分析师每天要在同一块屏上比对会话量、响应时长、评价分布——图标先服务“可比”，再服务“好看”。</p></div>
+  </div>
+
+  <h2>图标全集 · 9 枚</h2>
+  <div class="grid">
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#a-inbox"/></svg><div><div class="name">会话</div><div class="en">Inbox</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#a-inbox"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#a-inbox"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#a-inbox"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#a-dashboard"/></svg><div><div class="name">实时大盘</div><div class="en">Dashboard</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#a-dashboard"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#a-dashboard"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#a-dashboard"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#a-reports"/></svg><div><div class="name">报表分析</div><div class="en">Reports</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#a-reports"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#a-reports"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#a-reports"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#a-audit"/></svg><div><div class="name">审计日志</div><div class="en">Audit</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#a-audit"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#a-audit"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#a-audit"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#a-settings"/></svg><div><div class="name">站点配置</div><div class="en">Settings</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#a-settings"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#a-settings"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#a-settings"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#a-market"/></svg><div><div class="name">应用市场</div><div class="en">Marketplace</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#a-market"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#a-market"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#a-market"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#a-chat"/></svg><div><div class="name">空会话</div><div class="en">Empty chat</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#a-chat"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#a-chat"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#a-chat"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#a-image"/></svg><div><div class="name">发送图片</div><div class="en">Image</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#a-image"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#a-image"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#a-image"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#a-link"/></svg><div><div class="name">外链</div><div class="en">Link</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#a-link"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#a-link"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#a-link"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+  </div>
+
+  <h2>轨道实景 · 明／暗</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="cap">Light · paper #fbfbfa</div>
+      <div class="rails">
+        <div class="rail">
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-inbox"/></svg></span>
+          <span class="btn active"><svg class="ic" width="21" height="21"><use href="#a-dashboard"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-reports"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-audit"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-settings"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-market"/></svg></span>
+        </div>
+        <div class="railnote"><b>激活态</b>选中项整块填信号蓝、图标反白——与数据年报里“当前值”的处理一致，不靠描边加粗。</div>
+      </div>
+    </div>
+    <div class="panel dark">
+      <div class="cap">Dark · ink #0f0f10</div>
+      <div class="rails">
+        <div class="rail">
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-inbox"/></svg></span>
+          <span class="btn active"><svg class="ic" width="21" height="21"><use href="#a-dashboard"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-reports"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-audit"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-settings"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#a-market"/></svg></span>
+        </div>
+        <div class="railnote"><b>暗色下</b>信号蓝略提亮（沿用 theme.css 的 dark 步进），蓝锚点仍是唯一彩色，其余为纸白线。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alt">
+    <div><h3>同族备选（未做完整版）</h3><p><b>A2 · 折线优先</b>：把报表与大盘都换成折线／面积，柱状只留给报表，语义更“时序”。</p></div>
+    <div><h3>取舍说明</h3><p>本方向刻意不做圆角与圆头线帽，所有接头 90°，与年报的方角控件同源。</p></div>
+  </div>
+
+  <p class="src">source · web/admin/admin.js ICONS 现状（Feather 系 1.8px 圆头线）→ 本方向重画为 1.5px 方角、蓝值锚点<br>grid 24×24 · safe area 3–21 · stroke 1.5 · accent #1f6feb · paper #fbfbfa</p>
+</div>
+</body>
+</html>

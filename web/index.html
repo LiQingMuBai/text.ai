@@ -20,16 +20,23 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://et42x.xyz/assets/og-image.png" />
   <meta name="twitter:image:alt" content="TextAI — one script tag, a full realtime support desk" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0c'/%3E%3Cpath d='M9 12h14M9 17h9' stroke='%23d4af37' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/assets/site.css?v=20261117" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261214" />
 </head>
 <body>
 
   <header class="nav">
     <div class="nav-inner">
-      <a class="wordmark" href="/">TextAI <span class="pipe">|</span></a>
+      <a class="brand" href="/" aria-label="TextAI">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+        <span class="wm">TextAI<span class="pipe">|</span></span>
+      </a>
 
-      <nav class="nav-menu">
+      <nav class="nav-menu" aria-label="Main">
         <div class="nav-item">
           <button class="nav-trigger" type="button" data-i18n="nav.build">Build</button>
           <div class="nav-panel">
@@ -69,25 +76,32 @@
         <button class="lang-toggle" type="button" data-lang-switch aria-label="切换到中文">中文</button>
         <a class="nav-text-link" href="/admin/" data-i18n="nav.login">Log in</a>
         <a class="btn btn-solid btn-sm" href="#embed" data-i18n="nav.getStarted">Get started</a>
+        <button class="theme-btn" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="4.2" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.1 3.1l1.1 1.1M11.8 11.8l1.1 1.1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <main>
+  <main id="top">
 
+    <!-- ============ HERO ============ -->
     <section class="hero">
       <div class="wrap hero-grid">
         <aside class="rail">
-          <a href="#products" data-active="1" data-i18n="rail.products">Products</a>
-          <a href="#platform" data-i18n="rail.platform">Platform</a>
-          <a href="#updates" data-i18n="rail.updates">Updates</a>
-          <a href="#pricing" data-i18n="rail.pricing">Pricing</a>
-          <a href="#embed" data-i18n="rail.embed">Embed</a>
-          <a href="#together" data-i18n="rail.together">Together</a>
+          <a href="#products" data-active="1"><span class="x">01</span><span data-i18n="rail.products">Products</span></a>
+          <a href="#platform"><span class="x">02</span><span data-i18n="rail.platform">Platform</span></a>
+          <a href="#updates"><span class="x">03</span><span data-i18n="rail.updates">Updates</span></a>
+          <a href="#pricing"><span class="x">04</span><span data-i18n="rail.pricing">Pricing</span></a>
+          <a href="#embed"><span class="x">05</span><span data-i18n="rail.embed">Embed</span></a>
+          <a href="#together"><span class="x">06</span><span data-i18n="rail.together">Together</span></a>
         </aside>
 
-        <div>
-          <span class="kicker" data-i18n="hero.kicker">Realtime customer service</span>
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="dot"></span><span data-i18n="hero.kicker">Realtime customer service</span></span>
           <h1><span data-i18n="hero.title">Supercharge your business with text intelligence.</span><em data-i18n="hero.titleSub">One script tag. A full support desk.</em></h1>
           <p class="hero-sub" data-i18n="hero.sub">
             TextAI drops a realtime chat widget into any website and connects it to a
@@ -107,95 +121,236 @@
       </div>
     </section>
 
-    <section class="section" id="products">
+    <!-- ============ LIVE METRIC BAND ============ -->
+    <section class="liveband">
       <div class="wrap">
-        <div class="section-head">
-          <span class="kicker" data-i18n="products.kicker">What we build</span>
-          <h2 data-i18n="products.title">We build text-based products.</h2>
-          <p data-i18n="products.sub">Every screen below is the same widget, wired to a different job.</p>
+        <div class="head">
+          <h2 data-i18n="live.title">Live metrics</h2>
+          <span class="sd" data-i18n="live.scope">et42x.xyz · 7d · sample data · 演示数据</span>
         </div>
+        <div class="livegrid">
+          <div class="lm">
+            <div class="lb" data-i18n="live.active.label">Active conversations</div>
+            <div class="lr"><span class="ln" data-i18n="live.active.num">128</span><span class="lu" data-i18n="live.active.unit">live</span></div>
+            <div class="lrule"></div>
+            <div class="ld" data-i18n="live.active.delta">↑ +12 vs prev</div>
+          </div>
+          <div class="lm">
+            <div class="lb" data-i18n="live.first.label">Median first response</div>
+            <div class="lr"><span class="ln" data-i18n="live.first.num">42</span><span class="lu" data-i18n="live.first.unit">s</span></div>
+            <div class="lrule"></div>
+            <div class="ld" data-i18n="live.first.delta">↓ −11% vs prev</div>
+          </div>
+          <div class="lm">
+            <div class="lb" data-i18n="live.resolve.label">Median resolution</div>
+            <div class="lr"><span class="ln" data-i18n="live.resolve.num">6m 12s</span></div>
+            <div class="lrule"></div>
+            <div class="ld" data-i18n="live.resolve.delta">↓ −8% vs prev</div>
+          </div>
+          <div class="lm">
+            <div class="lb" data-i18n="live.cont.label">Containment</div>
+            <div class="lr"><span class="ln" data-i18n="live.cont.num">63.4</span><span class="lu" data-i18n="live.cont.unit">%</span></div>
+            <div class="lrule"></div>
+            <div class="ld" data-i18n="live.cont.delta">↑ +4.1pp vs prev</div>
+          </div>
+          <div class="lm">
+            <div class="lb" data-i18n="live.csat.label">CSAT</div>
+            <div class="lr"><span class="ln" data-i18n="live.csat.num">4.72</span><span class="lu" data-i18n="live.csat.unit">/5</span></div>
+            <div class="lrule"></div>
+            <div class="ld" data-i18n="live.csat.delta">n=1,204</div>
+          </div>
+          <div class="lm">
+            <div class="lb" data-i18n="live.queue.label">Queue depth</div>
+            <div class="lr"><span class="ln" data-i18n="live.queue.num">3</span><span class="lu" data-i18n="live.queue.unit">waiting</span></div>
+            <div class="lrule"></div>
+            <div class="ld" data-i18n="live.queue.delta">longest wait 1m 40s</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <div class="verbs">
+    <!-- ============ CONSOLE PREVIEW ============ -->
+    <section class="sec" id="console">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="n">01</span><h2 data-i18n="console.title">The console your analysts live in</h2>
+          <span class="aside" data-i18n="console.aside">1440×900 · dark parity</span>
+        </div>
+        <p class="sec-lede" data-i18n="console.lede">One surface, six live figures, one chart of record. Every row drills down; every figure is tabular so columns never jitter.</p>
 
-          <article class="verb">
-            <h3 data-i18n="verb.chat.title">Chat</h3>
-            <p data-i18n="verb.chat.desc">Visitors start a conversation in one click. Messages stream both ways over WebSocket with sent, delivered and read states.</p>
-            <div class="mock">
-              <div class="mock-bar"><i></i><i></i><i></i><b data-i18n="mock.bar.livechat">LiveChat</b></div>
-              <div class="mock-body">
-                <div class="bubble" data-i18n="mock.chat.b1">Hi — do you ship to the EU?</div>
-                <div class="bubble me"><span data-i18n="mock.chat.b2">Yes, 2–4 days with tracking.</span><span class="tick" data-i18n="mock.chat.tick">Delivered · Read</span></div>
-                <div class="bubble" data-i18n="mock.chat.b3">Perfect, ordering now.</div>
-              </div>
+        <div class="preview">
+          <div class="pv-cmd">
+            <span class="t" data-i18n="console.cmd.title">Overview</span>
+            <span data-i18n="console.cmd.scope">et42x.xyz · all sites</span>
+            <span class="seg"><span>24h</span><span class="on">7d</span><span>30d</span><span>90d</span></span>
+            <span class="conn">&#9679; <span data-i18n="console.cmd.live">128 connected</span></span>
+          </div>
+          <div class="pv-body">
+            <div class="pv-rail">
+              <div class="it on"><span class="x">01</span><span data-i18n="console.rail.overview">Overview</span></div>
+              <div class="it"><span class="x">02</span><span data-i18n="console.rail.inbox">Inbox</span></div>
+              <div class="it"><span class="x">03</span><span data-i18n="console.rail.conversations">Conversations</span></div>
+              <div class="it"><span class="x">04</span><span data-i18n="console.rail.agents">Agents</span></div>
+              <div class="it"><span class="x">05</span><span data-i18n="console.rail.knowledge">Knowledge</span></div>
+              <div class="it"><span class="x">06</span><span data-i18n="console.rail.reports">Reports</span></div>
+              <div class="it"><span class="x">07</span><span data-i18n="console.rail.settings">Settings</span></div>
             </div>
-          </article>
+            <div class="pv-main">
+              <div class="pv-mast"><b data-i18n="console.mast.title">TextAI · operations board</b><span data-i18n="console.mast.issue">Issue 128 · sample data</span></div>
+              <div class="pv-metrics">
+                <div class="c"><div class="l" data-i18n="console.m1.label">Active conversations</div><div class="n" data-i18n="console.m1.num">128</div><div class="r"></div></div>
+                <div class="c"><div class="l" data-i18n="console.m2.label">Median first response</div><div class="n" data-i18n="console.m2.num">42s</div><div class="r"></div></div>
+                <div class="c"><div class="l" data-i18n="console.m3.label">Containment</div><div class="n" data-i18n="console.m3.num">63.4%</div><div class="r"></div></div>
+              </div>
+              <svg class="pv-chart" viewBox="0 0 560 130" aria-hidden="true">
+                <line x1="26" y1="112" x2="548" y2="112" stroke="var(--rule-strong)" stroke-width="1"/>
+                <g stroke="var(--rule)" stroke-width="1">
+                  <line x1="26" y1="32" x2="548" y2="32"/>
+                  <line x1="26" y1="60" x2="548" y2="60"/>
+                  <line x1="26" y1="86" x2="548" y2="86"/>
+                </g>
+                <path d="M26 104 L70 104 L114 102 L158 92 L202 70 L246 50 L290 42 L334 46 L378 32 L422 24 L466 40 L510 74 L548 98"
+                  fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 3"/>
+                <path d="M26 108 L70 106 L114 100 L158 80 L202 52 L246 36 L290 26 L334 34 L378 20 L422 14 L466 34 L510 78 L548 100 L548 112 L26 112 Z" fill="var(--fill-ink)"/>
+                <path d="M26 108 L70 106 L114 100 L158 80 L202 52 L246 36 L290 26 L334 34 L378 20 L422 14 L466 34 L510 78 L548 100"
+                  fill="none" stroke="var(--ink)" stroke-width="2"/>
+                <circle cx="422" cy="14" r="3" fill="var(--signal)"/>
+              </svg>
+            </div>
+            <div class="pv-side">
+              <div class="st" data-i18n="console.side.queue">LIVE QUEUE · 3</div>
+              <div class="row"><span>v_9f3c…</span><span>1m 40s</span></div>
+              <div class="row"><span>v_a71e…</span><span>0m 52s</span></div>
+              <div class="row"><span>v_2bd9…</span><span>0m 18s</span></div>
+              <div class="st mt" data-i18n="console.side.sla">SLA WATCH</div>
+              <div class="row"><span data-i18n="console.sla.breaching">breaching</span><span>0</span></div>
+              <div class="row"><span data-i18n="console.sla.risk">at risk</span><span>2</span></div>
+              <div class="st mt" data-i18n="console.side.sites">SITES</div>
+              <div class="row"><span>et42x.xyz</span><span>78%</span></div>
+              <div class="row"><span>chat.et42x.xyz</span><span>22%</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="foot" data-i18n="console.fig">Fig. 00 — static preview, built in HTML to the same rules as the live console. Figures rendered tabular-nums.</p>
+      </div>
+    </section>
 
-          <article class="verb">
-            <h3 data-i18n="verb.auto.title">Automate</h3>
-            <p data-i18n="verb.auto.desc">Canned answers and FAQ chips resolve the common questions before an agent ever gets involved.</p>
-            <div class="mock">
-              <div class="mock-bar"><i></i><i></i><i></i><b data-i18n="mock.bar.kb">KnowledgeBase</b></div>
-              <div class="mock-body">
-                <div class="chips">
-                  <span class="chip on" data-i18n="mock.auto.chip1">Pricing</span>
-                  <span class="chip" data-i18n="mock.auto.chip2">Refunds</span>
-                  <span class="chip" data-i18n="mock.auto.chip3">Shipping</span>
-                  <span class="chip" data-i18n="mock.auto.chip4">Talk to a human</span>
+    <!-- ============ PRODUCTS (verbs) ============ -->
+    <section class="sec" id="products">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="n">02</span><h2 data-i18n="products.title">We build text-based products.</h2>
+          <span class="aside" data-i18n="products.kicker">What we build</span>
+        </div>
+        <p class="sec-lede" data-i18n="products.sub">Every screen below is the same widget, wired to a different job.</p>
+
+        <div class="plates">
+
+          <div class="plate">
+            <div class="p-fig">
+              <div class="mock">
+                <div class="mock-bar"><i></i><i></i><i></i><b data-i18n="mock.bar.livechat">LiveChat</b></div>
+                <div class="mock-body">
+                  <div class="bubble" data-i18n="mock.chat.b1">Hi — do you ship to the EU?</div>
+                  <div class="bubble me"><span data-i18n="mock.chat.b2">Yes, 2–4 days with tracking.</span><span class="tick" data-i18n="mock.chat.tick">Delivered · Read</span></div>
+                  <div class="bubble" data-i18n="mock.chat.b3">Perfect, ordering now.</div>
                 </div>
-                <div class="bubble" data-i18n="mock.auto.bubble">Plans start free, then $29 per seat — cancel anytime.</div>
               </div>
             </div>
-          </article>
+            <div class="p-txt">
+              <span class="fn">Fig. 01</span>
+              <h3 data-i18n="verb.chat.title">Chat</h3>
+              <p data-i18n="verb.chat.desc">Visitors start a conversation in one click. Messages stream both ways over WebSocket with sent, delivered and read states.</p>
+            </div>
+          </div>
 
-          <article class="verb">
-            <h3 data-i18n="verb.solve.title">Solve</h3>
-            <p data-i18n="verb.solve.desc">When nobody is free the visitor joins a fair queue with a live position, then lands on the least-loaded agent.</p>
-            <div class="mock">
-              <div class="mock-bar"><i></i><i></i><i></i><b data-i18n="mock.bar.queue">Queue</b></div>
-              <div class="queue">
-                <div class="q-row"><span class="dot-av">AK</span><span class="q-name">Anna K.</span><span class="q-pos">#1</span></div>
-                <div class="q-row"><span class="dot-av">JO</span><span class="q-name">Jon O.</span><span class="q-pos">#2</span></div>
-                <div class="q-row"><span class="dot-av">MR</span><span class="q-name">Mira R.</span><span class="q-pos">#3</span></div>
+          <div class="plate flip">
+            <div class="p-fig">
+              <div class="mock">
+                <div class="mock-bar"><i></i><i></i><i></i><b data-i18n="mock.bar.kb">KnowledgeBase</b></div>
+                <div class="mock-body">
+                  <div class="chips">
+                    <span class="chip on" data-i18n="mock.auto.chip1">Pricing</span>
+                    <span class="chip" data-i18n="mock.auto.chip2">Refunds</span>
+                    <span class="chip" data-i18n="mock.auto.chip3">Shipping</span>
+                    <span class="chip" data-i18n="mock.auto.chip4">Talk to a human</span>
+                  </div>
+                  <div class="bubble" data-i18n="mock.auto.bubble">Plans start free, then $29 per seat — cancel anytime.</div>
+                </div>
               </div>
             </div>
-          </article>
+            <div class="p-txt">
+              <span class="fn">Fig. 02</span>
+              <h3 data-i18n="verb.auto.title">Automate</h3>
+              <p data-i18n="verb.auto.desc">Canned answers and FAQ chips resolve the common questions before an agent ever gets involved.</p>
+            </div>
+          </div>
 
-          <article class="verb">
-            <h3 data-i18n="verb.edu.title">Educate</h3>
-            <p data-i18n="verb.edu.desc">Answers live next to the conversation, so visitors learn without leaving the page or opening a ticket.</p>
-            <div class="mock">
-              <div class="mock-bar"><i></i><i></i><i></i><b data-i18n="mock.bar.context">Context</b></div>
-              <div class="mock-body">
-                <div class="bubble" data-i18n="mock.edu.b1">What is a reasonable portfolio allocation?</div>
-                <div class="bubble me" data-i18n="mock.edu.b2">A common starting point is 60/30/10 across equities, bonds and cash.</div>
+          <div class="plate">
+            <div class="p-fig">
+              <div class="mock">
+                <div class="mock-bar"><i></i><i></i><i></i><b data-i18n="mock.bar.queue">Queue</b></div>
+                <div class="queue">
+                  <div class="q-row"><span class="dot-av">AK</span><span class="q-name">Anna K.</span><span class="q-pos">#1</span></div>
+                  <div class="q-row"><span class="dot-av">JO</span><span class="q-name">Jon O.</span><span class="q-pos">#2</span></div>
+                  <div class="q-row"><span class="dot-av">MR</span><span class="q-name">Mira R.</span><span class="q-pos">#3</span></div>
+                </div>
               </div>
             </div>
-          </article>
+            <div class="p-txt">
+              <span class="fn">Fig. 03</span>
+              <h3 data-i18n="verb.solve.title">Solve</h3>
+              <p data-i18n="verb.solve.desc">When nobody is free the visitor joins a fair queue with a live position, then lands on the least-loaded agent.</p>
+            </div>
+          </div>
 
-          <article class="verb">
-            <h3 data-i18n="verb.engage.title">Engage</h3>
-            <p data-i18n="verb.engage.desc">The whole stack is a single Go binary. Drop it on a box, point a domain at it, and you are live.</p>
-            <div class="mock">
-              <div class="terminal">
-                <span class="c">$</span> textai --addr :8090<br />
-                <span class="k">→</span> <span data-i18n="mock.term.1">embedded web assets ready</span><br />
-                <span class="k">→</span> <span data-i18n="mock.term.2">sqlite ok · hub ok</span><br />
-                <span class="k">→</span> <span data-i18n="mock.term.3">listening on https://your-domain</span>
+          <div class="plate flip">
+            <div class="p-fig">
+              <div class="mock">
+                <div class="mock-bar"><i></i><i></i><i></i><b data-i18n="mock.bar.context">Context</b></div>
+                <div class="mock-body">
+                  <div class="bubble" data-i18n="mock.edu.b1">What is a reasonable portfolio allocation?</div>
+                  <div class="bubble me" data-i18n="mock.edu.b2">A common starting point is 60/30/10 across equities, bonds and cash.</div>
+                </div>
               </div>
             </div>
-          </article>
+            <div class="p-txt">
+              <span class="fn">Fig. 04</span>
+              <h3 data-i18n="verb.edu.title">Educate</h3>
+              <p data-i18n="verb.edu.desc">Answers live next to the conversation, so visitors learn without leaving the page or opening a ticket.</p>
+            </div>
+          </div>
+
+          <div class="plate">
+            <div class="p-fig">
+              <div class="mock">
+                <div class="terminal">
+                  <span class="c">$</span> textai --addr :8090<br />
+                  <span class="k">→</span> <span data-i18n="mock.term.1">embedded web assets ready</span><br />
+                  <span class="k">→</span> <span data-i18n="mock.term.2">sqlite ok · hub ok</span><br />
+                  <span class="k">→</span> <span data-i18n="mock.term.3">listening on https://your-domain</span>
+                </div>
+              </div>
+            </div>
+            <div class="p-txt">
+              <span class="fn">Fig. 05</span>
+              <h3 data-i18n="verb.engage.title">Engage</h3>
+              <p data-i18n="verb.engage.desc">The whole stack is a single Go binary. Drop it on a box, point a domain at it, and you are live.</p>
+            </div>
+          </div>
 
         </div>
       </div>
     </section>
 
-    <section class="section" id="updates">
+    <!-- ============ UPDATES ============ -->
+    <section class="sec" id="updates">
       <div class="wrap">
-        <div class="section-head">
-          <span class="kicker" data-i18n="updates.kicker">Latest updates</span>
-          <h2 data-i18n="updates.title">Shipped this release.</h2>
-          <p data-i18n="updates.sub">Everything below is already running in the widget on this page.</p>
+        <div class="sec-head">
+          <span class="n">03</span><h2 data-i18n="updates.title">Shipped this release.</h2>
+          <span class="aside" data-i18n="updates.kicker">Latest updates</span>
         </div>
+        <p class="sec-lede" data-i18n="updates.sub">Everything below is already running in the widget on this page.</p>
 
         <div class="cards">
           <article class="card">
@@ -226,39 +381,115 @@
       </div>
     </section>
 
-    <section class="section" id="embed">
-      <div class="wrap embed-grid">
-        <div class="section-head">
-          <span class="kicker" data-i18n="embed.kicker">Get started</span>
-          <h2 style="margin-top:18px" data-i18n="embed.title">Live in one line.</h2>
-          <p data-i18n-html="embed.desc">
-            Paste this before <code>&lt;/body&gt;</code>. TextAI opens the session, upgrades to
-            WebSocket and renders the widget on its own — you never touch a socket.
-          </p>
-          <div class="steps">
-            <div class="step"><span class="num">1</span><div><b data-i18n="embed.step1.title">Add the script</b><span data-i18n-html="embed.step1.desc">Point <code>data-site</code> at your site key.</span></div></div>
-            <div class="step"><span class="num">2</span><div><b data-i18n="embed.step2.title">Whitelist your domain</b><span data-i18n-html="embed.step2.desc">Set <code>TEXTAI_ALLOWED_ORIGINS</code> to allow the origin.</span></div></div>
-            <div class="step"><span class="num">3</span><div><b data-i18n="embed.step3.title">Answer in the console</b><span data-i18n-html="embed.step3.desc">Agents log in at <code>/admin/</code> and reply in realtime.</span></div></div>
-          </div>
+    <!-- ============ EMBED ============ -->
+    <section class="sec" id="embed">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="n">04</span><h2 data-i18n="embed.title">Live in one line.</h2>
+          <span class="aside" data-i18n="embed.kicker">Get started</span>
         </div>
 
-        <div class="code-card">
-          <div class="code-head"><span>&#9679;</span> index.html</div>
-          <pre><code><span class="tag-name">&lt;script</span>
+        <div class="embed-grid">
+          <div class="embed-copy">
+            <p class="sec-lede" data-i18n-html="embed.desc">
+              Paste this before <code>&lt;/body&gt;</code>. TextAI opens the session, upgrades to
+              WebSocket and renders the widget on its own — you never touch a socket.
+            </p>
+            <div class="steps">
+              <div class="step"><span class="num">01</span><div><b data-i18n="embed.step1.title">Add the script</b><span data-i18n-html="embed.step1.desc">Point <code>data-site</code> at your site key.</span></div></div>
+              <div class="step"><span class="num">02</span><div><b data-i18n="embed.step2.title">Whitelist your domain</b><span data-i18n-html="embed.step2.desc">Set <code>TEXTAI_ALLOWED_ORIGINS</code> to allow the origin.</span></div></div>
+              <div class="step"><span class="num">03</span><div><b data-i18n="embed.step3.title">Answer in the console</b><span data-i18n-html="embed.step3.desc">Agents log in at <code>/admin/</code> and reply in realtime.</span></div></div>
+            </div>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head"><span>&#9679;</span> index.html</div>
+            <pre><code><span class="tag-name">&lt;script</span>
   <span class="tag-attr">src</span>=<span class="tag-val">"https://YOUR_HOST/widget.js?v=20261119"</span>
   <span class="tag-attr">data-site</span>=<span class="tag-val">"demo-site"</span>
   <span class="tag-attr">async</span><span class="tag-name">&gt;&lt;/script&gt;</span></code></pre>
+          </div>
+        </div>
+
+        <div class="embed-opts">
+          <div class="opts-group">
+            <div class="opts-head">
+              <span class="tag" data-i18n="embed.opts.style.tag">Display style</span>
+              <h3 data-i18n="embed.opts.style.title">With or without a bubble</h3>
+              <p data-i18n-html="embed.opts.style.desc"></p>
+            </div>
+            <div class="opts">
+              <article class="opt sel" data-widget-style="bubble" role="button" tabindex="0" aria-pressed="true">
+                <div class="opt-head"><span class="tag on" data-i18n="embed.opt.bubble.tag">Default</span><b data-i18n="embed.opt.bubble.title">Floating bubble only</b><span class="opt-cue" data-i18n="embed.opt.cue">Preview</span></div>
+                <div class="code-card">
+                  <div class="code-head"><span>&#9679;</span> index.html</div>
+                  <pre><code><span class="tag-name">&lt;script</span>
+  <span class="tag-attr">src</span>=<span class="tag-val">"https://YOUR_HOST/widget.js?v=20261119"</span>
+  <span class="tag-attr">data-site</span>=<span class="tag-val">"demo-site"</span>
+  <span class="tag-attr">async</span><span class="tag-name">&gt;&lt;/script&gt;</span></code></pre>
+                </div>
+                <p data-i18n-html="embed.opt.bubble.desc"></p>
+              </article>
+              <article class="opt" data-widget-style="bar" role="button" tabindex="0" aria-pressed="false">
+                <div class="opt-head"><span class="tag" data-i18n="embed.opt.bar.tag">Bar</span><b data-i18n="embed.opt.bar.title">Input bar + button</b><span class="opt-cue" data-i18n="embed.opt.cue">Preview</span></div>
+                <div class="code-card">
+                  <div class="code-head"><span>&#9679;</span> index.html</div>
+                  <pre><code><span class="tag-name">&lt;script</span>
+  <span class="tag-attr">src</span>=<span class="tag-val">"https://YOUR_HOST/widget.js?v=20261119"</span>
+  <span class="tag-attr">data-site</span>=<span class="tag-val">"demo-site"</span>
+  <span class="tag-attr">data-style</span>=<span class="tag-val">"bar"</span>
+  <span class="tag-attr">async</span><span class="tag-name">&gt;&lt;/script&gt;</span></code></pre>
+                </div>
+                <p data-i18n-html="embed.opt.bar.desc"></p>
+              </article>
+            </div>
+          </div>
+
+          <div class="opts-group">
+            <div class="opts-head">
+              <span class="tag" data-i18n="embed.opts.lang.tag">Language</span>
+              <h3 data-i18n="embed.opts.lang.title">Chinese and English</h3>
+              <p data-i18n-html="embed.opts.lang.desc"></p>
+            </div>
+            <div class="opts">
+              <article class="opt sel" data-widget-locale="en" role="button" tabindex="0" aria-pressed="true">
+                <div class="opt-head"><span class="tag on" data-i18n="embed.opt.en.tag">Default · en</span><b data-i18n="embed.opt.en.title">English UI (default)</b><span class="opt-cue" data-i18n="embed.opt.cue">Preview</span></div>
+                <div class="code-card">
+                  <div class="code-head"><span>&#9679;</span> index.html</div>
+                  <pre><code><span class="tag-name">&lt;script</span>
+  <span class="tag-attr">src</span>=<span class="tag-val">"https://YOUR_HOST/widget.js?v=20261119"</span>
+  <span class="tag-attr">data-site</span>=<span class="tag-val">"demo-site"</span>
+  <span class="tag-attr">data-locale</span>=<span class="tag-val">"en"</span>
+  <span class="tag-attr">async</span><span class="tag-name">&gt;&lt;/script&gt;</span></code></pre>
+                </div>
+                <p data-i18n-html="embed.opt.en.desc"></p>
+              </article>
+              <article class="opt" data-widget-locale="zh-CN" role="button" tabindex="0" aria-pressed="false">
+                <div class="opt-head"><span class="tag" data-i18n="embed.opt.zh.tag">zh-CN</span><b data-i18n="embed.opt.zh.title">Simplified Chinese UI</b><span class="opt-cue" data-i18n="embed.opt.cue">Preview</span></div>
+                <div class="code-card">
+                  <div class="code-head"><span>&#9679;</span> index.html</div>
+                  <pre><code><span class="tag-name">&lt;script</span>
+  <span class="tag-attr">src</span>=<span class="tag-val">"https://YOUR_HOST/widget.js?v=20261119"</span>
+  <span class="tag-attr">data-site</span>=<span class="tag-val">"demo-site"</span>
+  <span class="tag-attr">data-locale</span>=<span class="tag-val">"zh-CN"</span>
+  <span class="tag-attr">async</span><span class="tag-name">&gt;&lt;/script&gt;</span></code></pre>
+                </div>
+                <p data-i18n-html="embed.opt.zh.desc"></p>
+              </article>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="pricing">
+    <!-- ============ PRICING ============ -->
+    <section class="sec" id="pricing">
       <div class="wrap">
-        <div class="section-head">
-          <span class="kicker" data-i18n="pricing.kicker">Pricing</span>
-          <h2 data-i18n="pricing.title">One plan. Everything included.</h2>
-          <p data-i18n="pricing.sub">Pro is a flat per-seat subscription billed in USDT. No tiers, no setup fees, cancel anytime.</p>
+        <div class="sec-head">
+          <span class="n">05</span><h2 data-i18n="pricing.title">One plan. Everything included.</h2>
+          <span class="aside" data-i18n="pricing.aside">per seat · USDT</span>
         </div>
+        <p class="sec-lede" data-i18n="pricing.sub">Pro is a flat per-seat subscription billed in USDT. No tiers, no setup fees, cancel anytime.</p>
 
         <div class="plans">
           <article class="plan">
@@ -273,6 +504,7 @@
               <li data-i18n="pricing.f2">Realtime WebSocket delivery</li>
               <li data-i18n="pricing.f3">Smart routing and transfers</li>
               <li data-i18n="pricing.f4">White-label widget, no watermarks</li>
+              <li data-i18n="pricing.f5">Add 3 extra seats, free</li>
             </ul>
             <a class="btn btn-outline" href="#embed" data-i18n="pricing.chooseMonthly">Choose monthly</a>
           </article>
@@ -289,6 +521,7 @@
               <li data-i18n="pricing.f2">Realtime WebSocket delivery</li>
               <li data-i18n="pricing.f3">Smart routing and transfers</li>
               <li data-i18n="pricing.f4">White-label widget, no watermarks</li>
+              <li data-i18n="pricing.f5">Add 3 extra seats, free</li>
             </ul>
             <a class="btn btn-outline" href="#embed" data-i18n="pricing.chooseHalfYearly">Choose half-year</a>
           </article>
@@ -305,6 +538,7 @@
               <li data-i18n="pricing.f2">Realtime WebSocket delivery</li>
               <li data-i18n="pricing.f3">Smart routing and transfers</li>
               <li data-i18n="pricing.f4">White-label widget, no watermarks</li>
+              <li data-i18n="pricing.f5">Add 3 extra seats, free</li>
             </ul>
             <a class="btn btn-solid" href="#embed" data-i18n="pricing.chooseYearly">Choose yearly</a>
           </article>
@@ -317,13 +551,14 @@
       </div>
     </section>
 
-    <section class="section together" id="together">
+    <!-- ============ TOGETHER ============ -->
+    <section class="sec" id="together">
       <div class="wrap">
-        <div class="section-head">
-          <span class="kicker" data-i18n="together.kicker">Let's build together</span>
-          <h2 data-i18n="together.title">Text is better when it's shared.</h2>
-          <p data-i18n="together.sub">Ship on top of TextAI, resell it, or plug it into the tools your team already runs.</p>
+        <div class="sec-head">
+          <span class="n">06</span><h2 data-i18n="together.title">Text is better when it's shared.</h2>
+          <span class="aside" data-i18n="together.kicker">Let's build together</span>
         </div>
+        <p class="sec-lede" data-i18n="together.sub">Ship on top of TextAI, resell it, or plug it into the tools your team already runs.</p>
 
         <div class="partners">
           <a class="partner" href="/demo.html">
@@ -346,13 +581,18 @@
       </div>
     </section>
 
-    <section class="cta" id="platform">
+    <!-- ============ CTA ============ -->
+    <section class="sec" id="platform">
       <div class="wrap">
-        <h2 data-i18n="cta.title">Ready when your visitors are.</h2>
-        <p data-i18n="cta.sub">Spin up the single binary, drop in one script tag, and start answering in minutes.</p>
-        <div class="hero-actions">
-          <a class="btn btn-solid" href="/admin/" data-i18n="cta.open">Open the console</a>
-          <a class="btn btn-outline" href="/demo.html" data-i18n="cta.demo">See the widget</a>
+        <div class="cta-sec">
+          <div>
+            <h2 data-i18n="cta.title">Ready when your visitors are.</h2>
+            <p class="sub" data-i18n="cta.sub">Spin up the single binary, drop in one script tag, and start answering in minutes.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-solid" href="/admin/" data-i18n="cta.open">Open the console</a>
+            <a class="btn btn-outline" href="/demo.html" data-i18n="cta.demo">See the widget</a>
+          </div>
         </div>
       </div>
     </section>
@@ -362,7 +602,14 @@
   <footer class="footer">
     <div class="wrap">
       <div class="footer-inner">
-        <a class="wordmark" href="/">TextAI <span class="pipe">|</span></a>
+        <a class="brand" href="/" aria-label="TextAI">
+          <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+            <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+            <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+            <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+          <span class="wm">TextAI<span class="pipe">|</span></span>
+        </a>
         <nav class="footer-links">
           <a href="#products" data-i18n="footer.products">Products</a>
           <a href="#platform" data-i18n="footer.platform">Platform</a>
@@ -379,7 +626,8 @@
   </footer>
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-  <script src="/assets/site.js?v=20261117a"></script>
-  <script src="/widget.js?v=20261119" data-site="demo-site" data-api="" async></script>
+  <script>(function(){var b=document.getElementById('themeBtn');if(!b)return;b.addEventListener('click',function(){var r=document.documentElement;r.setAttribute('data-theme',r.getAttribute('data-theme')==='dark'?'light':'dark');});})();</script>
+  <script src="/assets/site.js?v=20261214"></script>
+  <script src="/widget.js?v=20261119" data-site="demo-site" data-api="https://demo.masion.work" async></script>
 </body>
 </html>

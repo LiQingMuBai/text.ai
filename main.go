@@ -6,6 +6,7 @@ import (
 	"context"
 	"embed"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -24,6 +25,7 @@ import (
 	"github.com/masion/textai/internal/server"
 	"github.com/masion/textai/internal/service"
 	"github.com/masion/textai/internal/store"
+	"github.com/masion/textai/internal/tenant"
 )
 
 //go:embed all:web
@@ -46,48 +48,19 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	st, err := store.Open(ctx, cfg.DBPath)
+	assets, err := fs.Sub(embeddedWeb, "web")
 	if err != nil {
 		return err
 	}
-	defer func() { _ = st.Close() }()
 
-	if err := bootstrap(ctx, cfg, st); err != nil {
-		return err
-	}
-
-	connections := hub.New(nil, nil)
-	router := routing.New(st, connections)
-	tokens := auth.New(cfg.JWTSecret, cfg.JWTTTL)
-	core := service.New(cfg, st, connections, router, tokens)
-
-	// Reap queued conversations whose visitor stopped replying, so an idle
-	// visitor never occupies the queue forever.
-	if cfg.QueueTimeout > 0 {
-		go func() {
-			ticker := time.NewTicker(time.Minute)
-			defer ticker.Stop()
-			for {
-				select {
-				case <-ctx.Done():
-					return
-				case <-ticker.C:
-					core.SweepQueued(ctx)
-				}
-			}
-		}()
-	}
-
-	handler := api.New(cfg, core, tokens)
-
-	assets, err := fs.Sub(embeddedWeb, "web")
+	rootHandler, err := buildHandler(ctx, cfg, assets)
 	if err != nil {
 		return err
 	}
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           server.New(cfg, handler.Handler(), assets).Handler(),
+		Handler:           rootHandler,
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		// WriteTimeout stays unset: websocket connections are long lived.
@@ -114,9 +87,71 @@ func run() error {
 	return srv.Shutdown(shutdownCtx)
 }
 
+// buildHandler assembles the top-level HTTP handler. When a root domain is
+// configured the process runs as a multi-tenant platform (one isolated company
+// per sub-domain, plus the platform console on the bare domain); otherwise it
+// keeps the classic single-tenant behaviour.
+func buildHandler(ctx context.Context, cfg *config.Config, assets fs.FS) (http.Handler, error) {
+	if cfg.IsPlatform() {
+		mgr, err := tenant.New(ctx, cfg)
+		if err != nil {
+			return nil, err
+		}
+		// Ownership of the databases lives with the manager; the process exit
+		// closes them via the OS, so no explicit defer is required here.
+		if cfg.QueueTimeout > 0 {
+			go sweepLoop(ctx, mgr.SweepQueued)
+		}
+		resolve := func(host string) (server.HostRoute, bool) {
+			target, ok := mgr.Resolve(host)
+			if !ok {
+				return server.HostRoute{}, false
+			}
+			return server.HostRoute{API: target.API, Platform: target.Kind == tenant.KindPlatform}, true
+		}
+		return server.NewHost(cfg, resolve, assets).Handler(), nil
+	}
+
+	st, err := store.Open(ctx, cfg.DBPath)
+	if err != nil {
+		return nil, err
+	}
+	if err := bootstrap(ctx, cfg, st); err != nil {
+		return nil, err
+	}
+
+	connections := hub.New(nil, nil)
+	router := routing.New(st, connections)
+	tokens := auth.New(cfg.JWTSecret, cfg.JWTTTL)
+	core := service.New(cfg, st, connections, router, tokens)
+	if cfg.QueueTimeout > 0 {
+		go sweepLoop(ctx, core.SweepQueued)
+	}
+	handler := api.New(cfg, core, tokens)
+	return server.New(cfg, handler.Handler(), assets).Handler(), nil
+}
+
+// sweepLoop runs the queued-conversation timeout sweep once a minute until the
+// context is cancelled.
+func sweepLoop(ctx context.Context, sweep func(context.Context)) {
+	ticker := time.NewTicker(time.Minute)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			sweep(ctx)
+		}
+	}
+}
+
 // bootstrap seeds the administrator account and the default site, and clears
 // any presence flag left over by a previous run.
 func bootstrap(ctx context.Context, cfg *config.Config, st *store.Store) error {
+	if cfg.IsProduction() && cfg.AdminPassword == config.DefaultAdminPassword {
+		slog.Warn("TEXTAI_ADMIN_PASSWORD is still the built-in default; set a strong password to protect the administrator account")
+	}
 	if err := st.ResetAgentStatuses(ctx); err != nil {
 		return err
 	}
@@ -130,6 +165,14 @@ func bootstrap(ctx context.Context, cfg *config.Config, st *store.Store) error {
 	}
 	if count > 0 {
 		return nil
+	}
+
+	// Refuse to seed a brand-new administrator with the shipped placeholder:
+	// doing so would publish a known password for the highest-privilege
+	// account. Existing installs are unaffected because this runs only when no
+	// agent exists yet.
+	if cfg.IsProduction() && cfg.AdminPassword == config.DefaultAdminPassword {
+		return fmt.Errorf("TEXTAI_ADMIN_PASSWORD must be changed from the default before the first administrator is created in production")
 	}
 
 	hash, err := auth.HashPassword(cfg.AdminPassword)

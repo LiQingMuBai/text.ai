@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方向 2 · 变更单 —— TextAI 平台控制台弹窗</title>
+<style>
+  :root{
+    --paper:#f1f1ef; --panel:#fff; --ink:#0b0b0c; --ink2:#2f2f33;
+    --muted:#5f5f64; --faint:#66666b;
+    --line:#d9d9d4; --line2:#c4c4be;
+    --blue:#1a63d8; --danger:#d946ef; --danger-ink:#a2188f; --amber:#f5a524; --gold:#d4af37;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:13px; line-height:1.45;
+    -webkit-font-smoothing:antialiased}
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  button{font:inherit; cursor:pointer; border-radius:0}
+
+  /* backdrop */
+  .app{display:grid; grid-template-columns:212px 1fr; min-height:100vh}
+  .rail{background:var(--panel); border-right:1px solid var(--line2)}
+  .rail .brand{padding:18px; border-bottom:1px solid var(--line); font-weight:600; font-size:14px}
+  .rail .brand .p{color:var(--gold)}
+  .rail .nv{padding:8px 18px; color:var(--ink2); border-left:2px solid transparent}
+  .rail .nv.on{background:#f0f4fd; border-left-color:var(--blue); font-weight:600}
+  .main{min-width:0}
+  .top{height:49px; background:var(--panel); border-bottom:1px solid var(--line2); display:flex; align-items:center; gap:14px; padding:0 20px}
+  .top h1{margin:0; font-size:14px; font-weight:600}
+  .top .sp{flex:1} .top .stamp{font-size:12px; color:var(--faint)}
+  .top .new{background:var(--ink); color:#fff; border:0; padding:6px 12px; font-size:12px}
+  .canvas{padding:14px}
+  .kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+  .kpi{background:var(--panel); padding:12px 13px}
+  .kpi .lab{font-size:12px; color:var(--muted)}
+  .kpi .v{font-family:var(--mono); font-size:27px; margin-top:8px}
+  .panel{background:var(--panel); border:1px solid var(--line); margin-top:14px}
+  .ph{padding:9px 12px; border-bottom:1px solid var(--line); font-size:12px; font-weight:600}
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  th{text-align:left; font-size:12px; color:var(--muted); padding:8px 12px; border-bottom:1px solid var(--ink)}
+  td{padding:9px 12px; border-bottom:1px solid var(--line)}
+  .nm{font-weight:600} .lb{font-family:var(--mono); font-size:12px; color:var(--faint)}
+  .ops{display:flex; gap:2px; justify-content:flex-end}
+  .ops button{border:1px solid var(--line2); background:#fff; padding:3px 8px; font-size:12px}
+
+  /* scrim + centered dialog */
+  .scrim{position:fixed; inset:0; background:rgba(11,11,12,.5); z-index:40}
+  .dlg{position:fixed; inset:0; z-index:41; display:grid; place-items:center; padding:20px}
+  .card{position:relative; width:100%; max-width:440px; background:var(--panel); border:1px solid var(--ink);
+    max-height:90vh; overflow:auto}
+
+  /* the "slip" header: a perforated ticket edge */
+  .ticket{border-bottom:1px dashed var(--line2); padding:14px 16px 12px; background:#fbfbf9}
+  .ticket .no{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--faint); display:flex; gap:8px}
+  .ticket .no .sp{flex:1}
+  .ticket h2{margin:8px 0 0; font-size:15px; font-weight:600; letter-spacing:-.01em}
+  .ticket .sub{font-size:12px; color:var(--muted); margin-top:3px}
+
+  /* hero: the value that changes */
+  .hero{padding:18px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:14px; justify-content:center}
+  .hero .from,.hero .to{display:flex; flex-direction:column; gap:3px}
+  .hero .from{align-items:flex-end; text-align:right}
+  .hero .lab{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint)}
+  .hero .big{font-family:var(--mono); font-size:21px; letter-spacing:-.02em}
+  .hero .from .big{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--line2)}
+  .hero .arw{color:var(--gold); font-family:var(--mono); font-size:16px; padding-top:14px}
+
+  .rows{padding:6px 16px 4px}
+  .r{display:flex; align-items:baseline; gap:12px; padding:9px 0; border-bottom:1px dotted var(--line)}
+  .r:last-child{border-bottom:0}
+  .r .lab{font-size:12px; color:var(--muted)}
+  .r .val{margin-left:auto; font-family:var(--mono); font-size:12.5px}
+  .r .val .u{color:var(--faint)}
+
+  .segs{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:4px 16px 0}
+  .seg{border:1px solid var(--line2); background:#fff; padding:9px 6px; text-align:center}
+  .seg .n{font-family:var(--mono); font-size:16px}
+  .seg .d{font-size:11px; color:var(--faint); margin-top:2px}
+  .seg[aria-pressed="true"]{border-color:var(--ink); background:var(--ink); color:#fff}
+  .seg[aria-pressed="true"] .d{color:#c9c9c5}
+
+  .fld{display:block; margin:0 16px}
+  .fld > span{display:block; font-size:12px; color:var(--muted); margin-bottom:5px}
+  .fld input{width:100%; padding:9px 10px; border:1px solid var(--line2); border-radius:0; font:inherit; font-size:13px; outline:none; background:#fff}
+  .fld input:focus{border-color:var(--blue)}
+  .ticks{display:flex; gap:4px; margin-top:7px}
+  .ticks i{flex:1; height:3px; background:var(--line)}
+  .ticks i.on{background:var(--gold)}
+  .note{font-size:12px; color:var(--faint); margin:10px 16px 0}
+  .note.bad{color:var(--danger-ink)}
+
+  /* signature strip */
+  .sign{display:flex; align-items:center; gap:10px; padding:11px 16px; border-top:1px solid var(--line); background:#fbfbf9}
+  .sign .who{font-family:var(--mono); font-size:11px; color:var(--faint)}
+  .sign .sp{flex:1}
+  .sign .by{font-size:11px; color:var(--faint)}
+
+  .df{display:flex; gap:8px; justify-content:flex-end; padding:12px 16px; border-top:1px solid var(--line)}
+  .df button{padding:8px 16px; font-size:13px; border:1px solid var(--ink)}
+  .df .ghost{background:#fff}
+  .df .go{background:var(--ink); color:#fff}
+  .df .go.danger{background:var(--danger-ink); border-color:var(--danger-ink)}
+
+  .picks{position:fixed; left:14px; top:64px; z-index:42; display:flex; gap:1px; background:var(--line); border:1px solid var(--ink)}
+  .picks button{border:0; background:#fff; padding:5px 11px; font-size:12px}
+  .picks button[aria-pressed="true"]{background:var(--ink); color:#fff}
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand">TextAI<span class="p">·</span>平台</div>
+      <div class="nv on">公司总览</div>
+      <div class="nv">到期视角</div>
+      <div class="nv">坐席视角</div>
+    </aside>
+    <div class="main">
+      <div class="top"><h1>公司总览</h1><div class="sp"></div>
+        <div class="stamp mono">masion.work · 2026-12-14</div><button class="new">＋ 开通公司</button></div>
+      <div class="canvas">
+        <div class="kpis">
+          <div class="kpi"><div class="lab">公司总数</div><div class="v">10</div></div>
+          <div class="kpi"><div class="lab">坐席占用</div><div class="v">52<span style="font-size:13px;color:var(--faint)"> / 84</span></div></div>
+          <div class="kpi"><div class="lab">占用率</div><div class="v">62<span style="font-size:13px;color:var(--faint)">%</span></div></div>
+          <div class="kpi"><div class="lab">14 天内到期</div><div class="v">2</div></div>
+          <div class="kpi"><div class="lab">已过期</div><div class="v">2</div></div>
+          <div class="kpi"><div class="lab">不限坐席</div><div class="v">1</div></div>
+        </div>
+        <div class="panel"><div class="ph">公司明细</div>
+          <table>
+            <thead><tr><th>公司</th><th>后台地址</th><th>坐席</th><th>到期</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr><td><span class="nm">阿里巴巴</span><br><span class="lb">alibaba</span></td><td class="mono">alibaba.masion.work</td><td class="mono">4 / 10</td><td class="mono">2027-01-08</td>
+                <td><div class="ops"><button>续期</button><button>上限</button><button>改密</button><button>移除</button></div></td></tr>
+              <tr><td><span class="nm">小米商城</span><br><span class="lb">xiaomi</span></td><td class="mono">xiaomi.masion.work</td><td class="mono">3 / 5</td><td class="mono">2026-12-26</td>
+                <td><div class="ops"><button>续期</button><button>上限</button><button>改密</button><button>移除</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim"></div>
+  <div class="dlg">
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="t">
+      <div class="ticket">
+        <div class="no"><span id="no">变更单 · CO-20261214-0031</span><span class="sp"></span><span id="lab">alibaba</span></div>
+        <h2 id="t">续期</h2>
+        <div class="sub" id="sub">TextAI 平台控制台 · 操作留痕</div>
+      </div>
+      <div id="body"></div>
+      <div class="sign"><span class="who">OPERATOR · 平台运营</span><span class="sp"></span><span class="by mono" id="ts">2026-12-14 14:08</span></div>
+      <div class="df" id="foot"></div>
+    </div>
+  </div>
+
+  <div class="picks" role="group" aria-label="切换演示">
+    <button data-act="renew" aria-pressed="true">续期</button>
+    <button data-act="limit" aria-pressed="false">上限</button>
+    <button data-act="pass" aria-pressed="false">改密</button>
+    <button data-act="remove" aria-pressed="false">移除</button>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var C = { name: '阿里巴巴', label: 'alibaba', seats: 4, seatLimit: 10, expires: '2027-01-08', days: 25 };
+  var MONTHS = [3, 6, 12], pick = 12;
+  var addMonths = function (iso, n) { var d = new Date(iso + 'T00:00:00'); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
+
+  function hero(fromLab, fromVal, toLab, toVal) {
+    return '<div class="hero">' +
+      '<div class="from"><span class="lab">' + fromLab + '</span><span class="big">' + fromVal + '</span></div>' +
+      '<div class="arw">→</div>' +
+      '<div class="to"><span class="lab">' + toLab + '</span><span class="big">' + toVal + '</span></div></div>';
+  }
+
+  var V = {
+    renew: {
+      t: '续期', sub: '延长公司号有效期', foot: '<button class="ghost">取消</button><button class="go">签发并生效</button>',
+      body: function () {
+        return hero('当前到期', C.expires, '续期后', addMonths(C.expires, pick)) +
+          '<div class="segs" id="segs">' + MONTHS.map(function (m) {
+            return '<button class="seg" data-m="' + m + '" aria-pressed="' + (m === pick) + '">' +
+              '<span class="n">' + m + ' 月</span><span class="d">' + addMonths(C.expires, m) + '</span></button>';
+          }).join('') + '</div>' +
+          '<div class="rows"><div class="r"><span class="lab">公司</span><span class="val">' + C.name + '</span></div>' +
+          '<div class="r"><span class="lab">操作</span><span class="val">续期 ' + pick + ' 个月<span class="u"> · 叠加在当前到期之上</span></span></div></div>';
+      },
+      wire: function () { document.querySelectorAll('#segs .seg').forEach(function (b) { b.addEventListener('click', function () { pick = Number(b.dataset.m); paint(); }); }); }
+    },
+    limit: {
+      t: '调整上限', sub: '修改子账号上限', foot: '<button class="ghost">取消</button><button class="go">签发并生效</button>',
+      body: function () {
+        return hero('当前上限', String(C.seatLimit), '调整为', '<input id="lim" value="' + C.seatLimit + '" style="width:74px;font:inherit;text-align:right;border:0;border-bottom:1px solid var(--ink);background:none;outline:none" />') +
+          '<div class="rows"><div class="r"><span class="lab">公司</span><span class="val">' + C.name + '</span></div>' +
+          '<div class="r"><span class="lab">当前占用</span><span class="val">' + C.seats + ' 席<span class="u"> · 0 表示不限</span></span></div>' +
+          '<div class="r"><span class="lab">调整后占用率</span><span class="val" id="pct">40%</span></div></div>' +
+          '<p class="note" id="warn">上限不得低于当前占用（' + C.seats + '）。</p>';
+      },
+      wire: function () {
+        var i = document.getElementById('lim');
+        i.addEventListener('input', function () {
+          var v = Number(i.value) || 0, p = document.getElementById('pct'), w = document.getElementById('warn');
+          p.textContent = v === 0 ? '不限' : Math.round(C.seats / v * 100) + '%';
+          if (v !== 0 && v < C.seats) { w.className = 'note bad'; w.textContent = '上限低于当前占用 ' + C.seats + '，将无法保存。'; }
+          else { w.className = 'note'; w.textContent = '上限不得低于当前占用（' + C.seats + '）。'; }
+        });
+      }
+    },
+    pass: {
+      t: '重置管理员密码', sub: '为该公司管理员换发新密码', foot: '<button class="ghost">取消</button><button class="go">签发并生效</button>',
+      body: function () {
+        return hero('当前密码', '••••••', '新密码', '待输入') +
+          '<label class="fld"><span>管理员账号</span><input value="admin" /></label>' +
+          '<label class="fld" style="margin-top:12px"><span>新密码（至少 6 位）</span><input id="pw" type="password" /></label>' +
+          '<div class="ticks" id="ticks"><i></i><i></i><i></i><i></i></div>' +
+          '<p class="note" id="warn">建议 12 位以上，含大小写与数字。</p>';
+      },
+      wire: function () {
+        var i = document.getElementById('pw');
+        i.addEventListener('input', function () {
+          var n = i.value.length, k = n === 0 ? 0 : n < 6 ? 1 : n < 10 ? 2 : n < 14 ? 3 : 4;
+          document.querySelectorAll('#ticks i').forEach(function (t, idx) { t.className = idx < k ? 'on' : ''; });
+          var w = document.getElementById('warn');
+          if (n === 0) { w.className = 'note'; w.textContent = '建议 12 位以上，含大小写与数字。'; }
+          else if (n < 6) { w.className = 'note bad'; w.textContent = '密码至少 6 位。'; }
+          else { w.className = 'note'; w.textContent = k >= 4 ? '强度：强。' : k >= 3 ? '强度：中上。' : '强度：一般。'; }
+        });
+      }
+    },
+    remove: {
+      t: '移除公司', sub: '停用子域名与后台', foot: '<button class="ghost">取消</button><button class="go danger">确认移除</button>',
+      body: function () {
+        return hero('当前状态', '正常', '移除后', '停用') +
+          '<div class="rows"><div class="r"><span class="lab">公司</span><span class="val">' + C.name + '</span></div>' +
+          '<div class="r"><span class="lab">后台地址</span><span class="val">' + C.label + '.masion.work</span></div>' +
+          '<div class="r"><span class="lab">坐席占用</span><span class="val">' + C.seats + ' / ' + C.seatLimit + '</span></div></div>' +
+          '<p class="note">子域名与后台立即停用；SQLite 数据文件保留在磁盘，可由运维手工恢复。</p>';
+      },
+      wire: function () {}
+    }
+  };
+
+  var current = 'renew';
+  function paint() {
+    var v = V[current];
+    document.getElementById('t').textContent = v.t;
+    document.getElementById('sub').textContent = v.sub;
+    document.getElementById('lab').textContent = C.label;
+    document.getElementById('body').innerHTML = v.body();
+    document.getElementById('foot').innerHTML = v.foot;
+    v.wire();
+  }
+  paint();
+  document.querySelectorAll('.picks button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      current = b.dataset.act;
+      document.querySelectorAll('.picks button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      paint();
+    });
+  });
+})();
+</script>
+</body>
+</html>

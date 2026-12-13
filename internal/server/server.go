@@ -10,12 +10,23 @@ import (
 	"github.com/masion/textai/internal/config"
 )
 
+// HostRoute is what an incoming host resolves to: the API handler to serve,
+// plus whether this host is the platform console (which owns the front page).
+type HostRoute struct {
+	API      http.Handler
+	Platform bool
+}
+
+// HostResolver matches a request host to a route. Returning false yields a 404.
+type HostResolver func(host string) (HostRoute, bool)
+
 // Server exposes the composed handler.
 type Server struct {
-	cfg    *config.Config
-	api    http.Handler
-	assets fs.FS // rooted at the `web` directory
-	files  http.Handler
+	cfg     *config.Config
+	api     http.Handler
+	assets  fs.FS // rooted at the `web` directory
+	files   http.Handler
+	resolve HostResolver // non-nil enables host-based multi-tenancy
 }
 
 // New builds the server. `api` serves every `/api/` call and the websocket
@@ -29,6 +40,18 @@ func New(cfg *config.Config, api http.Handler, assets fs.FS) *Server {
 	}
 }
 
+// NewHost builds a multi-tenant server. Every request is first resolved by
+// host: the root domain becomes the platform console, a company sub-domain
+// becomes that company's console, and anything else is a 404.
+func NewHost(cfg *config.Config, resolve HostResolver, assets fs.FS) *Server {
+	return &Server{
+		cfg:     cfg,
+		assets:  assets,
+		files:   http.FileServerFS(assets),
+		resolve: resolve,
+	}
+}
+
 // Handler returns the root handler.
 func (s *Server) Handler() http.Handler {
 	return s.withSecurityHeaders(http.HandlerFunc(s.route))
@@ -37,12 +60,92 @@ func (s *Server) Handler() http.Handler {
 // route dispatches API calls to the backend and everything else to the asset
 // bundle.
 func (s *Server) route(w http.ResponseWriter, r *http.Request) {
+	if s.resolve != nil {
+		s.routeHost(w, r)
+		return
+	}
 	if s.isAPI(r) {
 		s.api.ServeHTTP(w, r)
 		return
 	}
 	s.serveAsset(w, r)
 }
+
+// routeHost resolves the request host to the platform or a company instance.
+func (s *Server) routeHost(w http.ResponseWriter, r *http.Request) {
+	route, ok := s.resolve(r.Host)
+	if !ok {
+		s.serveUnknownHost(w, r)
+		return
+	}
+	if s.isAPI(r) {
+		route.API.ServeHTTP(w, r)
+		return
+	}
+	if route.Platform {
+		s.servePlatform(w, r)
+		return
+	}
+	s.serveAsset(w, r)
+}
+
+// servePlatform serves the root domain: the marketing site owns "/" and the
+// platform console owns "/admin". The shared static bundle (styles, scripts,
+// the visitor SDK and the demo page) is reachable from the same host so the
+// site can reference it on the bare domain.
+func (s *Server) servePlatform(w http.ResponseWriter, r *http.Request) {
+	switch r.URL.Path {
+	case "/", "/index.html":
+		s.servePage(w, r, "index.html")
+	case "/admin", "/admin/":
+		s.servePage(w, r, "platform.html")
+	default:
+		if isStaticAsset(r.URL.Path) {
+			s.serveAsset(w, r)
+			return
+		}
+		http.NotFound(w, r)
+	}
+}
+
+// isStaticAsset reports whether a root-domain path belongs to the shared
+// front-end bundle rather than a page or the API.
+func isStaticAsset(p string) bool {
+	if strings.HasPrefix(p, "/assets/") {
+		return true
+	}
+	switch p {
+	case "/demo.html", "/widget.js":
+		return true
+	}
+	return false
+}
+
+// servePage writes an embedded HTML entry point, never cached so a deploy
+// rolls out instantly.
+func (s *Server) servePage(w http.ResponseWriter, r *http.Request, name string) {
+	data, err := fs.ReadFile(s.assets, name)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(data)
+}
+
+// serveUnknownHost answers hosts that are neither the platform nor a known
+// company, so the operator sees a clear message instead of a blank page.
+func (s *Server) serveUnknownHost(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusNotFound)
+	_, _ = w.Write([]byte("<!doctype html><meta charset=\"utf-8\"><title>Unknown site</title>" +
+		"<body style=\"font-family:system-ui;padding:6vh 8vw;color:#0d0d0e\">" +
+		"<h1 style=\"font-size:20px\">该域名未绑定任何站点</h1>" +
+		"<p style=\"color:#666\">This host is not assigned to a workspace.</p></body>"))
+}
+
 
 func (s *Server) isAPI(r *http.Request) bool {
 	return strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/ws"

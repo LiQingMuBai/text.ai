@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方向 3 · 指令台 —— TextAI 平台控制台弹窗</title>
+<style>
+  :root{
+    --paper:#f1f1ef; --panel:#fff; --ink:#0b0b0c; --ink2:#2f2f33;
+    --muted:#5f5f64; --faint:#66666b;
+    --line:#d9d9d4; --line2:#c4c4be;
+    --blue:#1a63d8; --danger:#d946ef; --danger-ink:#a2188f; --amber:#f5a524; --gold:#d4af37;
+    /* dark surface for this direction */
+    --d0:#0c0c0d; --d1:#141416; --d2:#1c1c1f; --dl:#2a2a2e; --dlm:#3a3a3f;
+    --dink:#f3f3f0; --dmut:#9a9a9e; --dgold:#d4af37; --dacc:#7db0ff;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:13px; line-height:1.45;
+    -webkit-font-smoothing:antialiased}
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  button{font:inherit; cursor:pointer; border-radius:0}
+
+  /* backdrop */
+  .app{display:grid; grid-template-columns:212px 1fr; min-height:100vh}
+  .rail{background:var(--panel); border-right:1px solid var(--line2)}
+  .rail .brand{padding:18px; border-bottom:1px solid var(--line); font-weight:600; font-size:14px}
+  .rail .brand .p{color:var(--gold)}
+  .rail .nv{padding:8px 18px; color:var(--ink2); border-left:2px solid transparent}
+  .rail .nv.on{background:#f0f4fd; border-left-color:var(--blue); font-weight:600}
+  .main{min-width:0}
+  .top{height:49px; background:var(--panel); border-bottom:1px solid var(--line2); display:flex; align-items:center; gap:14px; padding:0 20px}
+  .top h1{margin:0; font-size:14px; font-weight:600} .top .sp{flex:1} .top .stamp{font-size:12px; color:var(--faint)}
+  .top .new{background:var(--ink); color:#fff; border:0; padding:6px 12px; font-size:12px}
+  .canvas{padding:14px}
+  .kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+  .kpi{background:var(--panel); padding:12px 13px}
+  .kpi .lab{font-size:12px; color:var(--muted)} .kpi .v{font-family:var(--mono); font-size:27px; margin-top:8px}
+  .panel{background:var(--panel); border:1px solid var(--line); margin-top:14px}
+  .ph{padding:9px 12px; border-bottom:1px solid var(--line); font-size:12px; font-weight:600}
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  th{text-align:left; font-size:12px; color:var(--muted); padding:8px 12px; border-bottom:1px solid var(--ink)}
+  td{padding:9px 12px; border-bottom:1px solid var(--line)}
+  .nm{font-weight:600} .lb{font-family:var(--mono); font-size:12px; color:var(--faint)}
+  .ops{display:flex; gap:2px; justify-content:flex-end}
+  .ops button{border:1px solid var(--line2); background:#fff; padding:3px 8px; font-size:12px}
+
+  /* scrim + centered dialog */
+  .scrim{position:fixed; inset:0; background:rgba(11,11,12,.62); z-index:40}
+  .dlg{position:fixed; inset:0; z-index:41; display:grid; place-items:center; padding:20px}
+  .card{position:relative; width:100%; max-width:520px; background:var(--d1); color:var(--dink);
+    border:1px solid var(--dlm); max-height:90vh; overflow:auto;
+    box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+  .card::before{content:""; position:absolute; left:0; right:0; top:0; height:2px; background:var(--dgold)}
+
+  .cmd{display:flex; align-items:center; gap:9px; padding:12px 16px; border-bottom:1px solid var(--dl); background:var(--d0)}
+  .cmd .pr{color:var(--dgold); font-family:var(--mono); font-size:13px}
+  .cmd .ln{font-family:var(--mono); font-size:13px; color:var(--dink)}
+  .cmd .ln .a{color:var(--dacc)} .cmd .ln .m{color:var(--dmut)}
+  .cursor{display:inline-block; width:7px; height:15px; background:var(--dgold); margin-left:1px; vertical-align:-2px;
+    animation:bl 1.05s steps(1) infinite}
+  @keyframes bl{50%{opacity:0}}
+  .cmd .sp{flex:1}
+  .cmd .x{border:1px solid var(--dlm); background:transparent; color:var(--dmut); padding:2px 9px; font-size:12px}
+  .cmd .x:hover{color:var(--dink); border-color:var(--dmut)}
+
+  .body{padding:16px}
+  .hintline{font-family:var(--mono); font-size:12px; color:var(--dmut); margin:0 0 12px}
+  .hintline b{color:var(--dink); font-weight:600}
+
+  .kv{display:flex; flex-direction:column; gap:1px; background:var(--dl); border:1px solid var(--dl)}
+  .kv .r{display:flex; align-items:baseline; gap:12px; padding:9px 12px; background:var(--d1)}
+  .kv .lab{font-size:12px; color:var(--dmut)}
+  .kv .val{margin-left:auto; font-family:var(--mono); font-size:12.5px; color:var(--dink)}
+  .kv .val .u{color:var(--dmut)}
+
+  .opts{margin-top:16px}
+  .opts .cap{font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--dmut); margin-bottom:7px}
+  .opt{display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--dl); background:var(--d2); color:var(--dink); width:100%; text-align:left; margin-bottom:1px}
+  .opt .key{font-family:var(--mono); font-size:12px; color:var(--dgold); min-width:16px}
+  .opt .n{font-family:var(--mono); font-size:13px}
+  .opt .d{margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--dmut)}
+  .opt[aria-pressed="true"]{border-color:var(--dgold); background:#20201b}
+  .opt[aria-pressed="true"] .d{color:var(--dink)}
+
+  .field{margin-top:16px}
+  .field > span{display:block; font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--dmut); margin-bottom:6px}
+  .field input{width:100%; padding:10px 12px; background:var(--d0); border:1px solid var(--dl); color:var(--dink);
+    font-family:var(--mono); font-size:13px; outline:none; border-radius:0}
+  .field input:focus{border-color:var(--dgold)}
+
+  .verdict{margin-top:14px; border:1px solid var(--dl); border-left:3px solid var(--dgold); background:var(--d0); padding:11px 13px;
+    display:flex; align-items:baseline; gap:10px}
+  .verdict .lab{font-family:var(--mono); font-size:12px; color:var(--dmut)}
+  .verdict .n{margin-left:auto; font-family:var(--mono); font-size:15px; color:var(--dink)}
+  .verdict .n .u{font-size:12px; color:var(--dmut)}
+  .verdict.bad{border-left-color:var(--danger)}
+
+  .df{display:flex; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid var(--dl); background:var(--d0)}
+  .df .keys{font-family:var(--mono); font-size:11px; color:var(--dmut)}
+  .df .keys kbd{font-family:var(--mono); border:1px solid var(--dlm); padding:1px 5px; color:var(--dink)}
+  .df .sp{flex:1}
+  .df button{padding:8px 16px; font-size:13px; border:1px solid var(--dlm); background:transparent; color:var(--dink)}
+  .df .go{background:var(--dink); color:var(--d0); border-color:var(--dink); font-weight:600}
+  .df .go.danger{background:var(--danger); border-color:var(--danger); color:#170a16}
+
+  .picks{position:fixed; left:14px; top:64px; z-index:42; display:flex; gap:1px; background:var(--line); border:1px solid var(--ink)}
+  .picks button{border:0; background:#fff; padding:5px 11px; font-size:12px}
+  .picks button[aria-pressed="true"]{background:var(--ink); color:#fff}
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand">TextAI<span class="p">·</span>平台</div>
+      <div class="nv on">公司总览</div>
+      <div class="nv">到期视角</div>
+      <div class="nv">坐席视角</div>
+    </aside>
+    <div class="main">
+      <div class="top"><h1>公司总览</h1><div class="sp"></div>
+        <div class="stamp mono">masion.work · 2026-12-14</div><button class="new">＋ 开通公司</button></div>
+      <div class="canvas">
+        <div class="kpis">
+          <div class="kpi"><div class="lab">公司总数</div><div class="v">10</div></div>
+          <div class="kpi"><div class="lab">坐席占用</div><div class="v">52<span style="font-size:13px;color:var(--faint)"> / 84</span></div></div>
+          <div class="kpi"><div class="lab">占用率</div><div class="v">62<span style="font-size:13px;color:var(--faint)">%</span></div></div>
+          <div class="kpi"><div class="lab">14 天内到期</div><div class="v">2</div></div>
+          <div class="kpi"><div class="lab">已过期</div><div class="v">2</div></div>
+          <div class="kpi"><div class="lab">不限坐席</div><div class="v">1</div></div>
+        </div>
+        <div class="panel"><div class="ph">公司明细</div>
+          <table>
+            <thead><tr><th>公司</th><th>后台地址</th><th>坐席</th><th>到期</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr><td><span class="nm">阿里巴巴</span><br><span class="lb">alibaba</span></td><td class="mono">alibaba.masion.work</td><td class="mono">4 / 10</td><td class="mono">2027-01-08</td>
+                <td><div class="ops"><button>续期</button><button>上限</button><button>改密</button><button>移除</button></div></td></tr>
+              <tr><td><span class="nm">小米商城</span><br><span class="lb">xiaomi</span></td><td class="mono">xiaomi.masion.work</td><td class="mono">3 / 5</td><td class="mono">2026-12-26</td>
+                <td><div class="ops"><button>续期</button><button>上限</button><button>改密</button><button>移除</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim"></div>
+  <div class="dlg">
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="t">
+      <div class="cmd">
+        <span class="pr">›</span>
+        <span class="ln" id="t"><span class="a">platform</span> <span id="cmd">renew</span> <span class="m" id="arg">alibaba</span><span class="cursor"></span></span>
+        <span class="sp"></span>
+        <button class="x">关闭</button>
+      </div>
+      <div class="body" id="body"></div>
+      <div class="df">
+        <span class="keys"><kbd>↵</kbd> 确认 · <kbd>esc</kbd> 取消</span>
+        <span class="sp"></span>
+        <span id="foot"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="picks" role="group" aria-label="切换演示">
+    <button data-act="renew" aria-pressed="true">续期</button>
+    <button data-act="limit" aria-pressed="false">上限</button>
+    <button data-act="pass" aria-pressed="false">改密</button>
+    <button data-act="remove" aria-pressed="false">移除</button>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var C = { name: '阿里巴巴', label: 'alibaba', seats: 4, seatLimit: 10, expires: '2027-01-08', days: 25 };
+  var MONTHS = [3, 6, 12], pick = 12;
+  var TODAY = '2026-12-14';
+  var addMonths = function (iso, n) { var d = new Date(iso + 'T00:00:00'); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
+  var diff = function (b) { return Math.round((new Date(b + 'T00:00:00') - new Date(TODAY + 'T00:00:00')) / 86400000); };
+
+  function kv(rows) {
+    return '<div class="kv">' + rows.map(function (r) {
+      return '<div class="r"><span class="lab">' + r[0] + '</span><span class="val">' + r[1] + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  var V = {
+    renew: {
+      cmd: 'renew', arg: C.label,
+      hint: '为 <b>' + C.name + '</b> 续期。方向键选择档位，回车签发。',
+      body: function () {
+        var to = addMonths(C.expires, pick);
+        return '<p class="hintline">' + this.hint + '</p>' +
+          kv([['公司', C.name], ['当前到期', C.expires + '<span class="u"> · 剩 ' + C.days + ' 天</span>']]) +
+          '<div class="opts"><div class="cap">时长</div>' +
+          MONTHS.map(function (m, i) {
+            return '<button class="opt" data-m="' + m + '" aria-pressed="' + (m === pick) + '">' +
+              '<span class="key">' + (i + 1) + '</span><span class="n">' + m + ' 个月</span>' +
+              '<span class="d">至 ' + addMonths(C.expires, m) + '</span></button>';
+          }).join('') + '</div>' +
+          '<div class="verdict"><span class="lab">新到期</span><span class="n">' + to + '<span class="u"> 剩 ' + diff(to) + ' 天</span></span></div>';
+      },
+      foot: '<button class="go">签发续期</button>',
+      wire: function () {
+        document.querySelectorAll('.opt').forEach(function (b) { b.addEventListener('click', function () { pick = Number(b.dataset.m); paint(); }); });
+      }
+    },
+    limit: {
+      cmd: 'seat-limit', arg: C.label,
+      hint: '调整 <b>' + C.name + '</b> 的子账号上限。0 表示不限。',
+      body: function () {
+        return '<p class="hintline">' + this.hint + '</p>' +
+          kv([['公司', C.name], ['当前占用', C.seats + ' 席'], ['当前上限', C.seatLimit + ' 席']]) +
+          '<div class="field"><span>新上限</span><input id="lim" type="number" min="0" value="' + C.seatLimit + '" /></div>' +
+          '<div class="verdict" id="v"><span class="lab">调整后占用率</span><span class="n" id="pct">40%</span></div>';
+      },
+      foot: '<button class="go">签发调整</button>',
+      wire: function () {
+        var i = document.getElementById('lim'), v = document.getElementById('v'), p = document.getElementById('pct');
+        i.addEventListener('input', function () {
+          var n = Number(i.value) || 0;
+          if (n !== 0 && n < C.seats) { v.className = 'verdict bad'; p.textContent = '低于占用'; }
+          else { v.className = 'verdict'; p.textContent = n === 0 ? '不限' : Math.round(C.seats / n * 100) + '%'; }
+        });
+      }
+    },
+    pass: {
+      cmd: 'reset-password', arg: C.label,
+      hint: '为 <b>' + C.name + '</b> 的管理员换发新密码。',
+      body: function () {
+        return '<p class="hintline">' + this.hint + '</p>' +
+          '<div class="field"><span>管理员账号</span><input value="admin" /></div>' +
+          '<div class="field"><span>新密码（≥ 6 位）</span><input id="pw" type="password" /></div>' +
+          '<div class="verdict" id="v"><span class="lab">强度</span><span class="n" id="st">—</span></div>';
+      },
+      foot: '<button class="go">签发新密码</button>',
+      wire: function () {
+        var i = document.getElementById('pw'), v = document.getElementById('v'), s = document.getElementById('st');
+        i.addEventListener('input', function () {
+          var n = i.value.length, t = n === 0 ? '—' : n < 6 ? '过低' : n < 10 ? '一般' : n < 14 ? '中上' : '强';
+          s.textContent = t;
+          v.className = (n > 0 && n < 6) ? 'verdict bad' : 'verdict';
+        });
+      }
+    },
+    remove: {
+      cmd: 'remove', arg: C.label,
+      hint: '移除 <b>' + C.name + '</b>：子域名与后台立即停用，数据文件保留。',
+      body: function () {
+        return '<p class="hintline">' + this.hint + '</p>' +
+          kv([['公司', C.name], ['后台地址', C.label + '.masion.work'], ['坐席占用', C.seats + ' / ' + C.seatLimit], ['当前状态', '正常']]) +
+          '<div class="verdict bad"><span class="lab">移除后</span><span class="n">不可访问<span class="u"> 可手工恢复</span></span></div>';
+      },
+      foot: '<button class="go danger">确认移除</button>',
+      wire: function () {}
+    }
+  };
+
+  var current = 'renew';
+  function paint() {
+    var v = V[current];
+    document.getElementById('cmd').textContent = v.cmd;
+    document.getElementById('arg').textContent = v.arg;
+    document.getElementById('body').innerHTML = v.body();
+    document.getElementById('foot').innerHTML = v.foot;
+    v.wire();
+  }
+  paint();
+  document.querySelectorAll('.picks button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      current = b.dataset.act;
+      document.querySelectorAll('.picks button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      paint();
+    });
+  });
+})();
+</script>
+</body>
+</html>

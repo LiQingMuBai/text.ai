@@ -3,7 +3,9 @@ package api_test
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -55,7 +57,7 @@ func newStack(t *testing.T) (*httptest.Server, *store.Store, *service.Service, *
 	return srv, st, core, cfg
 }
 
-func seedAgentWithRole(t *testing.T, st *store.Store, username, password, display, role string) model.Agent {
+func seedAgentCapped(t *testing.T, st *store.Store, username, password, display, role string, maxConcurrent int) model.Agent {
 	t.Helper()
 	hash, err := auth.HashPassword(password)
 	if err != nil {
@@ -67,13 +69,18 @@ func seedAgentWithRole(t *testing.T, st *store.Store, username, password, displa
 		DisplayName:   display,
 		Role:          role,
 		Status:        model.StatusOffline,
-		MaxConcurrent: 5,
+		MaxConcurrent: maxConcurrent,
 		CreatedAt:     time.Now().UTC(),
 	}
 	if err := st.CreateAgent(context.Background(), agent, hash); err != nil {
 		t.Fatalf("create agent: %v", err)
 	}
 	return agent
+}
+
+func seedAgentWithRole(t *testing.T, st *store.Store, username, password, display, role string) model.Agent {
+	t.Helper()
+	return seedAgentCapped(t, st, username, password, display, role, 5)
 }
 
 func seedAgent(t *testing.T, st *store.Store, username, password, display string) model.Agent {
@@ -239,6 +246,130 @@ func TestRealtimeChatFlow(t *testing.T) {
 	}
 }
 
+// TestVisitorPresenceTracksTab verifies that the agent console is told when a
+// visitor tab appears and, after the tab is closed, that the visitor has left.
+func TestVisitorPresenceTracksTab(t *testing.T) {
+	srv, st, core, _ := newStack(t)
+	agent := seedAgent(t, st, "carol", "secret123", "Carol")
+
+	var login struct {
+		Token string `json:"token"`
+	}
+	if code := postJSON(t, srv.URL+"/api/v1/auth/login", map[string]string{"username": "carol", "password": "secret123"}, &login, nil); code != http.StatusOK {
+		t.Fatalf("login status = %d", code)
+	}
+	agentConn := dial(t, srv.URL, "agent", login.Token)
+	defer agentConn.Close()
+	readUntil(t, agentConn, "ready", 3*time.Second)
+	waitFor(t, 2*time.Second, func() bool { return core.Hub().IsAgentOnline(agent.ID) })
+
+	var session service.VisitorSession
+	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{
+		"siteKey":   "demo-site",
+		"visitorId": "vis_presence",
+		"name":      "Dave",
+	}, &session, nil); code != http.StatusOK {
+		t.Fatalf("session status = %d", code)
+	}
+	convID := session.Conversation.ID
+
+	// An open visitor tab is reported as online.
+	visitorConn := dial(t, srv.URL, "visitor", session.Token)
+	readUntil(t, visitorConn, "ready", 3*time.Second)
+	if !core.Hub().IsVisitorOnline(convID) {
+		t.Fatal("visitor should be online while its tab is connected")
+	}
+	waitForConversationPresence(t, agentConn, convID, true, 5*time.Second)
+
+	// Closing the tab is reported as offline once the grace period lapses.
+	_ = visitorConn.Close()
+	waitFor(t, 3*time.Second, func() bool { return !core.Hub().IsVisitorOnline(convID) })
+	waitForConversationPresence(t, agentConn, convID, false, 8*time.Second)
+}
+
+// waitForConversationPresence consumes agent frames until a conversation.updated
+// for convID carries the wanted visitorOnline flag.
+func waitForConversationPresence(t *testing.T, conn *websocket.Conn, convID string, online bool, timeout time.Duration) {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	for {
+		if time.Now().After(deadline) {
+			t.Fatalf("timed out waiting for %s visitorOnline=%v", convID, online)
+		}
+		_ = conn.SetReadDeadline(deadline)
+		_, data, err := conn.ReadMessage()
+		if err != nil {
+			t.Fatalf("read while waiting for presence: %v", err)
+		}
+		var frame struct {
+			Type string `json:"type"`
+			Data struct {
+				ID            string `json:"id"`
+				VisitorOnline bool   `json:"visitorOnline"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(data, &frame); err != nil {
+			continue
+		}
+		if frame.Type == "conversation.updated" && frame.Data.ID == convID && frame.Data.VisitorOnline == online {
+			return
+		}
+	}
+}
+
+// TestAdminAssignsConversation covers the administrator's dispatch action: an
+// admin can hand a queued conversation to a chosen sub-account even while that
+// agent is offline, whereas a regular agent is not allowed to assign at all.
+func TestAdminAssignsConversation(t *testing.T) {
+	srv, st, _, _ := newStack(t)
+	agent := seedAgentWithRole(t, st, "nina", "secret123", "Nina", "agent")
+	seedAgentWithRole(t, st, "boss", "secret123", "Boss", "admin")
+
+	var session service.VisitorSession
+	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{
+		"siteKey":   "demo-site",
+		"visitorId": "vis_assign",
+		"name":      "Erin",
+	}, &session, nil); code != http.StatusOK {
+		t.Fatalf("session status = %d", code)
+	}
+	if session.Conversation.Status != model.ConvQueued {
+		t.Fatalf("conversation status = %q, want queued", session.Conversation.Status)
+	}
+	convID := session.Conversation.ID
+
+	var login struct {
+		Token string `json:"token"`
+	}
+	if code := postJSON(t, srv.URL+"/api/v1/auth/login", map[string]string{"username": "nina", "password": "secret123"}, &login, nil); code != http.StatusOK {
+		t.Fatalf("login status = %d", code)
+	}
+	authz := map[string]string{"Authorization": "Bearer " + login.Token}
+
+	// A regular agent may not dispatch queues.
+	if code := postJSON(t, srv.URL+"/api/v1/agent/conversations/"+convID+"/assign",
+		map[string]string{"agentId": agent.ID}, nil, authz); code != http.StatusForbidden {
+		t.Fatalf("agent assign status = %d, want 403", code)
+	}
+
+	if code := postJSON(t, srv.URL+"/api/v1/auth/login", map[string]string{"username": "boss", "password": "secret123"}, &login, nil); code != http.StatusOK {
+		t.Fatalf("admin login status = %d", code)
+	}
+	authz["Authorization"] = "Bearer " + login.Token
+
+	var assigned model.Conversation
+	if code := postJSON(t, srv.URL+"/api/v1/agent/conversations/"+convID+"/assign",
+		map[string]string{"agentId": agent.ID}, &assigned, authz); code != http.StatusOK {
+		t.Fatalf("admin assign status = %d", code)
+	}
+	if assigned.AgentID != agent.ID {
+		t.Fatalf("assigned agent = %q, want %q", assigned.AgentID, agent.ID)
+	}
+	if assigned.Status != model.ConvOpen {
+		t.Fatalf("assigned status = %q, want open", assigned.Status)
+	}
+}
+
 func getJSON(t *testing.T, url string, out any, headers map[string]string) {
 	t.Helper()
 	req, err := http.NewRequest(http.MethodGet, url, nil)
@@ -337,22 +468,20 @@ func TestAdminSiteConfigFAQ(t *testing.T) {
 	}
 }
 
-// TestRoutingBalancesLoad verifies the least-load strategy with a round-robin
-// tie-break across two online agents.
-func TestRoutingBalancesLoad(t *testing.T) {
+// TestRoutingRandomAcrossSubAccounts verifies that visitors are spread
+// randomly across the online sub-accounts while the administrator account is
+// never auto-assigned.
+func TestRoutingRandomAcrossSubAccounts(t *testing.T) {
 	srv, st, core, _ := newStack(t)
 	ctx := context.Background()
 
-	first := seedAgent(t, st, "a1", "secret123", "A1")
-	second := seedAgent(t, st, "a2", "secret123", "A2")
-	for _, a := range []model.Agent{first, second} {
-		if err := st.SetAgentStatus(ctx, a.ID, model.StatusOnline); err != nil {
-			t.Fatalf("set status: %v", err)
-		}
-	}
-	// The router only considers agents with a live connection, so both agents
-	// open a real websocket the same way a browser console would.
-	for _, name := range []string{"a1", "a2"} {
+	admin := seedAgentCapped(t, st, "boss", "secret123", "Boss", "admin", 1000)
+	first := seedAgentCapped(t, st, "a1", "secret123", "A1", "agent", 1000)
+	second := seedAgentCapped(t, st, "a2", "secret123", "A2", "agent", 1000)
+
+	// The router only considers accounts with a live connection, so every
+	// account opens a real websocket the same way a browser console would.
+	for _, name := range []string{"boss", "a1", "a2"} {
 		var login struct {
 			Token string `json:"token"`
 		}
@@ -364,11 +493,14 @@ func TestRoutingBalancesLoad(t *testing.T) {
 		readUntil(t, conn, "ready", 3*time.Second)
 	}
 	waitFor(t, 2*time.Second, func() bool {
-		return core.Hub().IsAgentOnline(first.ID) && core.Hub().IsAgentOnline(second.ID)
+		return core.Hub().IsAgentOnline(admin.ID) &&
+			core.Hub().IsAgentOnline(first.ID) &&
+			core.Hub().IsAgentOnline(second.ID)
 	})
 
+	const trials = 120
 	owners := map[string]int{}
-	for i := 0; i < 4; i++ {
+	for i := 0; i < trials; i++ {
 		convID := id.New("conv")
 		if err := st.CreateConversation(ctx, model.Conversation{
 			ID: convID, SiteKey: "demo-site", VisitorID: id.New("vis"),
@@ -383,7 +515,156 @@ func TestRoutingBalancesLoad(t *testing.T) {
 		owners[agent.ID]++
 	}
 
-	if owners[first.ID] != 2 || owners[second.ID] != 2 {
-		t.Fatalf("expected an even split, got %v", owners)
+	if owners[admin.ID] != 0 {
+		t.Fatalf("administrator was auto-assigned %d conversations, want 0", owners[admin.ID])
+	}
+	if owners[first.ID] == 0 || owners[second.ID] == 0 {
+		t.Fatalf("expected both sub-accounts to receive work, got %v", owners)
+	}
+	// Pure random should still stay within a loose band around an even split.
+	if owners[first.ID] < trials/4 || owners[second.ID] < trials/4 {
+		t.Fatalf("distribution too skewed: %v", owners)
 	}
 }
+
+// pngOnePixel is a valid 1x1 PNG, used to exercise the image-upload path
+// without pulling in a fixture file.
+var pngOnePixel = func() []byte {
+	data, err := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+	if err != nil {
+		panic(err)
+	}
+	return data
+}()
+
+// uploadAttachment posts one file to the upload endpoint and returns the status
+// together with the URL the server handed back.
+func uploadAttachment(t *testing.T, base, token, filename string, data []byte) (int, string) {
+	t.Helper()
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
+	part, err := writer.CreateFormFile("file", filename)
+	if err != nil {
+		t.Fatalf("form file: %v", err)
+	}
+	if _, err := part.Write(data); err != nil {
+		t.Fatalf("write part: %v", err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("close writer: %v", err)
+	}
+	req, err := http.NewRequest(http.MethodPost, base+"/api/v1/upload", &buf)
+	if err != nil {
+		t.Fatalf("request: %v", err)
+	}
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("upload: %v", err)
+	}
+	defer res.Body.Close()
+	var body struct {
+		URL string `json:"url"`
+	}
+	_ = json.NewDecoder(res.Body).Decode(&body)
+	return res.StatusCode, body.URL
+}
+
+// TestImageUploadAndMessage drives the attachment path end to end: an image is
+// uploaded, served back, then posted as an image message the agent receives. It
+// also pins the guard that rejects a message carrying a foreign URL, plus the
+// size and type limits on upload.
+func TestImageUploadAndMessage(t *testing.T) {
+	srv, st, _, cfg := newStack(t)
+	// The default test config leaves the upload fields unset, so wire them to a
+	// throwaway directory with a 1 MiB cap.
+	cfg.UploadDir = t.TempDir()
+	cfg.MaxUploadBytes = 1 << 20
+
+	seedAgent(t, st, "iris", "secret123", "Iris")
+	var login struct {
+		Token string `json:"token"`
+	}
+	if code := postJSON(t, srv.URL+"/api/v1/auth/login", map[string]string{"username": "iris", "password": "secret123"}, &login, nil); code != http.StatusOK {
+		t.Fatalf("login status = %d", code)
+	}
+	agentConn := dial(t, srv.URL, "agent", login.Token)
+	defer agentConn.Close()
+	readUntil(t, agentConn, "ready", 3*time.Second)
+
+	var session service.VisitorSession
+	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{"siteKey": "demo-site", "visitorId": "vis_img", "name": "Ada"}, &session, nil); code != http.StatusOK {
+		t.Fatalf("session status = %d", code)
+	}
+	visitorConn := dial(t, srv.URL, "visitor", session.Token)
+	defer visitorConn.Close()
+	readUntil(t, visitorConn, "ready", 3*time.Second)
+
+	// A valid PNG is accepted and served back with the right content type.
+	code, url := uploadAttachment(t, srv.URL, session.Token, "shot.png", pngOnePixel)
+	if code != http.StatusOK {
+		t.Fatalf("upload status = %d, want 200", code)
+	}
+	if !strings.HasPrefix(url, "/api/v1/uploads/") {
+		t.Fatalf("upload url = %q", url)
+	}
+	res, err := http.Get(srv.URL + url)
+	if err != nil {
+		t.Fatalf("get upload: %v", err)
+	}
+	_ = res.Body.Close()
+	if res.StatusCode != http.StatusOK || res.Header.Get("Content-Type") != "image/png" {
+		t.Fatalf("serve upload status=%d type=%q", res.StatusCode, res.Header.Get("Content-Type"))
+	}
+
+	// A non-image payload is refused by magic-byte sniffing.
+	if code, _ := uploadAttachment(t, srv.URL, session.Token, "note.txt", []byte("just text")); code != http.StatusUnsupportedMediaType {
+		t.Fatalf("text upload status = %d, want 415", code)
+	}
+	// An anonymous caller cannot upload at all.
+	if code, _ := uploadAttachment(t, srv.URL, "", "shot.png", pngOnePixel); code != http.StatusUnauthorized {
+		t.Fatalf("anonymous upload status = %d, want 401", code)
+	}
+	// A file just past the cap is rejected in the read path.
+	if code, _ := uploadAttachment(t, srv.URL, session.Token, "big.png", make([]byte, (1<<20)+1)); code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("oversized upload status = %d, want 413", code)
+	}
+	// A body large enough to trip the request cap before the file is parsed is
+	// rejected the same way rather than as a generic bad request.
+	if code, _ := uploadAttachment(t, srv.URL, session.Token, "huge.png", make([]byte, 2<<20)); code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("huge upload status = %d, want 413", code)
+	}
+
+	// The uploaded URL travels as an image message and reaches the agent.
+	if err := visitorConn.WriteJSON(map[string]any{
+		"type": "message.send",
+		"data": map[string]any{"tempId": "tmp-img", "content": url, "contentType": "image"},
+	}); err != nil {
+		t.Fatalf("visitor image send: %v", err)
+	}
+	ack := readUntil(t, visitorConn, "message.ack", 3*time.Second)
+	message, _ := ack["message"].(map[string]any)
+	if message == nil || message["contentType"] != model.ContentImage || message["content"] != url {
+		t.Fatalf("ack message = %v", ack["message"])
+	}
+	incoming := readUntil(t, agentConn, "message.new", 3*time.Second)
+	if incoming["contentType"] != model.ContentImage || incoming["content"] != url {
+		t.Fatalf("agent received %v", incoming)
+	}
+
+	// A message may not carry an arbitrary remote URL as an image body.
+	if err := visitorConn.WriteJSON(map[string]any{
+		"type": "message.send",
+		"data": map[string]any{"tempId": "tmp-bad", "content": "https://evil.example.com/x.png", "contentType": "image"},
+	}); err != nil {
+		t.Fatalf("visitor bad image send: %v", err)
+	}
+	failure := readUntil(t, visitorConn, "error", 3*time.Second)
+	if failure["code"] != "invalid_image" {
+		t.Fatalf("error code = %v, want invalid_image", failure["code"])
+	}
+}
+

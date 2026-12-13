@@ -38,29 +38,39 @@ const (
 	SenderSystem  = "system"
 )
 
+// Message content types. `image` carries the URL of an uploaded attachment in
+// the Content field instead of free text.
+const (
+	ContentText   = "text"
+	ContentImage  = "image"
+	ContentSystem = "system"
+)
+
 // Realtime event names exchanged over the websocket connection.
 const (
 	// Client -> server.
-	EventMessageSend = "message.send"
-	EventTyping      = "typing"
-	EventRead        = "read"
-	EventPing        = "ping"
+	EventMessageSend   = "message.send"
+	EventMessageRecall = "message.recall"
+	EventTyping        = "typing"
+	EventRead          = "read"
+	EventPing          = "ping"
 
 	// Server -> client.
-	EventReady        = "ready"
-	EventMessageNew   = "message.new"
-	EventMessageAck   = "message.ack"
-	EventMessageRead  = "message.read"
-	EventTypingState  = "typing.state"
-	EventPresence     = "presence"
-	EventAssigned     = "conversation.assigned"
-	EventQueued       = "conversation.queued"
-	EventClosed       = "conversation.closed"
-	EventAgentStatus  = "agent.status"
-	EventQueueStats   = "queue.stats"
-	EventConversation = "conversation.updated"
-	EventError        = "error"
-	EventPong         = "pong"
+	EventReady           = "ready"
+	EventMessageNew      = "message.new"
+	EventMessageAck      = "message.ack"
+	EventMessageRead     = "message.read"
+	EventMessageRecalled = "message.recalled"
+	EventTypingState     = "typing.state"
+	EventPresence        = "presence"
+	EventAssigned        = "conversation.assigned"
+	EventQueued          = "conversation.queued"
+	EventClosed          = "conversation.closed"
+	EventAgentStatus     = "agent.status"
+	EventQueueStats      = "queue.stats"
+	EventConversation    = "conversation.updated"
+	EventError           = "error"
+	EventPong            = "pong"
 )
 
 // Agent is a back-office operator able to serve visitors.
@@ -80,12 +90,15 @@ type Visitor struct {
 	ID        string            `json:"id"`
 	SiteKey   string            `json:"siteKey"`
 	Name      string            `json:"name"`
+	Channel   string            `json:"channel,omitempty"`
 	Meta      map[string]string `json:"meta,omitempty"`
 	FirstSeen time.Time         `json:"firstSeen"`
 	LastSeen  time.Time         `json:"lastSeen"`
 }
 
-// Conversation links one visitor with at most one agent.
+// Conversation links one visitor with at most one agent. VisitorOnline is a
+// live flag derived from the hub rather than a stored column: it reports
+// whether the visitor still has a browser tab connected.
 type Conversation struct {
 	ID            string     `json:"id"`
 	SiteKey       string     `json:"siteKey"`
@@ -93,13 +106,18 @@ type Conversation struct {
 	VisitorName   string     `json:"visitorName,omitempty"`
 	AgentID       string     `json:"agentId,omitempty"`
 	AgentName     string     `json:"agentName,omitempty"`
+	Channel       string     `json:"channel,omitempty"`
 	Status        string     `json:"status"`
 	LastMessage   string     `json:"lastMessage,omitempty"`
+	// LastMessageType lets the console render a placeholder (e.g. "[image]")
+	// instead of the raw attachment URL in the conversation list.
+	LastMessageType string     `json:"lastMessageType,omitempty"`
 	UnreadAgent   int        `json:"unreadAgent"`
 	UnreadVisitor int        `json:"unreadVisitor"`
 	CreatedAt     time.Time  `json:"createdAt"`
 	UpdatedAt     time.Time  `json:"updatedAt"`
 	LastMessageAt *time.Time `json:"lastMessageAt,omitempty"`
+	VisitorOnline bool       `json:"visitorOnline"`
 }
 
 // Message is a single chat entry persisted for history search.
@@ -131,6 +149,20 @@ type SendPayload struct {
 	ContentType    string `json:"contentType"`
 }
 
+// RecallPayload is the body of a `message.recall` frame. An agent must also
+// carry the conversation id; a visitor tab always talks about its own thread.
+type RecallPayload struct {
+	MessageID      string `json:"messageId"`
+	ConversationID string `json:"conversationId,omitempty"`
+}
+
+// RecalledMessage tells every open tab to drop a message that its author
+// withdrew.
+type RecalledMessage struct {
+	ConversationID string `json:"conversationId"`
+	MessageID      string `json:"messageId"`
+}
+
 // TypingPayload is the body of a `typing` frame.
 type TypingPayload struct {
 	IsTyping bool `json:"isTyping"`
@@ -145,6 +177,7 @@ type TypingState struct {
 // Presence describes the reachability of the service for a conversation.
 type Presence struct {
 	AgentOnline   bool `json:"agentOnline"`
+	VisitorOnline bool `json:"visitorOnline"`
 	QueuePosition int  `json:"queuePosition"`
 	QueuedAhead   int  `json:"queuedAhead"`
 }
@@ -178,6 +211,80 @@ type QueueStats struct {
 	BusyAgents    int `json:"busyAgents"`
 	OfflineAgents int `json:"offlineAgents"`
 	Visitors      int `json:"visitors"`
+}
+
+// Chat channels a conversation may arrive through. `web` is the embedded
+// widget; the others are inbound integrations.
+const (
+	ChannelWeb      = "web"
+	ChannelEmail    = "email"
+	ChannelWhatsApp = "whatsapp"
+	ChannelWeChat   = "wechat"
+	ChannelApp      = "app"
+)
+
+// Rating is a visitor's satisfaction score for a finished conversation. At most
+// one rating is stored per conversation.
+type Rating struct {
+	ID             string    `json:"id"`
+	ConversationID string    `json:"conversationId"`
+	Score          int       `json:"score"`
+	Comment        string    `json:"comment,omitempty"`
+	CreatedAt      time.Time `json:"createdAt"`
+}
+
+// AuditEntry records a privileged action so the back office can answer "who
+// changed what, and when".
+type AuditEntry struct {
+	ID        string    `json:"id"`
+	ActorID   string    `json:"actorId,omitempty"`
+	ActorName string    `json:"actorName,omitempty"`
+	Action    string    `json:"action"`
+	Target    string    `json:"target,omitempty"`
+	Detail    string    `json:"detail,omitempty"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+// VisitorProfile aggregates one visitor with their history for the console's
+// detail panel.
+type VisitorProfile struct {
+	Visitor           Visitor        `json:"visitor"`
+	Conversations     []Conversation `json:"conversations"`
+	ConversationCount int            `json:"conversationCount"`
+	MessageCount      int            `json:"messageCount"`
+	LastRating        *Rating        `json:"lastRating,omitempty"`
+}
+
+// AgentReport is the per-agent slice of a report.
+type AgentReport struct {
+	AgentID         string  `json:"agentId"`
+	AgentName       string  `json:"agentName"`
+	Conversations   int     `json:"conversations"`
+	Messages        int     `json:"messages"`
+	AvgResponseSec  float64 `json:"avgResponseSec"`
+	AvgRating       float64 `json:"avgRating"`
+}
+
+// DailyPoint is one day of the report trend.
+type DailyPoint struct {
+	Date          string `json:"date"`
+	Conversations int    `json:"conversations"`
+	Messages      int    `json:"messages"`
+}
+
+// Report is the aggregate analytics payload of the back office.
+type Report struct {
+	From              time.Time     `json:"from"`
+	To                time.Time     `json:"to"`
+	Conversations     int           `json:"conversations"`
+	Closed            int           `json:"closed"`
+	Messages          int           `json:"messages"`
+	Ratings           int           `json:"ratings"`
+	AvgRating         float64       `json:"avgRating"`
+	AvgFirstResponse  float64       `json:"avgFirstResponseSec"`
+	AvgResolution     float64       `json:"avgResolutionSec"`
+	PerAgent          []AgentReport `json:"perAgent"`
+	Daily             []DailyPoint  `json:"daily"`
 }
 
 // APIError is the uniform error body returned by the REST layer.

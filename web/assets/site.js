@@ -42,6 +42,29 @@
       'hero.meta.white': 'White-label, no watermarks',
       'hero.meta.lang': '7 languages, light and dark',
 
+      'live.title': 'Live metrics',
+      'live.scope': 'et42x.xyz · 7d · sample data · 演示数据',
+      'live.active.label': 'Active conversations', 'live.active.num': '128', 'live.active.unit': 'live', 'live.active.delta': '↑ +12 vs prev',
+      'live.first.label': 'Median first response', 'live.first.num': '42', 'live.first.unit': 's', 'live.first.delta': '↓ −11% vs prev',
+      'live.resolve.label': 'Median resolution', 'live.resolve.num': '6m 12s', 'live.resolve.delta': '↓ −8% vs prev',
+      'live.cont.label': 'Containment', 'live.cont.num': '63.4', 'live.cont.unit': '%', 'live.cont.delta': '↑ +4.1pp vs prev',
+      'live.csat.label': 'CSAT', 'live.csat.num': '4.72', 'live.csat.unit': '/5', 'live.csat.delta': 'n=1,204',
+      'live.queue.label': 'Queue depth', 'live.queue.num': '3', 'live.queue.unit': 'waiting', 'live.queue.delta': 'longest wait 1m 40s',
+
+      'console.title': 'The console your analysts live in',
+      'console.aside': '1440×900 · dark parity',
+      'console.lede': 'One surface, six live figures, one chart of record. Every row drills down; every figure is tabular so columns never jitter.',
+      'console.cmd.title': 'Overview', 'console.cmd.scope': 'et42x.xyz · all sites', 'console.cmd.live': '128 connected',
+      'console.rail.overview': 'Overview', 'console.rail.inbox': 'Inbox', 'console.rail.conversations': 'Conversations',
+      'console.rail.agents': 'Agents', 'console.rail.knowledge': 'Knowledge', 'console.rail.reports': 'Reports', 'console.rail.settings': 'Settings',
+      'console.mast.title': 'TextAI · operations board', 'console.mast.issue': 'Issue 128 · sample data',
+      'console.m1.label': 'Active conversations', 'console.m1.num': '128',
+      'console.m2.label': 'Median first response', 'console.m2.num': '42s',
+      'console.m3.label': 'Containment', 'console.m3.num': '63.4%',
+      'console.side.queue': 'LIVE QUEUE · 3', 'console.side.sla': 'SLA WATCH', 'console.side.sites': 'SITES',
+      'console.sla.breaching': 'breaching', 'console.sla.risk': 'at risk',
+      'console.fig': 'Fig. 00 — static preview, built in HTML to the same rules as the live console. Figures rendered tabular-nums.',
+
       'products.kicker': 'What we build', 'products.title': 'We build text-based products.',
       'products.sub': 'Every screen below is the same widget, wired to a different job.',
       'verb.chat.title': 'Chat',
@@ -87,8 +110,22 @@
       'embed.step2.desc': 'Set <code>TEXTAI_ALLOWED_ORIGINS</code> to allow the origin.',
       'embed.step3.title': 'Answer in the console',
       'embed.step3.desc': 'Agents log in at <code>/admin/</code> and reply in realtime.',
+      'embed.opts.style.tag': 'Display style', 'embed.opts.style.title': 'With or without a bubble',
+      'embed.opts.style.desc': 'Without <code>data-style</code> the widget shows only the floating bubble; add <code>data-style="bar"</code> to show a full-width input bar alongside the round button.',
+      'embed.opt.bubble.tag': 'Default', 'embed.opt.bubble.title': 'Floating bubble only',
+      'embed.opt.bubble.desc': 'A bare script tag already gives you the bubble — a single round button in the corner. The smallest footprint, ideal for mobile and in-app webviews.',
+      'embed.opt.bar.tag': 'Bar', 'embed.opt.bar.title': 'Input bar + button',
+      'embed.opt.bar.desc': 'Add <code>data-style="bar"</code> and the round button is joined by a full-width input bar — the most visible prompt, best for desktop pages.',
+      'embed.opts.lang.tag': 'Language', 'embed.opts.lang.title': 'Chinese and English',
+      'embed.opts.lang.desc': 'English is the default. Set <code>data-locale</code> to switch the interface language. Supported: zh-CN, zh-TW, en, ja, ko, fr, es.',
+      'embed.opt.en.tag': 'Default · en', 'embed.opt.en.title': 'English UI (default)',
+      'embed.opt.en.desc': 'With no <code>data-locale</code> the widget renders in English; <code>data-locale="en"</code> makes it explicit.',
+      'embed.opt.zh.tag': 'zh-CN', 'embed.opt.zh.title': 'Simplified Chinese UI',
+      'embed.opt.zh.desc': 'Add <code>data-locale="zh-CN"</code> to render every label and prompt in 简体中文.',
+      'embed.opt.cue': 'Preview',
 
       'pricing.kicker': 'Pricing', 'pricing.title': 'One plan. Everything included.',
+      'pricing.aside': 'per seat · USDT',
       'pricing.sub': 'Pro is a flat per-seat subscription billed in USDT. No tiers, no setup fees, cancel anytime.',
       'pricing.monthly': 'Monthly', 'pricing.halfYearly': 'Half-year', 'pricing.yearly': 'Yearly', 'pricing.pro': 'Pro',
       'pricing.monthUnit': 'USDT / month', 'pricing.halfUnit': 'USDT / 6 months', 'pricing.yearUnit': 'USDT / year',
@@ -97,6 +134,7 @@
       'pricing.noteYearly': 'Per seat, save 60 USDT — two months free',
       'pricing.f1': 'Unlimited conversations', 'pricing.f2': 'Realtime WebSocket delivery',
       'pricing.f3': 'Smart routing and transfers', 'pricing.f4': 'White-label widget, no watermarks',
+      'pricing.f5': 'Add 3 extra seats, free',
       'pricing.chooseMonthly': 'Choose monthly', 'pricing.chooseHalfYearly': 'Choose half-year', 'pricing.chooseYearly': 'Choose yearly',
       'pricing.contact': 'To subscribe or ask about volume pricing, message us on Telegram',
 
@@ -151,6 +189,29 @@
       'hero.meta.white': '白标，无水印',
       'hero.meta.lang': '7 种语言，浅色与深色主题',
 
+      'live.title': '实时指标',
+      'live.scope': 'et42x.xyz · 近 7 天 · sample data · 演示数据',
+      'live.active.label': '进行中会话', 'live.active.num': '128', 'live.active.unit': '在线', 'live.active.delta': '↑ 较上期 +12',
+      'live.first.label': '首次响应中位数', 'live.first.num': '42', 'live.first.unit': '秒', 'live.first.delta': '↓ 较上期 −11%',
+      'live.resolve.label': '解决时长中位数', 'live.resolve.num': '6分12秒', 'live.resolve.delta': '↓ 较上期 −8%',
+      'live.cont.label': '自助解决率', 'live.cont.num': '63.4', 'live.cont.unit': '%', 'live.cont.delta': '↑ 较上期 +4.1pp',
+      'live.csat.label': '满意度', 'live.csat.num': '4.72', 'live.csat.unit': '/5', 'live.csat.delta': 'n=1,204',
+      'live.queue.label': '队列深度', 'live.queue.num': '3', 'live.queue.unit': '等待中', 'live.queue.delta': '最长等待 1分40秒',
+
+      'console.title': '分析师日常工作所在的控制台',
+      'console.aside': '1440×900 · 深色同构',
+      'console.lede': '一个界面、六个实时数字、一张权威图表。每一行皆可下钻；每个数字都等宽对齐，列永不跳动。',
+      'console.cmd.title': '总览', 'console.cmd.scope': 'et42x.xyz · 全部站点', 'console.cmd.live': '128 已连接',
+      'console.rail.overview': '总览', 'console.rail.inbox': '收件箱', 'console.rail.conversations': '会话',
+      'console.rail.agents': '客服', 'console.rail.knowledge': '知识库', 'console.rail.reports': '报表', 'console.rail.settings': '设置',
+      'console.mast.title': 'TextAI · 运营看板', 'console.mast.issue': '第 128 期 · 演示数据',
+      'console.m1.label': '进行中会话', 'console.m1.num': '128',
+      'console.m2.label': '首次响应中位数', 'console.m2.num': '42s',
+      'console.m3.label': '自助解决率', 'console.m3.num': '63.4%',
+      'console.side.queue': '实时队列 · 3', 'console.side.sla': 'SLA 监控', 'console.side.sites': '站点',
+      'console.sla.breaching': '已违约', 'console.sla.risk': '有风险',
+      'console.fig': 'Fig. 00 —— 静态预览，按与在线控制台相同的规则用 HTML 构建，数字均以 tabular-nums 渲染。',
+
       'products.kicker': '我们打造什么', 'products.title': '我们打造以文字为核心的产品。',
       'products.sub': '下面每个界面都是同一个组件，只是连接了不同的任务。',
       'verb.chat.title': '聊天',
@@ -196,8 +257,22 @@
       'embed.step2.desc': '设置 <code>TEXTAI_ALLOWED_ORIGINS</code> 以允许该来源。',
       'embed.step3.title': '在工作台回复',
       'embed.step3.desc': '客服登录 <code>/admin/</code> 即可实时回复。',
+      'embed.opts.style.tag': '展示形态', 'embed.opts.style.title': '要不要悬浮气泡',
+      'embed.opts.style.desc': '不加 <code>data-style</code> 时，组件默认只显示圆形悬浮气泡；加上 <code>data-style="bar"</code> 才会显示一条输入条加圆形按钮。',
+      'embed.opt.bubble.tag': '默认', 'embed.opt.bubble.title': '仅圆形悬浮气泡',
+      'embed.opt.bubble.desc': '什么都不写就已经是气泡：角落一个圆形按钮，占用屏幕最小，适合移动端与 App 内嵌 WebView。',
+      'embed.opt.bar.tag': '输入条', 'embed.opt.bar.title': '输入条 + 圆形按钮',
+      'embed.opt.bar.desc': '加上 <code>data-style="bar"</code> 后，圆形按钮旁会显示一条输入条，引导最明显，适合桌面网页。',
+      'embed.opts.lang.tag': '界面语言', 'embed.opts.lang.title': '中英文引用',
+      'embed.opts.lang.desc': '默认英文；用 <code>data-locale</code> 指定界面语言。支持：zh-CN、zh-TW、en、ja、ko、fr、es。',
+      'embed.opt.en.tag': '默认 · en', 'embed.opt.en.title': '英文界面（默认）',
+      'embed.opt.en.desc': '不写 <code>data-locale</code> 即为英文；也可显式写 <code>data-locale="en"</code>。',
+      'embed.opt.zh.tag': 'zh-CN', 'embed.opt.zh.title': '简体中文界面',
+      'embed.opt.zh.desc': '加上 <code>data-locale="zh-CN"</code>，所有标签与提示均以简体中文呈现。',
+      'embed.opt.cue': '预览',
 
       'pricing.kicker': '定价', 'pricing.title': '一个套餐，全部功能。',
+      'pricing.aside': '按席位 · USDT',
       'pricing.sub': '专业版为按席位计费的固定订阅，以 USDT 结算。没有分级、没有开通费，随时可取消。',
       'pricing.monthly': '包月', 'pricing.halfYearly': '半年', 'pricing.yearly': '包年', 'pricing.pro': '专业版',
       'pricing.monthUnit': 'USDT / 月', 'pricing.halfUnit': 'USDT / 半年', 'pricing.yearUnit': 'USDT / 年',
@@ -206,6 +281,7 @@
       'pricing.noteYearly': '按席位，省 60 USDT —— 相当于免两个月',
       'pricing.f1': '不限会话数量', 'pricing.f2': 'WebSocket 实时送达',
       'pricing.f3': '智能路由与转接', 'pricing.f4': '白标组件，无水印',
+      'pricing.f5': '免费新增 3 个席位',
       'pricing.chooseMonthly': '选择包月', 'pricing.chooseHalfYearly': '选择半年', 'pricing.chooseYearly': '选择包年',
       'pricing.contact': '如需订阅或咨询批量价格，请通过 Telegram 联系我们',
 
@@ -276,6 +352,66 @@
       });
     });
     apply(detectLocale());
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wire);
+  } else {
+    wire();
+  }
+})();
+
+/* Live widget preview on the marketing site.
+   The four cards in #embed are selectable: picking one re-mounts the visitor
+   widget in the corner with that style / locale, so visitors see the real
+   thing before they copy the snippet. Site language and widget language stay
+   independent — these cards are the only control for the widget's locale. */
+(function () {
+  'use strict';
+
+  var state = { style: 'bubble', locale: 'en' };
+
+  function cards() {
+    return Array.prototype.slice.call(
+      document.querySelectorAll('[data-widget-style],[data-widget-locale]')
+    );
+  }
+
+  function sync() {
+    cards().forEach(function (card) {
+      var on = (card.hasAttribute('data-widget-style') && card.getAttribute('data-widget-style') === state.style) ||
+               (card.hasAttribute('data-widget-locale') && card.getAttribute('data-widget-locale') === state.locale);
+      card.classList.toggle('sel', on);
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function mount() {
+    var api = window.TextAI;
+    if (!api || typeof api.init !== 'function') return;
+    if (api.instance) api.destroy();
+    api.init({ style: state.style, locale: state.locale });
+    api.open();
+  }
+
+  function pick(card) {
+    if (card.hasAttribute('data-widget-style')) state.style = card.getAttribute('data-widget-style');
+    if (card.hasAttribute('data-widget-locale')) state.locale = card.getAttribute('data-widget-locale');
+    sync();
+    mount();
+  }
+
+  function wire() {
+    cards().forEach(function (card) {
+      card.addEventListener('click', function () { pick(card); });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          pick(card);
+        }
+      });
+    });
+    sync();
   }
 
   if (document.readyState === 'loading') {

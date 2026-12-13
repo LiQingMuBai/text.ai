@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TextAI widget · Wire Transcript · live preview</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;color:#1a1a1a;background:#fff}
+  .stage{position:relative;width:1440px;height:900px;overflow:hidden;background:#fff}
+  .host{position:absolute;inset:0;padding:0 64px}
+  .host .bar{display:flex;align-items:center;gap:28px;height:64px;border-bottom:1px solid #ececec}
+  .host .brand{font-weight:700;letter-spacing:.04em;color:#111}
+  .host .nav{display:flex;gap:22px;font-size:14px;color:#6b6b6b}
+  .host .cta{margin-left:auto;font-size:14px;color:#111;border:1px solid #ddd;border-radius:8px;padding:8px 14px}
+  .host h1{margin:96px 0 18px;font-size:52px;line-height:1.06;letter-spacing:-.03em;color:#1a1a1a;max-width:14ch}
+  .host p.lede{margin:0;max-width:36ch;font-size:15px;line-height:1.6;color:#6b6b6b}
+  .host .row{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:56px;max-width:380px}
+  .host .c{border:1px solid #eee;border-radius:12px;padding:20px}
+  .host .c b{display:block;font-size:14px;color:#333;margin-bottom:8px}
+  .host .c span{font-size:14px;color:#6b6b6b;line-height:1.5}
+  .slot{position:absolute}
+  .cap{position:absolute;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.16em;color:#6b6b6b}
+  .tag{position:absolute;left:64px;bottom:40px;max-width:384px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:14px;line-height:1.6;letter-spacing:.1em;color:#6b6b6b}
+  .tag b{color:#0b0b0c}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="host">
+    <div class="bar">
+      <div class="brand">NORTHWIND</div>
+      <div class="nav"><span>Platform</span><span>Solutions</span><span>Pricing</span><span>Docs</span></div>
+      <div class="cta">Get started</div>
+    </div>
+    <h1>Logistics for modern commerce</h1>
+    <p class="lede">Route, track and settle every shipment from a single operations layer. Built for teams that ship daily.</p>
+    <div class="row">
+      <div class="c"><b>Realtime tracking</b><span>Warehouse to doorstep, every scan event streamed.</span></div>
+      <div class="c"><b>Returns</b><span>Self-serve labels and instant refunds.</span></div>
+      <div class="c"><b>Coverage</b><span>42 carriers, 19 markets, one contract.</span></div>
+    </div>
+  </div>
+
+  <div class="slot" id="slot-collapsed" style="left:1100px;top:46px;width:320px;height:140px"></div>
+  <div class="cap" style="left:1100px;top:20px">COLLAPSED · bubble</div>
+  <div class="slot" id="slot-welcome" style="left:472px;top:268px;width:400px;height:560px"></div>
+  <div class="cap" id="cap-welcome" style="left:472px;top:240px">OPEN · WELCOME</div>
+  <div class="slot" id="slot-chat" style="left:920px;top:268px;width:400px;height:560px"></div>
+  <div class="cap" id="cap-chat" style="left:920px;top:240px">OPEN · CHAT</div>
+
+  <div class="tag"><b>WIRE TRANSCRIPT</b>&nbsp;&nbsp;visitor widget — live render from web/widget.js<br>ink + gold, no bubbles, ruled transcript</div>
+</div>
+
+<script src="../../web/widget.js" data-site="demo" data-locale="en" data-theme="light" data-style="bubble"></script>
+<script>
+(function () {
+  // ---- stubbed transport so the real widget boots without a server ----
+  var sessionCalls = 0;
+  var now = Date.now();
+  function at(minAgo) { return new Date(now - minAgo * 60000).toISOString(); }
+  var HISTORY = [
+    { id: 'h1', senderType: 'visitor', content: "Hi \u2014 order #48213 hasn't shipped yet.", contentType: 'text', createdAt: at(41), status: 'read' },
+    { id: 'h2', senderType: 'agent', content: '#48213 left the warehouse this morning; tracking updates tonight.', contentType: 'text', createdAt: at(41) },
+    { id: 'h3', senderType: 'visitor', content: 'Good to know.', contentType: 'text', createdAt: at(42), status: 'read' }
+  ];
+  function json(obj) { return Promise.resolve({ ok: true, json: function () { return Promise.resolve(obj); } }); }
+  window.fetch = function (url) {
+    var u = String(url);
+    if (u.indexOf('/api/v1/widget/config') >= 0) {
+      return json({
+        title: 'Live support', subtitle: 'Usually replies in a few minutes',
+        placeholder: 'Type a message\u2026', greeting: 'Hi! How can we help you?',
+        faqs: [
+          { id: 'f1', question: 'Track an order', answer: 'Send me the order number.' },
+          { id: 'f2', question: 'Returns & refunds', answer: 'Returns are open for 30 days.' },
+          { id: 'f3', question: 'Delivery fees', answer: 'Free over 50.' }
+        ]
+      });
+    }
+    if (u.indexOf('/api/v1/visitor/session') >= 0) {
+      sessionCalls += 1;
+      return json({
+        visitor: { id: 'vis_1' }, token: 'tok_' + sessionCalls,
+        agentOnline: true, queuePosition: 0, conversation: { id: 'conv_1' },
+        history: sessionCalls === 1 ? HISTORY : []
+      });
+    }
+    return json({});
+  };
+  function Sock() { this.readyState = 1; var self = this; setTimeout(function () { if (self.onopen) self.onopen(); }, 0); }
+  Sock.prototype.send = function () {};
+  Sock.prototype.close = function () {};
+  window.WebSocket = Sock;
+
+  function ready() {
+    return new Promise(function (resolve) {
+      var t = setInterval(function () {
+        if (window.TextAI && window.TextAI.instance && window.TextAI.instance.config) { clearInterval(t); resolve(window.TextAI.instance); }
+      }, 20);
+    });
+  }
+
+  function mount(widget, slotId, capId) {
+    var host = widget.shadow.host;
+    var slot = document.getElementById(slotId);
+    host.style.position = 'absolute';
+    host.style.left = '0'; host.style.top = '0';
+    host.style.width = '100%'; host.style.height = '100%';
+    slot.appendChild(host);
+    // The shipped stylesheet pins .root to the viewport; inside this board it
+    // becomes a normal box so several states can sit side by side.
+    var s = document.createElement('style');
+    s.textContent = '.root{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:100%!important;height:100%!important;}'
+      + '.panel{bottom:0!important;right:0!important;left:auto!important;}'
+      + '.launcher-wrap{position:absolute!important;right:20px!important;bottom:16px!important;}';
+    widget.shadow.appendChild(s);
+    if (capId) { var cap = document.getElementById(capId); cap.textContent += ' \u00b7 ' + widget.locale; }
+  }
+
+  // Instance 1 — chat thread (history already present from the stub).
+  ready().then(function (chat) {
+    mount(chat, 'slot-chat', 'cap-chat');
+    chat.state.agentName = 'Maya';
+    chat.state.started = true;
+    chat.el.body.innerHTML = '';
+    chat.state.messages = [];
+    chat.appendSystem('Maya joined the conversation');
+    HISTORY.forEach(function (m) { chat.appendMessage(m, false); });
+    chat.setView('chat');
+    chat.setComposerEnabled(true);
+    chat.refreshStatus();
+    chat.showTyping({ from: 'agent', isTyping: true });
+    chat.toggle(true);
+
+    // Instance 2 — welcome state.
+    var welcome = window.TextAI.init({ site: 'demo', locale: 'en', theme: 'light', style: 'bubble' });
+    ready().then(function () {
+      mount(welcome, 'slot-welcome', 'cap-welcome');
+      welcome.state.started = false;
+      welcome.setView('welcome');
+      welcome.toggle(true);
+    });
+
+    // Instance 3 — collapsed bubble entry.
+    var collapsed = window.TextAI.init({ site: 'demo', locale: 'en', theme: 'light', style: 'bubble' });
+    ready().then(function () {
+      mount(collapsed, 'slot-collapsed', null);
+      collapsed.state.unread = 1;
+      collapsed.renderBadge();
+    });
+  });
+})();
+</script>
+</body>
+</html>

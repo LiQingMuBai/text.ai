@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextAI — Every conversation, measured.</title>
+<style>
+  :root{
+    --bg:#08090a;
+    --surface:#0f1011;
+    --surface-2:#141516;
+    --hair:#202225;
+    --fg:#f7f8f8;
+    --fg-soft:#b4b8bd;
+    --muted:#8a8f98;
+    --accent:#5f6ad2;
+    --ok:#62d0a0;
+    --warn:#f5a524;
+    --alert:#d946ef;
+    --mono:ui-monospace,"SF Mono","IBM Plex Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",Inter,sans-serif;
+    --r:6px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans);font-size:15px;line-height:1.6;
+    background:var(--bg);color:var(--fg);letter-spacing:-0.01em;
+    -webkit-font-smoothing:antialiased
+  }
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  svg{display:block}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+  .eyebrow{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase}
+
+  /* ---------- nav ---------- */
+  header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--hair)}
+  .nav{display:flex;align-items:center;gap:28px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .word{font-weight:600;font-size:16px;letter-spacing:-0.02em}
+  .brand .word i{color:#d4af37;font-style:normal;font-weight:400}
+  .nav .links{display:flex;gap:24px;font-size:14px;color:var(--fg-soft)}
+  .nav .links a:hover{color:var(--fg)}
+  .nav .sp{flex:1}
+  .nav .lang{font-size:13px;color:var(--fg-soft);border:1px solid var(--hair);border-radius:var(--r);padding:4px 9px;font-family:var(--mono)}
+  .nav .login{font-size:14px;color:var(--fg-soft)}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;border-radius:var(--r);
+    padding:9px 15px;font-size:14px;border:1px solid var(--hair);color:var(--fg);white-space:nowrap
+  }
+  .btn:hover{border-color:var(--muted)}
+  .btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.solid:hover{background:#5460c4}
+  .btn.sm{padding:6px 12px;font-size:13px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:88px 0 56px;border-bottom:1px solid var(--hair)}
+  .hero .grid{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:56px;align-items:center}
+  h1{font-size:64px;line-height:1.03;letter-spacing:-0.035em;font-weight:600;margin:18px 0 22px;max-width:12ch}
+  .lead{font-size:18px;color:var(--fg-soft);max-width:52ch;line-height:1.55}
+  .cta{display:flex;gap:12px;margin:30px 0 20px}
+  .herometa{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .herometa span{display:inline-flex;align-items:center;gap:7px}
+  .herometa i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:inline-block}
+
+  /* ---------- console thumbnail (real drawing) ---------- */
+  .thumb{border:1px solid var(--hair);border-radius:8px;overflow:hidden;background:var(--surface)}
+  .thumb .tbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--hair)}
+  .thumb .tbar .tdots{display:flex;gap:5px}
+  .thumb .tbar .tdots i{width:8px;height:8px;border-radius:50%;background:var(--hair);display:block}
+  .thumb .tbar .tcmd{margin-left:10px;flex:1;font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--hair);border-radius:5px;padding:3px 9px;display:flex;align-items:center;gap:8px}
+  .thumb .tbar .tcmd .k{margin-left:auto;border:1px solid var(--hair);border-radius:4px;padding:0 5px;font-size:11px}
+  .thumb .tbody{display:grid;grid-template-columns:118px minmax(0,1fr);min-height:300px}
+  .thumb .tprog{border-right:1px solid var(--hair);padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+  .thumb .tprog .pr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:4px 6px;border-radius:4px}
+  .thumb .tprog .pr.on{background:var(--surface-2);color:var(--fg)}
+  .thumb .tprog .pr i{width:12px;height:12px;border:1.4px solid currentColor;border-radius:2px;display:block;flex:0 0 12px}
+  .thumb .tmain{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .thumb .tkpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .thumb .tkpi .c{border:1px solid var(--hair);border-radius:5px;padding:9px 10px;min-width:0;overflow:hidden}
+  .thumb .tkpi .c .l{font-size:11px;color:var(--muted)}
+  .thumb .tkpi .c .v{font-family:var(--mono);font-size:17px;font-weight:600;letter-spacing:-0.02em;margin-top:3px}
+  .thumb .tchart{border:1px solid var(--hair);border-radius:5px;padding:9px}
+  .thumb .tchart .l{font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:5px}
+
+  /* ---------- metric strip ---------- */
+  .strip{border-bottom:1px solid var(--hair)}
+  .strip .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .strip .cell{padding:26px 22px;border-right:1px solid var(--hair)}
+  .strip .cell:last-child{border-right:none}
+  .strip .cell .l{font-size:12px;color:var(--muted)}
+  .strip .cell .v{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-0.03em;margin:8px 0 4px;display:flex;align-items:baseline;gap:4px}
+  .strip .cell .v small{font-size:12px;color:var(--muted);font-weight:400}
+  .strip .cell .d{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .strip .cell .d.up{color:var(--ok)}
+  .sampling{font-family:var(--mono);font-size:12px;color:var(--muted);padding:10px 0 0}
+
+  /* ---------- sections ---------- */
+  section.blk{padding:80px 0;border-bottom:1px solid var(--hair)}
+  .blkhead{margin-bottom:40px}
+  h2{font-size:34px;letter-spacing:-0.028em;font-weight:600;margin-bottom:12px}
+  .blkhead p{color:var(--fg-soft);max-width:60ch}
+  .figrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .figpanel{border:1px solid var(--hair);border-radius:var(--r);background:var(--surface)}
+  .figpanel .fh{padding:13px 15px;border-bottom:1px solid var(--hair);font-size:13px;font-weight:600}
+  .figpanel .fb{padding:15px}
+  .figpanel .fb p{font-size:13px;color:var(--fg-soft);margin-top:12px;line-height:1.5}
+
+  /* histogram */
+  .histo{display:flex;align-items:flex-end;gap:8px;height:120px}
+  .histo .colbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;align-items:center;height:100%}
+  .histo .b{width:100%;border-radius:3px 3px 0 0;background:var(--accent)}
+  .histo .bl{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  /* funnel */
+  .funnel{display:flex;flex-direction:column;gap:9px}
+  .funnel .fstep{display:flex;align-items:center;gap:10px}
+  .funnel .fl{width:96px;flex:0 0 96px;font-size:12px;color:var(--fg-soft)}
+  .funnel .fb2{height:18px;border-radius:4px;background:var(--accent)}
+  .funnel .fv{font-family:var(--mono);font-size:12px;color:var(--fg);flex:0 0 52px;text-align:right}
+  /* hbars */
+  .hbars{display:flex;flex-direction:column;gap:12px}
+  .hbar{display:flex;flex-direction:column;gap:5px}
+  .hbar .top{display:flex;font-size:12px}
+  .hbar .top .val{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--fg-soft)}
+  .track{display:block;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+  .fill{display:block;height:100%;border-radius:3px;background:var(--accent)}
+  .fill.ok{background:var(--ok)}.fill.mute{background:var(--muted)}
+
+  /* embed + terminal */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .codecard{border:1px solid var(--hair);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+  .codecard .ch{display:flex;align-items:center;gap:10px;padding:11px 15px;border-bottom:1px solid var(--hair);font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .codecard .ch .fn{margin-left:auto}
+  .codecard pre{font-family:var(--mono);font-size:13px;line-height:1.7;padding:16px;overflow:auto;color:var(--fg-soft)}
+  .tok-tag{color:var(--accent)}
+  .tok-attr{color:var(--fg)}
+  .tok-str{color:var(--ok)}
+  .tok-mut{color:var(--muted)}
+  .term .ln{display:block}
+  .term .ok{color:var(--ok)}
+  .term .p{color:var(--accent)}
+
+  /* pricing */
+  .pricing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .price{border:1px solid var(--hair);border-radius:var(--r);background:var(--surface);display:flex;flex-direction:column}
+  .price.hl{border-color:var(--accent)}
+  .price .ph{padding:20px;border-bottom:1px solid var(--hair)}
+  .price .ph .term2{font-size:13px;color:var(--fg-soft);display:flex;align-items:center;gap:8px}
+  .price .ph .amt{font-family:var(--mono);font-size:34px;font-weight:600;letter-spacing:-0.03em;margin-top:12px;display:flex;align-items:baseline;gap:6px}
+  .price .ph .amt small{font-size:12px;color:var(--muted);font-weight:400}
+  .price ul{list-style:none;padding:18px 20px;display:flex;flex-direction:column;gap:11px}
+  .price li{font-size:13px;color:var(--fg-soft);display:flex;gap:10px;align-items:flex-start}
+  .price li::before{content:"";flex:0 0 6px;width:6px;height:6px;margin-top:7px;border-radius:1px;background:var(--accent)}
+  .price .pf{margin-top:auto;padding:0 20px 20px}
+  .badge{font-family:var(--mono);font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:1px 6px}
+  .terms{margin-top:20px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+  /* footer */
+  footer{padding:56px 0 48px}
+  .foot{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .foot .links{display:flex;gap:22px;font-size:13px;color:var(--fg-soft);flex-wrap:wrap}
+  .foot .links a:hover{color:var(--fg)}
+  .foot .end{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+  .finalcta{border:1px solid var(--hair);border-radius:8px;padding:48px;display:flex;align-items:center;gap:32px;background:var(--surface)}
+  .finalcta h2{margin:0}
+  .finalcta .btnwrap{margin-left:auto;display:flex;gap:12px}
+
+  @media (max-width:980px){
+    .hero .grid{grid-template-columns:minmax(0,1fr);gap:36px}
+    .nav{flex-wrap:wrap;height:auto;padding:12px 0;gap:14px}
+    .strip .grid{grid-template-columns:repeat(3,1fr)}
+    .strip .cell:nth-child(3n){border-right:none}
+    .figrow,.duo,.pricing{grid-template-columns:1fr}
+    h1{font-size:46px}
+    .nav .links{display:none}
+  }
+  @media (max-width:600px){
+    .wrap{padding:0 20px}
+    .strip .grid{grid-template-columns:repeat(2,1fr)}
+    .strip .cell{border-right:1px solid var(--hair)}
+    h1{font-size:36px}
+    .btn{padding:9px 12px}
+    .finalcta{flex-direction:column;align-items:flex-start;padding:32px}
+    .finalcta .btnwrap{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0b0b0c"/>
+          <path d="M9 12h14M9 17h9" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span class="word">TextAI<i>|</i></span>
+      </a>
+      <div class="links">
+        <a href="#">Products</a>
+        <a href="#measure">Platform</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#deploy">Docs</a>
+      </div>
+      <span class="sp"></span>
+      <span class="lang">中文</span>
+      <a class="login" href="#">Log in</a>
+      <a class="btn solid sm" href="#">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <span class="eyebrow">Live chat, measured</span>
+        <h1>Every conversation, measured.</h1>
+        <p class="lead">TextAI turns live chat into the operating metrics your team runs on — first response, resolution, containment, CSAT — on one live surface.</p>
+        <div class="cta">
+          <a class="btn solid" href="#">Get started</a>
+          <a class="btn" href="#">Open the console</a>
+        </div>
+        <div class="herometa">
+          <span><i></i>single Go binary</span>
+          <span><i></i>white-label</span>
+          <span><i></i>7 languages, light &amp; dark</span>
+        </div>
+      </div>
+
+      <!-- real console thumbnail -->
+      <div class="thumb" aria-label="Console interface thumbnail">
+        <div class="tbar">
+          <span class="tdots"><i></i><i></i><i></i></span>
+          <span class="tcmd">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="var(--muted)" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.5-3.5"/></svg>
+            Search conversations, agents, tickets…
+            <span class="k">⌘K</span>
+          </span>
+        </div>
+        <div class="tbody">
+          <div class="tprog">
+            <div class="pr on"><i></i>Overview</div>
+            <div class="pr"><i></i>Inbox</div>
+            <div class="pr"><i></i>Conversations</div>
+            <div class="pr"><i></i>Agents</div>
+            <div class="pr"><i></i>Reports</div>
+          </div>
+          <div class="tmain">
+            <div class="tkpi">
+              <div class="c"><div class="l">Active</div><div class="v">128</div></div>
+              <div class="c"><div class="l">1st resp</div><div class="v">42s</div></div>
+              <div class="c"><div class="l">CSAT</div><div class="v">4.72</div></div>
+            </div>
+            <div class="tchart">
+              <div class="l">Conversation volume · 7d</div>
+              <svg viewBox="0 0 420 110" width="100%" height="110" role="img" aria-label="Volume chart">
+                <g stroke="var(--hair)" stroke-width="1"><line x1="0" y1="14" x2="420" y2="14"/><line x1="0" y1="52" x2="420" y2="52"/><line x1="0" y1="90" x2="420" y2="90"/></g>
+                <path d="M0,84 L35,78 L70,60 L105,42 L140,30 L175,22 L210,34 L245,44 L280,30 L315,22 L350,40 L385,62 L420,80 L420,90 L0,90 Z" fill="color-mix(in srgb,var(--accent) 16%,transparent)"/>
+                <polyline fill="none" stroke="var(--accent)" stroke-width="1.8" points="0,84 35,78 70,60 105,42 140,30 175,22 210,34 245,44 280,30 315,22 350,40 385,62 420,80"/>
+                <polyline fill="none" stroke="var(--fg-soft)" stroke-width="1.1" points="0,88 35,84 70,72 105,58 140,48 175,40 210,50 245,58 280,48 315,40 350,56 385,72 420,86"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METRIC STRIP ============ -->
+<section class="strip">
+  <div class="wrap" style="padding-top:22px;padding-bottom:22px">
+    <div class="grid">
+      <div class="cell"><div class="l">Active conversations</div><div class="v">128 <small>live</small></div><div class="d up">+12 vs prev</div></div>
+      <div class="cell"><div class="l">Median first response</div><div class="v">42<small>s</small></div><div class="d up">−11%</div></div>
+      <div class="cell"><div class="l">Median resolution</div><div class="v">6m 12s</div><div class="d up">−8%</div></div>
+      <div class="cell"><div class="l">Containment</div><div class="v">63.4<small>%</small></div><div class="d up">+4.1pp</div></div>
+      <div class="cell"><div class="l">CSAT</div><div class="v">4.72<small>/5</small></div><div class="d">n=1,204</div></div>
+      <div class="cell"><div class="l">Queue depth</div><div class="v">3</div><div class="d">longest 1m 40s</div></div>
+    </div>
+    <div class="sampling">sample data · refreshed every 30s</div>
+  </div>
+</section>
+
+<!-- ============ MEASURE ============ -->
+<section class="blk" id="measure">
+  <div class="wrap">
+    <div class="blkhead">
+      <span class="eyebrow">Mechanisms</span>
+      <h2>What you can measure</h2>
+      <p>Three instrument readings your analysts open on every shift. Each is a live view, not a nightly export.</p>
+    </div>
+
+    <div class="figrow">
+      <!-- distribution -->
+      <div class="figpanel">
+        <div class="fh">First response distribution</div>
+        <div class="fb">
+          <div class="histo">
+            <div class="colbar"><div class="b" style="height:42%"></div><span class="bl">0–15s</span></div>
+            <div class="colbar"><div class="b" style="height:28%"></div><span class="bl">15–30s</span></div>
+            <div class="colbar"><div class="b" style="height:16%"></div><span class="bl">30–60s</span></div>
+            <div class="colbar"><div class="b" style="height:9%"></div><span class="bl">1–2m</span></div>
+            <div class="colbar"><div class="b" style="height:5%"></div><span class="bl">2–5m</span></div>
+            <div class="colbar"><div class="b" style="height:2%"></div><span class="bl">&gt;5m</span></div>
+          </div>
+          <p class="mono" style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:12px">P50 42s · P90 1m58s · P99 4m33s</p>
+          <p>See the whole shape of responsiveness, not just the average. Tail latency is where churn hides.</p>
+        </div>
+      </div>
+
+      <!-- funnel -->
+      <div class="figpanel">
+        <div class="fh">Containment funnel</div>
+        <div class="fb">
+          <div class="funnel">
+            <div class="fstep"><span class="fl">Sessions</span><span class="fb2" style="width:100%"></span><span class="fv">4,820</span></div>
+            <div class="fstep"><span class="fl">Self-served by FAQ</span><span class="fb2" style="width:63.4%"></span><span class="fv">3,056</span></div>
+            <div class="fstep"><span class="fl">Escalated</span><span class="fb2" style="width:36.6%"></span><span class="fv">1,764</span></div>
+            <div class="fstep"><span class="fl">Resolved by agent</span><span class="fb2" style="width:35.3%;background:var(--ok)"></span><span class="fv">1,701</span></div>
+          </div>
+          <p>Know exactly how much the FAQ deflects before a human is ever paged — and what still lands on the desk.</p>
+        </div>
+      </div>
+
+      <!-- agent load -->
+      <div class="figpanel">
+        <div class="fh">Agent load</div>
+        <div class="fb">
+          <div class="hbars">
+            <div class="hbar"><span class="top">林悦 <span class="val">18/24 · 82%</span></span><span class="track"><span class="fill" style="width:82%"></span></span></div>
+            <div class="hbar"><span class="top">Marco R. <span class="val">12/24 · 71%</span></span><span class="track"><span class="fill" style="width:71%"></span></span></div>
+            <div class="hbar"><span class="top">佐藤健 <span class="val">9/20 · 64%</span></span><span class="track"><span class="fill" style="width:64%"></span></span></div>
+            <div class="hbar"><span class="top">Dana P. <span class="val">6/20 · 48%</span></span><span class="track"><span class="fill ok" style="width:48%"></span></span></div>
+            <div class="hbar"><span class="top">Alex Wu <span class="val">offline</span></span><span class="track"><span class="fill mute" style="width:6%"></span></span></div>
+          </div>
+          <p>Keep the room level. Occupancy per seat, updated every time a conversation moves.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EMBED + DEPLOY ============ -->
+<section class="blk" id="deploy">
+  <div class="wrap">
+    <div class="blkhead">
+      <span class="eyebrow">Ship it</span>
+      <h2>Live in one line</h2>
+      <p>Drop the widget script on any page. It speaks WebSocket back to the same binary that serves your console.</p>
+    </div>
+
+    <div class="duo">
+      <div class="codecard">
+        <div class="ch">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--muted)" stroke-width="1.6"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+          embed
+          <span class="fn">index.html</span>
+        </div>
+        <pre><span class="tok-mut">&lt;!-- paste before &lt;/body&gt; --&gt;</span>
+<span class="tok-tag">&lt;script</span> <span class="tok-attr">src</span>=<span class="tok-str">"https://cdn.textai.dev/widget.js"</span>
+        <span class="tok-attr">data-site</span>=<span class="tok-str">"demo-site"</span> <span class="tok-attr">async</span><span class="tok-tag">&gt;&lt;/script&gt;</span></pre>
+      </div>
+
+      <div class="codecard term">
+        <div class="ch">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--muted)" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>
+          terminal
+          <span class="fn">Runs as one binary</span>
+        </div>
+        <pre class="term"><span class="ln"><span class="p">$</span> textai serve --config ./textai.yaml</span><span class="ln">  <span class="ok">hub</span>     listening on :8080</span><span class="ln">  <span class="ok">ws</span>      echo enabled</span><span class="ln">  <span class="ok">sqlite</span>  ./data/textai.db</span><span class="ln">  <span class="ok">ready</span>   http://localhost:8080</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="blk" id="pricing">
+  <div class="wrap">
+    <div class="blkhead">
+      <span class="eyebrow">Pricing</span>
+      <h2>Per seat, billed in USDT</h2>
+      <p>Same surface, same metrics. Pick a cadence — the longer the term, the lower the seat price.</p>
+    </div>
+
+    <div class="pricing">
+      <div class="price">
+        <div class="ph">
+          <div class="term2">Monthly</div>
+          <div class="amt">30 <small>USDT / seat</small></div>
+        </div>
+        <ul>
+          <li>Unlimited conversations</li>
+          <li>All six operating metrics</li>
+          <li>White-label widget</li>
+          <li>7 languages · light &amp; dark</li>
+        </ul>
+        <div class="pf"><a class="btn" style="width:100%;justify-content:center" href="#">Choose monthly</a></div>
+      </div>
+
+      <div class="price hl">
+        <div class="ph">
+          <div class="term2">Half-year <span class="badge">save 11%</span></div>
+          <div class="amt">160 <small>USDT / seat</small></div>
+        </div>
+        <ul>
+          <li>Everything in Monthly</li>
+          <li>Priority routing rules</li>
+          <li>SLA watch alarms</li>
+          <li>Exportable reports</li>
+        </ul>
+        <div class="pf"><a class="btn solid" style="width:100%;justify-content:center" href="#">Choose half-year</a></div>
+      </div>
+
+      <div class="price">
+        <div class="ph">
+          <div class="term2">Yearly <span class="badge">save 17%</span></div>
+          <div class="amt">300 <small>USDT / seat</small></div>
+        </div>
+        <ul>
+          <li>Everything in Half-year</li>
+          <li>Dedicated hub instance</li>
+          <li>Audit log retention</li>
+          <li>Onboarding session</li>
+        </ul>
+        <div class="pf"><a class="btn" style="width:100%;justify-content:center" href="#">Choose yearly</a></div>
+      </div>
+    </div>
+    <p class="terms">30 / 160 / 300 USDT per seat · sample data</p>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="blk" style="border-bottom:none">
+  <div class="wrap">
+    <div class="finalcta">
+      <div>
+        <h2>Put every conversation on one surface.</h2>
+        <p style="color:var(--fg-soft);margin-top:8px">Spin up the binary, paste one line, watch the metrics land.</p>
+      </div>
+      <div class="btnwrap">
+        <a class="btn solid" href="#">Get started</a>
+        <a class="btn" href="#">Open the console</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0b0b0c"/>
+          <path d="M9 12h14M9 17h9" stroke="#d4af37" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span class="word">TextAI<i>|</i></span>
+      </a>
+      <div class="links">
+        <a href="#">Products</a>
+        <a href="#measure">Platform</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#deploy">Docs</a>
+        <a href="#">Status</a>
+        <a href="#">Log in</a>
+      </div>
+      <span class="end">build 20261213 · sample data</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  /* smooth in-page nav is native via CSS scroll-behavior;
+     add a small keyboard shortcut to open the console from anywhere: press "G" then "O" */
+  var seq = "";
+  document.addEventListener("keydown", function(e){
+    if(e.target && (e.target.tagName==="INPUT" || e.target.tagName==="TEXTAREA")) return;
+    seq = (seq + e.key).slice(-2).toUpperCase();
+    if(seq === "GO"){
+      var el = document.getElementById("deploy");
+      if(el) el.scrollIntoView({behavior:"smooth"});
+      seq = "";
+    }
+  });
+})();
+</script>
+</body>
+</html>

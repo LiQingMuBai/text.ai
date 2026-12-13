@@ -148,6 +148,14 @@ func (a *API) onFrame(client *hub.Client, raw []byte) {
 		}
 		a.dispatchMessage(ctx, client, payload)
 
+	case model.EventMessageRecall:
+		var payload model.RecallPayload
+		if err := json.Unmarshal(frame.Data, &payload); err != nil {
+			a.sendError(client, "bad_payload", "invalid recall payload")
+			return
+		}
+		a.dispatchRecall(ctx, client, payload)
+
 	case model.EventTyping:
 		var payload model.TypingPayload
 		_ = json.Unmarshal(frame.Data, &payload)
@@ -159,12 +167,25 @@ func (a *API) onFrame(client *hub.Client, raw []byte) {
 }
 
 func (a *API) dispatchMessage(ctx context.Context, client *hub.Client, payload model.SendPayload) {
+	// An image message carries the URL of an uploaded attachment rather than
+	// free text, so it is validated differently: the URL must be one this
+	// server handed out, and the plain-text length cap does not apply.
+	contentType := model.ContentText
+	if payload.ContentType == model.ContentImage {
+		contentType = model.ContentImage
+	}
+
 	content := strings.TrimSpace(payload.Content)
 	if content == "" {
 		a.sendError(client, "empty_message", "message content must not be empty")
 		return
 	}
-	if len([]rune(content)) > maxContentLength {
+	if contentType == model.ContentImage {
+		if !isOwnedImageURL(content) {
+			a.sendError(client, "invalid_image", "image content must reference an uploaded attachment")
+			return
+		}
+	} else if len([]rune(content)) > maxContentLength {
 		a.sendError(client, "message_too_long", "message exceeds "+strconv.Itoa(maxContentLength)+" characters")
 		return
 	}
@@ -184,12 +205,12 @@ func (a *API) dispatchMessage(ctx context.Context, client *hub.Client, payload m
 	)
 	switch client.Role {
 	case model.RoleVisitor:
-		msg, err = a.svc.SendVisitorMessage(ctx, convID, payload.TempID, content)
+		msg, err = a.svc.SendVisitorMessage(ctx, convID, payload.TempID, content, contentType)
 	case model.RoleAgent:
 		var agent model.Agent
 		agent, err = a.svc.Store().Agent(ctx, client.AgentID)
 		if err == nil {
-			msg, err = a.svc.SendAgentMessage(ctx, agent, convID, payload.TempID, content)
+			msg, err = a.svc.SendAgentMessage(ctx, agent, convID, payload.TempID, content, contentType)
 		}
 	}
 	if err != nil {
@@ -198,6 +219,37 @@ func (a *API) dispatchMessage(ctx context.Context, client *hub.Client, payload m
 	}
 
 	client.Send(model.Envelope{Type: model.EventMessageAck, Data: model.Ack{TempID: payload.TempID, Message: &msg}})
+}
+
+func (a *API) dispatchRecall(ctx context.Context, client *hub.Client, payload model.RecallPayload) {
+	if payload.MessageID == "" {
+		a.sendError(client, "missing_message", "messageId is required")
+		return
+	}
+
+	convID := client.ConvID
+	if client.Role == model.RoleAgent {
+		convID = payload.ConversationID
+	}
+	if convID == "" {
+		a.sendError(client, "missing_conversation", "conversationId is required")
+		return
+	}
+
+	var err error
+	switch client.Role {
+	case model.RoleVisitor:
+		err = a.svc.RecallVisitorMessage(ctx, convID, payload.MessageID)
+	case model.RoleAgent:
+		var agent model.Agent
+		agent, err = a.svc.Store().Agent(ctx, client.AgentID)
+		if err == nil {
+			err = a.svc.RecallAgentMessage(ctx, agent, convID, payload.MessageID)
+		}
+	}
+	if err != nil {
+		a.sendError(client, "recall_failed", err.Error())
+	}
 }
 
 func (a *API) dispatchTyping(client *hub.Client, payload model.TypingPayload) {

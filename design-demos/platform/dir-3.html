@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TextAI 平台控制台 · 舰队寿命盘</title>
+<style>
+  :root{
+    --bg:#0b0b0c; --bg2:#101013; --panel:#131317; --panel2:#17171c;
+    --line:#232329; --line2:#2e2e36;
+    --ink:#f4f4f2; --muted:#8b8b93; --faint:#7f7f88;
+    --gold:#d4af37; --danger:#d946ef; --amber:#f5a524; --steel:#7c8794;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:13px; -webkit-font-smoothing:antialiased}
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  a{color:var(--gold); text-decoration:none}
+  button{font:inherit; cursor:pointer}
+
+  /* ------------- top bar ------------- */
+  .top{height:56px; display:flex; align-items:center; gap:14px; padding:0 24px;
+    border-bottom:1px solid var(--line); background:var(--bg2)}
+  .top .brand{display:flex; align-items:center; gap:10px}
+  .top .brand .wm{font-weight:600; font-size:14px}
+  .top .brand .wm .p{color:var(--gold)}
+  .top .root{font-size:12px; color:var(--faint)}
+  .top .root b{font-family:var(--mono); color:var(--muted); font-weight:600}
+  .top .spacer{flex:1}
+  .top .stamp{font-size:12px; color:var(--faint)}
+  .top .stamp b{font-family:var(--mono); color:var(--muted)}
+  .ghost{border:1px solid var(--line2); background:transparent; color:var(--muted);
+    padding:7px 14px; font-size:12px}
+  .ghost:hover{border-color:var(--ink); color:var(--ink)}
+  .goldbtn{border:1px solid var(--gold); background:var(--gold); color:#17130a;
+    padding:7px 16px; font-size:12px; font-weight:600}
+  .goldbtn:hover{background:#e2bf52; border-color:#e2bf52}
+
+  /* ------------- metric band ------------- */
+  .band{display:grid; grid-template-columns:repeat(6,1fr); border-bottom:1px solid var(--line);
+    background:var(--bg2)}
+  .band .m{padding:20px 26px; border-left:1px solid var(--line)}
+  .band .m:first-child{border-left:0}
+  .band .m .lab{font-size:12px; color:var(--faint)}
+  .band .m .v{font-family:var(--mono); font-variant-numeric:tabular-nums;
+    font-size:42px; line-height:1; font-weight:400; margin-top:12px; letter-spacing:-.03em}
+  .band .m .v .u{font-size:15px; color:var(--faint); margin-left:3px}
+  .band .m .v .d{color:var(--faint)}
+  .band .m .f{font-size:12px; color:var(--faint); margin-top:9px}
+  .band .m.warn .v{color:var(--amber)}
+  .band .m.dang .v{color:var(--danger)}
+  .band .m.gold .v{color:var(--gold)}
+
+  /* ------------- body split ------------- */
+  .split{display:grid; grid-template-columns:1fr 296px; align-items:stretch}
+  .ganttwrap{border-right:1px solid var(--line); min-width:0; padding:22px 26px 26px 26px; --gutter:146px}
+  .gh{display:flex; align-items:baseline; gap:12px; margin-bottom:18px}
+  .gh h2{margin:0; font-size:14px; font-weight:600; letter-spacing:.01em}
+  .gh .sub{font-size:12px; color:var(--faint)}
+  .gh .spacer{flex:1}
+  .gh .lg{display:flex; gap:16px; font-size:12px; color:var(--muted)}
+  .gh .lg i{display:inline-block; width:7px;height:7px;border-radius:50%; margin-right:6px; vertical-align:1px}
+
+  .gantt{position:relative; padding-left:var(--gutter)}
+  .grow{position:relative; height:40px}
+  .grow .glabel{position:absolute; left:calc(-1 * var(--gutter)); top:0; width:calc(var(--gutter) - 8px); height:100%;
+    display:flex; flex-direction:column; justify-content:center; gap:1px}
+  .grow .glabel .nm{font-size:12.5px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .grow .glabel .lb{font-family:var(--mono); font-size:12px; color:var(--faint);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .grow .lane{position:absolute; left:0; right:0; top:50%; height:1px; background:var(--line)}
+  .grow .life{position:absolute; top:14px; height:12px; background:#2a2a31}
+  .grow .life.dead{background:#3d1a38}
+  .grow .life.warn{background:#4a3a16}
+  .grow .dot{position:absolute; top:15px; width:10px; height:10px; border-radius:50%; transform:translateX(-5px)}
+  .grow .dot.ok{background:var(--gold)}
+  .grow .dot.warn{background:var(--amber)}
+  .grow .dot.dead{background:var(--danger)}
+  .grow .rtag{position:absolute; top:13px; font-size:12px; color:var(--faint); white-space:nowrap}
+  .grow.dim .life,.grow.dim .dot{opacity:.45}
+  .grow .racts{position:absolute; right:0; top:11px; display:flex; gap:4px; opacity:0; transition:.15s}
+  .grow:hover{background:#131318}
+  .grow:hover .racts{opacity:1}
+  .grow .racts button{border:1px solid var(--line2); background:#1b1b21; color:var(--muted);
+    font-size:12px; padding:2px 8px}
+  .grow .racts button:hover{background:var(--gold); border-color:var(--gold); color:#17130a}
+  .grow .racts button.rm:hover{background:var(--danger); border-color:var(--danger); color:#fff}
+
+  .axis{position:relative; height:30px; margin-top:10px; padding-left:var(--gutter)}
+  .axis .mline{position:absolute; top:0; bottom:0; width:1px; background:var(--line)}
+  .axis .mrow{position:absolute; top:14px; width:1px; background:var(--line2); bottom:0}
+  .axis .mlab{position:absolute; top:16px; font-family:var(--mono); font-size:12px; color:var(--muted);
+    transform:translateX(-50%); white-space:nowrap}
+  .todayline{position:absolute; top:0; bottom:0; width:1px; background:rgba(212,175,55,.55)}
+  .todayline span{position:absolute; top:-16px; left:6px; font-size:12px; color:var(--gold);
+    white-space:nowrap; font-family:var(--mono)}
+
+  /* ------------- right column ------------- */
+  .side{background:var(--bg2); display:flex; flex-direction:column; min-width:0}
+  .side .sh{padding:16px 20px 12px; border-bottom:1px solid var(--line)}
+  .side .sh h2{margin:0; font-size:13px; font-weight:600}
+  .side .sh .sub{font-size:12px; color:var(--faint); margin-top:4px}
+  .side .list{overflow-y:auto; overflow-x:hidden; flex:1}
+  .side .item{display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:11px;
+    padding:11px 20px; border-bottom:1px solid var(--line)}
+  .side .item:hover{background:#15151a}
+  .side .rk{font-family:var(--mono); font-size:12px; color:var(--faint)}
+  .side .nm{font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .side .nm .dt{display:block; font-family:var(--mono); font-size:12px; color:var(--faint); margin-top:2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .side .days{font-family:var(--mono); font-size:15px; text-align:right; white-space:nowrap}
+  .side .days .u{font-size:12px; color:var(--faint); margin-left:1px}
+  .side .days.warn{color:var(--amber)}
+  .side .days.dead{color:var(--danger); font-size:12px}
+  .side .days.ok{color:var(--muted)}
+  .side .foot{padding:14px 20px; border-top:1px solid var(--line); font-size:12px; color:var(--faint)}
+
+  .pagefoot{display:flex; justify-content:space-between; padding:14px 26px; font-size:12px; color:var(--faint);
+    border-top:1px solid var(--line)}
+
+  #toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--ink); color:var(--bg);
+    padding:9px 18px; font-size:12px; opacity:0; pointer-events:none; transition:.18s; z-index:30}
+
+  @media (max-width:1080px){
+    .band{grid-template-columns:repeat(3,1fr)}
+    .band .m:nth-child(4){border-left:0}
+    .split{grid-template-columns:1fr}
+    .ganttwrap{border-right:0; border-bottom:1px solid var(--line)}
+  }
+  @media (max-width:680px){
+    .band{grid-template-columns:repeat(2,1fr)}
+    .band .m .v{font-size:30px}
+    .band .m:nth-child(odd){border-left:0}
+    .top{gap:10px; padding:0 14px}
+    .top .root{display:none}
+    .top .brand .wm,.ghost,.goldbtn{white-space:nowrap}
+    .ganttwrap{padding:18px 16px; --gutter:116px}
+    .gh{gap:8px}
+    .gh .sub{display:none}
+    .gh .lg{gap:12px}
+    .pagefoot{flex-direction:column; gap:6px; padding:14px 16px}
+    .pagefoot span{white-space:nowrap}
+    .hide-sm{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#d4af37"/>
+      <path d="M9 12h14M9 17h9" stroke="#0b0b0c" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    </svg>
+    <span class="wm">TextAI<span class="p"> | </span>平台</span>
+  </div>
+  <span class="root">根域 <b>masion.work</b></span>
+  <div class="spacer"></div>
+  <span class="stamp hide-sm">数据截至 <b>2026-12-14 09:20</b></span>
+  <button class="ghost" onclick="toast('退出登录（示意）')">退出</button>
+  <button class="goldbtn" onclick="toast('打开开通公司表单（示意）')">＋ 开通公司</button>
+</div>
+
+<div class="band" id="band"></div>
+
+<div class="split">
+  <div class="ganttwrap">
+    <div class="gh">
+      <h2>舰队寿命盘</h2>
+      <span class="sub">每行一家公司 · 线段为订阅寿命 · 端点为到期日</span>
+      <div class="spacer"></div>
+      <div class="lg">
+        <span><i style="background:#d4af37"></i>健康</span>
+        <span><i style="background:#f5a524"></i>14 天内</span>
+        <span><i style="background:#d946ef"></i>已过期</span>
+      </div>
+    </div>
+
+    <div class="gantt" id="gantt"></div>
+    <div class="axis" id="axis"></div>
+  </div>
+
+  <aside class="side">
+    <div class="sh">
+      <h2>到期倒排</h2>
+      <div class="sub">按剩余天数升序 · 最急的在上</div>
+    </div>
+    <div class="list" id="side"></div>
+    <div class="foot mono">10 家 · 2 家已过期 · 2 家 14 天内到期</div>
+  </aside>
+</div>
+
+<div class="pagefoot">
+  <span>TextAI 平台控制台 · 舰队寿命盘</span>
+  <span class="mono">masion.work · 2026-12-14</span>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const COMPANIES = [
+  {label:'alibaba',   name:'阿里巴巴',   created:'2026-01-08', expires:'2027-01-08', days:25,  expired:false, agents:6,  seats:4,  limit:10},
+  {label:'tencent',   name:'腾讯云客服', created:'2025-11-20', expires:'2026-11-20', days:0,   expired:true,  agents:3,  seats:2,  limit:5},
+  {label:'bytedance', name:'字节跳动',   created:'2026-03-15', expires:'2027-03-15', days:91,  expired:false, agents:12, seats:11, limit:20},
+  {label:'xiaomi',    name:'小米商城',   created:'2026-06-14', expires:'2026-12-26', days:12,  expired:false, agents:4,  seats:3,  limit:5},
+  {label:'jd',        name:'京东物流',   created:'2026-02-11', expires:'2027-02-11', days:59,  expired:false, agents:9,  seats:9,  limit:10},
+  {label:'netease',   name:'网易严选',   created:'2026-09-01', expires:'2027-09-01', days:261, expired:false, agents:2,  seats:1,  limit:0},
+  {label:'meituan',   name:'美团到店',   created:'2026-04-22', expires:'2027-04-22', days:129, expired:false, agents:7,  seats:7,  limit:8},
+  {label:'sf-express',name:'顺丰速运',   created:'2025-09-10', expires:'2026-09-10', days:0,   expired:true,  agents:5,  seats:0,  limit:5},
+  {label:'pinduoduo', name:'拼多多',     created:'2026-11-05', expires:'2027-11-05', days:326, expired:false, agents:3,  seats:2,  limit:6},
+  {label:'huawei',    name:'华为云',     created:'2026-01-01', expires:'2026-12-17', days:3,   expired:false, agents:15, seats:14, limit:15},
+];
+const T0 = new Date('2025-09-01T00:00:00').getTime();
+const T1 = new Date('2028-01-01T00:00:00').getTime();
+const TODAY = new Date('2026-12-14T00:00:00').getTime();
+const pct = t => (t-T0)/(T1-T0)*100;
+const D = s => new Date(s+'T00:00:00').getTime();
+const st = c => c.expired ? 'dead' : (c.days<=14 ? 'warn' : 'ok');
+const stx = c => c.expired ? '已过期' : (c.days<=14 ? '即将到期' : '正常');
+
+/* ---- metric band ---- */
+(function(){
+  const lim = COMPANIES.filter(c=>c.limit>0);
+  const seats = lim.reduce((a,c)=>a+c.seats,0), cap = lim.reduce((a,c)=>a+c.limit,0);
+  const sorted = COMPANIES.map(c=>c.days).sort((a,b)=>a-b);
+  const n = sorted.length;
+  const median = n%2 ? sorted[(n-1)/2] : Math.round((sorted[n/2-1]+sorted[n/2])/2);
+  const rows = [
+    {lab:'公司总数', v:COMPANIES.length, f:'全部已开通租户'},
+    {lab:'坐席占用', v:seats, d:'/'+cap, f:'占用率 '+Math.round(seats/cap*100)+'%'},
+    {lab:'占用率', v:Math.round(seats/cap*100), u:'%', f:'已占用 / 上限'},
+    {lab:'14 天内到期', v:COMPANIES.filter(c=>st(c)==='warn').length, f:'华为云 3d · 小米 12d', cls:'warn'},
+    {lab:'已过期', v:COMPANIES.filter(c=>c.expired).length, f:'腾讯云客服 · 顺丰速运', cls:'dang'},
+    {lab:'舰队中位剩余', v:median, u:'d', f:'十家公司剩余天数的中位', cls:'gold'},
+  ];
+  document.getElementById('band').innerHTML = rows.map(r=>`
+    <div class="m ${r.cls||''}">
+      <div class="lab">${r.lab}</div>
+      <div class="v">${r.v}${r.d?`<span class="d">${r.d}</span>`:''}${r.u?`<span class="u">${r.u}</span>`:''}</div>
+      <div class="f">${r.f}</div>
+    </div>`).join('');
+})();
+
+/* ---- gantt + axis ---- */
+let GUT = 146;
+function renderGantt(){
+  const wrap = document.querySelector('.ganttwrap');
+  GUT = parseFloat(getComputedStyle(wrap).getPropertyValue('--gutter')) || 146;
+
+  const g = document.getElementById('gantt');
+  g.innerHTML = COMPANIES.map(c=>{
+    const s = st(c);
+    const x1 = pct(D(c.created)), x2 = pct(D(c.expires));
+    const tag = c.expired ? '已过期' : c.days+'d';
+    const col = s==='dead'?'#d946ef':(s==='warn'?'#f5a524':'#8b8b93');
+    // keep the tag inside the track: flip to the left of the dot near the right edge
+    const tagPos = x2 > 84 ? `right:calc(${100-x2}% + 10px)` : `left:calc(${x2}% + 10px)`;
+    return `<div class="grow ${c.expired?'dim':''}">
+      <span class="glabel"><span class="nm">${c.name}</span><span class="lb">${c.seats}/${c.limit===0?'∞':c.limit} · ${c.label}</span></span>
+      <span class="lane"></span>
+      <span class="life ${s}" style="left:${x1}%; width:${Math.max(x2-x1,0.8)}%"></span>
+      <span class="dot ${s}" style="left:${x2}%"></span>
+      <span class="rtag ${s}" style="${tagPos}; color:${col}">${tag}</span>
+      <span class="racts" data-lint-skip>
+        <button onclick="toast('续期 · ${c.name}')">续期</button>
+        <button onclick="toast('上限 · ${c.name}')">上限</button>
+        <button onclick="toast('改密 · ${c.name}')">改密</button>
+        <button class="rm" onclick="toast('移除 · ${c.name}')">移除</button>
+      </span>
+    </div>`;
+  }).join('');
+
+  const tl = document.createElement('span');
+  tl.className='todayline';
+  tl.style.left = `calc(${GUT}px + (100% - ${GUT}px) * ${pct(TODAY)/100})`;
+  tl.innerHTML = '<span>今天 2026-12-14</span>';
+  g.appendChild(tl);
+
+  const months = ['2025-09','2025-12','2026-03','2026-06','2026-09','2026-12','2027-03','2027-06','2027-09','2027-12'];
+  // label density follows available width so ticks never collide on narrow screens
+  const trackW = g.getBoundingClientRect().width - GUT;
+  const MINLAB = 58;
+  let lastLab = -1e9;
+  document.getElementById('axis').innerHTML = months.map(m=>{
+    const x = pct(D(m+'-01'));
+    const px = GUT + trackW * x/100;
+    let lab = '';
+    if (px - lastLab >= MINLAB && px <= GUT + trackW - 14){ lab = `<span class="mlab" style="left:calc(${GUT}px + (100% - ${GUT}px) * ${x/100})">${m}</span>`; lastLab = px; }
+    return `<span class="mline" style="left:calc(${GUT}px + (100% - ${GUT}px) * ${x/100})"></span>${lab}`;
+  }).join('');
+}
+renderGantt();
+let _rz; addEventListener('resize', ()=>{ clearTimeout(_rz); _rz=setTimeout(renderGantt,150); });
+
+/* ---- right column ---- */
+(function(){
+  const rows = [...COMPANIES].sort((a,b)=>a.days-b.days);
+  document.getElementById('side').innerHTML = rows.map((c,i)=>{
+    const s = st(c);
+    const dcell = c.expired
+      ? `<span class="days dead">已过期</span>`
+      : `<span class="days ${s}">${c.days}<span class="u">d</span></span>`;
+    return `<div class="item">
+      <span class="rk">${String(i+1).padStart(2,'0')}</span>
+      <span class="nm">${c.name}<span class="dt">${c.expires} · ${c.label}</span></span>
+      ${dcell}
+    </div>`;
+  }).join('');
+})();
+
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m;
+  t.style.opacity='1'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity='0',1600); }
+</script>
+</body>
+</html>

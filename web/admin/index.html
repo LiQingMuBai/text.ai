@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <title>TextAI Console</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0c'/%3E%3Cpath d='M9 12h14M9 17h9' stroke='%23d4af37' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/assets/theme.css" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261207a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261213d" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -33,6 +33,10 @@
           <input id="login-captcha" name="captcha" autocomplete="off" inputmode="numeric" data-i18n-attr="placeholder:login.captchaPlaceholder" />
           <button type="button" class="captcha-image" id="captcha-image" data-i18n-attr="title:login.captchaRefresh"></button>
         </div>
+      </label>
+      <label id="company-field" hidden>
+        <span data-i18n="login.company">Company name</span>
+        <input id="login-company" name="company" autocomplete="organization" />
       </label>
       <button class="btn primary block" type="submit" data-i18n="login.submit">Sign in</button>
       <p class="login-error" id="login-error" hidden></p>
@@ -95,6 +99,8 @@
           <div class="typing" id="typing"></div>
           <div class="composer">
             <button class="emoji-toggle" id="emoji-toggle" type="button" aria-label="Insert emoji" disabled>☺</button>
+            <button class="upload-toggle" id="upload-toggle" type="button" aria-label="Send image" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15"/><path d="M4 16 8.5 11.5l4 4 3-2.6L20 16.5"/><circle class="ic-solid" cx="15.5" cy="8.5" r="1.6"/></svg></button>
+            <input class="upload-input" id="upload-input" type="file" accept="image/png,image/jpeg" hidden>
             <textarea id="composer" rows="1" maxlength="4000" data-i18n-attr="placeholder:chat.placeholder" disabled></textarea>
             <button class="btn primary send-btn" id="send" type="button" disabled data-i18n="actions.send">Send</button>
             <div class="emoji-picker" id="emoji-picker" data-open="0"></div>
@@ -112,6 +118,14 @@
                 </div>
               </div>
               <dl class="detail-fields" id="detail-fields"></dl>
+            </section>
+
+            <section class="detail-card" id="profile-card" hidden>
+              <div class="detail-card-head">
+                <h3 data-i18n="profile.title">Visitor profile</h3>
+              </div>
+              <dl class="detail-fields" id="profile-fields"></dl>
+              <div class="profile-history" id="profile-history"></div>
             </section>
 
             <section class="detail-card">
@@ -223,6 +237,7 @@
                     <th data-i18n="seats.role">Role</th>
                     <th data-i18n="seats.status">Status</th>
                     <th data-i18n="seats.max">Max concurrent</th>
+                    <th class="col-act"></th>
                   </tr>
                 </thead>
                 <tbody id="seat-rows"></tbody>
@@ -258,11 +273,123 @@
           <div class="market-grid" id="market-grid"></div>
         </div>
       </main>
+
+      <main class="settings" id="dashboard" hidden>
+        <div class="settings-inner">
+          <header class="settings-head">
+            <h2 data-i18n="dash.title">Live overview</h2>
+            <p class="pane-note" data-i18n="dash.hint"></p>
+          </header>
+          <div class="dash-stats" id="dash-stats"></div>
+          <section class="config-card">
+            <div class="config-card-head">
+              <h3 data-i18n="nav.agents">Agents</h3>
+            </div>
+            <div class="agent-list" id="dash-agents"></div>
+          </section>
+          <section class="config-card">
+            <div class="config-card-head">
+              <h3 data-i18n="nav.queue">Queue</h3>
+            </div>
+            <div class="queue-list" id="dash-queue"></div>
+          </section>
+        </div>
+      </main>
+
+      <main class="settings" id="reports" hidden>
+        <div class="settings-inner">
+          <header class="settings-head">
+            <h2 data-i18n="rep.title">Reports</h2>
+            <p class="pane-note" data-i18n="rep.hint"></p>
+          </header>
+          <section class="config-card">
+            <div class="report-controls">
+              <label class="report-field">
+                <span data-i18n="rep.from">From</span>
+                <input type="date" id="report-from" />
+              </label>
+              <label class="report-field">
+                <span data-i18n="rep.to">To</span>
+                <input type="date" id="report-to" />
+              </label>
+              <button class="btn primary" id="report-apply" type="button" data-i18n="rep.apply">Run</button>
+              <button class="btn ghost" id="report-export" type="button" data-i18n="rep.export">Export CSV</button>
+            </div>
+          </section>
+          <div class="dash-stats" id="report-stats"></div>
+          <section class="config-card">
+            <div class="config-card-head">
+              <h3 data-i18n="rep.perAgent">Per agent</h3>
+            </div>
+            <div class="table-wrap">
+              <table class="config-table report-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="rep.agent">Agent</th>
+                    <th data-i18n="rep.convs">Chats</th>
+                    <th data-i18n="rep.msgs">Messages</th>
+                    <th data-i18n="rep.avgResp">Avg first reply</th>
+                    <th data-i18n="rep.rating">Rating</th>
+                  </tr>
+                </thead>
+                <tbody id="report-agents"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="config-card">
+            <div class="config-card-head">
+              <h3 data-i18n="rep.daily">Daily trend</h3>
+            </div>
+            <div class="report-trend" id="report-trend"></div>
+          </section>
+        </div>
+      </main>
+
+      <main class="settings" id="audit" hidden>
+        <div class="settings-inner">
+          <header class="settings-head">
+            <h2 data-i18n="audit.title">Audit log</h2>
+            <p class="pane-note" data-i18n="audit.hint"></p>
+          </header>
+          <section class="config-card">
+            <div class="table-wrap">
+              <table class="config-table report-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="audit.time">Time</th>
+                    <th data-i18n="audit.actor">Actor</th>
+                    <th data-i18n="audit.action">Action</th>
+                    <th data-i18n="audit.target">Target</th>
+                    <th data-i18n="audit.detail">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
     </div>
   </div>
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="/admin/admin.js?v=20261207a" type="module"></script>
+  <!-- Ledger-style dialog, shared with the platform console: one shell for every
+       console action (reset password, remove seat) instead of native prompts. -->
+  <div class="modal" id="dlg" hidden>
+    <div class="back" data-dlg-close="1"></div>
+    <div class="card dlgcard" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+      <div class="dh">
+        <span class="k" id="dlg-k"></span>
+        <h2 id="dlg-t"></h2>
+        <div class="spacer"></div>
+        <button class="x" type="button" data-dlg-close="1" data-i18n="dlg.close">Close</button>
+      </div>
+      <div class="db" id="dlg-b"></div>
+      <div class="df" id="dlg-f"></div>
+    </div>
+  </div>
+
+  <script src="/admin/admin.js?v=20261213e" type="module"></script>
 </body>
 </html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TextAI Logo · Dir 1 光标</title>
+<style>
+  :root{
+    --paper:#fbfbfa; --ink:#0b0b0c; --deep:#0e0e10; --panel:#161618;
+    --gold:#d4af37; --soft:#c9c9c6; --muted:#83838a; --rule:#242427;
+    --mono:ui-monospace,"SF Mono","IBM Plex Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--deep);color:#f2f2ef;font:14px/1.6 var(--sans);
+    -webkit-font-smoothing:antialiased}
+  .sheet{max-width:1040px;margin:0 auto;padding:52px 40px 84px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;
+    font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  h1{font-size:40px;letter-spacing:-.03em;margin:30px 0 4px;font-weight:600}
+  h1 small{display:block;font:400 13px/1.4 var(--mono);letter-spacing:.04em;color:var(--muted);margin-top:12px;text-transform:none}
+  .lede{font-size:15.5px;color:var(--soft);max-width:62ch;margin:0 0 34px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);
+    border:1px solid var(--rule)}
+  .facts>div{background:var(--deep);padding:18px 20px 20px}
+  .facts h3{margin:0 0 8px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .facts p{margin:0;font-size:13px;color:var(--soft)}
+  h2{font-size:15px;font-weight:600;color:#f2f2ef;margin:46px 0 16px;padding-bottom:10px;
+    border-bottom:1px solid var(--rule)}
+  h2 em{font:400 12px/1 var(--mono);color:var(--muted);font-style:normal;margin-left:10px;letter-spacing:.02em}
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .pane{padding:34px;display:flex;flex-direction:column;gap:22px}
+  .pane .tag{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .pane.ink{background:var(--panel)}
+  .pane.paper{background:var(--paper);color:var(--ink)}
+  .pane.paper .tag{color:#6a6a68}
+  .big{display:flex;align-items:center;gap:26px}
+  .blink{animation:bl 1.05s steps(1,end) infinite}
+  @keyframes bl{0%,55%{opacity:1}56%,100%{opacity:.12}}
+  .sizes{display:flex;align-items:flex-end;gap:30px;border:1px solid var(--rule);padding:28px 34px;background:var(--panel)}
+  .sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .sizes figcaption{font:400 10px/1 var(--mono);color:var(--muted)}
+  .four{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .four>div{background:var(--deep);padding:26px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:16px}
+  .four .tag{align-self:flex-start}
+  .four>div:nth-child(2){background:var(--paper);color:var(--ink)}
+  .four>div:nth-child(3){background:var(--paper);color:var(--ink)}
+  .four>div:nth-child(2) .tag,.four>div:nth-child(3) .tag{color:#6a6a68}
+  .lockup{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .lockup .word{font-size:30px;letter-spacing:-.02em;font-weight:600}
+  .lockup .word .sep{font-weight:400}
+  .note{margin-top:46px;border-top:1px solid var(--rule);padding-top:20px;display:grid;
+    grid-template-columns:1fr 1fr;gap:36px}
+  .note h4{margin:0 0 8px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .note p{margin:0;font-size:13px;color:var(--soft)}
+  .note b{color:#f2f2ef}
+  .src{margin-top:34px;font:400 11px/1.7 var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- Dir 1 · 光标：墨 tile + 金 I-beam（打字符号），字标分隔符复用同一字形 -->
+  <g id="d1-caret" fill="none" stroke-linecap="round">
+    <path d="M32 17.5v29" stroke-width="5.6"/>
+    <path d="M23 17.5h18" stroke-width="4.6"/>
+    <path d="M23 46.5h18" stroke-width="4.6"/>
+  </g>
+  <symbol id="d1-tile" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="17" fill="#0b0b0c"/>
+    <use href="#d1-caret" stroke="#d4af37"/>
+  </symbol>
+  <symbol id="d1-tile-inv" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="17" fill="#d4af37"/>
+    <use href="#d1-caret" stroke="#0b0b0c"/>
+  </symbol>
+  <symbol id="d1-glyph" viewBox="0 0 64 64"><use href="#d1-caret" stroke="currentColor"/></symbol>
+</defs></svg>
+
+<div class="sheet">
+  <div class="top"><span>TextAI · Logo Study</span><span>Dir 1 / 3</span></div>
+
+  <h1>光标<small>I-beam · 品牌的动作是「打字」</small></h1>
+  <p class="lede">TextAI 的产品动作只有一个：有人在这一行文字末尾落下一个光标，然后在另一端实时看见。所以标记就是这个动作本身——一枚 I-beam 光标，也是字标里那个分隔符。合上、断开、上下都对称，无论缩到 16px 还是放到 128px，它始终读作「文本在这里，正在输入」。</p>
+
+  <div class="facts">
+    <div><h3>借的机制</h3><p>排印传统里「文本光标」这一符号（I-beam 的字面来源就是排版用的字位尺）；瑞士细线排印的克制——一个形只表达一件事。</p></div>
+    <div><h3>自己长的部分</h3><p>不做气泡、不做对话、不做机器人脸。光标是「正在发生」，比气泡更贴近实时客服；配色仍只有墨与金，金只出现在这枚光标上。</p></div>
+    <div><h3>form 来自</h3><p>客服每打一个字，访客那端就亮一次。标记画的是这个被双方共同看到的光标，而不是又一个聊天气泡。</p></div>
+  </div>
+
+  <h2>标记本体 <em>blink = 实时</em></h2>
+  <div class="stage">
+    <div class="pane ink">
+      <span class="tag">Tile · 默认</span>
+      <div class="big">
+        <svg class="blink" width="104" height="104" viewBox="0 0 64 64"><use href="#d1-tile"/></svg>
+        <svg class="blink" width="56" height="56" viewBox="0 0 64 64"><use href="#d1-tile"/></svg>
+      </div>
+      <span class="tag" style="color:var(--muted)">光标以 1s 节奏明灭——标记自带动效语义</span>
+    </div>
+    <div class="pane paper">
+      <span class="tag">Tile · 反相</span>
+      <div class="big">
+        <svg width="104" height="104" viewBox="0 0 64 64"><use href="#d1-tile-inv"/></svg>
+        <svg width="56" height="56" viewBox="0 0 64 64"><use href="#d1-tile-inv"/></svg>
+      </div>
+      <span class="tag" style="color:#6a6a68">浅底用反相：金作底、墨作光标</span>
+    </div>
+  </div>
+
+  <h2>尺寸阶梯 <em>16 → 128</em></h2>
+  <div class="sizes">
+    <figure><svg width="128" height="128" viewBox="0 0 64 64"><use href="#d1-tile"/></svg><figcaption>128</figcaption></figure>
+    <figure><svg width="64" height="64" viewBox="0 0 64 64"><use href="#d1-tile"/></svg><figcaption>64</figcaption></figure>
+    <figure><svg width="48" height="48" viewBox="0 0 64 64"><use href="#d1-tile"/></svg><figcaption>48</figcaption></figure>
+    <figure><svg width="32" height="32" viewBox="0 0 64 64"><use href="#d1-tile"/></svg><figcaption>32</figcaption></figure>
+    <figure><svg width="24" height="24" viewBox="0 0 64 64"><use href="#d1-tile"/></svg><figcaption>24</figcaption></figure>
+    <figure><svg width="16" height="16" viewBox="0 0 64 64"><use href="#d1-tile"/></svg><figcaption>16</figcaption></figure>
+  </div>
+
+  <h2>四态 <em>默认 / 反相 / 单色墨 / 单色纸</em></h2>
+  <div class="four">
+    <div><span class="tag">默认</span><svg width="72" height="72" viewBox="0 0 64 64"><use href="#d1-tile"/></svg></div>
+    <div><span class="tag">反相</span><svg width="72" height="72" viewBox="0 0 64 64"><use href="#d1-tile-inv"/></svg></div>
+    <div><span class="tag">单色墨</span><svg width="72" height="72" viewBox="0 0 64 64" style="color:#0b0b0c"><use href="#d1-glyph"/></svg></div>
+    <div><span class="tag">单色纸</span><svg width="72" height="72" viewBox="0 0 64 64" style="color:#fbfbfa"><use href="#d1-glyph"/></svg></div>
+  </div>
+
+  <h2>横向 lockup <em>分隔符 = 同一枚光标</em></h2>
+  <div class="pane ink" style="border:1px solid var(--rule)">
+    <div class="lockup">
+      <svg class="blink" width="46" height="46" viewBox="0 0 64 64"><use href="#d1-tile"/></svg>
+      <span class="word">Text<span class="sep" style="color:var(--gold)">AI</span></span>
+      <svg width="20" height="20" viewBox="0 0 64 64" style="color:var(--gold)"><use href="#d1-glyph"/></svg>
+      <span class="word" style="font-weight:400">Text <span style="color:var(--gold)">|</span> AI</span>
+    </div>
+    <span class="tag" style="color:var(--muted)">左：竖排同源（AI 变金）；右：把光标当分隔符写进文字流</span>
+  </div>
+
+  <div class="note">
+    <div><h4>同族备选（未做完整版）</h4><p><b>A2 · 下划线＋光标</b>：一条底部金线加一枚光标，更像「输入框」，比本版更保守、也更像组件而不是标记。</p></div>
+    <div><h4>取舍</h4><p>本方向是三个里最轻的一版，风险是「像文本编辑器」。缓解办法是让字标承担产品名，标记只承担动作。</p></div>
+  </div>
+
+  <p class="src">canvas 64×64 · tile rx 17 · safe area 12–52 · gold #d4af37 on ink #0b0b0c · 系统字体 · 无第三方图标</p>
+</div>
+</body>
+</html>

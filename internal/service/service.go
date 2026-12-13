@@ -32,6 +32,22 @@ const (
 
 const historyWindow = 50
 
+// ErrExpired is returned when a company subscription has lapsed and the
+// console therefore refuses to sign anybody in.
+var ErrExpired = errors.New("company subscription expired")
+
+// TenantPolicy lets a multi-tenant deployment enforce per-company limits: the
+// subscription expiry date and how many operator accounts the company may
+// hold. A nil policy means "no limit", so the classic single-tenant mode is
+// completely unaffected.
+type TenantPolicy interface {
+	// SeatLimit caps the number of non-administrator accounts. A value <= 0
+	// means unlimited.
+	SeatLimit() int
+	// Expired reports whether the company subscription has lapsed.
+	Expired() bool
+}
+
 // Service is the application core shared by the REST API and the websocket hub.
 type Service struct {
 	cfg    *config.Config
@@ -39,14 +55,20 @@ type Service struct {
 	hub    *hub.Hub
 	router *routing.Router
 	auth   *auth.Manager
+	policy TenantPolicy
 }
 
 // New builds the service.
 func New(cfg *config.Config, st *store.Store, h *hub.Hub, r *routing.Router, a *auth.Manager) *Service {
 	s := &Service{cfg: cfg, store: st, hub: h, router: r, auth: a}
 	h.SetPresenceHandlers(s.onAgentOnline, s.onAgentOffline)
+	h.SetVisitorPresenceHandlers(s.onVisitorPresence, s.onVisitorPresence)
 	return s
 }
+
+// SetPolicy installs the per-company limits enforced on login and account
+// creation. Only multi-tenant deployments call it.
+func (s *Service) SetPolicy(p TenantPolicy) { s.policy = p }
 
 // Store exposes the persistence layer.
 func (s *Service) Store() *store.Store { return s.store }
@@ -171,6 +193,9 @@ func (s *Service) AgentLogin(ctx context.Context, username, password string) (mo
 	if !auth.CheckPassword(hash, password) {
 		return model.Agent{}, "", time.Time{}, fmt.Errorf("invalid credentials")
 	}
+	if s.policy != nil && s.policy.Expired() {
+		return model.Agent{}, "", time.Time{}, ErrExpired
+	}
 	token, expires, err := s.auth.Issue(agent.ID, model.RoleAgent)
 	if err != nil {
 		return model.Agent{}, "", time.Time{}, err
@@ -183,7 +208,9 @@ func (s *Service) AgentLogin(ctx context.Context, username, password string) (mo
 // ---------------------------------------------------------------------------
 
 // SendVisitorMessage persists and fans out a message written by a visitor.
-func (s *Service) SendVisitorMessage(ctx context.Context, convID, clientMsgID, content string) (model.Message, error) {
+// contentType is "text" or "image"; for an image the content is the URL of an
+// already-uploaded attachment.
+func (s *Service) SendVisitorMessage(ctx context.Context, convID, clientMsgID, content, contentType string) (model.Message, error) {
 	conv, err := s.store.Conversation(ctx, convID)
 	if err != nil {
 		return model.Message{}, err
@@ -203,7 +230,7 @@ func (s *Service) SendVisitorMessage(ctx context.Context, convID, clientMsgID, c
 		SenderType:     model.SenderVisitor,
 		SenderID:       conv.VisitorID,
 		SenderName:     visitor.Name,
-		ContentType:    "text",
+		ContentType:    contentType,
 		Content:        content,
 		Status:         model.MsgSent,
 		ClientMsgID:    clientMsgID,
@@ -220,7 +247,7 @@ func (s *Service) SendVisitorMessage(ctx context.Context, convID, clientMsgID, c
 
 // SendAgentMessage persists and fans out a message written by an agent. A
 // queued conversation is claimed by the agent on the fly.
-func (s *Service) SendAgentMessage(ctx context.Context, agent model.Agent, convID, clientMsgID, content string) (model.Message, error) {
+func (s *Service) SendAgentMessage(ctx context.Context, agent model.Agent, convID, clientMsgID, content, contentType string) (model.Message, error) {
 	conv, err := s.store.Conversation(ctx, convID)
 	if err != nil {
 		return model.Message{}, err
@@ -243,7 +270,7 @@ func (s *Service) SendAgentMessage(ctx context.Context, agent model.Agent, convI
 		SenderType:     model.SenderAgent,
 		SenderID:       agent.ID,
 		SenderName:     agent.DisplayName,
-		ContentType:    "text",
+		ContentType:    contentType,
 		Content:        content,
 		Status:         model.MsgSent,
 		ClientMsgID:    clientMsgID,
@@ -255,7 +282,62 @@ func (s *Service) SendAgentMessage(ctx context.Context, agent model.Agent, convI
 
 	s.hub.BroadcastConversation(convID, model.Envelope{Type: model.EventMessageNew, Data: msg}, "")
 	s.broadcastAgents(s.conversationUpdated(ctx, convID))
+	s.notifyChannel(conv, msg)
 	return msg, nil
+}
+
+// RecallVisitorMessage withdraws a message the visitor themself sent. A
+// conversation has a single visitor, so matching the conversation is enough to
+// prove authorship.
+func (s *Service) RecallVisitorMessage(ctx context.Context, convID, messageID string) error {
+	msg, err := s.store.Message(ctx, messageID)
+	if err != nil {
+		return err
+	}
+	if msg.ConversationID != convID {
+		return fmt.Errorf("message does not belong to this conversation")
+	}
+	if msg.SenderType != model.SenderVisitor {
+		return fmt.Errorf("only the sender can recall a message")
+	}
+	return s.recall(ctx, convID, messageID)
+}
+
+// RecallAgentMessage withdraws a message at an agent's request. The agent must
+// be handling the conversation (or be an admin) and may retract any entry in it
+// — the visitor's, their own, or a colleague's from an earlier assignment — so
+// the thread can be kept clean.
+func (s *Service) RecallAgentMessage(ctx context.Context, agent model.Agent, convID, messageID string) error {
+	conv, err := s.store.Conversation(ctx, convID)
+	if err != nil {
+		return err
+	}
+	if conv.AgentID != "" && conv.AgentID != agent.ID && agent.Role != "admin" {
+		return fmt.Errorf("conversation belongs to another agent")
+	}
+	msg, err := s.store.Message(ctx, messageID)
+	if err != nil {
+		return err
+	}
+	if msg.ConversationID != convID {
+		return fmt.Errorf("message does not belong to this conversation")
+	}
+	return s.recall(ctx, convID, messageID)
+}
+
+// recall removes the row and fans the deletion out to every open tab. Authorship
+// is enforced by the callers. There is no time limit, so a message can be
+// withdrawn at any point in the thread.
+func (s *Service) recall(ctx context.Context, convID, messageID string) error {
+	if err := s.store.DeleteMessage(ctx, convID, messageID); err != nil {
+		return err
+	}
+	s.hub.BroadcastConversation(convID, model.Envelope{
+		Type: model.EventMessageRecalled,
+		Data: model.RecalledMessage{ConversationID: convID, MessageID: messageID},
+	}, "")
+	s.broadcastAgents(s.conversationUpdated(ctx, convID))
+	return nil
 }
 
 // MarkRead promotes messages of the given side to `read` and notifies peers.
@@ -307,6 +389,44 @@ func (s *Service) TransferConversation(ctx context.Context, convID, toAgentID st
 	}
 	if err := s.systemMessage(ctx, convID, SysTransferred); err != nil {
 		return model.Conversation{}, err
+	}
+	s.announceAssignment(ctx, convID)
+	return s.store.Conversation(ctx, convID)
+}
+
+// AssignConversation routes a conversation to a chosen agent on behalf of an
+// administrator. Unlike a transfer it does not require the target to be online
+// or to have spare capacity: the owner is recorded right away and an offline
+// agent picks the conversation up as soon as they connect.
+func (s *Service) AssignConversation(ctx context.Context, convID, agentID string) (model.Conversation, error) {
+	if agentID == "" {
+		return model.Conversation{}, fmt.Errorf("agent id is required")
+	}
+	target, err := s.store.Agent(ctx, agentID)
+	if err != nil {
+		return model.Conversation{}, err
+	}
+	conv, err := s.store.Conversation(ctx, convID)
+	if err != nil {
+		return model.Conversation{}, err
+	}
+	if conv.Status == model.ConvClosed {
+		return conv, fmt.Errorf("conversation is closed")
+	}
+	if conv.AgentID == target.ID {
+		conv.VisitorOnline = s.hub.IsVisitorOnline(conv.ID)
+		return conv, nil
+	}
+	if err := s.store.AssignAgent(ctx, convID, target.ID); err != nil {
+		return conv, err
+	}
+	// A first assignment reads differently from a hand-over between colleagues.
+	notice := SysAssigned
+	if conv.AgentID != "" {
+		notice = SysTransferred
+	}
+	if err := s.systemMessage(ctx, convID, notice); err != nil {
+		return conv, err
 	}
 	s.announceAssignment(ctx, convID)
 	return s.store.Conversation(ctx, convID)
@@ -456,6 +576,19 @@ func (s *Service) onAgentOffline(agentID string) {
 	s.ReassignWork(ctx)
 }
 
+// onVisitorPresence reacts to a visitor tab appearing or leaving. It refreshes
+// the live presence of the conversation for the visitor side and pushes an
+// updated conversation to every agent console so the roster reflects that the
+// visitor is no longer connected.
+func (s *Service) onVisitorPresence(convID string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	s.pushPresence(ctx, convID)
+	s.broadcastAgents(s.conversationUpdated(ctx, convID))
+	s.broadcastQueueStats(ctx)
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -486,6 +619,7 @@ func (s *Service) announceAssignment(ctx context.Context, convID string) {
 	if err != nil {
 		return
 	}
+	conv.VisitorOnline = s.hub.IsVisitorOnline(conv.ID)
 	s.hub.BroadcastConversation(convID, model.Envelope{
 		Type: model.EventAssigned,
 		Data: map[string]any{
@@ -522,6 +656,7 @@ func (s *Service) pushPresence(ctx context.Context, convID string) {
 		Type: model.EventPresence,
 		Data: model.Presence{
 			AgentOnline:   conv.AgentID != "" && s.hub.IsAgentOnline(conv.AgentID),
+			VisitorOnline: s.hub.IsVisitorOnline(convID),
 			QueuePosition: position,
 			QueuedAhead:   ahead,
 		},
@@ -567,6 +702,7 @@ func (s *Service) conversationUpdated(ctx context.Context, convID string) model.
 	if err != nil {
 		return model.Envelope{Type: model.EventConversation, Data: map[string]string{"conversationId": convID}}
 	}
+	conv.VisitorOnline = s.hub.IsVisitorOnline(conv.ID)
 	return model.Envelope{Type: model.EventConversation, Data: conv}
 }
 
@@ -579,7 +715,7 @@ func (s *Service) systemMessage(ctx context.Context, convID, code string) error 
 		ID:             id.New("msg"),
 		ConversationID: convID,
 		SenderType:     model.SenderSystem,
-		ContentType:    "system",
+		ContentType:    model.ContentSystem,
 		Content:        code,
 		Status:         model.MsgRead,
 		CreatedAt:      time.Now().UTC(),

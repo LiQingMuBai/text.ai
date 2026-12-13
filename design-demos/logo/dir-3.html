@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TextAI Logo · Dir 3 报流三行</title>
+<style>
+  :root{
+    --paper:#fbfbfa; --ink:#0b0b0c; --deep:#0e0e10; --panel:#f4f3ef;
+    --gold:#d4af37; --soft:#45454a; --muted:#6a6a6e; --rule:#e6e5e0;
+    --mono:ui-monospace,"SF Mono","IBM Plex Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font:14px/1.6 var(--sans);
+    -webkit-font-smoothing:antialiased;
+    background-image:linear-gradient(var(--rule) 1px,transparent 1px);background-size:100% 34px}
+  .sheet{max-width:1040px;margin:0 auto;padding:52px 40px 84px;background:var(--paper)}
+  .top{display:flex;justify-content:space-between;align-items:baseline;
+    font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  h1{font-size:40px;letter-spacing:-.03em;margin:30px 0 4px;font-weight:600}
+  h1 small{display:block;font:400 13px/1.4 var(--mono);letter-spacing:.02em;color:var(--muted);margin-top:12px}
+  .lede{font-size:15.5px;color:var(--soft);max-width:63ch;margin:0 0 34px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .facts>div{background:var(--paper);padding:18px 20px 20px}
+  .facts h3{margin:0 0 8px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+  .facts h3::before{content:"";display:inline-block;width:14px;height:3px;background:var(--gold);
+    border-radius:2px;margin-right:8px;vertical-align:middle}
+  .facts p{margin:0;font-size:13px;color:var(--soft)}
+  h2{font-size:15px;font-weight:600;margin:46px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+  h2 em{font:400 12px/1 var(--mono);color:var(--muted);font-style:normal;margin-left:10px}
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .pane{padding:36px;display:flex;flex-direction:column;gap:22px}
+  .pane .tag{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .pane.light{background:var(--panel)}
+  .pane.dark{background:var(--deep);color:#f2f2ef}
+  .pane.dark .tag{color:#8a8a8f}
+  .big{display:flex;align-items:center;gap:28px}
+  .writing{stroke-dasharray:16 16;stroke-dashoffset:16;animation:wir 2.6s ease-in-out infinite}
+  @keyframes wir{0%{stroke-dashoffset:16}45%,72%{stroke-dashoffset:0}100%{stroke-dashoffset:16}}
+  .sizes{display:flex;align-items:flex-end;gap:30px;border:1px solid var(--rule);padding:28px 34px;background:var(--paper)}
+  .sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .sizes figcaption{font:400 10px/1 var(--mono);color:var(--muted)}
+  .four{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .four>div{background:var(--paper);padding:26px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:16px}
+  .four .tag{align-self:flex-start}
+  .four>div:nth-child(4){background:var(--deep)}
+  .four>div:nth-child(4) .tag{color:#8a8a8f}
+  .lockup{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .lockup .word{font-size:30px;letter-spacing:-.02em;font-weight:600}
+  .lockup .word .ai{color:var(--ink)}
+  .note{margin-top:46px;border-top:2px solid var(--ink);padding-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+  .note h4{margin:0 0 8px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .note p{margin:0;font-size:13px;color:var(--soft)}
+  .note b{color:var(--ink)}
+  .src{margin-top:34px;font:400 11px/1.7 var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- Dir 3 · 报流三行：三条不等长的金横线，左对齐，最后一行还在写 —— 直接长自现标记的两条横线 -->
+  <g id="d3-bars" fill="none" stroke-width="5.2" stroke-linecap="round">
+    <path d="M15 22h32"/>
+    <path d="M15 32h24"/>
+    <path d="M15 42h16"/>
+  </g>
+  <symbol id="d3-tile" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="17" fill="#0b0b0c"/>
+    <use href="#d3-bars" stroke="#d4af37"/>
+  </symbol>
+  <symbol id="d3-tile-inv" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="17" fill="#d4af37"/>
+    <use href="#d3-bars" stroke="#0b0b0c"/>
+  </symbol>
+  <symbol id="d3-mono-light" viewBox="0 0 64 64">
+    <use href="#d3-bars" stroke="#0b0b0c"/>
+  </symbol>
+  <symbol id="d3-mono-dark" viewBox="0 0 64 64">
+    <use href="#d3-bars" stroke="#fbfbfa"/>
+  </symbol>
+  <symbol id="d3-glyph" viewBox="0 0 64 64">
+    <use href="#d3-bars" stroke="currentColor"/>
+  </symbol>
+</defs></svg>
+
+<div class="sheet">
+  <div class="top"><span>TextAI · Logo Study</span><span>Dir 3 / 3</span></div>
+
+  <h1>报流三行<small>Report stream · 三条不等长的金线，最后一行还在写</small></h1>
+  <p class="lede">现标记本来就是两条金横线。这一版不另找隐喻，只把它从两条长成三条、给它一个节奏：不等长、左对齐，像客服逐句落下的回答。借的是 IBM 那套「变长横杠」的机制——用最少的线表达「多少、先后、还在延续」。最后一行做成正在写出的动效，标记自己就说明了「实时」。</p>
+
+  <div class="facts">
+    <div><h3>借的机制</h3><p>IBM 的 8-bar 系列：只靠横杠的长短变化承担「量」与「序」。加上横排文字的天然秩序——左对齐、行距匀、右缘参差。</p></div>
+    <div><h3>自己长的部分</h3><p>不做图表、不做加载占位符。三条线用的是圆头金线、统一左缘、最后一行带「写出」动效，让它读作文字行而不是数据条。</p></div>
+    <div><h3>form 来自</h3><p>对话是一条一条落下来的文字。标记画的就是这三行——两行已成，第三行还在被写。</p></div>
+  </div>
+
+  <h2>标记本体 <em>最后一行 = 正在写</em></h2>
+  <div class="stage">
+    <div class="pane dark">
+      <span class="tag">Tile · 默认</span>
+      <div class="big">
+        <svg width="120" height="120" viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="17" fill="#0b0b0c"/>
+          <g fill="none" stroke="#d4af37" stroke-width="5.2" stroke-linecap="round">
+            <path d="M15 22h32"/>
+            <path d="M15 32h24"/>
+            <path class="writing" d="M15 42h16"/>
+          </g>
+        </svg>
+        <svg width="60" height="60" viewBox="0 0 64 64"><use href="#d3-tile"/></svg>
+      </div>
+      <span class="tag" style="color:var(--muted)">第三行循环写出——标记自带「实时」语义</span>
+    </div>
+    <div class="pane light">
+      <span class="tag">Tile · 反相</span>
+      <div class="big">
+        <svg width="120" height="120" viewBox="0 0 64 64"><use href="#d3-tile-inv"/></svg>
+        <svg width="60" height="60" viewBox="0 0 64 64"><use href="#d3-tile-inv"/></svg>
+      </div>
+      <span class="tag">浅底用反相：金作底、墨作线</span>
+    </div>
+  </div>
+
+  <h2>尺寸阶梯 <em>16 → 128</em></h2>
+  <div class="sizes">
+    <figure><svg width="128" height="128" viewBox="0 0 64 64"><use href="#d3-tile"/></svg><figcaption>128</figcaption></figure>
+    <figure><svg width="64" height="64" viewBox="0 0 64 64"><use href="#d3-tile"/></svg><figcaption>64</figcaption></figure>
+    <figure><svg width="48" height="48" viewBox="0 0 64 64"><use href="#d3-tile"/></svg><figcaption>48</figcaption></figure>
+    <figure><svg width="32" height="32" viewBox="0 0 64 64"><use href="#d3-tile"/></svg><figcaption>32</figcaption></figure>
+    <figure><svg width="24" height="24" viewBox="0 0 64 64"><use href="#d3-tile"/></svg><figcaption>24</figcaption></figure>
+    <figure><svg width="16" height="16" viewBox="0 0 64 64"><use href="#d3-tile"/></svg><figcaption>16</figcaption></figure>
+  </div>
+
+  <h2>四态 <em>默认 / 反相 / 单色墨 / 单色纸</em></h2>
+  <div class="four">
+    <div><span class="tag">默认</span><svg width="76" height="76" viewBox="0 0 64 64"><use href="#d3-tile"/></svg></div>
+    <div><span class="tag">反相</span><svg width="76" height="76" viewBox="0 0 64 64"><use href="#d3-tile-inv"/></svg></div>
+    <div><span class="tag">单色墨</span><svg width="76" height="76" viewBox="0 0 64 64"><use href="#d3-mono-light"/></svg></div>
+    <div><span class="tag">单色纸</span><svg width="76" height="76" viewBox="0 0 64 64"><use href="#d3-mono-dark"/></svg></div>
+  </div>
+
+  <h2>横向 lockup <em>分隔符 = 缩到两行的同一字形</em></h2>
+  <div class="pane light" style="border:1px solid var(--rule)">
+    <div class="lockup">
+      <svg width="50" height="50" viewBox="0 0 64 64"><use href="#d3-tile"/></svg>
+      <span class="word">Text<span class="ai">AI</span></span>
+      <svg width="24" height="24" viewBox="0 0 64 64"><use href="#d3-glyph"/></svg>
+      <span class="word" style="font-weight:400">Text</span>
+      <svg width="22" height="22" viewBox="0 0 64 64"><use href="#d3-glyph"/></svg>
+      <span class="word" style="font-weight:400">AI</span>
+    </div>
+    <span class="tag">左：字标后接标记字形；右：把三行字形当分隔符写进文字流</span>
+  </div>
+
+  <div class="note">
+    <div><h4>同族备选（未做完整版）</h4><p><b>C2 · 点阵光标块</b>：终端块光标＋点阵，更「机器」、更有极客气味，但块状更接近方向 B，且离「文字行」的读法更远。</p></div>
+    <div><h4>取舍</h4><p>本方向是三个里<b>最直接长出来</b>的一版：现标记两条线，这里只让它长成三条并给出节奏。它是三张里最轻、最像既有系统自然升级的一张——风险是「像加载占位符 / 像迷你图表」，缓解办法是统一左缘＋金线圆头＋最后一行写出动效。</p></div>
+  </div>
+
+  <p class="src">canvas 64×64 · tile rx 17 · safe area 12–52 · bars 32 / 24 / 16 · gap 10 · stroke 5.2 round · gold #d4af37 on ink #0b0b0c · 系统字体 · 无第三方图标</p>
+</div>
+</body>
+</html>

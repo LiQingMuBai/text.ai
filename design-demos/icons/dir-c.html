@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TextAI 后台图标 · Dir C 双色对照</title>
+<style>
+  :root{
+    --paper:#fbfbfa; --ink:#0d0d0e; --soft:#3a3a3c; --muted:#6f6f72;
+    --rule:#e2e2df; --rule-strong:#c9c9c5; --blue:#1f6feb; --gold:#d4af37;
+    --mono:ui-monospace,"SF Mono","IBM Plex Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif}
+  .sheet{max-width:1080px;margin:0 auto;padding:44px 40px 72px}
+  .masthead{display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2px solid var(--ink);padding-bottom:10px}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .eyebrow{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{font-size:34px;letter-spacing:-.02em;margin:26px 0 6px}
+  h1 small{font:400 14px/1 var(--mono);color:var(--muted);letter-spacing:.06em;margin-left:10px;text-transform:uppercase}
+  .lede{font-size:15px;color:var(--soft);max-width:64ch;margin:0 0 26px}
+  .meta{display:grid;grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .meta>div{padding:14px 20px 14px 0;border-right:1px solid var(--rule)}
+  .meta>div:last-child{border-right:0}
+  .meta h4{margin:0 0 6px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .meta p{margin:0;font-size:13px;color:var(--soft)}
+  h2{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    margin:40px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .cell{background:var(--paper);padding:20px 18px 16px}
+  .row1{display:flex;align-items:center;gap:14px}
+  .name{font-size:13px;font-weight:600}
+  .en{font:400 10px/1 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+  .sizes{display:flex;align-items:flex-end;gap:20px;margin-top:18px;padding-top:12px;border-top:1px dashed var(--rule)}
+  .sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:7px}
+  .sizes figcaption{font:400 10px/1 var(--mono);color:var(--muted)}
+  svg.ic{display:block;color:var(--ink)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .panel{padding:24px 22px}
+  .panel .cap{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .rails{display:flex;gap:30px;align-items:flex-start}
+  .rail{width:68px;background:#fff;border:1px solid var(--rule);display:flex;flex-direction:column;
+    align-items:center;gap:6px;padding:12px 0}
+  .rail .btn{width:46px;height:46px;display:grid;place-items:center;color:var(--muted)}
+  .rail .btn.active{background:var(--blue);color:#fff}
+  .railnote{font-size:12px;color:var(--muted);max-width:24ch}
+  .railnote b{display:block;color:var(--ink);font-size:13px;margin-bottom:6px}
+  .dark{background:#0f0f10;color:#f3f3f0;--blue:#5a97ff}
+  .dark svg.ic{color:#f3f3f0}
+  .dark .rail{background:#161618;border-color:#2a2a2c}
+  .dark .rail .btn{color:#8f8f92}
+  .dark .rail .btn.active{background:var(--blue);color:#0b0b0c}
+  .dark .cap{color:#8f8f92}
+  .dark .railnote{color:#8f8f92}
+  .dark .railnote b{color:#f3f3f0}
+  .mask{position:absolute;width:0;height:0;overflow:hidden}
+  .alt{margin-top:38px;border-top:2px solid var(--ink);padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .alt h3{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .alt p{margin:0;font-size:13px;color:var(--soft)}
+  .src{margin-top:26px;font:400 11px/1.6 var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<svg class="mask" aria-hidden="true">
+  <!-- Dir C · 双色对照：每枚图标都是一次对比——墨色线稿（基准／上一期）对信号蓝实心件（当前／目标） -->
+  <symbol id="c-inbox" viewBox="0 0 24 24">
+    <path d="M3 4.2h13.2v8.2H7.6L4.6 15v-2.6H3z" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M9 10.2h12v7.6h-6.4L11.4 20.4V17.8H9z" style="fill:var(--blue,#1f6feb)"/>
+  </symbol>
+  <symbol id="c-settings" viewBox="0 0 24 24">
+    <path d="M3 8h18M3 16h18" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <circle cx="8.8" cy="8" r="3" fill="currentColor"/>
+    <circle cx="15.4" cy="16" r="3" style="fill:var(--blue,#1f6feb)"/>
+  </symbol>
+  <symbol id="c-dashboard" viewBox="0 0 24 24">
+    <path d="M3.4 17.5A8.6 8.6 0 0 1 20.6 17.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M5.8 17.5A6.2 6.2 0 0 1 16 12.7" fill="none" style="stroke:var(--blue,#1f6feb)" stroke-width="3"/>
+    <circle cx="12" cy="17.5" r="1.5" style="fill:var(--blue,#1f6feb)"/>
+  </symbol>
+  <symbol id="c-reports" viewBox="0 0 24 24">
+    <rect x="3.2" y="13" width="4.6" height="7" fill="currentColor"/>
+    <rect x="9.7" y="9" width="4.6" height="11" fill="currentColor"/>
+    <rect x="16.2" y="4.5" width="4.6" height="15.5" style="fill:var(--blue,#1f6feb)"/>
+    <rect x="3.2" y="20.2" width="17.6" height="1.4" fill="currentColor"/>
+  </symbol>
+  <symbol id="c-audit" viewBox="0 0 24 24">
+    <circle cx="5" cy="7" r="2" fill="currentColor"/>
+    <rect x="10" y="5.4" width="11" height="3.2" style="fill:var(--blue,#1f6feb)"/>
+    <circle cx="5" cy="12" r="2" fill="currentColor"/>
+    <rect x="10" y="10.4" width="11" height="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="5" cy="17" r="2" fill="currentColor"/>
+    <rect x="10" y="15.4" width="7.6" height="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="c-market" viewBox="0 0 24 24">
+    <rect x="3.5" y="3.5" width="7.6" height="7.6" style="fill:var(--blue,#1f6feb)"/>
+    <rect x="12.9" y="3.5" width="7.6" height="7.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="3.5" y="12.9" width="7.6" height="7.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="12.9" y="12.9" width="7.6" height="7.6" style="fill:var(--blue,#1f6feb)"/>
+  </symbol>
+  <symbol id="c-link" viewBox="0 0 24 24">
+    <path d="M3.5 8.5h12v12h-12z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M11.6 12.4 17.4 6.6" style="stroke:var(--blue,#1f6feb)" stroke-width="2.6" fill="none"/>
+    <polygon points="20.4,3.6 19,8.4 15.6,5" style="fill:var(--blue,#1f6feb)"/>
+  </symbol>
+  <symbol id="c-chat" viewBox="0 0 24 24">
+    <path d="M4 5.5h16v10.5H10.2L6 19.6V16H4z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <circle cx="12" cy="10.8" r="3.4" fill="none" style="stroke:var(--blue,#1f6feb)" stroke-width="1.4"/>
+    <circle cx="12" cy="10.8" r="1.6" style="fill:var(--blue,#1f6feb)"/>
+  </symbol>
+  <symbol id="c-image" viewBox="0 0 24 24">
+    <rect x="3.5" y="4.5" width="17" height="15" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M4.6 18 9.6 11.4l3.4 4 3-3.4 3.4 6z" style="fill:var(--blue,#1f6feb)"/>
+    <circle cx="15.6" cy="8.6" r="1.7" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<div class="sheet">
+  <div class="masthead">
+    <span class="eyebrow">TextAI Console · Icon Study</span>
+    <span class="eyebrow">Dir C / 3</span>
+  </div>
+
+  <h1>双色对照<small>Two-tone Diff</small></h1>
+  <p class="lede">每枚图标本身就是一次对照：墨色线稿代表基准（上一期／目标），信号蓝实心件代表当前值，两块各自占到图标四成左右。分析人员整屏看的都是“环比多少、比目标差多少”，图标沿用同一句话——两个量并排放在一起。</p>
+
+  <div class="meta">
+    <div><h4>借的机制</h4><p>对照表／差异图（diff）的机制：同一张图里只放两个可比对象，读者不需要图例就知道谁是谁。</p></div>
+    <div><h4>自己长的部分</h4><p>不引入第二种彩色；蓝只做“当前值”的那一块，形态上仍是方角线稿，和数据年报的排版同源。</p></div>
+    <div><h4>form 来自</h4><p>报表页每天要回答的就是“本期 vs 上期”，图标先把这套比较语法说清楚。</p></div>
+  </div>
+
+  <h2>图标全集 · 9 枚</h2>
+  <div class="grid">
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#c-inbox"/></svg><div><div class="name">会话</div><div class="en">Inbox</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#c-inbox"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#c-inbox"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#c-inbox"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#c-dashboard"/></svg><div><div class="name">实时大盘</div><div class="en">Dashboard</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#c-dashboard"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#c-dashboard"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#c-dashboard"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#c-reports"/></svg><div><div class="name">报表分析</div><div class="en">Reports</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#c-reports"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#c-reports"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#c-reports"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#c-audit"/></svg><div><div class="name">审计日志</div><div class="en">Audit</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#c-audit"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#c-audit"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#c-audit"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#c-settings"/></svg><div><div class="name">站点配置</div><div class="en">Settings</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#c-settings"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#c-settings"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#c-settings"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#c-market"/></svg><div><div class="name">应用市场</div><div class="en">Marketplace</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#c-market"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#c-market"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#c-market"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#c-chat"/></svg><div><div class="name">空会话</div><div class="en">Empty chat</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#c-chat"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#c-chat"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#c-chat"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#c-image"/></svg><div><div class="name">发送图片</div><div class="en">Image</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#c-image"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#c-image"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#c-image"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+
+    <div class="cell"><div class="row1"><svg class="ic" width="40" height="40"><use href="#c-link"/></svg><div><div class="name">外链</div><div class="en">Link</div></div></div>
+      <div class="sizes">
+        <figure><svg class="ic" width="48" height="48"><use href="#c-link"/></svg><figcaption>48</figcaption></figure>
+        <figure><svg class="ic" width="28" height="28"><use href="#c-link"/></svg><figcaption>28</figcaption></figure>
+        <figure><svg class="ic" width="21" height="21"><use href="#c-link"/></svg><figcaption>21</figcaption></figure>
+      </div></div>
+  </div>
+
+  <h2>轨道实景 · 明／暗</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="cap">Light · paper #fbfbfa</div>
+      <div class="rails">
+        <div class="rail">
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-inbox"/></svg></span>
+          <span class="btn active"><svg class="ic" width="21" height="21"><use href="#c-dashboard"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-reports"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-audit"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-settings"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-market"/></svg></span>
+        </div>
+        <div class="railnote"><b>激活态</b>选中项填蓝反白，图标内部的蓝件随之转为白件——激活态与图标自身的双色不打架。</div>
+      </div>
+    </div>
+    <div class="panel dark">
+      <div class="cap">Dark · ink #0f0f10</div>
+      <div class="rails">
+        <div class="rail">
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-inbox"/></svg></span>
+          <span class="btn active"><svg class="ic" width="21" height="21"><use href="#c-dashboard"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-reports"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-audit"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-settings"/></svg></span>
+          <span class="btn"><svg class="ic" width="21" height="21"><use href="#c-market"/></svg></span>
+        </div>
+        <div class="railnote"><b>暗色下</b>蓝件提亮到 #5a97ff；墨件反相为纸白，双色关系完全保持。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alt">
+    <div><h3>同族备选（未做完整版）</h3><p><b>C2 · 墨实心 / 蓝线稿</b>：把主次反过来，蓝退为线，墨为块面，整屏更冷一档。</p></div>
+    <div><h3>取舍说明</h3><p>蓝色占比约四成，是三张里色彩最重的一张；若最终选中，未选中态可把蓝件降为 --primary-soft 以免整条导航“发蓝”。</p></div>
+  </div>
+
+  <p class="src">source · web/admin/admin.js ICONS 现状（Feather 系 1.8px 圆头线）→ 本方向改为“墨线稿 + 蓝实心件”的双色对照<br>grid 24×24 · safe area 3–21 · 墨 #0d0d0e / 蓝 #1f6feb · 需落 theme.css 的 --primary（暗色 #5a97ff）</p>
+</div>
+</body>
+</html>

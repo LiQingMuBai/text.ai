@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>TextAI 平台控制台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root{
+      --paper:#f1f1ef; --panel:#fff; --ink:#0b0b0c; --ink2:#2f2f33;
+      --muted:#5f5f64; --faint:#66666b;
+      --line:#d9d9d4; --line2:#c4c4be;
+      --blue:#1a63d8; --danger:#d946ef; --danger-ink:#a2188f; --amber:#f5a524; --gold:#d4af37;
+      --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+      --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:13px;
+      line-height:1.45; -webkit-font-smoothing:antialiased}
+    .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+    a{color:var(--blue); text-decoration:none}
+    a:hover{text-decoration:underline}
+    button{font:inherit; cursor:pointer}
+    code{font-family:var(--mono); font-size:12.5px}
+    [hidden]{display:none !important}
+
+    .layout{display:grid; grid-template-columns:212px 1fr; min-height:100vh; position:relative}
+    .layout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:212px;
+      background:var(--panel); border-right:1px solid var(--line2); z-index:0}
+
+    /* ---------------- rail ---------------- */
+    .rail{display:flex; flex-direction:column; position:sticky; top:0; height:100vh; z-index:1;
+      background:var(--panel); border-right:1px solid var(--line2)}
+    .rail .brand{padding:18px 18px 16px; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:center}
+    .rail .brand .wm{font-weight:600; font-size:14px}
+    .rail .brand .wm .p{color:var(--gold)}
+    .rail .rootdomain{padding:12px 18px; border-bottom:1px solid var(--line);
+      font-size:12px; color:var(--faint)}
+    .rail .rootdomain b{display:block; font-family:var(--mono); font-size:12px; color:var(--ink); margin-top:3px; font-weight:600}
+    .rail nav{padding:12px 0; flex:1; overflow:auto}
+    .rail .navlabel{font-size:12px; color:var(--faint); padding:8px 18px 6px}
+    .rail .navitem{display:flex; align-items:center; gap:9px; padding:8px 18px; color:var(--ink2);
+      border-left:2px solid transparent; font-size:13px; width:100%; text-align:left; background:none; border-top:0;border-right:0;border-bottom:0}
+    .rail .navitem:hover{background:#f6f6f4}
+    .rail .navitem[aria-current="true"]{background:#f0f4fd; border-left-color:var(--blue); color:var(--ink); font-weight:600}
+    .rail .navitem .ct{margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--faint)}
+    .rail .railfoot{padding:14px 18px; border-top:1px solid var(--line)}
+    .rail .newbtn{width:100%; background:var(--ink); color:#fff; border:0; padding:10px; font-size:13px; border-radius:0}
+
+    /* ---------------- main ---------------- */
+    .main{min-width:0; display:flex; flex-direction:column}
+    .top{height:49px; background:var(--panel); border-bottom:1px solid var(--line2);
+      display:flex; align-items:center; gap:14px; padding:0 20px; position:sticky; top:0; z-index:5}
+    .top h1{margin:0; font-size:14px; font-weight:600}
+    .top .crumb{font-size:12px; color:var(--faint)}
+    .top .spacer{flex:1}
+    .top .stamp{font-size:12px; color:var(--faint)}
+    .top .stamp b{font-family:var(--mono); color:var(--ink2); font-weight:600}
+    .top .ghost{border:1px solid var(--line2); background:#fff; padding:6px 12px; font-size:12px; border-radius:0}
+
+    .canvas{padding:14px; display:grid; gap:1px; background:var(--line); border-bottom:1px solid var(--line)}
+    .panel{background:var(--panel); min-width:0}
+    .panel .ph{display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--line)}
+    .panel .ph h2{margin:0; font-size:12px; font-weight:600}
+    .panel .ph .note{font-size:12px; color:var(--faint)}
+    .panel .ph .spacer{flex:1}
+    .panel .pb{padding:12px}
+
+    /* KPI strip */
+    .kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+    .kpi{background:var(--panel); padding:12px 13px 13px}
+    .kpi .lab{font-size:12px; color:var(--muted)}
+    .kpi .v{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:29px; line-height:1.1; margin-top:9px; letter-spacing:-.02em}
+    .kpi .v .u{font-size:13px; color:var(--faint); margin-left:2px}
+    .kpi .v .d{color:var(--faint); font-weight:400}
+    .kpi .f{font-size:12px; color:var(--faint); margin-top:6px; border-top:1px dotted var(--line); padding-top:6px}
+    .kpi.warn .v{color:#b06d05}
+    .kpi.dang .v{color:var(--danger)}
+
+    /* two-up */
+    .two{display:grid; grid-template-columns:7fr 5fr; gap:1px; background:var(--line); border:1px solid var(--line)}
+
+    /* histogram */
+    .hist{display:flex; align-items:flex-end; gap:10px; height:148px; padding-top:6px}
+    .hist .col{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px; height:100%}
+    .hist .stackbar{width:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; flex:1}
+    .hist .b{width:70%; background:var(--gold); min-height:2px}
+    .hist .b.zero{background:var(--line2); height:2px}
+    .hist .b.dead{background:var(--danger)}
+    .hist .b.warn{background:var(--amber)}
+    .hist .n{font-family:var(--mono); font-size:12px; color:var(--ink2)}
+    .hist .cap{font-size:12px; color:var(--muted); white-space:nowrap}
+    .hist .cap.dead{color:#a2188f}
+
+    /* seat ranking */
+    .rank{display:flex; flex-direction:column}
+    .rank .row{display:grid; grid-template-columns:78px 1fr 66px; align-items:center; gap:10px;
+      padding:5px 0; border-bottom:1px dotted var(--line); font-size:12px}
+    .rank .row:last-child{border-bottom:0}
+    .rank .nm{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .rank .track{height:9px; background:#efefec; position:relative}
+    .rank .track i{position:absolute; left:0; top:0; bottom:0; background:var(--ink)}
+    .rank .track i.mid{background:var(--amber)}
+    .rank .track i.full{background:var(--danger)}
+    .rank .val{text-align:right; font-family:var(--mono); font-size:12px; color:var(--ink2)}
+    .rank .val .inf{color:var(--faint)}
+
+    /* table */
+    .tbl{width:100%; border-collapse:collapse; font-size:12.5px}
+    .tbl th{text-align:left; font-size:12px; font-weight:600; color:var(--muted); padding:8px 12px;
+      border-bottom:1px solid var(--ink); white-space:nowrap; cursor:pointer; user-select:none}
+    .tbl th.r{text-align:right} .tbl th.c{text-align:center}
+    .tbl th .arw{color:var(--faint); margin-left:4px}
+    .tbl th.sorted{color:var(--ink)}
+    .tbl td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:middle}
+    .tbl tr:hover td{background:#f7f7f5}
+    .tbl tr.dead td{background:#fdf6fd}
+    .co{display:flex; flex-direction:column}
+    .co .nm{font-weight:600}
+    .co .lb{font-family:var(--mono); font-size:12px; color:var(--faint)}
+    .host{font-family:var(--mono); font-size:12px}
+    .r{text-align:right} .c{text-align:center}
+    .sbar{display:inline-flex; align-items:center; gap:8px}
+    .sbar .t{width:56px; height:7px; background:#efefec; position:relative; display:inline-block}
+    .sbar .t i{position:absolute; left:0; top:0; bottom:0}
+    .sbar .t i.ok{background:var(--ink)} .sbar .t i.mid{background:var(--amber)} .sbar .t i.full{background:var(--danger)}
+    .sbar .n{font-family:var(--mono); font-size:12px}
+    .sbar .n .lim{color:var(--faint)}
+    .pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; border:1px solid var(--line2); padding:2px 8px}
+    .pill i{width:7px; height:7px; border-radius:50%}
+    .pill.ok{color:var(--muted)} .pill.ok i{background:var(--gold)}
+    .pill.warn{color:#a2680a; border-color:#eccb95} .pill.warn i{background:var(--amber)}
+    .pill.dead{color:#a2188f; border-color:#e9b3e0} .pill.dead i{background:var(--danger)}
+    .ops{display:flex; gap:2px; justify-content:flex-end}
+    .ops button{border:1px solid var(--line2); background:#fff; padding:3px 8px; font-size:12px}
+    .ops button:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
+    .ops button.del:hover{background:var(--danger); border-color:var(--danger)}
+    .cred{display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap}
+    .cred .u{font-family:var(--mono); font-size:12px; color:var(--ink2)}
+    .cred .peek{border:1px solid var(--line2); background:#fff; padding:2px 7px; font-size:12px}
+    .cred .peek:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
+    .cred .pw{font-family:var(--mono); font-size:12px; color:var(--ink); background:#f7f7f5;
+      border:1px solid var(--line); padding:2px 6px; cursor:copy}
+    .cred .pw:hover{border-color:var(--line2)}
+    .empty{padding:26px; text-align:center; color:var(--faint)}
+
+    .foot{padding:12px 20px; display:flex; justify-content:space-between; font-size:12px; color:var(--faint)}
+
+    #toast{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--ink); color:#fff;
+      padding:9px 16px; font-size:12px; opacity:0; pointer-events:none; transition:.18s; z-index:40}
+    #toast[data-kind="error"]{background:var(--danger-ink)}
+
+    /* ---------------- login ---------------- */
+    .login{position:fixed; inset:0; z-index:50; display:grid; place-items:center; background:var(--paper); padding:24px}
+    .login-card{width:100%; max-width:360px; background:var(--panel); border:1px solid var(--line2); padding:26px}
+    .login-card .brand{margin-bottom:20px}
+    .brand{display:flex; align-items:center; gap:10px}
+    .brand .bt{font-weight:600; font-size:14px}
+    .brand .bs{font-size:12px; color:var(--faint); font-family:var(--mono)}
+    .err{color:var(--danger-ink); font-size:12.5px; margin:10px 0 0; min-height:16px}
+
+    /* ---------------- form fields ---------------- */
+    .fld{display:block; margin-bottom:11px}
+    .fld > span{display:block; font-size:12px; color:var(--muted); margin-bottom:5px}
+    .fld input,.fld select{width:100%; padding:8px 10px; border:1px solid var(--line2); border-radius:0;
+      background:#fff; color:var(--ink); font:inherit; font-size:13px; outline:none}
+    .fld input:focus,.fld select:focus{border-color:var(--blue)}
+    .prefix{display:flex; align-items:center; gap:6px}
+    .prefix input{flex:1}
+    .prefix .sfx{font-family:var(--mono); font-size:12px; color:var(--faint); white-space:nowrap}
+    .mrow{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .btnp{width:100%; background:var(--ink); color:#fff; border:1px solid var(--ink); padding:10px; font-size:13px; border-radius:0}
+    .btnp.ghost{background:#fff; color:var(--ink); border-color:var(--line2)}
+
+    /* ---------------- modal ---------------- */
+    .modal{position:fixed; inset:0; z-index:45; display:grid; place-items:center; padding:20px}
+    .modal .back{position:absolute; inset:0; background:rgba(11,11,12,.5)}
+    .modal .card{position:relative; width:100%; max-width:430px; max-height:90vh; overflow:auto;
+      background:var(--panel); border:1px solid var(--ink)}
+    /* dialog shell — shared by 开通 + 台账式动作弹层 */
+    .modal .card.dlgcard{max-width:460px}
+    .dlgcard .dh{display:flex; align-items:center; gap:10px; padding:11px 16px; border-bottom:1px solid var(--line)}
+    .dlgcard .dh .k{font-family:var(--mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint)}
+    .dlgcard .dh h2{margin:0; font-size:13px; font-weight:600}
+    .dlgcard .dh .spacer{flex:1}
+    .dlgcard .dh .x{border:1px solid var(--line2); background:#fff; padding:2px 9px; font-size:12px}
+    .dlgcard .dh .x:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
+    .dlgcard .db{padding:16px}
+    .dlgcard .db .fld{margin:14px 0 0}
+    .dlgcard .hint{font-size:12px; color:var(--faint); margin:10px 0 0}
+    .dlgcard .df{display:flex; align-items:center; gap:8px; padding:12px 16px; border-top:1px solid var(--line); background:#fbfbf9}
+    .dlgcard .df .ferr{margin-right:auto; color:var(--danger-ink); font-size:12px}
+    .dlgcard .df button{padding:8px 16px; font-size:13px; border:1px solid var(--ink)}
+    .dlgcard .df .ghost{background:#fff; color:var(--ink)}
+    .dlgcard .df .go{background:var(--ink); color:#fff}
+    .dlgcard .df .go.danger{background:var(--danger-ink); border-color:var(--danger-ink)}
+
+    /* 台账式行 + 分段 + 结果条 */
+    .lg{border-top:1px solid var(--ink)}
+    .lg .r{display:flex; align-items:baseline; gap:12px; padding:8px 0; border-bottom:1px dotted var(--line)}
+    .lg .r:last-child{border-bottom:0}
+    .lg .r .lab{font-size:12px; color:var(--muted); min-width:82px}
+    .lg .r .val{margin-left:auto; font-family:var(--mono); font-size:12.5px; color:var(--ink)}
+    .lg .r .val .u{color:var(--faint)}
+    .sec{margin-top:16px}
+    .sec .cap{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); margin-bottom:8px}
+    .sec .cap::before{content:""; width:6px; height:6px; background:var(--gold)}
+    .dlgcard .segs{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
+    .dlgcard .seg{background:var(--panel); padding:12px 6px; text-align:center; border:0}
+    .dlgcard .seg .n{display:block; font-family:var(--mono); font-size:19px; letter-spacing:-.02em}
+    .dlgcard .seg .n .u{font-size:12px; color:var(--faint)}
+    .dlgcard .seg .d{display:block; font-size:12px; color:var(--faint); margin-top:3px}
+    .dlgcard .seg[aria-pressed="true"]{background:var(--ink); color:#fff}
+    .dlgcard .seg[aria-pressed="true"] .n .u,.dlgcard .seg[aria-pressed="true"] .d{color:#c9c9c5}
+    .dlgcard .seg:hover:not([aria-pressed="true"]){background:#f7f7f5}
+    .dlgcard .out{margin-top:14px; border:1px solid var(--line); border-left:3px solid var(--gold); background:#fcfcfa;
+      padding:11px 13px; display:flex; align-items:baseline; gap:10px}
+    .dlgcard .out .lab{font-size:12px; color:var(--muted)}
+    .dlgcard .out .n{margin-left:auto; font-family:var(--mono); font-size:16px; letter-spacing:-.01em}
+    .dlgcard .out .n .u{font-size:12px; color:var(--faint); margin-left:4px}
+    .dlgcard .out.dead{border-left-color:var(--danger)}
+    .dlgcard .out.dead .n{color:var(--danger-ink)}
+
+    @media (max-width:1024px){
+      .layout{grid-template-columns:1fr}
+      .layout::before{display:none}
+      .rail{position:static; height:auto; flex-direction:row; align-items:center; overflow-x:auto;
+        background:var(--panel); border-right:0; border-bottom:1px solid var(--line2); padding-right:12px}
+      .rail .brand{border-bottom:0; flex:none}
+      .rail .rootdomain{display:none}
+      .rail nav{display:flex; flex:none; padding:0; overflow:visible}
+      .rail .navlabel{display:none}
+      .rail .navitem{width:auto; border-left:0; border-bottom:2px solid transparent;
+        padding:9px 11px; white-space:nowrap}
+      .rail .navitem[aria-current="true"]{border-bottom-color:var(--blue); background:transparent}
+      .rail .navitem .ct{margin-left:6px}
+      .rail .railfoot{border-top:0; margin-left:auto; flex:none; padding:8px 12px}
+      .kpis{grid-template-columns:repeat(3,1fr)}
+      .two{grid-template-columns:1fr}
+    }
+    @media (max-width:680px){
+      .kpis{grid-template-columns:repeat(2,1fr)}
+      .kpi .v{font-size:24px}
+      .hide-sm{display:none}
+      .tablewrap{overflow-x:auto}
+      .tablewrap table{min-width:820px}
+      .tablewrap td{white-space:nowrap}
+      .sbar .n{white-space:nowrap}
+      .co .nm,.co .lb,.host,.cred .u,.cred .pw{white-space:nowrap}
+      .top{gap:10px; padding:0 14px}
+      .top .crumb{display:none}
+      .top h1{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+      .top .stamp{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+      .top .ghost{flex:none; white-space:nowrap}
+      .foot{flex-direction:column; gap:6px}
+      .foot span{white-space:nowrap}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= login ================= -->
+  <div id="login" class="login">
+    <form class="login-card" id="login-form" autocomplete="on">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="bt">TextAI 平台</div>
+          <div class="bs">Platform console</div>
+        </div>
+      </div>
+      <label class="fld">
+        <span>账号</span>
+        <input id="login-user" name="username" autocomplete="username" required />
+      </label>
+      <label class="fld">
+        <span>密码</span>
+        <input id="login-pass" name="password" type="password" autocomplete="current-password" required />
+      </label>
+      <button class="btnp" type="submit">登录平台</button>
+      <p class="err" id="login-err"></p>
+    </form>
+  </div>
+
+  <!-- ================= console ================= -->
+  <div id="app" hidden>
+    <div class="layout">
+
+      <!-- rail -->
+      <aside class="rail">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+            <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+            <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+            <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+          <span class="wm">TextAI<span class="p"> | </span>平台</span>
+        </div>
+        <div class="rootdomain">根域<b id="root-rail">—</b></div>
+        <nav>
+          <div class="navlabel">舰队视图</div>
+          <button class="navitem" aria-current="true" data-view="all">概览<span class="ct" id="ct-all">0</span></button>
+          <button class="navitem" data-view="expiry">到期<span class="ct" id="ct-expiry">0</span></button>
+          <button class="navitem" data-view="seat">坐席<span class="ct" id="ct-seat">0/0</span></button>
+          <div class="navlabel" style="margin-top:10px">状态筛选</div>
+          <button class="navitem" data-filter="dead">已过期<span class="ct" id="ct-dead">0</span></button>
+          <button class="navitem" data-filter="warn">14 天内<span class="ct" id="ct-warn">0</span></button>
+          <button class="navitem" data-filter="ok">正常<span class="ct" id="ct-ok">0</span></button>
+        </nav>
+        <div class="railfoot">
+          <button class="newbtn" type="button" id="open-create">＋ 开通公司</button>
+        </div>
+      </aside>
+
+      <!-- main -->
+      <div class="main">
+        <div class="top">
+          <h1>平台控制台</h1>
+          <span class="crumb">舰队 / 全部公司号</span>
+          <div class="spacer"></div>
+          <span class="stamp">数据截至 <b id="stamp-time">—</b><span class="hide-sm"> · 源 <b>tenants.json</b></span></span>
+          <button class="ghost" type="button" id="logout">退出</button>
+        </div>
+
+        <div class="canvas" style="grid-template-columns:1fr">
+          <div class="kpis" id="kpis"></div>
+        </div>
+
+        <div class="canvas" style="grid-template-columns:1fr">
+          <div class="two">
+            <div class="panel">
+              <div class="ph"><h2>到期分布</h2><span class="note">按剩余天数分桶（家）</span>
+                <div class="spacer"></div><span class="note mono" id="hist-total">共 0 家</span></div>
+              <div class="pb"><div class="hist" id="hist"></div></div>
+            </div>
+            <div class="panel">
+              <div class="ph"><h2>坐席占用排行</h2><span class="note">已用 / 上限</span>
+                <div class="spacer"></div><span class="note mono" id="rank-total">0 / 0</span></div>
+              <div class="pb"><div class="rank" id="rank"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas" style="grid-template-columns:1fr">
+          <div class="panel">
+            <div class="ph"><h2>公司明细</h2><span class="note">点击表头排序</span>
+              <div class="spacer"></div><span class="note mono" id="tblcount">0 家</span></div>
+            <div class="tablewrap">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th data-k="name">公司</th>
+                    <th data-k="adminUser">管理员</th>
+                    <th class="hide-sm" data-k="label">子域</th>
+                    <th data-k="seatPct">坐席占用</th>
+                    <th class="r" data-k="expires">到期日</th>
+                    <th data-k="days">剩余天数</th>
+                    <th class="c" data-k="status">状态</th>
+                    <th class="r">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span>TextAI 平台控制台 · 矩阵视图</span>
+          <span class="mono"><span id="foot-root">—</span> · <span id="foot-date">—</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= create modal ================= -->
+  <div class="modal" id="modal" hidden>
+    <div class="back" data-close="1"></div>
+    <form class="card dlgcard" id="create-form" autocomplete="off">
+      <div class="dh">
+        <span class="k mono">NEW TENANT</span>
+        <h2>开通公司后台</h2>
+        <div class="spacer"></div>
+        <button class="x" type="button" data-close="1">关闭</button>
+      </div>
+      <div class="db">
+        <p class="hint">为公司分配一个子域名与管理员账号。每个公司拥有独立数据与后台，互不影响。</p>
+        <label class="fld">
+          <span>公司标识（子域名）</span>
+          <div class="prefix">
+            <input id="c-label" placeholder="alibaba" pattern="[a-z0-9-]+" maxlength="30" required />
+            <span class="sfx" id="label-suffix">.masion.work</span>
+          </div>
+        </label>
+        <label class="fld">
+          <span>公司名称</span>
+          <input id="c-name" placeholder="阿里巴巴" maxlength="60" required />
+        </label>
+        <label class="fld">
+          <span>管理员账号</span>
+          <input id="c-user" placeholder="admin" maxlength="60" required />
+        </label>
+        <label class="fld">
+          <span>管理员密码（至少 6 位）</span>
+          <input id="c-pass" type="password" minlength="6" maxlength="100" autocomplete="new-password" required />
+        </label>
+        <div class="mrow">
+          <label class="fld">
+            <span>公司号有效期</span>
+            <select id="c-months">
+              <option value="3">3 个月</option>
+              <option value="6">6 个月</option>
+              <option value="12" selected>12 个月</option>
+            </select>
+          </label>
+          <label class="fld">
+            <span>子账号上限（0 = 不限）</span>
+            <input id="c-seats" type="number" min="0" max="9999" step="1" value="0" />
+          </label>
+        </div>
+      </div>
+      <div class="df">
+        <button class="ghost" type="button" data-close="1">取消</button>
+        <button class="go" type="submit">开通并分配</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ================= action dialog (续期 / 上限 / 改密 / 移除) ================= -->
+  <div class="modal" id="dlg" hidden>
+    <div class="back" data-dlg-close="1"></div>
+    <div class="card dlgcard" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+      <div class="dh">
+        <span class="k mono" id="dlg-k"></span>
+        <h2 id="dlg-t"></h2>
+        <div class="spacer"></div>
+        <button class="x" type="button" data-dlg-close="1">关闭</button>
+      </div>
+      <div class="db" id="dlg-b"></div>
+      <div class="df" id="dlg-f"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    const TOKEN_KEY = 'textai.platform.token';
+    const $ = (id) => document.getElementById(id);
+    let state = { token: localStorage.getItem(TOKEN_KEY) || '', rootDomain: '', companies: [] };
+    let sortKey = 'days', sortDir = 1, view = 'all', filter = null;
+
+    function toast(msg, kind) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.dataset.kind = kind || 'ok';
+      el.style.opacity = '1';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+    }
+
+    async function api(path, opts) {
+      opts = opts || {};
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+      if (state.token) headers.Authorization = 'Bearer ' + state.token;
+      const res = await fetch(path, Object.assign({ headers }, opts));
+      let body = null;
+      try { body = await res.json(); } catch (_) {}
+      if (res.status === 401 && path.indexOf('/login') < 0) {
+        showLogin();
+        throw new Error('unauthorized');
+      }
+      if (!res.ok) throw new Error((body && body.message) || ('HTTP ' + res.status));
+      return body;
+    }
+
+    function showLogin() {
+      $('login').hidden = false;
+      $('app').hidden = true;
+    }
+    function showApp() {
+      $('login').hidden = true;
+      $('app').hidden = false;
+    }
+
+    /* -------- derived rows -------- */
+    function decorate() {
+      return state.companies.map((c) => {
+        const hasExpiry = !!c.expiresAt;
+        const days = c.daysLeft || 0;
+        const expired = !!c.expired && hasExpiry;
+        const status = !hasExpiry ? 'ok' : (expired ? 'dead' : (days <= 14 ? 'warn' : 'ok'));
+        const seatPct = c.seatLimit > 0 ? c.seats / c.seatLimit : -1;
+        return Object.assign({}, c, { hasExpiry, days, expired, status, seatPct, expires: c.expiresAt || '', adminUser: c.adminUser || '' });
+      });
+    }
+    const STX = { dead: '已过期', warn: '即将到期', ok: '正常' };
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
+
+    function fmtDate(d) {
+      const p = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+    function fmtTime(d) {
+      const p = (n) => String(n).padStart(2, '0');
+      return fmtDate(d) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    /* -------- rail -------- */
+    function renderRail(rows) {
+      const cap = rows.filter((c) => c.seatLimit > 0);
+      const seats = cap.reduce((a, c) => a + c.seats, 0);
+      const lim = cap.reduce((a, c) => a + c.seatLimit, 0);
+      const warn = rows.filter((c) => c.status === 'warn').length;
+      const dead = rows.filter((c) => c.status === 'dead').length;
+      const ok = rows.filter((c) => c.status === 'ok').length;
+      $('ct-all').textContent = rows.length;
+      $('ct-expiry').textContent = warn;
+      $('ct-seat').textContent = seats + '/' + lim;
+      $('ct-dead').textContent = dead;
+      $('ct-warn').textContent = warn;
+      $('ct-ok').textContent = ok;
+    }
+
+    /* -------- KPIs -------- */
+    function renderKPIs(rows) {
+      const cap = rows.filter((c) => c.seatLimit > 0);
+      const seats = cap.reduce((a, c) => a + c.seats, 0);
+      const limit = cap.reduce((a, c) => a + c.seatLimit, 0);
+      const pct = limit > 0 ? Math.round(seats / limit * 100) : 0;
+      const warn = rows.filter((c) => c.status === 'warn');
+      const dead = rows.filter((c) => c.status === 'dead');
+      const unlim = rows.filter((c) => c.seatLimit === 0);
+      const names = (arr, withDays) => arr.map((c) => esc(c.name) + (withDays ? ' ' + c.days + 'd' : '')).join(' / ') || '—';
+      const data = [
+        { lab: '公司总数', v: rows.length, f: '全部已开通租户', cls: '' },
+        { lab: '坐席占用', v: seats, d: '/' + limit, f: '占用率 ' + pct + '%', cls: '' },
+        { lab: '占用率', v: pct, u: '%', f: '已占用 / 上限', cls: '' },
+        { lab: '14 天内到期', v: warn.length, f: names(warn, true), cls: 'warn' },
+        { lab: '已过期', v: dead.length, f: names(dead, false), cls: 'dang' },
+        { lab: '不限坐席', v: unlim.length, f: names(unlim, false), cls: '' },
+      ];
+      $('kpis').innerHTML = data.map((d) => (
+        '<div class="kpi ' + d.cls + '">' +
+          '<div class="lab">' + d.lab + '</div>' +
+          '<div class="v">' + d.v +
+            (d.d ? '<span class="d">' + d.d + '</span>' : '') +
+            (d.u ? '<span class="u">' + d.u + '</span>' : '') +
+          '</div>' +
+          '<div class="f">' + d.f + '</div>' +
+        '</div>'
+      )).join('');
+    }
+
+    /* -------- histogram -------- */
+    function renderHist(rows) {
+      const buckets = [
+        { cap: '已过期', cls: 'dead', test: (c) => c.status === 'dead', n: 0 },
+        { cap: '≤ 30d', cls: 'warn', test: (c) => !c.expired && c.hasExpiry && c.days <= 30, n: 0 },
+        { cap: '31–90d', cls: '', test: (c) => c.hasExpiry && !c.expired && c.days > 30 && c.days <= 90, n: 0 },
+        { cap: '91–180d', cls: '', test: (c) => c.hasExpiry && c.days > 90 && c.days <= 180, n: 0 },
+        { cap: '181–365d', cls: '', test: (c) => c.hasExpiry && c.days > 180 && c.days <= 365, n: 0 },
+        { cap: '> 365d', cls: '', test: (c) => c.hasExpiry && c.days > 365, n: 0 },
+      ];
+      rows.forEach((c) => buckets.forEach((b) => { if (b.test(c)) b.n++; }));
+      const max = Math.max.apply(null, buckets.map((b) => b.n).concat([1]));
+      $('hist-total').textContent = '共 ' + rows.length + ' 家';
+      $('hist').innerHTML = buckets.map((b) => {
+        const h = b.n === 0 ? 0 : Math.max(6, Math.round(b.n / max * 100));
+        const cls = (b.cls ? (' ' + b.cls) : '') + (b.n === 0 ? ' zero' : '');
+        return '<div class="col">' +
+          '<span class="n">' + b.n + '</span>' +
+          '<div class="stackbar"><span class="b' + cls + '" style="height:' + h + '%"></span></div>' +
+          '<span class="cap ' + b.cls + '">' + b.cap + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    /* -------- seat ranking -------- */
+    function renderRank(rows) {
+      const cap = rows.filter((c) => c.seatLimit > 0);
+      const seats = cap.reduce((a, c) => a + c.seats, 0);
+      const lim = cap.reduce((a, c) => a + c.seatLimit, 0);
+      $('rank-total').textContent = seats + ' / ' + lim;
+      const list = rows.slice().sort((a, b) => (b.seatPct === -1 ? -1 : b.seatPct) - (a.seatPct === -1 ? -1 : a.seatPct));
+      $('rank').innerHTML = list.map((c) => {
+        if (c.seatPct === -1) {
+          return '<div class="row"><span class="nm">' + esc(c.name) + '</span>' +
+            '<span class="track"></span><span class="val">' + c.seats + ' <span class="inf">/ ∞</span></span></div>';
+        }
+        const k = c.seatPct >= 1 ? 'full' : (c.seatPct >= 0.8 ? 'mid' : '');
+        return '<div class="row"><span class="nm">' + esc(c.name) + '</span>' +
+          '<span class="track"><i class="' + k + '" style="width:' + Math.min(100, c.seatPct * 100) + '%"></i></span>' +
+          '<span class="val">' + c.seats + ' <span class="inf">/ ' + c.seatLimit + '</span></span></div>';
+      }).join('') || '<div class="row"><span class="nm">—</span></div>';
+    }
+
+    /* -------- table -------- */
+    function renderTable(rows) {
+      let list = rows.slice();
+      if (filter) list = list.filter((c) => c.status === filter);
+      const ord = { dead: 0, warn: 1, ok: 2 };
+      list.sort((a, b) => {
+        let x = a[sortKey], y = b[sortKey];
+        if (sortKey === 'status') { x = ord[a.status]; y = ord[b.status]; }
+        if (sortKey === 'days') { x = a.hasExpiry ? a.days : 1e9; y = b.hasExpiry ? b.days : 1e9; }
+        if (typeof x === 'string') return x.localeCompare(y) * sortDir;
+        return (x - y) * sortDir;
+      });
+      $('tblcount').textContent = list.length + ' 家';
+      if (!list.length) {
+        $('rows').innerHTML = '<tr><td colspan="8" class="empty">' +
+          (rows.length ? '没有匹配的公司' : '还没有开通任何公司。') + '</td></tr>';
+        return;
+      }
+      $('rows').innerHTML = list.map((c) => {
+        const seatPct = c.seatLimit === 0 ? 0 : Math.min(100, c.seats / c.seatLimit * 100);
+        const sk = c.seatLimit === 0 ? '' : (seatPct >= 100 ? 'full' : (seatPct >= 80 ? 'mid' : 'ok'));
+        const seatCell = c.seatLimit === 0
+          ? '<span class="sbar"><span class="t"></span><span class="n">' + c.seats + '<span class="lim"> / ∞</span></span></span>'
+          : '<span class="sbar"><span class="t"><i class="' + sk + '" style="width:' + seatPct + '%"></i></span>' +
+            '<span class="n">' + c.seats + '<span class="lim"> / ' + c.seatLimit + '</span></span></span>';
+        const expires = c.hasExpiry ? c.expiresAt : '永久';
+        const daysTxt = c.hasExpiry ? (c.expired ? '0d' : c.days + 'd') : '—';
+        const host = c.label + '.' + state.rootDomain;
+        return '<tr class="' + (c.expired ? 'dead' : '') + '">' +
+          '<td><div class="co"><span class="nm">' + esc(c.name) + '</span><span class="lb">' + esc(c.label) + '</span></div></td>' +
+          '<td><span class="cred">' +
+            '<span class="u">' + esc(c.adminUser || '—') + '</span>' +
+            '<button type="button" class="peek" data-act="peek" data-label="' + esc(c.label) + '">查看</button>' +
+            '<span class="pw" hidden></span>' +
+          '</span></td>' +
+          '<td class="hide-sm"><a class="host" href="' + esc(c.url) + '/admin" target="_blank" rel="noopener">' + esc(host) + '</a></td>' +
+          '<td>' + seatCell + '</td>' +
+          '<td class="r mono">' + esc(expires) + '</td>' +
+          '<td class="mono">' + daysTxt + '</td>' +
+          '<td class="c"><span class="pill ' + c.status + '"><i></i>' + STX[c.status] + '</span></td>' +
+          '<td><div class="ops">' +
+            '<button type="button" data-act="renew" data-label="' + esc(c.label) + '">续期</button>' +
+            '<button type="button" data-act="limit" data-label="' + esc(c.label) + '">上限</button>' +
+            '<button type="button" data-act="pass" data-label="' + esc(c.label) + '">改密</button>' +
+            '<button type="button" class="del" data-act="remove" data-label="' + esc(c.label) + '">移除</button>' +
+          '</div></td></tr>';
+      }).join('');
+    }
+
+    function renderAll() {
+      const rows = decorate();
+      renderRail(rows);
+      renderKPIs(rows);
+      renderHist(rows);
+      renderRank(rows);
+      renderTable(rows);
+    }
+
+    /* -------- sorting -------- */
+    document.querySelectorAll('.tbl th[data-k]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.k;
+        if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = 1; }
+        document.querySelectorAll('.tbl th').forEach((x) => {
+          x.classList.remove('sorted');
+          const a = x.querySelector('.arw');
+          if (a) a.remove();
+        });
+        th.classList.add('sorted');
+        const s = document.createElement('span');
+        s.className = 'arw';
+        s.textContent = sortDir > 0 ? '\u25B2' : '\u25BC';
+        th.appendChild(s);
+        renderTable(decorate());
+      });
+    });
+
+    /* -------- nav -------- */
+    document.querySelectorAll('.navitem[data-view]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.navitem').forEach((x) => x.removeAttribute('aria-current'));
+        b.setAttribute('aria-current', 'true');
+        view = b.dataset.view;
+        filter = null;
+        if (view === 'seat') { sortKey = 'seatPct'; sortDir = -1; }
+        else { sortKey = 'days'; sortDir = 1; }
+        renderTable(decorate());
+      });
+    });
+    document.querySelectorAll('.navitem[data-filter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.navitem').forEach((x) => x.removeAttribute('aria-current'));
+        b.setAttribute('aria-current', 'true');
+        filter = (filter === b.dataset.filter) ? null : b.dataset.filter;
+        renderTable(decorate());
+      });
+    });
+
+    /* -------- row actions -------- */
+    $('rows').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const c = state.companies.find((x) => x.label === btn.dataset.label);
+      if (!c) return;
+      const act = btn.dataset.act;
+      if (act === 'peek') peekCredential(c, btn);
+      else if (act === 'renew') renewCompany(c);
+      else if (act === 'limit') editSeatLimit(c);
+      else if (act === 'pass') resetAdminPassword(c);
+      else if (act === 'remove') removeCompany(c);
+    });
+
+    /* -------- reveal one company's administrator password -------- */
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => toast('复制失败，请手动选择', 'error'));
+      } else {
+        toast('当前浏览器不支持自动复制', 'error');
+      }
+    }
+
+    async function peekCredential(c, btn) {
+      const cell = btn.parentElement;
+      const pw = cell.querySelector('.pw');
+      if (btn.dataset.shown === '1') {
+        pw.hidden = true;
+        btn.dataset.shown = '0';
+        btn.textContent = '查看';
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const body = await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/credential');
+        pw.textContent = body.password;
+        pw.title = '点击复制账号密码';
+        pw.onclick = () => copyText(body.username + ' / ' + body.password, '已复制账号密码');
+        pw.hidden = false;
+        btn.dataset.shown = '1';
+        btn.textContent = '隐藏';
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* -------- ledger dialog (续期 / 上限 / 改密 / 移除) -------- */
+    const labelOf = (c) => 'TENANT · ' + String(c.label || '').toUpperCase();
+    const lgRow = (lab, val) => '<div class="r"><span class="lab">' + lab + '</span><span class="val">' + val + '</span></div>';
+    const isoDay = (v) => (v ? String(v).slice(0, 10) : '');
+    const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const addMonths = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setMonth(d.getMonth() + n); return fmtDate(d); };
+    const daysFrom = (iso) => Math.round((new Date(iso + 'T00:00:00') - new Date(todayIso() + 'T00:00:00')) / 86400000);
+    const seatText = (c) => (c.seatLimit ? (c.seats || 0) + ' / ' + c.seatLimit + ' 席' : (c.seats || 0) + ' 席 · 不限');
+
+    let dlgDone = null;
+    function openDialog(opt) {
+      return new Promise((resolve) => {
+        dlgDone = resolve;
+        $('dlg-k').textContent = opt.kicker || '';
+        $('dlg-t').textContent = opt.title;
+        $('dlg-b').innerHTML = opt.html;
+        $('dlg-f').innerHTML = '<span class="ferr" id="dlg-err"></span>' +
+          opt.actions.map((a, i) => '<button type="button" data-i="' + i + '" class="' + (a.primary ? 'go' : 'ghost') + (a.danger ? ' danger' : '') + '">' + a.label + '</button>').join('');
+        $('dlg').hidden = false;
+        if (opt.onMount) opt.onMount($('dlg-b'));
+        const first = $('dlg-b').querySelector('input,select,textarea');
+        if (first) first.focus();
+        $('dlg-f').querySelectorAll('button[data-i]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const a = opt.actions[Number(b.dataset.i)];
+            if (a.cancel) { closeDialog(null); return; }
+            if (a.validate) { const m = a.validate($('dlg-b')); if (m) { $('dlg-err').textContent = m; return; } }
+            closeDialog(a.pick ? a.pick($('dlg-b')) : true);
+          });
+        });
+      });
+    }
+    function closeDialog(v) {
+      const r = dlgDone;
+      dlgDone = null;
+      $('dlg').hidden = true;
+      $('dlg-b').innerHTML = '';
+      $('dlg-f').innerHTML = '';
+      if (r) r(v === undefined ? null : v);
+    }
+    $('dlg').addEventListener('click', (e) => { if (e.target.closest('[data-dlg-close]')) closeDialog(null); });
+    document.addEventListener('keydown', (e) => {
+      if ($('dlg').hidden) return;
+      if (e.key === 'Escape') { closeDialog(null); return; }
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+        const go = $('dlg-f').querySelector('button.go');
+        if (go) { e.preventDefault(); go.click(); }
+      }
+    });
+
+    async function renewCompany(c) {
+      const today = todayIso();
+      const cur = isoDay(c.expiresAt);
+      // 与后端一致：未过期从原到期日顺延，已过期/永久从今天起算（internal/tenant.renew）。
+      const base = (cur && cur > today) ? cur : today;
+      const curNote = cur ? (c.expired ? '已过期' : '剩 ' + daysFrom(cur) + ' 天') : '';
+      const sel = 12;
+      const months = await openDialog({
+        kicker: labelOf(c), title: '续期',
+        html: '<div class="lg">' +
+            lgRow('公司', esc(c.name)) +
+            lgRow('当前到期', (cur || '永久') + (curNote ? '<span class="u"> · ' + curNote + '</span>' : '')) +
+          '</div>' +
+          '<div class="sec"><div class="cap">续期时长</div><div class="segs" id="d-segs">' +
+            [3, 6, 12].map((m) => '<button class="seg" type="button" data-m="' + m + '" aria-pressed="' + (m === sel) + '">' +
+              '<span class="n">' + m + '<span class="u"> 月</span></span>' +
+              '<span class="d">' + (m === sel ? '已选' : '至 ' + addMonths(base, m)) + '</span></button>').join('') +
+          '</div></div>' +
+          '<div class="out" id="d-out"><span class="lab">续期后到期</span>' +
+            '<span class="n">' + addMonths(base, sel) + '<span class="u">剩 ' + daysFrom(addMonths(base, sel)) + ' 天</span></span></div>',
+        onMount: (root) => {
+          root.querySelectorAll('.seg').forEach((b) => {
+            b.addEventListener('click', () => {
+              root.querySelectorAll('.seg').forEach((x) => {
+                const on = x === b;
+                x.setAttribute('aria-pressed', String(on));
+                x.querySelector('.d').textContent = on ? '已选' : '至 ' + addMonths(base, Number(x.dataset.m));
+              });
+              const to = addMonths(base, Number(b.dataset.m));
+              root.querySelector('#d-out').innerHTML = '<span class="lab">续期后到期</span><span class="n">' + to +
+                '<span class="u">剩 ' + daysFrom(to) + ' 天</span></span>';
+            });
+          });
+        },
+        actions: [
+          { label: '取消', cancel: true },
+          { label: '确认续期', primary: true, pick: (root) => Number(root.querySelector('.seg[aria-pressed="true"]').dataset.m) }
+        ]
+      });
+      if (months === null) return;
+      try {
+        const updated = await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/renew', {
+          method: 'POST', body: JSON.stringify({ months })
+        });
+        toast('已续期至 ' + (updated.expiresAt || '—'));
+        await loadCompanies();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function editSeatLimit(c) {
+      const limit = await openDialog({
+        kicker: labelOf(c), title: '子账号上限',
+        html: '<div class="lg">' +
+            lgRow('公司', esc(c.name)) +
+            lgRow('当前占用', seatText(c)) +
+          '</div>' +
+          '<label class="fld"><span>子账号上限（0 = 不限）</span>' +
+            '<input id="d-lim" type="number" min="0" max="9999" step="1" value="' + (c.seatLimit || 0) + '" /></label>' +
+          '<p class="hint" id="d-note"></p>',
+        onMount: (root) => {
+          const i = root.querySelector('#d-lim'), n = root.querySelector('#d-note');
+          const upd = () => {
+            const raw = i.value.trim(), v = Number(raw);
+            if (raw === '' || !Number.isInteger(v) || v < 0) { n.textContent = '请输入不小于 0 的整数。'; return; }
+            n.textContent = v === 0 ? '不限制子账号数量。' : '占用率将变为 ' + Math.round((c.seats || 0) / v * 100) + '%（' + (c.seats || 0) + ' / ' + v + '）。';
+          };
+          i.addEventListener('input', upd); upd();
+        },
+        actions: [
+          { label: '取消', cancel: true },
+          { label: '保存上限', primary: true,
+            validate: (root) => {
+              const raw = root.querySelector('#d-lim').value.trim();
+              if (raw === '') return '请输入子账号上限';
+              const v = Number(raw);
+              return (!Number.isInteger(v) || v < 0) ? '请输入不小于 0 的整数' : '';
+            },
+            pick: (root) => Number(root.querySelector('#d-lim').value) }
+        ]
+      });
+      if (limit === null) return;
+      try {
+        await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/seat-limit', {
+          method: 'POST', body: JSON.stringify({ seatLimit: limit })
+        });
+        toast('已更新子账号上限');
+        await loadCompanies();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function resetAdminPassword(c) {
+      const res = await openDialog({
+        kicker: labelOf(c), title: '重置管理员密码',
+        html: '<div class="lg">' + lgRow('公司', esc(c.name)) + '</div>' +
+          '<label class="fld"><span>管理员账号</span>' +
+            '<input id="d-user" value="' + esc(c.adminUser || 'admin') + '" maxlength="60" /></label>' +
+          '<label class="fld"><span>新密码（至少 6 位）</span>' +
+            '<input id="d-pass" type="password" minlength="6" maxlength="100" autocomplete="new-password" /></label>' +
+          '<p class="hint">重置后该公司的现有登录会话不会被踢出，请在后台通知管理员。</p>',
+        actions: [
+          { label: '取消', cancel: true },
+          { label: '重置密码', primary: true,
+            validate: (root) => root.querySelector('#d-pass').value.length < 6 ? '密码至少 6 位' : '',
+            pick: (root) => ({ username: root.querySelector('#d-user').value.trim(), password: root.querySelector('#d-pass').value }) }
+        ]
+      });
+      if (!res) return;
+      try {
+        await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/password', {
+          method: 'POST', body: JSON.stringify({ username: res.username, password: res.password })
+        });
+        toast('已重置管理员密码');
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function removeCompany(c) {
+      const ok = await openDialog({
+        kicker: labelOf(c), title: '移除公司',
+        html: '<div class="lg">' +
+            lgRow('公司', esc(c.name)) +
+            lgRow('后台地址', esc(c.label + '.' + state.rootDomain)) +
+            lgRow('坐席占用', seatText(c)) +
+          '</div>' +
+          '<div class="out dead"><span class="lab">移除后</span>' +
+            '<span class="n">不可访问<span class="u">数据库保留在磁盘</span></span></div>' +
+          '<p class="hint">子域名与后台将立即停用；SQLite 数据文件保留，可由运维手工恢复。</p>',
+        actions: [
+          { label: '取消', cancel: true },
+          { label: '确认移除', primary: true, danger: true, pick: () => true }
+        ]
+      });
+      if (!ok) return;
+      try {
+        await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label), { method: 'DELETE' });
+        toast('已移除 ' + c.label);
+        await loadCompanies();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    /* -------- create -------- */
+    function openCreate() {
+      $('label-suffix').textContent = '.' + state.rootDomain;
+      $('modal').hidden = false;
+      $('c-label').focus();
+    }
+    function closeCreate() { $('modal').hidden = true; }
+    $('open-create').addEventListener('click', openCreate);
+    $('modal').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeCreate(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeCreate(); });
+
+    $('create-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        label: $('c-label').value.trim().toLowerCase(),
+        name: $('c-name').value.trim(),
+        username: $('c-user').value.trim(),
+        password: $('c-pass').value,
+        months: Number($('c-months').value),
+        seatLimit: Number($('c-seats').value) || 0
+      };
+      try {
+        const created = await api('/api/v1/platform/tenants', { method: 'POST', body: JSON.stringify(payload) });
+        toast('已开通 ' + created.label + '.' + state.rootDomain + '，有效期至 ' + (created.expiresAt || '—'));
+        $('create-form').reset();
+        $('c-seats').value = '0';
+        closeCreate();
+        await loadCompanies();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    /* -------- data -------- */
+    async function loadCompanies() {
+      const body = await api('/api/v1/platform/tenants');
+      state.rootDomain = body.rootDomain || state.rootDomain;
+      state.companies = body.companies || [];
+      $('root-rail').textContent = state.rootDomain || '—';
+      $('foot-root').textContent = state.rootDomain || '—';
+      $('label-suffix').textContent = '.' + state.rootDomain;
+      renderAll();
+    }
+
+    /* -------- auth -------- */
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('login-err').textContent = '';
+      try {
+        const body = await api('/api/v1/platform/login', {
+          method: 'POST',
+          body: JSON.stringify({ username: $('login-user').value.trim(), password: $('login-pass').value })
+        });
+        state.token = body.token;
+        localStorage.setItem(TOKEN_KEY, state.token);
+        state.rootDomain = body.rootDomain || '';
+        enterConsole();
+      } catch (err) {
+        $('login-err').textContent = err.message === 'unauthorized' ? '账号或密码错误' : err.message;
+      }
+    });
+
+    $('logout').addEventListener('click', () => {
+      state.token = '';
+      localStorage.removeItem(TOKEN_KEY);
+      showLogin();
+    });
+
+    async function enterConsole() {
+      const now = new Date();
+      $('stamp-time').textContent = fmtTime(now);
+      $('foot-date').textContent = fmtDate(now);
+      showApp();
+      try {
+        const mode = await api('/api/v1/platform/mode');
+        state.rootDomain = mode.rootDomain || state.rootDomain;
+      } catch (_) {}
+      $('root-rail').textContent = state.rootDomain || '—';
+      $('foot-root').textContent = state.rootDomain || '—';
+      $('label-suffix').textContent = '.' + state.rootDomain;
+      try { await loadCompanies(); }
+      catch (err) { toast(err.message, 'error'); }
+    }
+
+    if (state.token) enterConsole();
+    else showLogin();
+  </script>
+</body>
+</html>
