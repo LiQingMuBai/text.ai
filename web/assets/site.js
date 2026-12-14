@@ -341,6 +341,8 @@
       btn.textContent = loc === 'zh-CN' ? 'EN' : '中文';
       btn.setAttribute('aria-label', loc === 'zh-CN' ? 'Switch to English' : '切换到中文');
     });
+    // Announce the change so the live widget preview can follow the site language.
+    document.dispatchEvent(new CustomEvent('textai:site-locale', { detail: { locale: loc } }));
   }
 
   function wire() {
@@ -364,12 +366,13 @@
 /* Live widget preview on the marketing site.
    The four cards in #embed are selectable: picking one re-mounts the visitor
    widget in the corner with that style / locale, so visitors see the real
-   thing before they copy the snippet. Site language and widget language stay
-   independent — these cards are the only control for the widget's locale. */
+   thing before they copy the snippet. The preview also follows the site
+   language switch (中文 / EN) so the widget never lags behind the page. */
 (function () {
   'use strict';
 
   var state = { style: 'bubble', locale: 'en' };
+  var mounted = false;
 
   function cards() {
     return Array.prototype.slice.call(
@@ -386,19 +389,38 @@
     });
   }
 
-  function mount() {
+  // mount rebuilds the widget with the current locale. `open` decides whether
+  // the panel is left expanded: a card pick opens it so the change is visible,
+  // while a language switch preserves whatever the visitor already had.
+  function mount(open) {
     var api = window.TextAI;
     if (!api || typeof api.init !== 'function') return;
+    var wasOpen = api.instance && api.instance.state && api.instance.state.open;
     if (api.instance) api.destroy();
     api.init({ style: state.style, locale: state.locale });
-    api.open();
+    if (open === undefined ? wasOpen : open) api.open();
+    mounted = true;
   }
 
   function pick(card) {
     if (card.hasAttribute('data-widget-style')) state.style = card.getAttribute('data-widget-style');
     if (card.hasAttribute('data-widget-locale')) state.locale = card.getAttribute('data-widget-locale');
     sync();
-    mount();
+    mount(true);
+  }
+
+  // follow re-languages the widget to match the site. It mounts on first sight
+  // and re-mounts whenever the language actually changes.
+  function follow(loc) {
+    if (!loc) return;
+    var changed = state.locale !== loc;
+    state.locale = loc;
+    if (changed) sync();
+    if (changed || !mounted) mount();
+  }
+
+  function siteLocale() {
+    return document.documentElement.lang || 'en';
   }
 
   function wire() {
@@ -412,6 +434,11 @@
       });
     });
     sync();
+    follow(siteLocale());
+    document.addEventListener('textai:site-locale', function (e) {
+      follow(e.detail && e.detail.locale);
+    });
+    document.addEventListener('textai:ready', function () { follow(siteLocale()); });
   }
 
   if (document.readyState === 'loading') {

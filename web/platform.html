@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
-  <title>TextAI 平台控制台</title>
+  <title>TextAI Platform Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root{
@@ -58,7 +58,11 @@
     .top .spacer{flex:1}
     .top .stamp{font-size:12px; color:var(--faint)}
     .top .stamp b{font-family:var(--mono); color:var(--ink2); font-weight:600}
-    .top .ghost{border:1px solid var(--line2); background:#fff; padding:6px 12px; font-size:12px; border-radius:0}
+    .top .ghost{border:1px solid var(--line2); background:#fff; padding:6px 12px; font-size:12px; border-radius:0; display:inline-flex; align-items:center; min-height:36px}
+
+    .langbtn{border:1px solid var(--line2); background:#fff; color:var(--ink); padding:6px 11px; font-size:12px;
+      border-radius:0; display:inline-flex; align-items:center; min-height:32px}
+    .langbtn:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
 
     .canvas{padding:14px; display:grid; gap:1px; background:var(--line); border-bottom:1px solid var(--line)}
     .panel{background:var(--panel); min-width:0}
@@ -271,19 +275,20 @@
           <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
         </svg>
         <div>
-          <div class="bt">TextAI 平台</div>
-          <div class="bs">Platform console</div>
+          <div class="bt" data-i18n="login.brand">TextAI Platform</div>
+          <div class="bs" data-i18n="login.brandSub">Platform console</div>
         </div>
+        <button class="langbtn" type="button" data-lang-switch style="margin-left:auto">中文</button>
       </div>
       <label class="fld">
-        <span>账号</span>
+        <span data-i18n="login.username">Username</span>
         <input id="login-user" name="username" autocomplete="username" required />
       </label>
       <label class="fld">
-        <span>密码</span>
+        <span data-i18n="login.password">Password</span>
         <input id="login-pass" name="password" type="password" autocomplete="current-password" required />
       </label>
-      <button class="btnp" type="submit">登录平台</button>
+      <button class="btnp" type="submit" data-i18n="login.submit">Sign in</button>
       <p class="err" id="login-err"></p>
     </form>
   </div>
@@ -300,32 +305,33 @@
             <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
             <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
           </svg>
-          <span class="wm">TextAI<span class="p"> | </span>平台</span>
+          <span class="wm">TextAI<span class="p"> | </span><span data-i18n="rail.brandTail">Platform</span></span>
         </div>
-        <div class="rootdomain">根域<b id="root-rail">—</b></div>
+        <div class="rootdomain"><span data-i18n="rail.rootDomain">Root domain</span><b id="root-rail">—</b></div>
         <nav>
-          <div class="navlabel">舰队视图</div>
-          <button class="navitem" aria-current="true" data-view="all">概览<span class="ct" id="ct-all">0</span></button>
-          <button class="navitem" data-view="expiry">到期<span class="ct" id="ct-expiry">0</span></button>
-          <button class="navitem" data-view="seat">坐席<span class="ct" id="ct-seat">0/0</span></button>
-          <div class="navlabel" style="margin-top:10px">状态筛选</div>
-          <button class="navitem" data-filter="dead">已过期<span class="ct" id="ct-dead">0</span></button>
-          <button class="navitem" data-filter="warn">14 天内<span class="ct" id="ct-warn">0</span></button>
-          <button class="navitem" data-filter="ok">正常<span class="ct" id="ct-ok">0</span></button>
+          <div class="navlabel" data-i18n="rail.fleet">Fleet view</div>
+          <button class="navitem" aria-current="true" data-view="all"><span data-i18n="nav.overview">Overview</span><span class="ct" id="ct-all">0</span></button>
+          <button class="navitem" data-view="expiry"><span data-i18n="nav.expiry">Expiry</span><span class="ct" id="ct-expiry">0</span></button>
+          <button class="navitem" data-view="seat"><span data-i18n="nav.seats">Seats</span><span class="ct" id="ct-seat">0/0</span></button>
+          <div class="navlabel" style="margin-top:10px" data-i18n="rail.statusFilter">Status filter</div>
+          <button class="navitem" data-filter="dead"><span data-i18n="nav.dead">Expired</span><span class="ct" id="ct-dead">0</span></button>
+          <button class="navitem" data-filter="warn"><span data-i18n="nav.warn">≤ 14 days</span><span class="ct" id="ct-warn">0</span></button>
+          <button class="navitem" data-filter="ok"><span data-i18n="nav.ok">Healthy</span><span class="ct" id="ct-ok">0</span></button>
         </nav>
         <div class="railfoot">
-          <button class="newbtn" type="button" id="open-create">＋ 开通公司</button>
+          <button class="newbtn" type="button" id="open-create" data-i18n="rail.newTenant">＋ New tenant</button>
         </div>
       </aside>
 
       <!-- main -->
       <div class="main">
         <div class="top">
-          <h1>平台控制台</h1>
-          <span class="crumb">舰队 / 全部公司号</span>
+          <h1 data-i18n="top.title">Platform console</h1>
+          <span class="crumb" data-i18n="top.crumb">Fleet / All tenants</span>
           <div class="spacer"></div>
-          <span class="stamp">数据截至 <b id="stamp-time">—</b><span class="hide-sm"> · 源 <b>tenants.json</b></span></span>
-          <button class="ghost" type="button" id="logout">退出</button>
+          <span class="stamp"><span data-i18n="top.updated">Updated</span> <b id="stamp-time">—</b><span class="hide-sm"><span data-i18n="top.sourcePrefix"> · source</span> <b>tenants.json</b></span></span>
+          <button class="langbtn" type="button" data-lang-switch>中文</button>
+          <button class="ghost" type="button" id="logout" data-i18n="top.logout">Sign out</button>
         </div>
 
         <div class="canvas" style="grid-template-columns:1fr">
@@ -335,12 +341,12 @@
         <div class="canvas" style="grid-template-columns:1fr">
           <div class="two">
             <div class="panel">
-              <div class="ph"><h2>到期分布</h2><span class="note">按剩余天数分桶（家）</span>
-                <div class="spacer"></div><span class="note mono" id="hist-total">共 0 家</span></div>
+              <div class="ph"><h2 data-i18n="panel.expiryDist">Expiry distribution</h2><span class="note" data-i18n="panel.expiryNote">Buckets by days left (tenants)</span>
+                <div class="spacer"></div><span class="note mono" id="hist-total">0 tenants</span></div>
               <div class="pb"><div class="hist" id="hist"></div></div>
             </div>
             <div class="panel">
-              <div class="ph"><h2>坐席占用排行</h2><span class="note">已用 / 上限</span>
+              <div class="ph"><h2 data-i18n="panel.seatRank">Seat usage ranking</h2><span class="note" data-i18n="panel.seatNote">Used / limit</span>
                 <div class="spacer"></div><span class="note mono" id="rank-total">0 / 0</span></div>
               <div class="pb"><div class="rank" id="rank"></div></div>
             </div>
@@ -349,20 +355,20 @@
 
         <div class="canvas" style="grid-template-columns:1fr">
           <div class="panel">
-            <div class="ph"><h2>公司明细</h2><span class="note">点击表头排序</span>
-              <div class="spacer"></div><span class="note mono" id="tblcount">0 家</span></div>
+            <div class="ph"><h2 data-i18n="panel.tenants">Tenant details</h2><span class="note" data-i18n="panel.sortNote">Click a header to sort</span>
+              <div class="spacer"></div><span class="note mono" id="tblcount">0 tenants</span></div>
             <div class="tablewrap">
               <table class="tbl">
                 <thead>
                   <tr>
-                    <th data-k="name">公司</th>
-                    <th data-k="adminUser">管理员</th>
-                    <th class="hide-sm" data-k="label">子域</th>
-                    <th data-k="seatPct">坐席占用</th>
-                    <th class="r" data-k="expires">到期日</th>
-                    <th data-k="days">剩余天数</th>
-                    <th class="c" data-k="status">状态</th>
-                    <th class="r">操作</th>
+                    <th data-k="name" data-i18n="th.company">Company</th>
+                    <th data-k="adminUser" data-i18n="th.admin">Admin</th>
+                    <th class="hide-sm" data-k="label" data-i18n="th.subdomain">Subdomain</th>
+                    <th data-k="seatPct" data-i18n="th.seats">Seats</th>
+                    <th class="r" data-k="expires" data-i18n="th.expires">Expires</th>
+                    <th data-k="days" data-i18n="th.daysLeft">Days left</th>
+                    <th class="c" data-k="status" data-i18n="th.status">Status</th>
+                    <th class="r" data-i18n="th.actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="rows"></tbody>
@@ -372,7 +378,7 @@
         </div>
 
         <div class="foot">
-          <span>TextAI 平台控制台 · 矩阵视图</span>
+          <span data-i18n="foot.title">TextAI Platform Console · Matrix view</span>
           <span class="mono"><span id="foot-root">—</span> · <span id="foot-date">—</span></span>
         </div>
       </div>
@@ -385,49 +391,49 @@
     <form class="card dlgcard" id="create-form" autocomplete="off">
       <div class="dh">
         <span class="k mono">NEW TENANT</span>
-        <h2>开通公司后台</h2>
+        <h2 data-i18n="create.title">Provision tenant</h2>
         <div class="spacer"></div>
-        <button class="x" type="button" data-close="1">关闭</button>
+        <button class="x" type="button" data-close="1" data-i18n="common.close">Close</button>
       </div>
       <div class="db">
-        <p class="hint">为公司分配一个子域名与管理员账号。每个公司拥有独立数据与后台，互不影响。</p>
+        <p class="hint" data-i18n="create.hint">Allocate a subdomain and an admin account. Each tenant gets an isolated dataset and console.</p>
         <label class="fld">
-          <span>公司标识（子域名）</span>
+          <span data-i18n="create.label">Tenant slug (subdomain)</span>
           <div class="prefix">
             <input id="c-label" placeholder="alibaba" pattern="[a-z0-9-]+" maxlength="30" required />
             <span class="sfx" id="label-suffix">.masion.work</span>
           </div>
         </label>
         <label class="fld">
-          <span>公司名称</span>
-          <input id="c-name" placeholder="阿里巴巴" maxlength="60" required />
+          <span data-i18n="create.name">Company name</span>
+          <input id="c-name" placeholder="Alibaba" maxlength="60" required data-i18n-attr="placeholder:create.namePlaceholder" />
         </label>
         <label class="fld">
-          <span>管理员账号</span>
+          <span data-i18n="common.adminUser">Admin username</span>
           <input id="c-user" placeholder="admin" maxlength="60" required />
         </label>
         <label class="fld">
-          <span>管理员密码（至少 6 位）</span>
+          <span data-i18n="create.adminPass">Admin password (min 6 chars)</span>
           <input id="c-pass" type="password" minlength="6" maxlength="100" autocomplete="new-password" required />
         </label>
         <div class="mrow">
           <label class="fld">
-            <span>公司号有效期</span>
+            <span data-i18n="create.term">License term</span>
             <select id="c-months">
-              <option value="3">3 个月</option>
-              <option value="6">6 个月</option>
-              <option value="12" selected>12 个月</option>
+              <option value="3" data-i18n="create.m3">3 months</option>
+              <option value="6" data-i18n="create.m6">6 months</option>
+              <option value="12" selected data-i18n="create.m12">12 months</option>
             </select>
           </label>
           <label class="fld">
-            <span>子账号上限（0 = 不限）</span>
+            <span data-i18n="create.seatLimit">Sub-account limit (0 = unlimited)</span>
             <input id="c-seats" type="number" min="0" max="9999" step="1" value="0" />
           </label>
         </div>
       </div>
       <div class="df">
-        <button class="ghost" type="button" data-close="1">取消</button>
-        <button class="go" type="submit">开通并分配</button>
+        <button class="ghost" type="button" data-close="1" data-i18n="common.cancel">Cancel</button>
+        <button class="go" type="submit" data-i18n="create.submit">Provision</button>
       </div>
     </form>
   </div>
@@ -440,7 +446,7 @@
         <span class="k mono" id="dlg-k"></span>
         <h2 id="dlg-t"></h2>
         <div class="spacer"></div>
-        <button class="x" type="button" data-dlg-close="1">关闭</button>
+        <button class="x" type="button" data-dlg-close="1" data-i18n="common.close">Close</button>
       </div>
       <div class="db" id="dlg-b"></div>
       <div class="df" id="dlg-f"></div>
@@ -454,6 +460,282 @@
     const $ = (id) => document.getElementById(id);
     let state = { token: localStorage.getItem(TOKEN_KEY) || '', rootDomain: '', companies: [] };
     let sortKey = 'days', sortDir = 1, view = 'all', filter = null;
+
+    /* -------- localisation (default English) -------- */
+    const LOCALE_KEY = 'textai.platform.locale';
+    const I18N = {
+      en: {
+        'meta.title': 'TextAI Platform Console',
+        'login.brand': 'TextAI Platform',
+        'login.brandSub': 'Platform console',
+        'login.username': 'Username',
+        'login.password': 'Password',
+        'login.submit': 'Sign in',
+        'login.error': 'Incorrect username or password',
+        'rail.brandTail': 'Platform',
+        'rail.rootDomain': 'Root domain',
+        'rail.fleet': 'Fleet view',
+        'rail.statusFilter': 'Status filter',
+        'rail.newTenant': '＋ New tenant',
+        'nav.overview': 'Overview',
+        'nav.expiry': 'Expiry',
+        'nav.seats': 'Seats',
+        'nav.dead': 'Expired',
+        'nav.warn': '≤ 14 days',
+        'nav.ok': 'Healthy',
+        'top.title': 'Platform console',
+        'top.crumb': 'Fleet / All tenants',
+        'top.updated': 'Updated',
+        'top.sourcePrefix': ' · source',
+        'top.logout': 'Sign out',
+        'panel.expiryDist': 'Expiry distribution',
+        'panel.expiryNote': 'Buckets by days left (tenants)',
+        'panel.seatRank': 'Seat usage ranking',
+        'panel.seatNote': 'Used / limit',
+        'panel.tenants': 'Tenant details',
+        'panel.sortNote': 'Click a header to sort',
+        'th.company': 'Company',
+        'th.admin': 'Admin',
+        'th.subdomain': 'Subdomain',
+        'th.seats': 'Seats',
+        'th.expires': 'Expires',
+        'th.daysLeft': 'Days left',
+        'th.status': 'Status',
+        'th.actions': 'Actions',
+        'foot.title': 'TextAI Platform Console · Matrix view',
+        'create.title': 'Provision tenant',
+        'create.hint': 'Allocate a subdomain and an admin account. Each tenant gets an isolated dataset and console.',
+        'create.label': 'Tenant slug (subdomain)',
+        'create.name': 'Company name',
+        'create.namePlaceholder': 'Alibaba',
+        'create.adminPass': 'Admin password (min 6 chars)',
+        'create.term': 'License term',
+        'create.m3': '3 months',
+        'create.m6': '6 months',
+        'create.m12': '12 months',
+        'create.seatLimit': 'Sub-account limit (0 = unlimited)',
+        'create.submit': 'Provision',
+        'common.close': 'Close',
+        'common.cancel': 'Cancel',
+        'common.company': 'Company',
+        'common.adminUser': 'Admin username',
+        'common.perpetual': 'Perpetual',
+        'common.view': 'View',
+        'common.hide': 'Hide',
+        'common.selected': 'Selected',
+        'common.monthUnit': ' mo',
+        'common.copyHint': 'Click to copy credentials',
+        'common.count': '{n} tenants',
+        'common.daysLeftShort': '{n}d left',
+        'common.seatsFmt': '{used} / {limit} seats',
+        'common.seatsUnlimited': '{used} seats · unlimited',
+        'status.dead': 'Expired',
+        'status.warn': 'Expiring soon',
+        'status.ok': 'Healthy',
+        'kpi.total': 'Tenants',
+        'kpi.totalF': 'All provisioned tenants',
+        'kpi.seats': 'Seats used',
+        'kpi.seatsF': 'Usage {pct}%',
+        'kpi.pct': 'Usage',
+        'kpi.pctF': 'Used / limit',
+        'kpi.warn': 'Expiring ≤ 14d',
+        'kpi.dead': 'Expired',
+        'kpi.unlimited': 'Unlimited seats',
+        'hist.dead': 'Expired',
+        'table.noMatch': 'No tenants match.',
+        'table.empty': 'No tenants provisioned yet.',
+        'op.renew': 'Renew',
+        'op.limit': 'Limit',
+        'op.pass': 'Password',
+        'op.remove': 'Remove',
+        'toast.copyFail': 'Copy failed — select manually',
+        'toast.copyUnsupported': 'This browser does not support automatic copy',
+        'toast.copied': 'Credentials copied',
+        'toast.renewed': 'Renewed until {date}',
+        'toast.limitUpdated': 'Sub-account limit updated',
+        'toast.passReset': 'Admin password reset',
+        'toast.removed': 'Removed {label}',
+        'toast.created': 'Provisioned {host}, valid until {date}',
+        'dlg.renewTitle': 'Renew',
+        'dlg.current': 'Current expiry',
+        'dlg.renewTerm': 'Renewal term',
+        'dlg.until': 'Until {date}',
+        'dlg.newExpiry': 'New expiry',
+        'dlg.renewConfirm': 'Confirm renewal',
+        'dlg.limitTitle': 'Sub-account limit',
+        'dlg.currentUsage': 'Current usage',
+        'dlg.limitInvalid': 'Enter an integer ≥ 0.',
+        'dlg.limitUnlimitedHint': 'No sub-account cap.',
+        'dlg.limitPreview': 'Usage will be {pct}% ({used} / {limit}).',
+        'dlg.limitSave': 'Save limit',
+        'dlg.limitRequired': 'Enter a sub-account limit',
+        'dlg.limitInvalidBare': 'Enter an integer ≥ 0',
+        'dlg.passTitle': 'Reset admin password',
+        'dlg.newPass': 'New password (min 6 chars)',
+        'dlg.passHint': 'Existing sessions stay signed in — notify the admin out of band.',
+        'dlg.passSubmit': 'Reset password',
+        'dlg.passTooShort': 'Password must be at least 6 characters',
+        'dlg.removeTitle': 'Remove tenant',
+        'dlg.consoleUrl': 'Console URL',
+        'dlg.afterRemove': 'After removal',
+        'dlg.inaccessible': 'Inaccessible',
+        'dlg.dbKept': 'database kept on disk',
+        'dlg.removeHint': 'The subdomain and console are disabled immediately; the SQLite file is kept for manual recovery.',
+        'dlg.removeConfirm': 'Remove'
+      },
+      'zh-CN': {
+        'meta.title': 'TextAI 平台控制台',
+        'login.brand': 'TextAI 平台',
+        'login.brandSub': '平台控制台',
+        'login.username': '账号',
+        'login.password': '密码',
+        'login.submit': '登录平台',
+        'login.error': '账号或密码错误',
+        'rail.brandTail': '平台',
+        'rail.rootDomain': '根域',
+        'rail.fleet': '舰队视图',
+        'rail.statusFilter': '状态筛选',
+        'rail.newTenant': '＋ 开通公司',
+        'nav.overview': '概览',
+        'nav.expiry': '到期',
+        'nav.seats': '坐席',
+        'nav.dead': '已过期',
+        'nav.warn': '14 天内',
+        'nav.ok': '正常',
+        'top.title': '平台控制台',
+        'top.crumb': '舰队 / 全部公司号',
+        'top.updated': '数据截至',
+        'top.sourcePrefix': ' · 源',
+        'top.logout': '退出',
+        'panel.expiryDist': '到期分布',
+        'panel.expiryNote': '按剩余天数分桶（家）',
+        'panel.seatRank': '坐席占用排行',
+        'panel.seatNote': '已用 / 上限',
+        'panel.tenants': '公司明细',
+        'panel.sortNote': '点击表头排序',
+        'th.company': '公司',
+        'th.admin': '管理员',
+        'th.subdomain': '子域',
+        'th.seats': '坐席占用',
+        'th.expires': '到期日',
+        'th.daysLeft': '剩余天数',
+        'th.status': '状态',
+        'th.actions': '操作',
+        'foot.title': 'TextAI 平台控制台 · 矩阵视图',
+        'create.title': '开通公司后台',
+        'create.hint': '为公司分配一个子域名与管理员账号。每个公司拥有独立数据与后台，互不影响。',
+        'create.label': '公司标识（子域名）',
+        'create.name': '公司名称',
+        'create.namePlaceholder': '阿里巴巴',
+        'create.adminPass': '管理员密码（至少 6 位）',
+        'create.term': '公司号有效期',
+        'create.m3': '3 个月',
+        'create.m6': '6 个月',
+        'create.m12': '12 个月',
+        'create.seatLimit': '子账号上限（0 = 不限）',
+        'create.submit': '开通并分配',
+        'common.close': '关闭',
+        'common.cancel': '取消',
+        'common.company': '公司',
+        'common.adminUser': '管理员账号',
+        'common.perpetual': '永久',
+        'common.view': '查看',
+        'common.hide': '隐藏',
+        'common.selected': '已选',
+        'common.monthUnit': ' 月',
+        'common.copyHint': '点击复制账号密码',
+        'common.count': '共 {n} 家',
+        'common.daysLeftShort': '剩 {n} 天',
+        'common.seatsFmt': '{used} / {limit} 席',
+        'common.seatsUnlimited': '{used} 席 · 不限',
+        'status.dead': '已过期',
+        'status.warn': '即将到期',
+        'status.ok': '正常',
+        'kpi.total': '公司总数',
+        'kpi.totalF': '全部已开通租户',
+        'kpi.seats': '坐席占用',
+        'kpi.seatsF': '占用率 {pct}%',
+        'kpi.pct': '占用率',
+        'kpi.pctF': '已占用 / 上限',
+        'kpi.warn': '14 天内到期',
+        'kpi.dead': '已过期',
+        'kpi.unlimited': '不限坐席',
+        'hist.dead': '已过期',
+        'table.noMatch': '没有匹配的公司',
+        'table.empty': '还没有开通任何公司。',
+        'op.renew': '续期',
+        'op.limit': '上限',
+        'op.pass': '改密',
+        'op.remove': '移除',
+        'toast.copyFail': '复制失败，请手动选择',
+        'toast.copyUnsupported': '当前浏览器不支持自动复制',
+        'toast.copied': '已复制账号密码',
+        'toast.renewed': '已续期至 {date}',
+        'toast.limitUpdated': '已更新子账号上限',
+        'toast.passReset': '已重置管理员密码',
+        'toast.removed': '已移除 {label}',
+        'toast.created': '已开通 {host}，有效期至 {date}',
+        'dlg.renewTitle': '续期',
+        'dlg.current': '当前到期',
+        'dlg.renewTerm': '续期时长',
+        'dlg.until': '至 {date}',
+        'dlg.newExpiry': '续期后到期',
+        'dlg.renewConfirm': '确认续期',
+        'dlg.limitTitle': '子账号上限',
+        'dlg.currentUsage': '当前占用',
+        'dlg.limitInvalid': '请输入不小于 0 的整数。',
+        'dlg.limitUnlimitedHint': '不限制子账号数量。',
+        'dlg.limitPreview': '占用率将变为 {pct}%（{used} / {limit}）。',
+        'dlg.limitSave': '保存上限',
+        'dlg.limitRequired': '请输入子账号上限',
+        'dlg.limitInvalidBare': '请输入不小于 0 的整数',
+        'dlg.passTitle': '重置管理员密码',
+        'dlg.newPass': '新密码（至少 6 位）',
+        'dlg.passHint': '重置后该公司的现有登录会话不会被踢出，请在后台通知管理员。',
+        'dlg.passSubmit': '重置密码',
+        'dlg.passTooShort': '密码至少 6 位',
+        'dlg.removeTitle': '移除公司',
+        'dlg.consoleUrl': '后台地址',
+        'dlg.afterRemove': '移除后',
+        'dlg.inaccessible': '不可访问',
+        'dlg.dbKept': '数据库保留在磁盘',
+        'dlg.removeHint': '子域名与后台将立即停用；SQLite 数据文件保留，可由运维手工恢复。',
+        'dlg.removeConfirm': '确认移除'
+      }
+    };
+    let locale = 'en';
+
+    function t(key, vars) {
+      const table = I18N[locale] || I18N.en;
+      const text = table[key] != null ? table[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+      return Object.keys(vars || {}).reduce((acc, k) => acc.split('{' + k + '}').join(vars[k]), text);
+    }
+    function detectLocale() {
+      let stored = null;
+      try { stored = localStorage.getItem(LOCALE_KEY); } catch (_) {}
+      return (stored && I18N[stored]) ? stored : 'en';
+    }
+    function applyI18n() {
+      document.documentElement.lang = locale;
+      document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.getAttribute('data-i18n')); });
+      document.querySelectorAll('[data-i18n-attr]').forEach((n) => {
+        const parts = n.getAttribute('data-i18n-attr').split(':');
+        n.setAttribute(parts[0], t(parts[1]));
+      });
+      document.title = t('meta.title');
+      document.querySelectorAll('[data-lang-switch]').forEach((b) => {
+        b.textContent = locale === 'zh-CN' ? 'EN' : '中文';
+        b.setAttribute('aria-label', locale === 'zh-CN' ? 'Switch to English' : '切换到中文');
+      });
+      renderAll();
+    }
+    document.querySelectorAll('[data-lang-switch]').forEach((b) => {
+      b.addEventListener('click', () => {
+        locale = locale === 'zh-CN' ? 'en' : 'zh-CN';
+        try { localStorage.setItem(LOCALE_KEY, locale); } catch (_) {}
+        applyI18n();
+      });
+    });
 
     function toast(msg, kind) {
       const el = $('toast');
@@ -499,7 +781,6 @@
         return Object.assign({}, c, { hasExpiry, days, expired, status, seatPct, expires: c.expiresAt || '', adminUser: c.adminUser || '' });
       });
     }
-    const STX = { dead: '已过期', warn: '即将到期', ok: '正常' };
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
 
     function fmtDate(d) {
@@ -538,12 +819,12 @@
       const unlim = rows.filter((c) => c.seatLimit === 0);
       const names = (arr, withDays) => arr.map((c) => esc(c.name) + (withDays ? ' ' + c.days + 'd' : '')).join(' / ') || '—';
       const data = [
-        { lab: '公司总数', v: rows.length, f: '全部已开通租户', cls: '' },
-        { lab: '坐席占用', v: seats, d: '/' + limit, f: '占用率 ' + pct + '%', cls: '' },
-        { lab: '占用率', v: pct, u: '%', f: '已占用 / 上限', cls: '' },
-        { lab: '14 天内到期', v: warn.length, f: names(warn, true), cls: 'warn' },
-        { lab: '已过期', v: dead.length, f: names(dead, false), cls: 'dang' },
-        { lab: '不限坐席', v: unlim.length, f: names(unlim, false), cls: '' },
+        { lab: t('kpi.total'), v: rows.length, f: t('kpi.totalF'), cls: '' },
+        { lab: t('kpi.seats'), v: seats, d: '/' + limit, f: t('kpi.seatsF', { pct }), cls: '' },
+        { lab: t('kpi.pct'), v: pct, u: '%', f: t('kpi.pctF'), cls: '' },
+        { lab: t('kpi.warn'), v: warn.length, f: names(warn, true), cls: 'warn' },
+        { lab: t('kpi.dead'), v: dead.length, f: names(dead, false), cls: 'dang' },
+        { lab: t('kpi.unlimited'), v: unlim.length, f: names(unlim, false), cls: '' },
       ];
       $('kpis').innerHTML = data.map((d) => (
         '<div class="kpi ' + d.cls + '">' +
@@ -560,7 +841,7 @@
     /* -------- histogram -------- */
     function renderHist(rows) {
       const buckets = [
-        { cap: '已过期', cls: 'dead', test: (c) => c.status === 'dead', n: 0 },
+        { cap: t('hist.dead'), cls: 'dead', test: (c) => c.status === 'dead', n: 0 },
         { cap: '≤ 30d', cls: 'warn', test: (c) => !c.expired && c.hasExpiry && c.days <= 30, n: 0 },
         { cap: '31–90d', cls: '', test: (c) => c.hasExpiry && !c.expired && c.days > 30 && c.days <= 90, n: 0 },
         { cap: '91–180d', cls: '', test: (c) => c.hasExpiry && c.days > 90 && c.days <= 180, n: 0 },
@@ -569,7 +850,7 @@
       ];
       rows.forEach((c) => buckets.forEach((b) => { if (b.test(c)) b.n++; }));
       const max = Math.max.apply(null, buckets.map((b) => b.n).concat([1]));
-      $('hist-total').textContent = '共 ' + rows.length + ' 家';
+      $('hist-total').textContent = t('common.count', { n: rows.length });
       $('hist').innerHTML = buckets.map((b) => {
         const h = b.n === 0 ? 0 : Math.max(6, Math.round(b.n / max * 100));
         const cls = (b.cls ? (' ' + b.cls) : '') + (b.n === 0 ? ' zero' : '');
@@ -612,10 +893,10 @@
         if (typeof x === 'string') return x.localeCompare(y) * sortDir;
         return (x - y) * sortDir;
       });
-      $('tblcount').textContent = list.length + ' 家';
+      $('tblcount').textContent = t('common.count', { n: list.length });
       if (!list.length) {
         $('rows').innerHTML = '<tr><td colspan="8" class="empty">' +
-          (rows.length ? '没有匹配的公司' : '还没有开通任何公司。') + '</td></tr>';
+          (rows.length ? t('table.noMatch') : t('table.empty')) + '</td></tr>';
         return;
       }
       $('rows').innerHTML = list.map((c) => {
@@ -625,26 +906,26 @@
           ? '<span class="sbar"><span class="t"></span><span class="n">' + c.seats + '<span class="lim"> / ∞</span></span></span>'
           : '<span class="sbar"><span class="t"><i class="' + sk + '" style="width:' + seatPct + '%"></i></span>' +
             '<span class="n">' + c.seats + '<span class="lim"> / ' + c.seatLimit + '</span></span></span>';
-        const expires = c.hasExpiry ? c.expiresAt : '永久';
+        const expires = c.hasExpiry ? c.expiresAt : t('common.perpetual');
         const daysTxt = c.hasExpiry ? (c.expired ? '0d' : c.days + 'd') : '—';
         const host = c.label + '.' + state.rootDomain;
         return '<tr class="' + (c.expired ? 'dead' : '') + '">' +
           '<td><div class="co"><span class="nm">' + esc(c.name) + '</span><span class="lb">' + esc(c.label) + '</span></div></td>' +
           '<td><span class="cred">' +
             '<span class="u">' + esc(c.adminUser || '—') + '</span>' +
-            '<button type="button" class="peek" data-act="peek" data-label="' + esc(c.label) + '">查看</button>' +
+            '<button type="button" class="peek" data-act="peek" data-label="' + esc(c.label) + '">' + t('common.view') + '</button>' +
             '<span class="pw" hidden></span>' +
           '</span></td>' +
           '<td class="hide-sm"><a class="host" href="' + esc(c.url) + '/admin" target="_blank" rel="noopener">' + esc(host) + '</a></td>' +
           '<td>' + seatCell + '</td>' +
           '<td class="r mono">' + esc(expires) + '</td>' +
           '<td class="mono">' + daysTxt + '</td>' +
-          '<td class="c"><span class="pill ' + c.status + '"><i></i>' + STX[c.status] + '</span></td>' +
+          '<td class="c"><span class="pill ' + c.status + '"><i></i>' + t('status.' + c.status) + '</span></td>' +
           '<td><div class="ops">' +
-            '<button type="button" data-act="renew" data-label="' + esc(c.label) + '">续期</button>' +
-            '<button type="button" data-act="limit" data-label="' + esc(c.label) + '">上限</button>' +
-            '<button type="button" data-act="pass" data-label="' + esc(c.label) + '">改密</button>' +
-            '<button type="button" class="del" data-act="remove" data-label="' + esc(c.label) + '">移除</button>' +
+            '<button type="button" data-act="renew" data-label="' + esc(c.label) + '">' + t('op.renew') + '</button>' +
+            '<button type="button" data-act="limit" data-label="' + esc(c.label) + '">' + t('op.limit') + '</button>' +
+            '<button type="button" data-act="pass" data-label="' + esc(c.label) + '">' + t('op.pass') + '</button>' +
+            '<button type="button" class="del" data-act="remove" data-label="' + esc(c.label) + '">' + t('op.remove') + '</button>' +
           '</div></td></tr>';
       }).join('');
     }
@@ -715,9 +996,9 @@
     /* -------- reveal one company's administrator password -------- */
     function copyText(text, msg) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => toast('复制失败，请手动选择', 'error'));
+        navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => toast(t('toast.copyFail'), 'error'));
       } else {
-        toast('当前浏览器不支持自动复制', 'error');
+        toast(t('toast.copyUnsupported'), 'error');
       }
     }
 
@@ -727,18 +1008,18 @@
       if (btn.dataset.shown === '1') {
         pw.hidden = true;
         btn.dataset.shown = '0';
-        btn.textContent = '查看';
+        btn.textContent = t('common.view');
         return;
       }
       btn.disabled = true;
       try {
         const body = await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/credential');
         pw.textContent = body.password;
-        pw.title = '点击复制账号密码';
-        pw.onclick = () => copyText(body.username + ' / ' + body.password, '已复制账号密码');
+        pw.title = t('common.copyHint');
+        pw.onclick = () => copyText(body.username + ' / ' + body.password, t('toast.copied'));
         pw.hidden = false;
         btn.dataset.shown = '1';
-        btn.textContent = '隐藏';
+        btn.textContent = t('common.hide');
       } catch (err) {
         toast(err.message, 'error');
       } finally {
@@ -753,7 +1034,7 @@
     const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     const addMonths = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setMonth(d.getMonth() + n); return fmtDate(d); };
     const daysFrom = (iso) => Math.round((new Date(iso + 'T00:00:00') - new Date(todayIso() + 'T00:00:00')) / 86400000);
-    const seatText = (c) => (c.seatLimit ? (c.seats || 0) + ' / ' + c.seatLimit + ' 席' : (c.seats || 0) + ' 席 · 不限');
+    const seatText = (c) => (c.seatLimit ? t('common.seatsFmt', { used: c.seats || 0, limit: c.seatLimit }) : t('common.seatsUnlimited', { used: c.seats || 0 }));
 
     let dlgDone = null;
     function openDialog(opt) {
@@ -801,38 +1082,38 @@
       const cur = isoDay(c.expiresAt);
       // 与后端一致：未过期从原到期日顺延，已过期/永久从今天起算（internal/tenant.renew）。
       const base = (cur && cur > today) ? cur : today;
-      const curNote = cur ? (c.expired ? '已过期' : '剩 ' + daysFrom(cur) + ' 天') : '';
+      const curNote = cur ? (c.expired ? t('status.dead') : t('common.daysLeftShort', { n: daysFrom(cur) })) : '';
       const sel = 12;
       const months = await openDialog({
-        kicker: labelOf(c), title: '续期',
+        kicker: labelOf(c), title: t('dlg.renewTitle'),
         html: '<div class="lg">' +
-            lgRow('公司', esc(c.name)) +
-            lgRow('当前到期', (cur || '永久') + (curNote ? '<span class="u"> · ' + curNote + '</span>' : '')) +
+            lgRow(t('common.company'), esc(c.name)) +
+            lgRow(t('dlg.current'), (cur || t('common.perpetual')) + (curNote ? '<span class="u"> · ' + curNote + '</span>' : '')) +
           '</div>' +
-          '<div class="sec"><div class="cap">续期时长</div><div class="segs" id="d-segs">' +
+          '<div class="sec"><div class="cap">' + t('dlg.renewTerm') + '</div><div class="segs" id="d-segs">' +
             [3, 6, 12].map((m) => '<button class="seg" type="button" data-m="' + m + '" aria-pressed="' + (m === sel) + '">' +
-              '<span class="n">' + m + '<span class="u"> 月</span></span>' +
-              '<span class="d">' + (m === sel ? '已选' : '至 ' + addMonths(base, m)) + '</span></button>').join('') +
+              '<span class="n">' + m + '<span class="u">' + t('common.monthUnit') + '</span></span>' +
+              '<span class="d">' + (m === sel ? t('common.selected') : t('dlg.until', { date: addMonths(base, m) })) + '</span></button>').join('') +
           '</div></div>' +
-          '<div class="out" id="d-out"><span class="lab">续期后到期</span>' +
-            '<span class="n">' + addMonths(base, sel) + '<span class="u">剩 ' + daysFrom(addMonths(base, sel)) + ' 天</span></span></div>',
+          '<div class="out" id="d-out"><span class="lab">' + t('dlg.newExpiry') + '</span>' +
+            '<span class="n">' + addMonths(base, sel) + '<span class="u">' + t('common.daysLeftShort', { n: daysFrom(addMonths(base, sel)) }) + '</span></span></div>',
         onMount: (root) => {
           root.querySelectorAll('.seg').forEach((b) => {
             b.addEventListener('click', () => {
               root.querySelectorAll('.seg').forEach((x) => {
                 const on = x === b;
                 x.setAttribute('aria-pressed', String(on));
-                x.querySelector('.d').textContent = on ? '已选' : '至 ' + addMonths(base, Number(x.dataset.m));
+                x.querySelector('.d').textContent = on ? t('common.selected') : t('dlg.until', { date: addMonths(base, Number(x.dataset.m)) });
               });
               const to = addMonths(base, Number(b.dataset.m));
-              root.querySelector('#d-out').innerHTML = '<span class="lab">续期后到期</span><span class="n">' + to +
-                '<span class="u">剩 ' + daysFrom(to) + ' 天</span></span>';
+              root.querySelector('#d-out').innerHTML = '<span class="lab">' + t('dlg.newExpiry') + '</span><span class="n">' + to +
+                '<span class="u">' + t('common.daysLeftShort', { n: daysFrom(to) }) + '</span></span>';
             });
           });
         },
         actions: [
-          { label: '取消', cancel: true },
-          { label: '确认续期', primary: true, pick: (root) => Number(root.querySelector('.seg[aria-pressed="true"]').dataset.m) }
+          { label: t('common.cancel'), cancel: true },
+          { label: t('dlg.renewConfirm'), primary: true, pick: (root) => Number(root.querySelector('.seg[aria-pressed="true"]').dataset.m) }
         ]
       });
       if (months === null) return;
@@ -840,38 +1121,38 @@
         const updated = await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/renew', {
           method: 'POST', body: JSON.stringify({ months })
         });
-        toast('已续期至 ' + (updated.expiresAt || '—'));
+        toast(t('toast.renewed', { date: updated.expiresAt || '—' }));
         await loadCompanies();
       } catch (err) { toast(err.message, 'error'); }
     }
 
     async function editSeatLimit(c) {
       const limit = await openDialog({
-        kicker: labelOf(c), title: '子账号上限',
+        kicker: labelOf(c), title: t('dlg.limitTitle'),
         html: '<div class="lg">' +
-            lgRow('公司', esc(c.name)) +
-            lgRow('当前占用', seatText(c)) +
+            lgRow(t('common.company'), esc(c.name)) +
+            lgRow(t('dlg.currentUsage'), seatText(c)) +
           '</div>' +
-          '<label class="fld"><span>子账号上限（0 = 不限）</span>' +
+          '<label class="fld"><span>' + t('create.seatLimit') + '</span>' +
             '<input id="d-lim" type="number" min="0" max="9999" step="1" value="' + (c.seatLimit || 0) + '" /></label>' +
           '<p class="hint" id="d-note"></p>',
         onMount: (root) => {
           const i = root.querySelector('#d-lim'), n = root.querySelector('#d-note');
           const upd = () => {
             const raw = i.value.trim(), v = Number(raw);
-            if (raw === '' || !Number.isInteger(v) || v < 0) { n.textContent = '请输入不小于 0 的整数。'; return; }
-            n.textContent = v === 0 ? '不限制子账号数量。' : '占用率将变为 ' + Math.round((c.seats || 0) / v * 100) + '%（' + (c.seats || 0) + ' / ' + v + '）。';
+            if (raw === '' || !Number.isInteger(v) || v < 0) { n.textContent = t('dlg.limitInvalid'); return; }
+            n.textContent = v === 0 ? t('dlg.limitUnlimitedHint') : t('dlg.limitPreview', { pct: Math.round((c.seats || 0) / v * 100), used: c.seats || 0, limit: v });
           };
           i.addEventListener('input', upd); upd();
         },
         actions: [
-          { label: '取消', cancel: true },
-          { label: '保存上限', primary: true,
+          { label: t('common.cancel'), cancel: true },
+          { label: t('dlg.limitSave'), primary: true,
             validate: (root) => {
               const raw = root.querySelector('#d-lim').value.trim();
-              if (raw === '') return '请输入子账号上限';
+              if (raw === '') return t('dlg.limitRequired');
               const v = Number(raw);
-              return (!Number.isInteger(v) || v < 0) ? '请输入不小于 0 的整数' : '';
+              return (!Number.isInteger(v) || v < 0) ? t('dlg.limitInvalidBare') : '';
             },
             pick: (root) => Number(root.querySelector('#d-lim').value) }
         ]
@@ -881,24 +1162,24 @@
         await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/seat-limit', {
           method: 'POST', body: JSON.stringify({ seatLimit: limit })
         });
-        toast('已更新子账号上限');
+        toast(t('toast.limitUpdated'));
         await loadCompanies();
       } catch (err) { toast(err.message, 'error'); }
     }
 
     async function resetAdminPassword(c) {
       const res = await openDialog({
-        kicker: labelOf(c), title: '重置管理员密码',
-        html: '<div class="lg">' + lgRow('公司', esc(c.name)) + '</div>' +
-          '<label class="fld"><span>管理员账号</span>' +
+        kicker: labelOf(c), title: t('dlg.passTitle'),
+        html: '<div class="lg">' + lgRow(t('common.company'), esc(c.name)) + '</div>' +
+          '<label class="fld"><span>' + t('common.adminUser') + '</span>' +
             '<input id="d-user" value="' + esc(c.adminUser || 'admin') + '" maxlength="60" /></label>' +
-          '<label class="fld"><span>新密码（至少 6 位）</span>' +
+          '<label class="fld"><span>' + t('dlg.newPass') + '</span>' +
             '<input id="d-pass" type="password" minlength="6" maxlength="100" autocomplete="new-password" /></label>' +
-          '<p class="hint">重置后该公司的现有登录会话不会被踢出，请在后台通知管理员。</p>',
+          '<p class="hint">' + t('dlg.passHint') + '</p>',
         actions: [
-          { label: '取消', cancel: true },
-          { label: '重置密码', primary: true,
-            validate: (root) => root.querySelector('#d-pass').value.length < 6 ? '密码至少 6 位' : '',
+          { label: t('common.cancel'), cancel: true },
+          { label: t('dlg.passSubmit'), primary: true,
+            validate: (root) => root.querySelector('#d-pass').value.length < 6 ? t('dlg.passTooShort') : '',
             pick: (root) => ({ username: root.querySelector('#d-user').value.trim(), password: root.querySelector('#d-pass').value }) }
         ]
       });
@@ -907,30 +1188,30 @@
         await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/password', {
           method: 'POST', body: JSON.stringify({ username: res.username, password: res.password })
         });
-        toast('已重置管理员密码');
+        toast(t('toast.passReset'));
       } catch (err) { toast(err.message, 'error'); }
     }
 
     async function removeCompany(c) {
       const ok = await openDialog({
-        kicker: labelOf(c), title: '移除公司',
+        kicker: labelOf(c), title: t('dlg.removeTitle'),
         html: '<div class="lg">' +
-            lgRow('公司', esc(c.name)) +
-            lgRow('后台地址', esc(c.label + '.' + state.rootDomain)) +
-            lgRow('坐席占用', seatText(c)) +
+            lgRow(t('common.company'), esc(c.name)) +
+            lgRow(t('dlg.consoleUrl'), esc(c.label + '.' + state.rootDomain)) +
+            lgRow(t('kpi.seats'), seatText(c)) +
           '</div>' +
-          '<div class="out dead"><span class="lab">移除后</span>' +
-            '<span class="n">不可访问<span class="u">数据库保留在磁盘</span></span></div>' +
-          '<p class="hint">子域名与后台将立即停用；SQLite 数据文件保留，可由运维手工恢复。</p>',
+          '<div class="out dead"><span class="lab">' + t('dlg.afterRemove') + '</span>' +
+            '<span class="n">' + t('dlg.inaccessible') + '<span class="u">' + t('dlg.dbKept') + '</span></span></div>' +
+          '<p class="hint">' + t('dlg.removeHint') + '</p>',
         actions: [
-          { label: '取消', cancel: true },
-          { label: '确认移除', primary: true, danger: true, pick: () => true }
+          { label: t('common.cancel'), cancel: true },
+          { label: t('dlg.removeConfirm'), primary: true, danger: true, pick: () => true }
         ]
       });
       if (!ok) return;
       try {
         await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label), { method: 'DELETE' });
-        toast('已移除 ' + c.label);
+        toast(t('toast.removed', { label: c.label }));
         await loadCompanies();
       } catch (err) { toast(err.message, 'error'); }
     }
@@ -958,7 +1239,7 @@
       };
       try {
         const created = await api('/api/v1/platform/tenants', { method: 'POST', body: JSON.stringify(payload) });
-        toast('已开通 ' + created.label + '.' + state.rootDomain + '，有效期至 ' + (created.expiresAt || '—'));
+        toast(t('toast.created', { host: created.label + '.' + state.rootDomain, date: created.expiresAt || '—' }));
         $('create-form').reset();
         $('c-seats').value = '0';
         closeCreate();
@@ -991,7 +1272,7 @@
         state.rootDomain = body.rootDomain || '';
         enterConsole();
       } catch (err) {
-        $('login-err').textContent = err.message === 'unauthorized' ? '账号或密码错误' : err.message;
+        $('login-err').textContent = err.message === 'unauthorized' ? t('login.error') : err.message;
       }
     });
 
@@ -1017,6 +1298,8 @@
       catch (err) { toast(err.message, 'error'); }
     }
 
+    locale = detectLocale();
+    applyI18n();
     if (state.token) enterConsole();
     else showLogin();
   </script>

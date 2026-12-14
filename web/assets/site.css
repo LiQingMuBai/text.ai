@@ -81,7 +81,7 @@ code { font-family: var(--mono); }
   max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter);
   height: 60px; display: flex; align-items: center; gap: 24px;
 }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); min-height: 40px; }
 .brand:hover { text-decoration: none; }
 .wm { font-weight: 700; letter-spacing: -.02em; font-size: 17px; }
 .pipe { color: var(--gold); font-weight: 700; }
@@ -118,6 +118,7 @@ code { font-family: var(--mono); }
 .lang-toggle {
   font-family: var(--mono); font-size: 13px; color: var(--ink-soft);
   padding: 7px 12px; border: 1px solid var(--rule-strong); background: none;
+  display: inline-flex; align-items: center; min-height: 36px;
 }
 .lang-toggle:hover { border-color: var(--ink); color: var(--ink); }
 .theme-btn {
@@ -383,7 +384,7 @@ code { font-family: var(--mono); }
 .plan .btn { margin-top: auto; width: 100%; }
 
 .plans-contact { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 14px; color: var(--muted); }
-.contact-link { color: var(--signal); border-bottom: 1px solid var(--signal); }
+.contact-link { color: var(--signal); border-bottom: 1px solid var(--signal); display: inline-block; padding: 6px 0; }
 .contact-link:hover { text-decoration: none; }
 
 /* ---------------------------------------------------------------- together */
@@ -410,8 +411,8 @@ code { font-family: var(--mono); }
 /* ------------------------------------------------------------------ footer */
 .footer { border-top: 1px solid var(--rule); padding: 34px 0 60px; margin-top: 8px; }
 .footer-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
-.footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
-.footer-links a { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.footer-links { display: flex; gap: 6px 24px; flex-wrap: wrap; }
+.footer-links a { font-family: var(--mono); font-size: 13px; color: var(--muted); display: inline-block; padding: 9px 0; }
 .footer-links a:hover { color: var(--ink); text-decoration: none; }
 .footer small {
   display: block; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--rule);
@@ -438,15 +439,31 @@ code { font-family: var(--mono); }
 }
 
 @media (max-width: 560px) {
+  :root { --gutter: 18px; }
   .hero { padding: 44px 0 28px; }
   .livegrid { grid-template-columns: repeat(2, 1fr); }
   .lm { border-left: 1px solid var(--rule); padding-left: 12px; }
   .lm:nth-child(2n+1) { border-left: 0; padding-left: 0; }
   .cards { grid-template-columns: minmax(0, 1fr); }
+  .nav-inner { gap: 12px; }
+  .brand { min-height: 40px; }
+  .wm { font-size: 16px; }
   .nav-actions { gap: 6px; }
   .nav-text-link { display: none; }
   .pv-cmd { height: auto; flex-wrap: wrap; padding: 9px 14px; row-gap: 8px; overflow-x: visible; }
   .pv-cmd .seg { margin-left: 0; }
   .partner { flex-direction: column; align-items: flex-start; gap: 10px; }
   .cta-sec { flex-direction: column; align-items: flex-start; }
+}
+
+/* Very narrow phones (iPhone SE, 320px). Tighten the chrome so the sticky nav
+   and its actions never push past the viewport edge. */
+@media (max-width: 380px) {
+  :root { --gutter: 14px; }
+  .nav-inner { gap: 8px; }
+  .lang-toggle { padding: 6px 10px; font-size: 12px; }
+  .theme-btn { width: 34px; height: 34px; }
+  .btn-sm { padding: 0 12px; }
+  .brand { gap: 8px; }
+  .wm { font-size: 15px; }
 }

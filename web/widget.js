@@ -219,6 +219,13 @@
     .badge[data-show="1"] { display: flex; }
     .panel {
       position: absolute; bottom: 72px; right: 0; width: 400px; height: 560px;
+      /* Never let the sheet grow past the top of a short/landscape viewport:
+         the launcher sits 20px from the bottom and this panel 72px above it, so
+         reserve that plus a 12px breathing gap. 100dvh keeps mobile browsers'
+         dynamic toolbars from clipping the header. The plain 100vh line is the
+         fallback for engines without dvh support. */
+      max-height: calc(100vh - 104px);
+      max-height: calc(100dvh - 104px);
       background: var(--paper); border-radius: 3px;
       border: 1px solid var(--ink); box-shadow: var(--shadow);
       display: none; flex-direction: column; overflow: hidden;
@@ -515,6 +522,7 @@
       .panel {
         width: calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));
         height: min(84vh, 620px); bottom: 64px;
+        max-height: calc(100dvh - 86px);
       }
       .head { padding: 0 12px; }
       .welcome-view { padding: 26px 16px 0; }
@@ -537,6 +545,7 @@
         width: calc(84vw - env(safe-area-inset-left) - env(safe-area-inset-right));
         right: calc(8vw - 4px);
         height: min(86vh, 620px); bottom: 58px;
+        max-height: calc(100dvh - 80px);
       }
       .foot { padding: 8px 12px 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
       .emoji-picker { width: min(200px, calc(100vw - 36px)); }
@@ -747,6 +756,10 @@
 
     document.body.appendChild(host);
     this.bind();
+    // Paint the default locale + style synchronously so the widget never shows
+    // its raw template (the Chinese "请输入消息…" bar launcher, which is visible
+    // until data-style is set) before boot()'s async config fetch resolves.
+    this.applyConfig({});
   };
 
   Widget.prototype.bind = function () {
@@ -1700,6 +1713,10 @@
   };
 
   window.TextAI = api;
+
+  // Announce a ready SDK so a host page can mount the widget itself (the
+  // marketing preview pins its locale to the site language this way).
+  document.dispatchEvent(new CustomEvent('textai:ready'));
 
   var scriptConfig = loadScriptConfig();
   if (scriptConfig.auto !== 'false' && scriptConfig.site) {
