@@ -7,7 +7,7 @@
   <title>TextAI Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261214a" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261214b" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -65,7 +65,7 @@
         <div class="topbar-actions">
           <select id="status-select" class="select" aria-label="status"></select>
           <select id="locale-select" class="select" aria-label="language"></select>
-          <button class="btn ghost icon-only" id="theme-toggle" type="button" aria-label="theme">◐</button>
+          <button class="btn ghost icon-only" id="theme-toggle" type="button" aria-label="theme" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 5.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor" stroke="none"/></svg></button>
           <button class="btn ghost" id="logout" type="button" data-i18n="actions.logout">Sign out</button>
         </div>
       </header>
@@ -369,6 +369,114 @@
           </section>
         </div>
       </main>
+
+      <main class="settings" id="knowledge" hidden>
+        <div class="kb-inner">
+
+          <aside class="kb-side">
+            <button class="btn outline block" type="button" data-i18n="kb.new">New article</button>
+            <input class="kb-search" id="kb-search" type="search" data-i18n-attr="placeholder:kb.search" aria-label="search articles" />
+
+            <p class="kb-side-head" data-i18n="kb.entries">Entries</p>
+            <nav class="kb-tree" id="kb-tree" aria-label="categories">
+              <button type="button" data-cat="all" data-active="1"><span class="t-name" data-i18n="kb.allEntries"></span><span class="t-count">218</span></button>
+              <button type="button" data-cat="published"><span class="t-name" data-i18n="kb.published"></span><span class="t-count">186</span></button>
+              <button type="button" data-cat="draft"><span class="t-name" data-i18n="kb.draft"></span><span class="t-count">32</span></button>
+
+              <div class="t-group" data-i18n="kb.categories">Categories</div>
+              <button type="button" data-cat="Getting started"><span class="t-name">Getting started</span><span class="t-count">24</span></button>
+              <button type="button" data-cat="Billing &amp; invoices"><span class="t-name">Billing &amp; invoices</span><span class="t-count">31</span></button>
+              <button type="button" data-cat="Shipping &amp; returns"><span class="t-flag" title="has stale entries"></span><span class="t-name">Shipping &amp; returns</span><span class="t-count">42</span></button>
+              <button type="button" data-cat="Account &amp; security"><span class="t-name">Account &amp; security</span><span class="t-count">18</span></button>
+              <button type="button" data-cat="Integrations"><span class="t-name">Integrations</span><span class="t-count">27</span></button>
+              <button type="button" data-cat="Troubleshooting"><span class="t-flag" title="has stale entries"></span><span class="t-name">Troubleshooting</span><span class="t-count">45</span></button>
+              <button type="button" data-cat="Reporting"><span class="t-flag" title="has stale entries"></span><span class="t-name">Reporting</span><span class="t-count">12</span></button>
+              <button type="button" data-cat="Uncategorized"><span class="t-name">Uncategorized</span><span class="t-count">19</span></button>
+            </nav>
+
+            <div class="kb-status">
+              <div class="r warn"><span data-i18n="kb.staleOver90"></span><b>14</b></div>
+              <div class="r warn"><span data-i18n="kb.needsReview"></span><b>6</b></div>
+              <div class="r"><span data-i18n="kb.zeroHits"></span><b>27</b></div>
+            </div>
+          </aside>
+
+          <section class="kb-main">
+            <header class="kb-head">
+              <h2 data-i18n="kb.title">Knowledge base</h2>
+              <small class="aside">et42x.xyz · all sites<br />issue 12 · sample data</small>
+            </header>
+            <p class="kb-lede" id="kb-lede"></p>
+
+            <div class="dash-stats">
+              <div class="stat"><b>218</b><span data-i18n="kb.articles"></span></div>
+              <div class="stat"><b>186</b><span data-i18n="kb.published"></span></div>
+              <div class="stat"><b>32</b><span data-i18n="kb.draft"></span></div>
+              <div class="stat"><b>3,056</b><span data-i18n="kb.hits7d"></span></div>
+              <div class="stat"><b>63.4<span class="u">%</span></b><span data-i18n="kb.selfServeMetric"></span></div>
+              <div class="stat"><b>14</b><span data-i18n="kb.stale90"></span></div>
+            </div>
+
+            <div class="strip" aria-label="knowledge impact">
+              <div class="step"><div class="s-label" data-i18n="kb.sessions"></div><div class="s-num">4,820</div><div class="s-share">100%</div></div>
+              <div class="step"><div class="s-label" data-i18n="kb.selfServed"></div><div class="s-num">3,056</div><div class="s-share">63.4%</div></div>
+              <div class="step drop"><div class="s-label" data-i18n="kb.escalated"></div><div class="s-num">1,764</div><div class="s-share">36.6%</div></div>
+              <div class="step drop"><div class="s-label" data-i18n="kb.resolvedByAgent"></div><div class="s-num">1,701</div><div class="s-share">96.4%</div></div>
+            </div>
+
+            <section class="config-card">
+              <div class="config-card-head">
+                <h3 data-i18n="kb.byCategory">Self-serve by category</h3>
+                <small class="pane-note" data-i18n="kb.byCategoryNote"></small>
+              </div>
+              <div class="bars">
+                <div class="bar-row"><span class="bar-name">Shipping &amp; returns</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-vals"><span class="bar-hits">812</span><span class="bar-share">26.6%</span></span></div>
+                <div class="bar-row"><span class="bar-name">Troubleshooting</span><span class="bar-track"><span class="bar-fill" style="width:85.5%"></span></span><span class="bar-vals"><span class="bar-hits">694</span><span class="bar-share">22.7%</span></span></div>
+                <div class="bar-row"><span class="bar-name">Billing &amp; invoices</span><span class="bar-track"><span class="bar-fill" style="width:61.3%"></span></span><span class="bar-vals"><span class="bar-hits">498</span><span class="bar-share">16.3%</span></span></div>
+                <div class="bar-row"><span class="bar-name">Integrations</span><span class="bar-track"><span class="bar-fill" style="width:45.8%"></span></span><span class="bar-vals"><span class="bar-hits">372</span><span class="bar-share">12.2%</span></span></div>
+                <div class="bar-row"><span class="bar-name">Getting started</span><span class="bar-track"><span class="bar-fill" style="width:42%"></span></span><span class="bar-vals"><span class="bar-hits">341</span><span class="bar-share">11.2%</span></span></div>
+                <div class="bar-row"><span class="bar-name">Account &amp; security</span><span class="bar-track"><span class="bar-fill" style="width:26.6%"></span></span><span class="bar-vals"><span class="bar-hits">216</span><span class="bar-share">7.1%</span></span></div>
+                <div class="bar-row" data-dim="1"><span class="bar-name">Uncategorized</span><span class="bar-track"><span class="bar-fill" style="width:15.1%"></span></span><span class="bar-vals"><span class="bar-hits">123</span><span class="bar-share">4.0%</span></span></div>
+              </div>
+            </section>
+
+            <section class="config-card">
+              <div class="config-card-head">
+                <h3 data-i18n="kb.articles">Articles</h3>
+                <div class="tabs" id="kb-tabs">
+                  <button type="button" data-tab="all" data-active="1" data-i18n="kb.all"></button>
+                  <button type="button" data-tab="published" data-i18n="kb.published"></button>
+                  <button type="button" data-tab="draft" data-i18n="kb.draft"></button>
+                  <button type="button" data-tab="stale" data-i18n="kb.stale"></button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="kb-table">
+                  <thead>
+                    <tr>
+                      <th class="cell-title" data-i18n="kb.colTitle">Title</th>
+                      <th data-i18n="kb.colCategory">Category</th>
+                      <th data-i18n="kb.colStatus">Status</th>
+                      <th class="num" data-i18n="kb.colHits">Hits 7d</th>
+                      <th class="num" data-i18n="kb.colSelf">Self-served</th>
+                      <th class="num" data-i18n="kb.colCsat">CSAT</th>
+                      <th class="num" data-i18n="kb.colUpdated">Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kb-rows"></tbody>
+                </table>
+              </div>
+              <p class="kb-empty" id="kb-empty" hidden data-i18n="kb.empty"></p>
+            </section>
+
+            <footer class="kb-foot">
+              <span>hub ok · sqlite ok · ws 128 · uptime 41d 6h · build 20261213</span>
+              <span>sample data · et42x.xyz</span>
+            </footer>
+          </section>
+
+        </div>
+      </main>
     </div>
   </div>
 
@@ -390,6 +498,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261213e" type="module"></script>
+  <script src="/admin/admin.js?v=20261214b" type="module"></script>
 </body>
 </html>

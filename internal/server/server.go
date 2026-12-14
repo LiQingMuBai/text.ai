@@ -175,12 +175,25 @@ func (s *Server) serveWidget(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(data)
 }
 
+// contentSecurityPolicy locks the served pages down to their own origin. Inline
+// script/style stay permitted because the marketing and console pages ship
+// small inline snippets, but external script origins, plugins and framing are
+// all blocked, which is the main defence-in-depth layer against injected code.
+const contentSecurityPolicy = "default-src 'self'; " +
+	"script-src 'self' 'unsafe-inline'; " +
+	"style-src 'self' 'unsafe-inline'; " +
+	"img-src 'self' data: blob: https:; " +
+	"font-src 'self' data:; " +
+	"connect-src 'self' https: wss: ws:; " +
+	"object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+
 func (s *Server) withSecurityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		w.Header().Set("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+		w.Header().Set("Content-Security-Policy", contentSecurityPolicy)
 
 		// HTML entry points are never cached so deployments roll out instantly.
 		if r.Method == http.MethodGet && (r.URL.Path == "/" || strings.HasSuffix(r.URL.Path, ".html") ||

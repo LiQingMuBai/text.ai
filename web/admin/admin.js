@@ -46,7 +46,7 @@ const I18N = {
     'market.hint': '浏览 Plugins、Skills 与 MCP 扩展。当前为预览版本，安装与配置功能暂未开放。',
     'market.tab.plugins': '插件', 'market.tab.skills': '技能', 'market.tab.mcp': 'MCP',
     'market.install': '安装', 'market.soon': '即将开放',
-    'nav.dashboard': '实时大盘', 'nav.reports': '报表分析', 'nav.audit': '审计日志',
+    'nav.dashboard': '实时大盘', 'nav.reports': '报表分析', 'nav.audit': '审计日志', 'nav.knowledge': '知识库',
     'dash.title': '实时大盘', 'dash.hint': '实时呈现排队、会话与客服状态，每 15 秒自动刷新。',
     'dash.active': '进行中', 'dash.waiting': '排队中', 'dash.online': '在线', 'dash.busy': '忙碌',
     'dash.offline': '离线', 'dash.visitors': '在线访客', 'dash.empty': '暂无数据', 'dash.noqueue': '无人排队',
@@ -58,6 +58,15 @@ const I18N = {
     'rep.daily': '每日趋势', 'rep.none': '该时间段暂无数据',
     'audit.title': '审计日志', 'audit.hint': '记录后台的关键操作，仅管理员可见。',
     'audit.time': '时间', 'audit.actor': '操作人', 'audit.action': '操作', 'audit.target': '对象', 'audit.detail': '详情', 'audit.empty': '暂无记录',
+    'kb.title': '知识库', 'kb.new': '新建条目', 'kb.search': '搜索条目', 'kb.entries': '条目', 'kb.allEntries': '全部条目', 'kb.categories': '分类',
+    'kb.published': '已发布', 'kb.draft': '草稿', 'kb.stale': '陈旧',
+    'kb.staleOver90': '陈旧 90 天+', 'kb.needsReview': '待复核', 'kb.zeroHits': '零命中 · 7 天',
+    'kb.articles': '条目', 'kb.hits7d': '7 天命中', 'kb.selfServeMetric': '自助解决', 'kb.stale90': '陈旧 90 天+',
+    'kb.sessions': '会话', 'kb.selfServed': '自助解决', 'kb.escalated': '升级转接', 'kb.resolvedByAgent': '坐席解决',
+    'kb.byCategory': '按分类的自助解决', 'kb.byCategoryNote': '命中数，近 7 天 · sample data',
+    'kb.all': '全部', 'kb.colTitle': '标题', 'kb.colCategory': '分类', 'kb.colStatus': '状态', 'kb.colHits': '7 天命中', 'kb.colSelf': '自助解决', 'kb.colCsat': '满意度', 'kb.colUpdated': '更新',
+    'kb.empty': '没有符合条件的条目。',
+    'kb.lede': '在需要坐席之前先回答问题。近 7 天有 <b>3,056</b> 次会话自助解决——占进入队列总量的 <b>63.4%</b>。',
     'profile.title': '访客档案', 'profile.channel': '渠道', 'profile.firstSeen': '首次访问', 'profile.lastSeen': '最近访问',
     'profile.convs': '历史会话', 'profile.msgs': '消息数', 'profile.rating': '最近评价', 'profile.none': '暂无',
     'channel.web': '网页', 'channel.email': '邮件', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': '微信', 'channel.app': 'App',
@@ -114,7 +123,7 @@ const I18N = {
     'market.hint': '瀏覽 Plugins、Skills 與 MCP 擴充。目前為預覽版本，安裝與設定功能尚未開放。',
     'market.tab.plugins': '外掛', 'market.tab.skills': '技能', 'market.tab.mcp': 'MCP',
     'market.install': '安裝', 'market.soon': '即將開放',
-    'nav.dashboard': '即時大盤', 'nav.reports': '報表分析', 'nav.audit': '稽核日誌',
+    'nav.dashboard': '即時大盤', 'nav.reports': '報表分析', 'nav.audit': '稽核日誌', 'nav.knowledge': '知識庫',
     'dash.title': '即時大盤', 'dash.hint': '即時呈現排隊、會話與客服狀態，每 15 秒自動更新。',
     'dash.active': '進行中', 'dash.waiting': '排隊中', 'dash.online': '在線', 'dash.busy': '忙碌',
     'dash.offline': '離線', 'dash.visitors': '在線訪客', 'dash.empty': '暫無資料', 'dash.noqueue': '無人排隊',
@@ -126,6 +135,15 @@ const I18N = {
     'rep.daily': '每日趨勢', 'rep.none': '此區間暫無資料',
     'audit.title': '稽核日誌', 'audit.hint': '記錄後台的關鍵操作，僅管理員可見。',
     'audit.time': '時間', 'audit.actor': '操作人', 'audit.action': '操作', 'audit.target': '對象', 'audit.detail': '詳情', 'audit.empty': '暫無記錄',
+    'kb.title': '知識庫', 'kb.new': '新增條目', 'kb.search': '搜尋條目', 'kb.entries': '條目', 'kb.allEntries': '全部條目', 'kb.categories': '分類',
+    'kb.published': '已發佈', 'kb.draft': '草稿', 'kb.stale': '陳舊',
+    'kb.staleOver90': '陳舊 90 天+', 'kb.needsReview': '待複核', 'kb.zeroHits': '零命中 · 7 天',
+    'kb.articles': '條目', 'kb.hits7d': '7 天命中', 'kb.selfServeMetric': '自助解決', 'kb.stale90': '陳舊 90 天+',
+    'kb.sessions': '工作階段', 'kb.selfServed': '自助解決', 'kb.escalated': '升級轉接', 'kb.resolvedByAgent': '客服解決',
+    'kb.byCategory': '依分類的自助解決', 'kb.byCategoryNote': '命中數，近 7 天 · sample data',
+    'kb.all': '全部', 'kb.colTitle': '標題', 'kb.colCategory': '分類', 'kb.colStatus': '狀態', 'kb.colHits': '7 天命中', 'kb.colSelf': '自助解決', 'kb.colCsat': '滿意度', 'kb.colUpdated': '更新',
+    'kb.empty': '沒有符合條件的條目。',
+    'kb.lede': '在需要客服之前先回答問題。近 7 天有 <b>3,056</b> 次工作階段自助解決——佔進入佇列總量的 <b>63.4%</b>。',
     'profile.title': '訪客檔案', 'profile.channel': '渠道', 'profile.firstSeen': '首次造訪', 'profile.lastSeen': '最近造訪',
     'profile.convs': '歷史會話', 'profile.msgs': '訊息數', 'profile.rating': '最近評價', 'profile.none': '暫無',
     'channel.web': '網頁', 'channel.email': '郵件', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': '微信', 'channel.app': 'App',
@@ -182,7 +200,7 @@ const I18N = {
     'market.hint': 'Browse Plugins, Skills and MCP extensions. Preview only — installing and configuring are not enabled yet.',
     'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
     'market.install': 'Install', 'market.soon': 'Coming soon',
-    'nav.dashboard': 'Live overview', 'nav.reports': 'Reports', 'nav.audit': 'Audit log',
+    'nav.dashboard': 'Live overview', 'nav.reports': 'Reports', 'nav.audit': 'Audit log', 'nav.knowledge': 'Knowledge',
     'dash.title': 'Live overview', 'dash.hint': 'Live view of the queue, conversations and agents. Refreshes every 15 seconds.',
     'dash.active': 'Active', 'dash.waiting': 'Queued', 'dash.online': 'Online', 'dash.busy': 'Busy',
     'dash.offline': 'Offline', 'dash.visitors': 'Visitors', 'dash.empty': 'No data yet', 'dash.noqueue': 'Nobody waiting',
@@ -194,6 +212,15 @@ const I18N = {
     'rep.daily': 'Daily trend', 'rep.none': 'No data in this range',
     'audit.title': 'Audit log', 'audit.hint': 'Privileged back-office actions. Visible to administrators only.',
     'audit.time': 'Time', 'audit.actor': 'Actor', 'audit.action': 'Action', 'audit.target': 'Target', 'audit.detail': 'Detail', 'audit.empty': 'No entries',
+    'kb.title': 'Knowledge base', 'kb.new': 'New article', 'kb.search': 'Search articles', 'kb.entries': 'Entries', 'kb.allEntries': 'All entries', 'kb.categories': 'Categories',
+    'kb.published': 'Published', 'kb.draft': 'Draft', 'kb.stale': 'Stale',
+    'kb.staleOver90': 'Stale 90d+', 'kb.needsReview': 'Needs review', 'kb.zeroHits': 'Zero hits · 7d',
+    'kb.articles': 'Articles', 'kb.hits7d': 'Hits 7d', 'kb.selfServeMetric': 'Self-serve', 'kb.stale90': 'Stale 90d+',
+    'kb.sessions': 'Sessions', 'kb.selfServed': 'Self-served', 'kb.escalated': 'Escalated', 'kb.resolvedByAgent': 'Resolved by agent',
+    'kb.byCategory': 'Self-serve by category', 'kb.byCategoryNote': 'hits, last 7 days · sample data',
+    'kb.all': 'All', 'kb.colTitle': 'Title', 'kb.colCategory': 'Category', 'kb.colStatus': 'Status', 'kb.colHits': 'Hits 7d', 'kb.colSelf': 'Self-served', 'kb.colCsat': 'CSAT', 'kb.colUpdated': 'Updated',
+    'kb.empty': 'No articles match this filter.',
+    'kb.lede': 'Answers that resolve questions before an agent is needed. <b>3,056</b> self-served sessions in the last 7 days — <b>63.4%</b> of everything that reached the queue.',
     'profile.title': 'Visitor profile', 'profile.channel': 'Channel', 'profile.firstSeen': 'First seen', 'profile.lastSeen': 'Last seen',
     'profile.convs': 'Conversations', 'profile.msgs': 'Messages', 'profile.rating': 'Last rating', 'profile.none': 'None',
     'channel.web': 'Web', 'channel.email': 'Email', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
@@ -249,7 +276,7 @@ const I18N = {
     'market.hint': 'Plugins、Skills、MCP 拡張を閲覧できます。現在はプレビュー版で、インストールと設定は未対応です。',
     'market.tab.plugins': 'プラグイン', 'market.tab.skills': 'スキル', 'market.tab.mcp': 'MCP',
     'market.install': 'インストール', 'market.soon': '近日公開',
-    'nav.dashboard': 'リアルタイム概況', 'nav.reports': 'レポート', 'nav.audit': '監査ログ',
+    'nav.dashboard': 'リアルタイム概況', 'nav.reports': 'レポート', 'nav.audit': '監査ログ', 'nav.knowledge': 'ナレッジ',
     'dash.title': 'リアルタイム概況', 'dash.hint': '待機・会話・担当者の状況をリアルタイム表示します。15 秒ごとに更新。',
     'dash.active': '対応中', 'dash.waiting': '待機中', 'dash.online': 'オンライン', 'dash.busy': '多忙',
     'dash.offline': 'オフライン', 'dash.visitors': '訪問者', 'dash.empty': 'データなし', 'dash.noqueue': '待機なし',
@@ -261,6 +288,15 @@ const I18N = {
     'rep.daily': '日別推移', 'rep.none': 'この期間のデータはありません',
     'audit.title': '監査ログ', 'audit.hint': '管理画面の重要な操作を記録します。管理者のみ閲覧できます。',
     'audit.time': '時刻', 'audit.actor': '実行者', 'audit.action': '操作', 'audit.target': '対象', 'audit.detail': '詳細', 'audit.empty': '記録なし',
+    'kb.title': 'ナレッジベース', 'kb.new': '新規記事', 'kb.search': '記事を検索', 'kb.entries': '記事', 'kb.allEntries': 'すべての記事', 'kb.categories': 'カテゴリ',
+    'kb.published': '公開', 'kb.draft': '下書き', 'kb.stale': '陳腐化',
+    'kb.staleOver90': '陳腐化 90 日+', 'kb.needsReview': '要レビュー', 'kb.zeroHits': 'ヒットなし · 7 日',
+    'kb.articles': '記事', 'kb.hits7d': 'ヒット 7 日', 'kb.selfServeMetric': '自己解決', 'kb.stale90': '陳腐化 90 日+',
+    'kb.sessions': 'セッション', 'kb.selfServed': '自己解決', 'kb.escalated': 'エスカレーション', 'kb.resolvedByAgent': '担当者が解決',
+    'kb.byCategory': 'カテゴリ別の自己解決', 'kb.byCategoryNote': 'ヒット数、直近 7 日 · sample data',
+    'kb.all': 'すべて', 'kb.colTitle': 'タイトル', 'kb.colCategory': 'カテゴリ', 'kb.colStatus': 'ステータス', 'kb.colHits': 'ヒット 7 日', 'kb.colSelf': '自己解決', 'kb.colCsat': '満足度', 'kb.colUpdated': '更新',
+    'kb.empty': '条件に合う記事がありません。',
+    'kb.lede': '担当者の前に疑問を解決する回答。直近 7 日で <b>3,056</b> 件のセッションを自己解決——キューに到達した全体の <b>63.4%</b> です。',
     'profile.title': '訪問者プロフィール', 'profile.channel': 'チャネル', 'profile.firstSeen': '初回訪問', 'profile.lastSeen': '最終訪問',
     'profile.convs': '会話数', 'profile.msgs': 'メッセージ数', 'profile.rating': '最新評価', 'profile.none': 'なし',
     'channel.web': 'Web', 'channel.email': 'メール', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
@@ -316,7 +352,7 @@ const I18N = {
     'market.hint': 'Plugins, Skills, MCP 확장을 둘러보세요. 현재는 미리보기이며 설치와 설정은 아직 지원되지 않습니다.',
     'market.tab.plugins': '플러그인', 'market.tab.skills': '스킬', 'market.tab.mcp': 'MCP',
     'market.install': '설치', 'market.soon': '곧 제공',
-    'nav.dashboard': '실시간 현황', 'nav.reports': '리포트', 'nav.audit': '감사 로그',
+    'nav.dashboard': '실시간 현황', 'nav.reports': '리포트', 'nav.audit': '감사 로그', 'nav.knowledge': '지식 베이스',
     'dash.title': '실시간 현황', 'dash.hint': '대기·상담·상담원 현황을 실시간으로 보여줍니다. 15초마다 갱신됩니다.',
     'dash.active': '진행 중', 'dash.waiting': '대기 중', 'dash.online': '온라인', 'dash.busy': '응대 중',
     'dash.offline': '오프라인', 'dash.visitors': '방문자', 'dash.empty': '데이터 없음', 'dash.noqueue': '대기 없음',
@@ -328,6 +364,15 @@ const I18N = {
     'rep.daily': '일별 추이', 'rep.none': '이 기간에 데이터가 없습니다',
     'audit.title': '감사 로그', 'audit.hint': '관리자 콘솔의 주요 작업을 기록합니다. 관리자만 볼 수 있습니다.',
     'audit.time': '시간', 'audit.actor': '작업자', 'audit.action': '작업', 'audit.target': '대상', 'audit.detail': '상세', 'audit.empty': '기록 없음',
+    'kb.title': '지식 베이스', 'kb.new': '새 문서', 'kb.search': '문서 검색', 'kb.entries': '문서', 'kb.allEntries': '전체 문서', 'kb.categories': '카테고리',
+    'kb.published': '게시됨', 'kb.draft': '초안', 'kb.stale': '오래됨',
+    'kb.staleOver90': '오래됨 90일+', 'kb.needsReview': '검토 필요', 'kb.zeroHits': '조회 없음 · 7일',
+    'kb.articles': '문서', 'kb.hits7d': '조회 7일', 'kb.selfServeMetric': '자가 해결', 'kb.stale90': '오래됨 90일+',
+    'kb.sessions': '세션', 'kb.selfServed': '자가 해결', 'kb.escalated': '에스컬레이션', 'kb.resolvedByAgent': '상담원 해결',
+    'kb.byCategory': '카테고리별 자가 해결', 'kb.byCategoryNote': '조회수, 최근 7일 · sample data',
+    'kb.all': '전체', 'kb.colTitle': '제목', 'kb.colCategory': '카테고리', 'kb.colStatus': '상태', 'kb.colHits': '조회 7일', 'kb.colSelf': '자가 해결', 'kb.colCsat': '만족도', 'kb.colUpdated': '업데이트',
+    'kb.empty': '조건에 맞는 문서가 없습니다.',
+    'kb.lede': '상담원 없이 먼저 답을 주는 해결책. 최근 7일 동안 <b>3,056</b>건의 세션이 자가 해결——대기열에 도달한 전체의 <b>63.4%</b>입니다.',
     'profile.title': '방문자 프로필', 'profile.channel': '채널', 'profile.firstSeen': '최초 방문', 'profile.lastSeen': '최근 방문',
     'profile.convs': '상담 수', 'profile.msgs': '메시지 수', 'profile.rating': '최근 평가', 'profile.none': '없음',
     'channel.web': '웹', 'channel.email': '이메일', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
@@ -383,7 +428,7 @@ const I18N = {
     'market.hint': 'Parcourez les extensions Plugins, Skills et MCP. Aperçu uniquement — l’installation et la configuration ne sont pas encore disponibles.',
     'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
     'market.install': 'Installer', 'market.soon': 'Bientôt disponible',
-    'nav.dashboard': 'Vue en direct', 'nav.reports': 'Rapports', 'nav.audit': "Journal d'audit",
+    'nav.dashboard': 'Vue en direct', 'nav.reports': 'Rapports', 'nav.audit': "Journal d'audit", 'nav.knowledge': 'Base de connaissances',
     'dash.title': 'Vue en direct', 'dash.hint': 'Vue en direct de la file, des conversations et des agents. Rafraîchie toutes les 15 secondes.',
     'dash.active': 'En cours', 'dash.waiting': 'En attente', 'dash.online': 'En ligne', 'dash.busy': 'Occupé',
     'dash.offline': 'Hors ligne', 'dash.visitors': 'Visiteurs', 'dash.empty': 'Aucune donnée', 'dash.noqueue': 'Personne en attente',
@@ -395,6 +440,15 @@ const I18N = {
     'rep.daily': 'Tendance quotidienne', 'rep.none': 'Aucune donnée sur cette période',
     'audit.title': "Journal d'audit", 'audit.hint': 'Actions privilégiées du back-office. Visible par les administrateurs uniquement.',
     'audit.time': 'Heure', 'audit.actor': 'Auteur', 'audit.action': 'Action', 'audit.target': 'Cible', 'audit.detail': 'Détail', 'audit.empty': 'Aucune entrée',
+    'kb.title': 'Base de connaissances', 'kb.new': 'Nouvel article', 'kb.search': 'Rechercher des articles', 'kb.entries': 'Articles', 'kb.allEntries': 'Tous les articles', 'kb.categories': 'Catégories',
+    'kb.published': 'Publié', 'kb.draft': 'Brouillon', 'kb.stale': 'Obsolète',
+    'kb.staleOver90': 'Obsolète 90j+', 'kb.needsReview': 'À réviser', 'kb.zeroHits': 'Aucun accès · 7j',
+    'kb.articles': 'Articles', 'kb.hits7d': 'Accès 7j', 'kb.selfServeMetric': 'Auto-résolu', 'kb.stale90': 'Obsolète 90j+',
+    'kb.sessions': 'Sessions', 'kb.selfServed': 'Auto-résolu', 'kb.escalated': 'Escaladé', 'kb.resolvedByAgent': 'Résolu par un agent',
+    'kb.byCategory': 'Auto-résolution par catégorie', 'kb.byCategoryNote': 'accès, 7 derniers jours · sample data',
+    'kb.all': 'Tous', 'kb.colTitle': 'Titre', 'kb.colCategory': 'Catégorie', 'kb.colStatus': 'Statut', 'kb.colHits': 'Accès 7j', 'kb.colSelf': 'Auto-résolu', 'kb.colCsat': 'CSAT', 'kb.colUpdated': 'Mis à jour',
+    'kb.empty': 'Aucun article ne correspond à ce filtre.',
+    'kb.lede': "Des réponses qui résolvent les questions avant l'intervention d'un agent. <b>3 056</b> sessions auto-résolues ces 7 derniers jours — <b>63,4 %</b> de tout ce qui a atteint la file.",
     'profile.title': 'Profil du visiteur', 'profile.channel': 'Canal', 'profile.firstSeen': 'Première visite', 'profile.lastSeen': 'Dernière visite',
     'profile.convs': 'Conversations', 'profile.msgs': 'Messages', 'profile.rating': 'Dernière note', 'profile.none': 'Aucun',
     'channel.web': 'Web', 'channel.email': 'E-mail', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
@@ -450,7 +504,7 @@ const I18N = {
     'market.hint': 'Explora extensiones de Plugins, Skills y MCP. Solo vista previa: la instalación y la configuración aún no están disponibles.',
     'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
     'market.install': 'Instalar', 'market.soon': 'Próximamente',
-    'nav.dashboard': 'Vista en vivo', 'nav.reports': 'Informes', 'nav.audit': 'Registro de auditoría',
+    'nav.dashboard': 'Vista en vivo', 'nav.reports': 'Informes', 'nav.audit': 'Registro de auditoría', 'nav.knowledge': 'Base de conocimiento',
     'dash.title': 'Vista en vivo', 'dash.hint': 'Vista en vivo de la cola, las conversaciones y los agentes. Se actualiza cada 15 segundos.',
     'dash.active': 'En curso', 'dash.waiting': 'En espera', 'dash.online': 'En línea', 'dash.busy': 'Ocupado',
     'dash.offline': 'Desconectado', 'dash.visitors': 'Visitantes', 'dash.empty': 'Sin datos', 'dash.noqueue': 'Nadie esperando',
@@ -462,6 +516,15 @@ const I18N = {
     'rep.daily': 'Tendencia diaria', 'rep.none': 'Sin datos en este rango',
     'audit.title': 'Registro de auditoría', 'audit.hint': 'Acciones privilegiadas del back-office. Visible solo para administradores.',
     'audit.time': 'Hora', 'audit.actor': 'Autor', 'audit.action': 'Acción', 'audit.target': 'Objetivo', 'audit.detail': 'Detalle', 'audit.empty': 'Sin registros',
+    'kb.title': 'Base de conocimiento', 'kb.new': 'Nuevo artículo', 'kb.search': 'Buscar artículos', 'kb.entries': 'Artículos', 'kb.allEntries': 'Todos los artículos', 'kb.categories': 'Categorías',
+    'kb.published': 'Publicado', 'kb.draft': 'Borrador', 'kb.stale': 'Obsoleto',
+    'kb.staleOver90': 'Obsoleto 90d+', 'kb.needsReview': 'Requiere revisión', 'kb.zeroHits': 'Sin accesos · 7d',
+    'kb.articles': 'Artículos', 'kb.hits7d': 'Accesos 7d', 'kb.selfServeMetric': 'Auto-resuelto', 'kb.stale90': 'Obsoleto 90d+',
+    'kb.sessions': 'Sesiones', 'kb.selfServed': 'Auto-resuelto', 'kb.escalated': 'Escalado', 'kb.resolvedByAgent': 'Resuelto por agente',
+    'kb.byCategory': 'Auto-resolución por categoría', 'kb.byCategoryNote': 'accesos, últimos 7 días · sample data',
+    'kb.all': 'Todos', 'kb.colTitle': 'Título', 'kb.colCategory': 'Categoría', 'kb.colStatus': 'Estado', 'kb.colHits': 'Accesos 7d', 'kb.colSelf': 'Auto-resuelto', 'kb.colCsat': 'CSAT', 'kb.colUpdated': 'Actualizado',
+    'kb.empty': 'Ningún artículo coincide con este filtro.',
+    'kb.lede': 'Respuestas que resuelven dudas antes de necesitar un agente. <b>3.056</b> sesiones auto-resueltas en los últimos 7 días — <b>63,4 %</b> de todo lo que llegó a la cola.',
     'profile.title': 'Perfil del visitante', 'profile.channel': 'Canal', 'profile.firstSeen': 'Primera visita', 'profile.lastSeen': 'Última visita',
     'profile.convs': 'Conversaciones', 'profile.msgs': 'Mensajes', 'profile.rating': 'Última nota', 'profile.none': 'Ninguno',
     'channel.web': 'Web', 'channel.email': 'Correo', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
@@ -478,7 +541,7 @@ const I18N = {
 const STORE_KEYS = { token: 'textai.token', theme: 'textai.theme', locale: 'textai.locale' };
 const MAX_FAQS = 24;
 const MAX_NAV = 8;
-const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'reports', 'audit'];
+const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit'];
 
 // Rows are identified by a client-side key while editing so a parent link
 // survives adding, removing and reordering rows. Ids are only assigned on save.
@@ -510,7 +573,8 @@ const ICONS = {
   marketplace: SVG_OPEN + '<rect class="ic-solid" x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>',
   dashboard: SVG_OPEN + '<path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M3.5 17h3M17.5 17h3M12 8.5v1.6"/><path class="ic-line" d="M12 17l4.6-4.6" stroke-width="2.2"/></svg>',
   reports: SVG_OPEN + '<path d="M4 20h17"/><rect x="4.5" y="15" width="3" height="5"/><rect x="9" y="12" width="3" height="8"/><rect x="13.5" y="9.5" width="3" height="10.5"/><rect class="ic-solid" x="18" y="6" width="3" height="14"/></svg>',
-  audit: SVG_OPEN + '<rect class="ic-solid" x="3.5" y="5.5" width="3" height="3"/><path d="M9 7h11.5"/><rect x="3.5" y="11" width="3" height="3"/><path d="M9 12.5h11.5"/><rect x="3.5" y="16.5" width="3" height="3"/><path d="M9 18h8"/></svg>'
+  audit: SVG_OPEN + '<rect class="ic-solid" x="3.5" y="5.5" width="3" height="3"/><path d="M9 7h11.5"/><rect x="3.5" y="11" width="3" height="3"/><path d="M9 12.5h11.5"/><rect x="3.5" y="16.5" width="3" height="3"/><path d="M9 18h8"/></svg>',
+  knowledge: SVG_OPEN + '<path d="M4 4.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z"/><path d="M20 4.5h-5.5a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2H20Z"/><path class="ic-line" d="M7 8.5h2.5M7 11.5h2.5"/></svg>'
 };
 
 const CHAT_EMPTY_ICON = SVG_OPEN + '<path d="M4 5.5h16v10H10L6 19v-3.5H4z"/><circle class="ic-dot" cx="9" cy="10.5" r="1.15"/><circle cx="12" cy="10.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1.15" fill="currentColor" stroke="none"/></svg>';
@@ -520,6 +584,7 @@ function navIcon(target) {
   if (target === 'settings') return ICONS.settings;
   if (target === 'marketplace') return ICONS.marketplace;
   if (target === 'dashboard') return ICONS.dashboard;
+  if (target === 'knowledge') return ICONS.knowledge;
   if (target === 'reports') return ICONS.reports;
   if (target === 'audit') return ICONS.audit;
   return ICONS.link;
@@ -550,7 +615,8 @@ const state = {
   report: null,
   audit: [],
   profile: null,
-  profileVisitorId: ''
+  profileVisitorId: '',
+  kbFilter: { status: 'all', cat: 'all', q: '' }
 };
 
 const el = {};
@@ -655,6 +721,7 @@ function applyI18n() {
   if (state.profile) renderProfile(state.profile);
   if (state.view === 'marketplace') renderMarketplace();
   if (state.view === 'dashboard') renderDashboard();
+  if (state.view === 'knowledge') renderKnowledge();
   if (state.view === 'reports') renderReports();
   if (state.view === 'audit') renderAudit();
 }
@@ -702,6 +769,9 @@ function cacheElements() {
     layout: id('layout'), settings: id('settings'), marketplace: id('marketplace'),
     marketTabs: id('market-tabs'), marketGrid: id('market-grid'),
     dashboard: id('dashboard'), reports: id('reports'), audit: id('audit'),
+    knowledge: id('knowledge'),
+    kbSearch: id('kb-search'), kbTree: id('kb-tree'), kbTabs: id('kb-tabs'),
+    kbRows: id('kb-rows'), kbEmpty: id('kb-empty'), kbLede: id('kb-lede'),
     dashStats: id('dash-stats'), dashAgents: id('dash-agents'), dashQueue: id('dash-queue'),
     reportFrom: id('report-from'), reportTo: id('report-to'), reportApply: id('report-apply'),
     reportExport: id('report-export'), reportStats: id('report-stats'), reportAgents: id('report-agents'),
@@ -902,6 +972,35 @@ function bindEvents() {
   el.reportApply.addEventListener('click', loadReports);
   el.reportExport.addEventListener('click', exportReports);
 
+  // Knowledge view: the tabs, the category tree and the search box all narrow the
+  // same table. Picking the published/draft categories also flips the status so
+  // the two controls never contradict each other.
+  if (el.kbTabs) {
+    el.kbTabs.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || !button.dataset.tab) return;
+      state.kbFilter.status = button.dataset.tab;
+      renderKnowledge();
+    });
+  }
+  if (el.kbTree) {
+    el.kbTree.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || !button.dataset.cat) return;
+      state.kbFilter.cat = button.dataset.cat;
+      if (state.kbFilter.cat === 'published' || state.kbFilter.cat === 'draft') {
+        state.kbFilter.status = state.kbFilter.cat;
+      }
+      renderKnowledge();
+    });
+  }
+  if (el.kbSearch) {
+    el.kbSearch.addEventListener('input', () => {
+      state.kbFilter.q = el.kbSearch.value.trim().toLowerCase();
+      renderKnowledge();
+    });
+  }
+
   el.claim.addEventListener('click', () => {
     if (!state.current) return;
     api('/api/v1/agent/conversations/' + state.current.id + '/claim', { method: 'POST' })
@@ -968,6 +1067,7 @@ function navLabel(item) {
   if (item.target === 'settings') return t('nav.settings');
   if (item.target === 'marketplace') return t('nav.marketplace');
   if (item.target === 'dashboard') return t('nav.dashboard');
+  if (item.target === 'knowledge') return t('nav.knowledge');
   if (item.target === 'reports') return t('nav.reports');
   if (item.target === 'audit') return t('nav.audit');
   return item.target;
@@ -986,7 +1086,7 @@ function renderTopnav() {
     items = navItems().slice();
     // Built-in admin views are always offered even when they are absent from the
     // stored site configuration.
-    ['dashboard', 'reports', 'audit', 'marketplace'].forEach((target) => {
+    ['dashboard', 'knowledge', 'reports', 'audit', 'marketplace'].forEach((target) => {
       if (!items.some((item) => item.target === target)) items.push({ target: target });
     });
   } else {
@@ -1010,7 +1110,7 @@ function renderTopnav() {
 
 const VIEW_TITLE_KEYS = {
   inbox: 'nav.inbox', settings: 'nav.settings', marketplace: 'nav.marketplace',
-  dashboard: 'nav.dashboard', reports: 'nav.reports', audit: 'nav.audit'
+  dashboard: 'nav.dashboard', knowledge: 'nav.knowledge', reports: 'nav.reports', audit: 'nav.audit'
 };
 
 function renderViewTitle() {
@@ -1032,6 +1132,7 @@ function setView(view) {
   el.settings.hidden = view !== 'settings';
   if (el.marketplace) el.marketplace.hidden = view !== 'marketplace';
   if (el.dashboard) el.dashboard.hidden = view !== 'dashboard';
+  if (el.knowledge) el.knowledge.hidden = view !== 'knowledge';
   if (el.reports) el.reports.hidden = view !== 'reports';
   if (el.audit) el.audit.hidden = view !== 'audit';
   renderViewTitle();
@@ -1039,6 +1140,7 @@ function setView(view) {
   if (view === 'settings') loadSiteConfig();
   if (view === 'marketplace') renderMarketplace();
   if (view === 'dashboard') { renderDashboard(); refreshAll(); }
+  if (view === 'knowledge') renderKnowledge();
   if (view === 'reports') initReports();
   if (view === 'audit') loadAudit();
 }
@@ -1149,6 +1251,83 @@ function marketCard(item) {
 
   card.append(head, desc, foot);
   return card;
+}
+
+/* ------------------------------------------------------- knowledge view */
+
+// Static sample rows, following the approved Knowledge design. The tree, the
+// status tabs and the search box all filter this one list. Like the marketplace
+// it is a visual preview: there is no knowledge API yet, so nothing is fetched.
+const KB_ARTICLES = [
+  { t: 'How do I get started with TextAI?', p: 'kb/getting-started/overview', c: 'Getting started', s: 'published', hits: 341, self: '78%', csat: '4.8', up: '2d ago', d: 2 },
+  { t: 'Where do I find my invoices?', p: 'kb/billing/invoices', c: 'Billing & invoices', s: 'published', hits: 268, self: '71%', csat: '4.6', up: '5d ago', d: 5 },
+  { t: 'Shipping delays: what to tell customers', p: 'kb/shipping/delays', c: 'Shipping & returns', s: 'published', hits: 244, self: '66%', csat: '4.4', up: '9d ago', d: 9 },
+  { t: 'Connect TextAI to your helpdesk', p: 'kb/integrations/helpdesk', c: 'Integrations', s: 'published', hits: 197, self: '58%', csat: '4.3', up: '12d ago', d: 12 },
+  { t: "Reset an agent's password", p: 'kb/security/reset-password', c: 'Account & security', s: 'published', hits: 158, self: '81%', csat: '4.9', up: '1d ago', d: 1 },
+  { t: 'Widget not loading on my site', p: 'kb/troubleshooting/widget', c: 'Troubleshooting', s: 'draft', hits: 0, self: '—', csat: '—', up: '3d ago', d: 3 },
+  { t: 'Refund policy and timelines', p: 'kb/billing/refunds', c: 'Billing & invoices', s: 'published', hits: 143, self: '62%', csat: '4.1', up: '96d ago', d: 96 },
+  { t: 'Set up business hours', p: 'kb/getting-started/hours', c: 'Getting started', s: 'published', hits: 121, self: '69%', csat: '4.5', up: '7d ago', d: 7 },
+  { t: 'Export conversations as CSV', p: 'kb/reporting/csv-export', c: 'Reporting', s: 'published', hits: 88, self: '54%', csat: '4.0', up: '118d ago', d: 118 },
+  { t: 'Two-factor authentication for agents', p: 'kb/security/2fa', c: 'Account & security', s: 'draft', hits: 0, self: '—', csat: '—', up: '6h ago', d: 0 }
+];
+
+function kbMatch(a) {
+  const f = state.kbFilter;
+  if (f.status === 'published' && a.s !== 'published') return false;
+  if (f.status === 'draft' && a.s !== 'draft') return false;
+  if (f.status === 'stale' && a.d < 90) return false;
+  if (f.cat === 'published' && a.s !== 'published') return false;
+  if (f.cat === 'draft' && a.s !== 'draft') return false;
+  if (f.cat !== 'all' && f.cat !== 'published' && f.cat !== 'draft' && a.c !== f.cat) return false;
+  if (f.q) {
+    const hay = (a.t + ' ' + a.c + ' ' + a.p).toLowerCase();
+    if (hay.indexOf(f.q) < 0) return false;
+  }
+  return true;
+}
+
+// A published row older than 90 days reads as stale; drafts and fresh rows stay
+// on their own colour so the three states never share one hue.
+function kbPill(a) {
+  if (a.d >= 90 && a.s === 'published') return '<span class="pill p-stale">' + t('kb.stale') + '</span>';
+  if (a.s === 'published') return '<span class="pill p-pub">' + t('kb.published') + '</span>';
+  return '<span class="pill p-draft">' + t('kb.draft') + '</span>';
+}
+
+function renderKnowledge() {
+  if (!el.kbRows) return;
+  const f = state.kbFilter;
+  if (el.kbLede) el.kbLede.innerHTML = t('kb.lede');
+
+  // Re-apply the active marks so switching language (which re-renders) keeps the
+  // current tab and category highlighted.
+  if (el.kbTabs) {
+    el.kbTabs.querySelectorAll('button').forEach((button) => {
+      if (button.dataset.tab === f.status) button.dataset.active = '1';
+      else button.removeAttribute('data-active');
+    });
+  }
+  if (el.kbTree) {
+    el.kbTree.querySelectorAll('button').forEach((button) => {
+      if (button.dataset.cat === f.cat) button.dataset.active = '1';
+      else button.removeAttribute('data-active');
+    });
+  }
+
+  const rows = KB_ARTICLES.filter(kbMatch);
+  el.kbRows.innerHTML = rows.map((a) => {
+    const dim = a.hits === 0 ? ' dim' : '';
+    return '<tr>' +
+      '<td class="cell-title"><span class="t-title">' + a.t + '</span><span class="t-path">' + a.p + '</span></td>' +
+      '<td class="t-cat">' + a.c + '</td>' +
+      '<td>' + kbPill(a) + '</td>' +
+      '<td class="num' + dim + '">' + (a.hits ? a.hits : '—') + '</td>' +
+      '<td class="num' + dim + '">' + a.self + '</td>' +
+      '<td class="num' + dim + '">' + a.csat + '</td>' +
+      '<td class="num dim">' + a.up + '</td>' +
+      '</tr>';
+  }).join('');
+  if (el.kbEmpty) el.kbEmpty.hidden = rows.length > 0;
 }
 
 /* ---------------------------------------------------- live dashboard view */
@@ -1674,6 +1853,18 @@ function showLogin() {
   el.loginUser.focus();
 }
 
+// renderCaptcha draws a server-supplied SVG challenge through an <img> data
+// URL. Unlike innerHTML this cannot run markup even if the payload were ever
+// influenced, because SVG loaded via <img> is inert.
+function renderCaptcha(node, svg) {
+  node.textContent = '';
+  if (!svg) return;
+  const img = document.createElement('img');
+  img.alt = 'captcha';
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  node.appendChild(img);
+}
+
 // loadCaptcha refreshes the challenge shown next to the login form. When the
 // server reports the captcha as disabled the whole field is hidden. The same
 // response tells us whether the host is a company sub-domain that also wants
@@ -1687,7 +1878,7 @@ function loadCaptcha() {
       state.captchaId = body.id || '';
       el.captchaField.hidden = !state.captchaEnabled;
       el.captchaInput.required = state.captchaEnabled;
-      el.captchaImage.innerHTML = body.image || '';
+      renderCaptcha(el.captchaImage, body.image || '');
       state.companyRequired = !!body.companyRequired;
       el.companyField.hidden = !state.companyRequired;
       el.loginCompany.required = state.companyRequired;
@@ -1774,7 +1965,9 @@ function showChatPane() {
 
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const ws = new WebSocket(proto + '//' + location.host + '/ws?role=agent&token=' + encodeURIComponent(state.token));
+  // The token rides in the WebSocket subprotocol list instead of the URL query
+  // so it never appears in access logs or browser history.
+  const ws = new WebSocket(proto + '//' + location.host + '/ws?role=agent', ['textai', state.token]);
   state.ws = ws;
 
   ws.onopen = () => { state.reconnect = 0; };

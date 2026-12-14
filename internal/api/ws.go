@@ -17,6 +17,12 @@ import (
 
 const maxContentLength = 4000
 
+// wsSubprotocol is the subprotocol the browser clients negotiate. The token is
+// carried as a second, throwaway subprotocol entry during the handshake so it
+// never appears in the request URL (and therefore never in access logs,
+// referrers or browser history).
+const wsSubprotocol = "textai"
+
 // inbound is the generic frame received from a browser.
 type inbound struct {
 	Type string          `json:"type"`
@@ -25,8 +31,12 @@ type inbound struct {
 
 // handleWS upgrades a request and wires the peer into the hub.
 //
-//	GET /ws?role=visitor&token=<visitor token>
-//	GET /ws?role=agent&token=<agent jwt>
+//	GET /ws?role=visitor  with the visitor token
+//	GET /ws?role=agent    with the agent jwt
+//
+// The token is read from the Authorization header (non-browser clients) or,
+// for browser clients that cannot set headers, from the Sec-WebSocket-Protocol
+// handshake entry. It is never accepted from the query string.
 func (a *API) handleWS(w http.ResponseWriter, r *http.Request) {
 	role := r.URL.Query().Get("role")
 	if role != model.RoleVisitor && role != model.RoleAgent {
@@ -34,9 +44,9 @@ func (a *API) handleWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token := r.URL.Query().Get("token")
+	token := bearerToken(r)
 	if token == "" {
-		token = bearerToken(r)
+		token = wsSubprotocolToken(r)
 	}
 	claims, err := a.tokens.Parse(token)
 	if err != nil || claims.Role != role {
@@ -278,12 +288,30 @@ func (a *API) sendError(client *hub.Client, code, message string) {
 
 // upgrader allows the widget to connect from any whitelisted origin; the
 // origin policy is enforced by the CORS middleware and by CheckOrigin below.
+// The `textai` subprotocol is advertised so the handshake can carry the token
+// as an extra subprotocol entry without echoing it back.
 func (a *API) newUpgrader() websocket.Upgrader {
 	return websocket.Upgrader{
 		ReadBufferSize:  4096,
 		WriteBufferSize: 4096,
+		Subprotocols:    []string{wsSubprotocol},
 		CheckOrigin: func(r *http.Request) bool {
 			return a.originAllowed(r.Header.Get("Origin"))
 		},
 	}
+}
+
+// wsSubprotocolToken pulls the token out of the Sec-WebSocket-Protocol
+// handshake header. Browser clients cannot set an Authorization header on a
+// WebSocket, so they request `['textai', <token>]`; the server answers with the
+// plain `textai` subprotocol and reads the token from the second entry.
+func wsSubprotocolToken(r *http.Request) string {
+	for _, header := range r.Header.Values("Sec-WebSocket-Protocol") {
+		for _, entry := range strings.Split(header, ",") {
+			if value := strings.TrimSpace(entry); value != "" && value != wsSubprotocol {
+				return value
+			}
+		}
+	}
+	return ""
 }

@@ -72,15 +72,22 @@ func (l *Limiter) prune(now time.Time) {
 	}
 }
 
-// ClientIP extracts the caller's address, preferring the X-Real-IP header that
-// the bundled nginx sets from the real peer, and falling back to the raw
-// connection address.
+// ClientIP extracts the caller's address. The X-Real-IP header is only trusted
+// when the request arrives from a loopback or private address — i.e. the
+// bundled nginx (or a container-local proxy) — because that header is
+// client-supplied and would otherwise let a caller rotate it to defeat the
+// per-IP limit. Otherwise the raw connection address is used.
 func ClientIP(r *http.Request) string {
-	if ip := strings.TrimSpace(r.Header.Get("X-Real-IP")); ip != "" {
-		return ip
-	}
+	remote := r.RemoteAddr
 	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
-		return host
+		remote = host
 	}
-	return r.RemoteAddr
+	if ip := net.ParseIP(remote); ip != nil && (ip.IsLoopback() || ip.IsPrivate()) {
+		if real := strings.TrimSpace(r.Header.Get("X-Real-IP")); real != "" {
+			if parsed := net.ParseIP(real); parsed != nil {
+				return parsed.String()
+			}
+		}
+	}
+	return remote
 }

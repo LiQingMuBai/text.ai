@@ -487,10 +487,10 @@ func (a *API) handleSaveSiteConfig(w http.ResponseWriter, r *http.Request, _ mod
 }
 
 type sessionRequest struct {
-	SiteKey   string            `json:"siteKey"`
-	VisitorID string            `json:"visitorId"`
-	Name      string            `json:"name"`
-	Meta      map[string]string `json:"meta"`
+	SiteKey string            `json:"siteKey"`
+	Token   string            `json:"token"`
+	Name    string            `json:"name"`
+	Meta    map[string]string `json:"meta"`
 }
 
 func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
@@ -499,7 +499,17 @@ func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
 		return
 	}
-	session, err := a.svc.OpenVisitorSession(r.Context(), req.SiteKey, req.VisitorID, req.Name, req.Meta)
+	// The visitor identity is never taken from the request body. A caller may
+	// only resume an existing conversation by presenting the token that session
+	// was issued with; without a valid token a brand-new visitor is created, so
+	// one visitor can never claim another's identity by guessing an id.
+	visitorID := ""
+	if raw := strings.TrimSpace(req.Token); raw != "" {
+		if claims, err := a.tokens.Parse(raw); err == nil && claims.Role == model.RoleVisitor {
+			visitorID = claims.Subject
+		}
+	}
+	session, err := a.svc.OpenVisitorSession(r.Context(), req.SiteKey, visitorID, req.Name, req.Meta)
 	if err != nil {
 		slog.Error("open visitor session", "error", err)
 		writeError(w, http.StatusInternalServerError, "session_failed", "could not open the session")

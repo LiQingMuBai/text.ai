@@ -117,8 +117,11 @@ func postJSON(t *testing.T, url string, body any, out any, headers map[string]st
 
 func dial(t *testing.T, base, role, token string) *websocket.Conn {
 	t.Helper()
-	url := "ws" + strings.TrimPrefix(base, "http") + "/ws?role=" + role + "&token=" + token
-	conn, _, err := websocket.DefaultDialer.Dial(url, nil)
+	url := "ws" + strings.TrimPrefix(base, "http") + "/ws?role=" + role
+	// The token is carried as a WebSocket subprotocol entry, matching the
+	// browser clients, rather than as a query parameter.
+	dialer := websocket.Dialer{Subprotocols: []string{"textai", token}}
+	conn, _, err := dialer.Dial(url, nil)
 	if err != nil {
 		t.Fatalf("dial %s: %v", role, err)
 	}

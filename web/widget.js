@@ -1164,15 +1164,15 @@
     return (this.options.api || '').replace(/\/$/, '') + path;
   };
 
-  Widget.prototype.wsURL = function (token) {
+  Widget.prototype.wsURL = function () {
     var base = (this.options.api || '').replace(/\/$/, '').replace(/^http/, 'ws');
-    return base + '/ws?role=visitor&token=' + encodeURIComponent(token);
+    return base + '/ws?role=visitor';
   };
 
   Widget.prototype.syncIdentity = function () {
     var stored = null;
     try { stored = JSON.parse(localStorage.getItem(this.storageKey) || 'null'); } catch (err) { stored = null; }
-    if (!stored || !stored.visitorId) stored = { visitorId: uid('vis') };
+    if (!stored) stored = {};
     this.identity = stored;
     this.persistIdentity();
   };
@@ -1214,7 +1214,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         siteKey: this.options.site,
-        visitorId: this.identity.visitorId,
+        token: this.identity.token || '',
         name: this.identity.name || '',
         locale: this.locale,
         meta: { url: location.href, referrer: document.referrer, ua: navigator.userAgent }
@@ -1229,6 +1229,9 @@
         self.state.agentOnline = !!session.agentOnline;
         self.state.queueAhead = Math.max(0, (session.queuePosition || 1) - 1);
         self.identity.visitorId = session.visitor.id;
+        // The token is the only proof of this visitor's identity, so it is kept
+        // to resume the same conversation on the next page load.
+        self.identity.token = session.token;
         self.persistIdentity();
         self.state.messages = [];
         self.el.body.innerHTML = '';
@@ -1240,7 +1243,9 @@
 
   Widget.prototype.connect = function () {
     var self = this;
-    var ws = new WebSocket(this.wsURL(this.state.session.token));
+    // The token travels as a WebSocket subprotocol entry rather than a query
+    // parameter so it never lands in server logs or browser history.
+    var ws = new WebSocket(this.wsURL(), ['textai', this.state.session.token]);
     this.state.ws = ws;
 
     ws.onopen = function () {

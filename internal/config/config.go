@@ -155,10 +155,25 @@ func Load() (*Config, error) {
 	if cfg.IsPlatform() && cfg.PlatformPassword == "" {
 		return nil, fmt.Errorf("TEXTAI_PLATFORM_PASSWORD must be set when TEXTAI_ROOT_DOMAIN is configured")
 	}
+	// A wildcard origin is convenient in development but in production it lets
+	// any website call the API on a visitor's behalf. Require an explicit list
+	// there, matching the guidance shipped with the deployment package.
+	if cfg.IsProduction() && containsWildcard(cfg.AllowedOrigins) {
+		return nil, fmt.Errorf("TEXTAI_ALLOWED_ORIGINS must list explicit origins in production; \"*\" is not allowed")
+	}
 	if cfg.MaxConcurrent < 1 {
 		cfg.MaxConcurrent = 1
 	}
 	return cfg, nil
+}
+
+func containsWildcard(origins []string) bool {
+	for _, o := range origins {
+		if o == "*" {
+			return true
+		}
+	}
+	return false
 }
 
 // Banner renders an aligned unicode banner with the core startup parameters.

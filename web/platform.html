@@ -181,7 +181,7 @@
     .captcha input{flex:1 1 auto; min-width:0; width:auto}
     .captcha-image{flex:0 0 auto; width:150px; padding:0; border:1px solid var(--line2); border-radius:0;
       background:#111114; cursor:pointer; overflow:hidden; line-height:0; display:grid; place-items:center}
-    .captcha-image svg{display:block; width:100%; height:auto}
+    .captcha-image svg, .captcha-image img{display:block; width:100%; height:auto}
     .captcha-image:hover{border-color:var(--ink)}
 
     /* ---------------- modal ---------------- */
@@ -1292,7 +1292,16 @@
         state.captchaId = (body && body.id) || '';
         field.hidden = !state.captchaEnabled;
         input.required = state.captchaEnabled;
-        $('captcha-image').innerHTML = (body && body.image) || '';
+        const box = $('captcha-image');
+        box.textContent = '';
+        const svg = (body && body.image) || '';
+        if (svg) {
+          // Draw the SVG through an inert <img> data URL rather than innerHTML.
+          const img = document.createElement('img');
+          img.alt = 'captcha';
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+          box.appendChild(img);
+        }
       } catch (_) {
         state.captchaEnabled = false;
         state.captchaId = '';
