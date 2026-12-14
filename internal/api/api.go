@@ -14,6 +14,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/masion/textai/internal/auth"
+	"github.com/masion/textai/internal/captcha"
 	"github.com/masion/textai/internal/config"
 	"github.com/masion/textai/internal/model"
 	"github.com/masion/textai/internal/ratelimit"
@@ -31,7 +32,7 @@ type API struct {
 	cfg      *config.Config
 	svc      *service.Service
 	tokens   *auth.Manager
-	captchas *captchaStore
+	captchas *captcha.Store
 	upgrader websocket.Upgrader
 	// loginLimiter throttles credential guessing on /auth/login per client IP.
 	loginLimiter *ratelimit.Limiter
@@ -43,7 +44,7 @@ func New(cfg *config.Config, svc *service.Service, tokens *auth.Manager) *API {
 		cfg:          cfg,
 		svc:          svc,
 		tokens:       tokens,
-		captchas:     newCaptchaStore(),
+		captchas:     captcha.NewStore(),
 		loginLimiter: ratelimit.New(10, time.Minute),
 	}
 	a.upgrader = a.newUpgrader()
@@ -525,12 +526,12 @@ func (a *API) handleCaptcha(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"enabled": false, "companyRequired": companyRequired})
 		return
 	}
-	captchaID, svg := a.captchas.issue()
+	captchaID, svg := a.captchas.Issue()
 	writeJSON(w, http.StatusOK, map[string]any{
 		"enabled":         true,
 		"id":              captchaID,
 		"image":           svg,
-		"expiresIn":       int(captchaTTL.Seconds()),
+		"expiresIn":       int(captcha.TTL.Seconds()),
 		"companyRequired": companyRequired,
 	})
 }
@@ -557,7 +558,7 @@ func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many login attempts, please try again later")
 		return
 	}
-	if a.cfg.CaptchaEnabled && !a.captchas.verify(req.CaptchaID, req.CaptchaAnswer) {
+	if a.cfg.CaptchaEnabled && !a.captchas.Verify(req.CaptchaID, req.CaptchaAnswer) {
 		writeError(w, http.StatusBadRequest, "invalid_captcha", "verification code is invalid or expired")
 		return
 	}

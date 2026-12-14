@@ -26,6 +26,7 @@ import (
 
 	"github.com/masion/textai/internal/api"
 	"github.com/masion/textai/internal/auth"
+	"github.com/masion/textai/internal/captcha"
 	"github.com/masion/textai/internal/config"
 	"github.com/masion/textai/internal/hub"
 	"github.com/masion/textai/internal/id"
@@ -167,6 +168,8 @@ type Manager struct {
 	credKey []byte
 	// loginLimiter throttles credential guessing on the platform login.
 	loginLimiter *ratelimit.Limiter
+	// captchas issues the arithmetic challenges shown on the platform login.
+	captchas *captcha.Store
 
 	mu      sync.RWMutex
 	tenants map[string]*Instance
@@ -199,6 +202,7 @@ func New(ctx context.Context, cfg *config.Config) (*Manager, error) {
 		file:         cfg.TenantsFile,
 		credKey:      deriveCredentialKey(credentialSecret(cfg)),
 		loginLimiter: ratelimit.New(10, time.Minute),
+		captchas:     captcha.NewStore(),
 		tenants:      make(map[string]*Instance),
 	}
 	if err := os.MkdirAll(m.dir, 0o755); err != nil {

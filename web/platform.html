@@ -177,6 +177,12 @@
     .mrow{display:grid; grid-template-columns:1fr 1fr; gap:10px}
     .btnp{width:100%; background:var(--ink); color:#fff; border:1px solid var(--ink); padding:10px; font-size:13px; border-radius:0}
     .btnp.ghost{background:#fff; color:var(--ink); border-color:var(--line2)}
+    .captcha{display:flex; gap:8px; align-items:stretch}
+    .captcha input{flex:1 1 auto; min-width:0; width:auto}
+    .captcha-image{flex:0 0 auto; width:150px; padding:0; border:1px solid var(--line2); border-radius:0;
+      background:#111114; cursor:pointer; overflow:hidden; line-height:0; display:grid; place-items:center}
+    .captcha-image svg{display:block; width:100%; height:auto}
+    .captcha-image:hover{border-color:var(--ink)}
 
     /* ---------------- modal ---------------- */
     .modal{position:fixed; inset:0; z-index:45; display:grid; place-items:center; padding:20px}
@@ -287,6 +293,13 @@
       <label class="fld">
         <span data-i18n="login.password">Password</span>
         <input id="login-pass" name="password" type="password" autocomplete="current-password" required />
+      </label>
+      <label class="fld" id="captcha-field" hidden>
+        <span data-i18n="login.captcha">Verification</span>
+        <div class="captcha">
+          <input id="login-captcha" name="captcha" autocomplete="off" inputmode="numeric" data-i18n-attr="placeholder:login.captchaPlaceholder" />
+          <button type="button" class="captcha-image" id="captcha-image" data-i18n-attr="title:login.captchaRefresh"></button>
+        </div>
       </label>
       <button class="btnp" type="submit" data-i18n="login.submit">Sign in</button>
       <p class="err" id="login-err"></p>
@@ -458,7 +471,7 @@
   <script type="module">
     const TOKEN_KEY = 'textai.platform.token';
     const $ = (id) => document.getElementById(id);
-    let state = { token: localStorage.getItem(TOKEN_KEY) || '', rootDomain: '', companies: [] };
+    let state = { token: localStorage.getItem(TOKEN_KEY) || '', rootDomain: '', companies: [], captchaEnabled: false, captchaId: '' };
     let sortKey = 'days', sortDir = 1, view = 'all', filter = null;
 
     /* -------- localisation (default English) -------- */
@@ -470,6 +483,9 @@
         'login.brandSub': 'Platform console',
         'login.username': 'Username',
         'login.password': 'Password',
+        'login.captcha': 'Verification',
+        'login.captchaPlaceholder': 'Answer',
+        'login.captchaRefresh': 'Click to refresh',
         'login.submit': 'Sign in',
         'login.error': 'Incorrect username or password',
         'rail.brandTail': 'Platform',
@@ -589,6 +605,9 @@
         'login.brandSub': '平台控制台',
         'login.username': '账号',
         'login.password': '密码',
+        'login.captcha': '验证码',
+        'login.captchaPlaceholder': '计算结果',
+        'login.captchaRefresh': '点击刷新',
         'login.submit': '登录平台',
         'login.error': '账号或密码错误',
         'rail.brandTail': '平台',
@@ -764,6 +783,7 @@
     function showLogin() {
       $('login').hidden = false;
       $('app').hidden = true;
+      loadCaptcha();
     }
     function showApp() {
       $('login').hidden = true;
@@ -1259,13 +1279,41 @@
     }
 
     /* -------- auth -------- */
+    // loadCaptcha refreshes the challenge next to the login form. When the
+    // server reports captchas disabled the whole field stays hidden.
+    async function loadCaptcha() {
+      const field = $('captcha-field');
+      const input = $('login-captcha');
+      input.value = '';
+      try {
+        const res = await fetch('/api/v1/platform/captcha');
+        const body = await res.json();
+        state.captchaEnabled = !!(body && body.enabled);
+        state.captchaId = (body && body.id) || '';
+        field.hidden = !state.captchaEnabled;
+        input.required = state.captchaEnabled;
+        $('captcha-image').innerHTML = (body && body.image) || '';
+      } catch (_) {
+        state.captchaEnabled = false;
+        state.captchaId = '';
+        field.hidden = true;
+      }
+    }
+
+    $('captcha-image').addEventListener('click', loadCaptcha);
+
     $('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       $('login-err').textContent = '';
       try {
         const body = await api('/api/v1/platform/login', {
           method: 'POST',
-          body: JSON.stringify({ username: $('login-user').value.trim(), password: $('login-pass').value })
+          body: JSON.stringify({
+            username: $('login-user').value.trim(),
+            password: $('login-pass').value,
+            captchaId: state.captchaId,
+            captchaAnswer: $('login-captcha').value.trim()
+          })
         });
         state.token = body.token;
         localStorage.setItem(TOKEN_KEY, state.token);
@@ -1273,6 +1321,7 @@
         enterConsole();
       } catch (err) {
         $('login-err').textContent = err.message === 'unauthorized' ? t('login.error') : err.message;
+        if (state.captchaEnabled) loadCaptcha();
       }
     });
 

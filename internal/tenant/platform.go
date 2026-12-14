@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/masion/textai/internal/captcha"
 	"github.com/masion/textai/internal/ratelimit"
 )
 
@@ -42,6 +43,7 @@ type companyView struct {
 func (m *Manager) platformHandler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/v1/platform/mode", m.handleMode)
+	mux.HandleFunc("GET /api/v1/platform/captcha", m.handlePlatformCaptcha)
 	mux.HandleFunc("POST /api/v1/platform/login", m.handlePlatformLogin)
 	mux.HandleFunc("GET /api/v1/platform/tenants", m.requirePlatform(m.handleListCompanies))
 	mux.HandleFunc("POST /api/v1/platform/tenants", m.requirePlatform(m.handleCreateCompany))
@@ -109,10 +111,29 @@ func (m *Manager) handleMode(w http.ResponseWriter, _ *http.Request) {
 	})
 }
 
+// handlePlatformCaptcha hands out a fresh arithmetic challenge rendered as an
+// SVG for the platform login form. When the deployment disables captchas the
+// console is told to hide the field entirely.
+func (m *Manager) handlePlatformCaptcha(w http.ResponseWriter, _ *http.Request) {
+	if !m.cfg.CaptchaEnabled {
+		writeJSON(w, http.StatusOK, map[string]any{"enabled": false})
+		return
+	}
+	id, svg := m.captchas.Issue()
+	writeJSON(w, http.StatusOK, map[string]any{
+		"enabled":   true,
+		"id":        id,
+		"image":     svg,
+		"expiresIn": int(captcha.TTL.Seconds()),
+	})
+}
+
 func (m *Manager) handlePlatformLogin(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Username string `json:"username"`
-		Password string `json:"password"`
+		Username      string `json:"username"`
+		Password      string `json:"password"`
+		CaptchaID     string `json:"captchaId"`
+		CaptchaAnswer string `json:"captchaAnswer"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"code": "bad_request", "message": "invalid JSON body"})
@@ -121,6 +142,10 @@ func (m *Manager) handlePlatformLogin(w http.ResponseWriter, r *http.Request) {
 	ip := ratelimit.ClientIP(r)
 	if !m.loginLimiter.Allow(ip) {
 		writeJSON(w, http.StatusTooManyRequests, map[string]any{"code": "rate_limited", "message": "too many login attempts, please try again later"})
+		return
+	}
+	if m.cfg.CaptchaEnabled && !m.captchas.Verify(req.CaptchaID, req.CaptchaAnswer) {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"code": "invalid_captcha", "message": "verification code is invalid or expired"})
 		return
 	}
 	userOK := subtle.ConstantTimeCompare([]byte(strings.TrimSpace(req.Username)), []byte(m.cfg.PlatformUser)) == 1

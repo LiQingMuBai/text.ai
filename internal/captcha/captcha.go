@@ -1,4 +1,7 @@
-package api
+// Package captcha issues and verifies the short-lived arithmetic challenges
+// shown on login forms. Both the company console and the platform console use
+// the same implementation so a single dependency covers every login surface.
+package captcha
 
 import (
 	"crypto/rand"
@@ -11,34 +14,35 @@ import (
 )
 
 const (
-	// captchaTTL is how long a challenge stays valid after being issued.
-	captchaTTL = 3 * time.Minute
-	// captchaGCInterval throttles the cleanup of expired challenges.
-	captchaGCInterval = time.Minute
+	// TTL is how long a challenge stays valid after being issued.
+	TTL = 3 * time.Minute
+	// gcInterval throttles the cleanup of expired challenges.
+	gcInterval = time.Minute
 )
 
-// captchaEntry holds a pending challenge and its expected answer.
-type captchaEntry struct {
+// entry holds a pending challenge and its expected answer.
+type entry struct {
 	answer    string
 	expiresAt time.Time
 }
 
-// captchaStore keeps the challenges issued to clients. It is intentionally
-// in-memory: a challenge only needs to live for a couple of minutes and a
-// process restart simply forces clients to request a new one.
-type captchaStore struct {
+// Store keeps the challenges issued to clients. It is intentionally in-memory:
+// a challenge only needs to live for a couple of minutes and a process restart
+// simply forces clients to request a new one.
+type Store struct {
 	mu      sync.Mutex
-	entries map[string]captchaEntry
+	entries map[string]entry
 	lastGC  time.Time
 }
 
-func newCaptchaStore() *captchaStore {
-	return &captchaStore{entries: make(map[string]captchaEntry), lastGC: time.Now()}
+// NewStore returns an empty challenge store.
+func NewStore() *Store {
+	return &Store{entries: make(map[string]entry), lastGC: time.Now()}
 }
 
-// issue creates a new arithmetic challenge and renders it as an SVG image. The
+// Issue creates a new arithmetic challenge and renders it as an SVG image. The
 // answer is never sent to the client.
-func (c *captchaStore) issue() (id, svg string) {
+func (s *Store) Issue() (id, svg string) {
 	a := randInt(9) + 1
 	b := randInt(9) + 1
 	op := randInt(3)
@@ -57,48 +61,48 @@ func (c *captchaStore) issue() (id, svg string) {
 		question, answer = fmt.Sprintf("%d × %d = ?", a, b), a*b
 	}
 
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.gcLocked()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.gcLocked()
 	id = randomID()
-	c.entries[id] = captchaEntry{answer: fmt.Sprintf("%d", answer), expiresAt: time.Now().Add(captchaTTL)}
-	return id, renderCaptchaSVG(question)
+	s.entries[id] = entry{answer: fmt.Sprintf("%d", answer), expiresAt: time.Now().Add(TTL)}
+	return id, renderSVG(question)
 }
 
-// verify consumes the challenge and reports whether the answer matches. The
+// Verify consumes the challenge and reports whether the answer matches. The
 // entry is always removed so a single challenge cannot be replayed or brute
 // forced.
-func (c *captchaStore) verify(id, answer string) bool {
+func (s *Store) Verify(id, answer string) bool {
 	if id == "" {
 		return false
 	}
-	c.mu.Lock()
-	entry, ok := c.entries[id]
-	delete(c.entries, id)
-	c.mu.Unlock()
-	if !ok || time.Now().After(entry.expiresAt) {
+	s.mu.Lock()
+	pending, ok := s.entries[id]
+	delete(s.entries, id)
+	s.mu.Unlock()
+	if !ok || time.Now().After(pending.expiresAt) {
 		return false
 	}
-	return strings.TrimSpace(answer) == entry.answer
+	return strings.TrimSpace(answer) == pending.answer
 }
 
-// gcLocked drops expired challenges. Callers must hold c.mu.
-func (c *captchaStore) gcLocked() {
+// gcLocked drops expired challenges. Callers must hold s.mu.
+func (s *Store) gcLocked() {
 	now := time.Now()
-	if now.Sub(c.lastGC) < captchaGCInterval {
+	if now.Sub(s.lastGC) < gcInterval {
 		return
 	}
-	c.lastGC = now
-	for key, entry := range c.entries {
-		if now.After(entry.expiresAt) {
-			delete(c.entries, key)
+	s.lastGC = now
+	for key, pending := range s.entries {
+		if now.After(pending.expiresAt) {
+			delete(s.entries, key)
 		}
 	}
 }
 
-// renderCaptchaSVG draws the question over a dark card with light noise so the
-// image stays readable while resisting naive OCR.
-func renderCaptchaSVG(question string) string {
+// renderSVG draws the question over a dark card with light noise so the image
+// stays readable while resisting naive OCR.
+func renderSVG(question string) string {
 	const width, height = 150, 48
 
 	var b strings.Builder
@@ -124,9 +128,9 @@ func renderCaptchaSVG(question string) string {
 	return b.String()
 }
 
-var captchaNoise = []string{"#3f3f46", "#a1a1aa", "#22d3ee", "#d4af37"}
+var noiseColors = []string{"#3f3f46", "#a1a1aa", "#22d3ee", "#d4af37"}
 
-func noiseColor() string { return captchaNoise[randInt(len(captchaNoise))] }
+func noiseColor() string { return noiseColors[randInt(len(noiseColors))] }
 
 // randInt returns a non-negative random int below n, or 0 when the crypto
 // source fails (practically impossible).
