@@ -25,7 +25,7 @@ import (
 // widgetVersion is appended to the widget.js URL as a cache-busting query
 // parameter. Bump it whenever the visitor SDK changes so third-party sites
 // always fetch the latest build instead of a stale browser-cached copy.
-const widgetVersion = "20261213a"
+const widgetVersion = "20261214a"
 
 // API wires the HTTP layer to the service core.
 type API struct {
@@ -232,6 +232,7 @@ func normalizeLocale(value string) string {
 
 type WidgetConfig struct {
 	Site            string    `json:"site"`
+	CompanyName     string    `json:"companyName"`
 	Title           string    `json:"title"`
 	Subtitle        string    `json:"subtitle"`
 	Greeting        string    `json:"greeting"`
@@ -429,6 +430,10 @@ func (a *API) widgetConfigForSite(r *http.Request, siteKey string) WidgetConfig 
 	cfg.FAQs = normalizeFAQs(cfg.FAQs)
 	cfg.Navigation = normalizeNav(cfg.Navigation)
 	cfg.Site = siteKey
+	// The widget shows the operator's company name in its popup header. It is
+	// read live from the tenant policy so a rename on the platform console
+	// takes effect without touching any site config.
+	cfg.CompanyName = a.companyName()
 	cfg.WidgetURL = a.cfg.PublicURL + "/widget.js?v=" + widgetVersion
 	cfg.WebsocketURL = strings.Replace(a.cfg.PublicURL, "http", "ws", 1) + "/ws"
 	return cfg
@@ -531,7 +536,7 @@ type loginRequest struct {
 // submits the login form. It also reports whether the console must ask for the
 // company name, so the form can reveal that field on multi-tenant hosts.
 func (a *API) handleCaptcha(w http.ResponseWriter, _ *http.Request) {
-	companyRequired := a.cfg.CompanyName != ""
+	companyRequired := a.companyName() != ""
 	if !a.cfg.CaptchaEnabled {
 		writeJSON(w, http.StatusOK, map[string]any{"enabled": false, "companyRequired": companyRequired})
 		return
@@ -544,6 +549,17 @@ func (a *API) handleCaptcha(w http.ResponseWriter, _ *http.Request) {
 		"expiresIn":       int(captcha.TTL.Seconds()),
 		"companyRequired": companyRequired,
 	})
+}
+
+// companyName is the display name a console login must match. A multi-tenant
+// deployment reads it from the live service, so renaming a company on the
+// platform console is reflected immediately; the static configuration is the
+// single-tenant fallback.
+func (a *API) companyName() string {
+	if a.svc != nil {
+		return a.svc.CompanyName()
+	}
+	return a.cfg.CompanyName
 }
 
 // companyMatches reports whether the name typed on the login form identifies
@@ -572,7 +588,8 @@ func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_captcha", "verification code is invalid or expired")
 		return
 	}
-	if a.cfg.CompanyName != "" && !companyMatches(req.Company, a.cfg.CompanyName, a.cfg.CompanyLabel) {
+	name := a.companyName()
+	if name != "" && !companyMatches(req.Company, name, a.cfg.CompanyLabel) {
 		writeError(w, http.StatusUnauthorized, "company_mismatch", "公司名不正确")
 		return
 	}
@@ -587,9 +604,10 @@ func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	a.loginLimiter.Reset(ip)
 	writeJSON(w, http.StatusOK, map[string]any{
-		"token":     token,
-		"expiresAt": expires,
-		"agent":     agent,
+		"token":       token,
+		"expiresAt":   expires,
+		"agent":       agent,
+		"companyName": name,
 	})
 }
 
@@ -597,8 +615,14 @@ func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
 // Agent endpoints
 // ---------------------------------------------------------------------------
 
+// handleMe returns the signed-in agent together with the company display name.
+// The name is only disclosed to an authenticated operator: it is one of the
+// factors the login gate checks, so it must not appear anywhere public.
 func (a *API) handleMe(w http.ResponseWriter, _ *http.Request, agent model.Agent) {
-	writeJSON(w, http.StatusOK, agent)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"agent":       agent,
+		"companyName": a.companyName(),
+	})
 }
 
 func (a *API) handleConversations(w http.ResponseWriter, r *http.Request, agent model.Agent) {

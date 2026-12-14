@@ -112,7 +112,7 @@ func buildHandler(ctx context.Context, cfg *config.Config, assets fs.FS) (http.H
 		return server.NewHost(cfg, resolve, assets).Handler(), nil
 	}
 
-	st, err := store.Open(ctx, cfg.DBPath)
+	st, err := store.Open(ctx, store.Options{Driver: store.DriverSQLite, DSN: cfg.DBPath})
 	if err != nil {
 		return nil, err
 	}

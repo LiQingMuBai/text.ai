@@ -28,10 +28,11 @@
       'nav.company.vision': 'Vision', 'nav.company.visionDesc': 'Text-first customer service',
       'nav.company.demo': 'Live demo', 'nav.company.demoDesc': 'Try the visitor widget',
       'nav.company.status': 'Status', 'nav.company.statusDesc': 'Service health endpoint',
+      'nav.company.security': 'Data isolation', 'nav.company.securityDesc': 'Your data stays in your database',
       'nav.login': 'Log in', 'nav.getStarted': 'Get started',
 
-      'rail.products': 'Products', 'rail.platform': 'Platform', 'rail.updates': 'Updates',
-      'rail.pricing': 'Pricing', 'rail.embed': 'Embed', 'rail.together': 'Together',
+      'rail.product': 'Product', 'rail.embed': 'Embed', 'rail.pricing': 'Pricing',
+      'rail.build': 'What you build', 'rail.release': 'Release', 'rail.data': 'Your data',
 
       'hero.kicker': 'Realtime customer service',
       'hero.title': 'Supercharge your business with text intelligence.',
@@ -65,7 +66,6 @@
       'console.sla.breaching': 'breaching', 'console.sla.risk': 'at risk',
       'console.fig': 'Fig. 00 — static preview, built in HTML to the same rules as the live console. Figures rendered tabular-nums.',
 
-      'products.kicker': 'What we build', 'products.title': 'We build text-based products.',
       'products.sub': 'Every screen below is the same widget, wired to a different job.',
       'verb.chat.title': 'Chat',
       'verb.chat.desc': 'Visitors start a conversation in one click. Messages stream both ways over WebSocket with sent, delivered and read states.',
@@ -91,7 +91,6 @@
       'mock.term.2': 'sqlite ok · hub ok',
       'mock.term.3': 'listening on https://your-domain',
 
-      'updates.kicker': 'Latest updates', 'updates.title': 'Shipped this release.',
       'updates.sub': 'Everything below is already running in the widget on this page.',
       'card.realtime.tag': 'Realtime', 'card.realtime.title': 'Realtime delivery',
       'card.realtime.desc': 'WebSocket push with heartbeat and automatic reconnect, so messages survive flaky networks.',
@@ -124,26 +123,43 @@
       'embed.opt.zh.desc': 'Add <code>data-locale="zh-CN"</code> to render every label and prompt in 简体中文.',
       'embed.opt.cue': 'Preview',
 
-      'pricing.kicker': 'Pricing', 'pricing.title': 'One plan. Everything included.',
+      'fold.options': 'More embed options', 'fold.optionsAside': 'bubble / bar · en / zh-CN',
+      'fold.build': 'What you can build', 'fold.buildAside': 'chat · automate · solve · educate · engage',
+      'fold.release': 'Shipped this release', 'fold.releaseAside': 'realtime · routing · memory · white-label',
+      'fold.trust': 'Your data, and our partners', 'fold.trustAside': 'database isolation · resell',
+
+      'pricing.title': 'One plan. Everything included.',
       'pricing.aside': 'per seat · USDT',
       'pricing.sub': 'Pro is a flat per-seat subscription billed in USDT. No tiers, no setup fees, cancel anytime.',
       'pricing.monthly': 'Monthly', 'pricing.halfYearly': 'Half-year', 'pricing.yearly': 'Yearly', 'pricing.pro': 'Pro',
       'pricing.monthUnit': 'USDT / month', 'pricing.halfUnit': 'USDT / 6 months', 'pricing.yearUnit': 'USDT / year',
-      'pricing.noteMonthly': 'Per seat, billed monthly',
-      'pricing.noteHalfYearly': 'Per seat, save 20 USDT',
-      'pricing.noteYearly': 'Per seat, save 60 USDT — two months free',
+      'pricing.noteMonthly': 'Billed every month. Cancel anytime.',
+      'pricing.noteHalfYearly': 'Billed every 6 months. You save 20 USDT.',
+      'pricing.noteYearly': 'Billed once a year. You save 60 USDT — two months free.',
+      'pricing.includes': 'Every plan is identical — Pro, per seat',
       'pricing.f1': 'Unlimited conversations', 'pricing.f2': 'Realtime WebSocket delivery',
       'pricing.f3': 'Smart routing and transfers', 'pricing.f4': 'White-label widget, no watermarks',
       'pricing.f5': 'Add 3 extra seats, free',
       'pricing.chooseMonthly': 'Choose monthly', 'pricing.chooseHalfYearly': 'Choose half-year', 'pricing.chooseYearly': 'Choose yearly',
       'pricing.contact': 'To subscribe or ask about volume pricing, message us on Telegram',
 
-      'together.kicker': "Let's build together", 'together.title': "Text is better when it's shared.",
+      'together.title': "Text is better when it's shared.",
       'together.sub': 'Ship on top of TextAI, resell it, or plug it into the tools your team already runs.',
       'partner.1.title': 'TextAI Partners', 'partner.1.desc': 'Bring realtime support to your clients under your own brand.',
       'partner.2.title': 'Platform', 'partner.2.desc': 'REST and WebSocket APIs for sessions, routing and analytics.',
       'partner.3.title': 'Marketplace', 'partner.3.desc': 'Extensions and integrations built by the community.',
       'partner.4.title': 'Developers', 'partner.4.desc': 'Get early access to new endpoints and the SDK roadmap.',
+
+      'security.sub': 'Every company runs on its own private database. Visitor messages and agent replies are written there and nowhere else — TextAI never pools, reads or resells another company\'s data.',
+      'security.c1.tag': 'Isolation', 'security.c1.title': 'One private database per company',
+      'security.c1.desc': 'Each company runs on its own database file, its own realtime hub and its own signing key — no shared tables, no cross-tenant rows.',
+      'security.c2.tag': 'Ownership', 'security.c2.title': 'Your conversations stay yours',
+      'security.c2.desc': 'Visitor messages, agent replies and transcripts are written only to that company\'s database, never merged into a platform-wide pool.',
+      'security.c3.tag': 'Privacy', 'security.c3.title': 'Never exposed to TextAI',
+      'security.c3.desc': 'TextAI staff cannot read tenant conversation content; the platform sees only account and billing metadata, never chat.',
+      'security.c4.tag': 'Enforcement', 'security.c4.title': 'Isolated by subdomain and key',
+      'security.c4.desc': 'Every company is reached through its own subdomain and signed with its own key, so one tenant can never touch another\'s data.',
+      'iso.alt': 'Three companies side by side, each a sealed cell with its own database file, its own realtime hub and its own signing key.',
 
       'cta.title': 'Ready when your visitors are.',
       'cta.sub': 'Spin up the single binary, drop in one script tag, and start answering in minutes.',
@@ -152,7 +168,9 @@
       'footer.products': 'Products', 'footer.platform': 'Platform', 'footer.updates': 'Updates',
       'footer.pricing': 'Pricing', 'footer.getStarted': 'Get started', 'footer.status': 'Status', 'footer.login': 'Log in',
       'footer.contact': 'Telegram @Text2AI_bot',
-      'footer.copy': 'TextAI. Realtime text, built in.'
+      'footer.copy': 'TextAI. Realtime text, built in.',
+      'footer.legalTag': 'Important',
+      'footer.legal': 'TextAI is for lawful use only. You must comply with all applicable laws and regulations in your jurisdiction, and you may not use the service for fraud, scams, gambling, money laundering, infringement, or the distribution of illegal content. You are responsible for the legality of your own content and business; we may suspend violating accounts and cooperate with lawful requests from authorities.'
     },
 
     'zh-CN': {
@@ -175,10 +193,11 @@
       'nav.company.vision': '愿景', 'nav.company.visionDesc': '以文字为先的客户服务',
       'nav.company.demo': '在线演示', 'nav.company.demoDesc': '体验访客组件',
       'nav.company.status': '状态', 'nav.company.statusDesc': '服务健康检查接口',
+      'nav.company.security': '数据库隔离', 'nav.company.securityDesc': '数据只留在你自己的库里',
       'nav.login': '登录', 'nav.getStarted': '开始使用',
 
-      'rail.products': '产品', 'rail.platform': '平台', 'rail.updates': '更新',
-      'rail.pricing': '定价', 'rail.embed': '嵌入', 'rail.together': '合作',
+      'rail.product': '产品', 'rail.embed': '嵌入', 'rail.pricing': '定价',
+      'rail.build': '可以做什么', 'rail.release': '更新', 'rail.data': '你的数据',
 
       'hero.kicker': '实时客户服务',
       'hero.title': '用文字智能为你的业务提速。',
@@ -212,7 +231,6 @@
       'console.sla.breaching': '已违约', 'console.sla.risk': '有风险',
       'console.fig': 'Fig. 00 —— 静态预览，按与在线控制台相同的规则用 HTML 构建，数字均以 tabular-nums 渲染。',
 
-      'products.kicker': '我们打造什么', 'products.title': '我们打造以文字为核心的产品。',
       'products.sub': '下面每个界面都是同一个组件，只是连接了不同的任务。',
       'verb.chat.title': '聊天',
       'verb.chat.desc': '访客一键开启对话。消息通过 WebSocket 双向实时传输，并带有已发送、已送达、已读状态。',
@@ -238,7 +256,6 @@
       'mock.term.2': 'sqlite 就绪 · hub 就绪',
       'mock.term.3': '正在监听 https://your-domain',
 
-      'updates.kicker': '最新更新', 'updates.title': '本次发布已上线。',
       'updates.sub': '下面的一切都已运行在本页的组件中。',
       'card.realtime.tag': '实时', 'card.realtime.title': '实时送达',
       'card.realtime.desc': '基于 WebSocket 推送，带心跳与自动重连，网络抖动也不丢消息。',
@@ -271,26 +288,43 @@
       'embed.opt.zh.desc': '加上 <code>data-locale="zh-CN"</code>，所有标签与提示均以简体中文呈现。',
       'embed.opt.cue': '预览',
 
-      'pricing.kicker': '定价', 'pricing.title': '一个套餐，全部功能。',
+      'fold.options': '更多嵌入选项', 'fold.optionsAside': '气泡 / 输入条 · en / zh-CN',
+      'fold.build': '你可以做出什么', 'fold.buildAside': '聊天 · 自动化 · 解决 · 教育 · 触达',
+      'fold.release': '本次发布已上线', 'fold.releaseAside': '实时 · 路由 · 记忆 · 白标',
+      'fold.trust': '你的数据，与我们的伙伴', 'fold.trustAside': '数据库隔离 · 转售',
+
+      'pricing.title': '一个套餐，全部功能。',
       'pricing.aside': '按席位 · USDT',
       'pricing.sub': '专业版为按席位计费的固定订阅，以 USDT 结算。没有分级、没有开通费，随时可取消。',
       'pricing.monthly': '包月', 'pricing.halfYearly': '半年', 'pricing.yearly': '包年', 'pricing.pro': '专业版',
       'pricing.monthUnit': 'USDT / 月', 'pricing.halfUnit': 'USDT / 半年', 'pricing.yearUnit': 'USDT / 年',
-      'pricing.noteMonthly': '按席位，按月计费',
-      'pricing.noteHalfYearly': '按席位，省 20 USDT',
-      'pricing.noteYearly': '按席位，省 60 USDT —— 相当于免两个月',
+      'pricing.noteMonthly': '每月结算，随时可取消。',
+      'pricing.noteHalfYearly': '每 6 个月结算一次，为你省下 20 USDT。',
+      'pricing.noteYearly': '每年结算一次，为你省下 60 USDT —— 相当于免两个月。',
+      'pricing.includes': '每个套餐完全一致 —— 专业版，按席位',
       'pricing.f1': '不限会话数量', 'pricing.f2': 'WebSocket 实时送达',
       'pricing.f3': '智能路由与转接', 'pricing.f4': '白标组件，无水印',
       'pricing.f5': '免费新增 3 个席位',
       'pricing.chooseMonthly': '选择包月', 'pricing.chooseHalfYearly': '选择半年', 'pricing.chooseYearly': '选择包年',
       'pricing.contact': '如需订阅或咨询批量价格，请通过 Telegram 联系我们',
 
-      'together.kicker': '携手共建', 'together.title': '文字因共享而更好。',
+      'together.title': '文字因共享而更好。',
       'together.sub': '在 TextAI 之上构建、转售，或接入团队现有工具。',
       'partner.1.title': 'TextAI 合作伙伴', 'partner.1.desc': '以自有品牌为你的客户提供实时客服。',
       'partner.2.title': '平台', 'partner.2.desc': '用于会话、路由与分析的 REST 与 WebSocket API。',
       'partner.3.title': '应用市场', 'partner.3.desc': '由社区构建的扩展与集成。',
       'partner.4.title': '开发者', 'partner.4.desc': '抢先获取新接口与 SDK 路线图。',
+
+      'security.sub': '每一家公司都运行在各自独立的私有数据库中。访客消息与客服回复只会写入这里，不会写入任何其他地方——TextAI 绝不汇总、读取或转售其他公司的数据。',
+      'security.c1.tag': '隔离', 'security.c1.title': '每家公司一个私有库',
+      'security.c1.desc': '每家公司拥有独立的数据库文件、独立的实时 hub 与独立的签名密钥，没有共享表，也不存在跨租户数据行。',
+      'security.c2.tag': '归属', 'security.c2.title': '你的对话始终归你所有',
+      'security.c2.desc': '访客消息、客服回复与聊天记录只写入该公司自己的数据库，绝不会并入平台级的数据池。',
+      'security.c3.tag': '隐私', 'security.c3.title': '绝不暴露给 TextAI',
+      'security.c3.desc': 'TextAI 员工无法读取租户的对话内容；平台只掌握账号与计费元数据，永远看不到聊天记录。',
+      'security.c4.tag': '落实', 'security.c4.title': '按子域名与密钥隔离',
+      'security.c4.desc': '每家公司都通过自己的子域名访问，并使用自己的密钥签名，任何一家公司都无法触碰另一家的数据。',
+      'iso.alt': '三家公司并排展示，各自是一个封闭单元，拥有独立的数据库文件、独立的实时 hub 与独立的签名密钥。',
 
       'cta.title': '访客准备好时，我们已就绪。',
       'cta.sub': '启动单个二进制文件，放入一行脚本，几分钟内即可开始应答。',
@@ -299,7 +333,9 @@
       'footer.products': '产品', 'footer.platform': '平台', 'footer.updates': '更新',
       'footer.pricing': '定价', 'footer.getStarted': '开始使用', 'footer.status': '状态', 'footer.login': '登录',
       'footer.contact': 'Telegram @Text2AI_bot',
-      'footer.copy': 'TextAI。实时文字，内置于其中。'
+      'footer.copy': 'TextAI。实时文字，内置于其中。',
+      'footer.legalTag': '重要提示',
+      'footer.legal': 'TextAI 仅限合法用途。使用者须遵守其所在国家/地区的法律法规，不得将本服务用于欺诈、诈骗、赌博、洗钱、侵权、传播违法信息等任何违法用途。用户须对所发布内容及自身业务的合法性负责；对违规账号我们有权暂停服务，并在收到合法要求时配合执法机关。'
     }
   };
 

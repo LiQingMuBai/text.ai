@@ -40,3 +40,19 @@
 - 方向卡：`directions.md`
 - 打磨日志：`polish-log.md`
 - 品牌规范：`brand-spec.md`
+
+## 第二版 · 版面重排（官网「内容太多」）
+
+**用户原话**：「把订阅计划放在中间位置，页面重新调整，内容太多在官网」。
+
+三张重排初稿见 `site-restructure/dir-1.html` / `dir-2.html` / `dir-3.html`。用户选定：
+
+**原话**：「Dir 2 · 折叠不删」
+
+- **做法**：官网内容一页不丢，但把后三节（What you build / Release / Your data）折进 `<details>`；
+  定价从页面底部提到中间位置，紧随 Embed 之后。
+- **新顺序**：hero（侧栏 06 项）→ liveband → 01 Product(console) → 02 Embed → 03 Pricing →
+  折叠尾 04 What you build（默认展开）/ 05 Release / 06 Your data → CTA → footer。
+- **登录折起节的锚点**：跳转前 `el.open = true`，避免 hash 落在关闭的 summary 上。
+- **落地文件**：`web/index.html`、`web/assets/site.css`、`web/assets/site.js`（`?v=20261214f`）。
+

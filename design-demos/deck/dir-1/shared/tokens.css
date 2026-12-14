@@ -1,0 +1,72 @@
+/* TextAI deck · Dir 1 · Dark Ops Board — shared tokens
+   近黑底 + 1px 发丝网格 + 等宽大写小标签 + 一条信号蓝数据线贯穿。 */
+
+:root {
+  --bg:          #0b0b0c;   /* 品牌墨 · 近黑非纯黑 */
+  --surface:     #141417;
+  --ink:         #f2f2ef;   /* 正文白 */
+  --ink-soft:    #c9c9c5;
+  --muted:       #8b8b90;
+  --line:        #26262b;   /* 发丝线 1px */
+  --line-strong: #3a3a40;
+  --signal:      #5a97ff;   /* 唯一强调色 · 暗色档信号蓝 */
+  --gold:        #d4af37;   /* 品牌金 · 只做圆点 / 填充 / 发丝线 */
+
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { margin: 0; }
+
+/* 固定尺寸画布 */
+body {
+  width: 1920px;
+  height: 1080px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 1px 发丝网格：绘制在伪元素里，不遮挡正文的底色判定 */
+body.deck::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.6;
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 96px 96px;
+  background-position: 0 0;
+}
+body.deck > * { position: relative; z-index: 1; }
+
+/* 数字：等宽 + 表格数字对齐 */
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* 品牌金圆点（金仅作圆点 / 填充 / 发丝线） */
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* 竖向发丝分隔（元数据分隔用，替代中点 ·） */
+.rule {
+  display: inline-block;
+  flex: none;
+  width: 1px;
+  height: 15px;
+  background: var(--line-strong);
+}

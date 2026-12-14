@@ -70,6 +70,17 @@ func New(cfg *config.Config, st *store.Store, h *hub.Hub, r *routing.Router, a *
 // creation. Only multi-tenant deployments call it.
 func (s *Service) SetPolicy(p TenantPolicy) { s.policy = p }
 
+// CompanyName reports the display name the console login gate must match. In a
+// multi-tenant deployment the name lives on the per-company policy, which the
+// platform console may change at runtime, so a rename takes effect without a
+// restart. A single-tenant deployment falls back to the static configuration.
+func (s *Service) CompanyName() string {
+	if p, ok := s.policy.(interface{ CompanyName() string }); ok {
+		return p.CompanyName()
+	}
+	return s.cfg.CompanyName
+}
+
 // Store exposes the persistence layer.
 func (s *Service) Store() *store.Store { return s.store }
 

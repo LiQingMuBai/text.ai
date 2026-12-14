@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 一行脚本，一套完整客服系统。</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  body.deck {
+    display: flex;
+    flex-direction: column;
+    padding: 60px 96px 52px;
+  }
+
+  /* ── 页眉带 ── */
+  .band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .markbox {
+    width: 46px; height: 46px;
+    display: grid; place-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+  }
+  .wordmark {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .brand .bar {
+    display: inline-block;
+    width: 2px; height: 30px;
+    margin-left: 14px;
+    background: var(--gold);
+  }
+  .bandtag {
+    font-family: var(--mono);
+    font-size: 16px;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+  }
+
+  /* ── 主视觉 ── */
+  .hero { margin-top: 66px; }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 34px;
+    font-family: var(--mono);
+    font-size: 16px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 168px;
+    font-weight: 700;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .sub {
+    margin: 38px 0 0;
+    font-size: 56px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+  }
+  .lead {
+    margin: 28px 0 0;
+    max-width: 1440px;
+    font-size: 30px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* ── 信号蓝数据线（唯一发光点） ── */
+  .dataline { margin-top: auto; }
+  .dataline svg { display: block; }
+  .dl-glow { fill: none; stroke: var(--signal); stroke-width: 5; stroke-opacity: 0.35; stroke-linecap: round; filter: url(#sigGlow); }
+  .dl-line { fill: none; stroke: var(--signal); stroke-width: 1.6; stroke-linecap: round; }
+  .dl-dot  { fill: var(--signal); }
+  .dl-halo { fill: var(--signal); opacity: 0.16; }
+
+  /* ── 底部 meta ── */
+  .metafoot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 34px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--muted);
+  }
+  .metaitems { display: flex; align-items: center; }
+  .metaitems .rule { margin: 0 22px; }
+  .stamp { color: var(--muted); }
+</style>
+</head>
+<body class="deck">
+
+  <header class="band">
+    <div class="brand">
+      <span class="markbox">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="wordmark">TextAI</span>
+      <span class="bar" aria-hidden="true"></span>
+    </div>
+    <span class="bandtag">CHANNEL &amp; PARTNER PITCH</span>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>LIVE SUPPORT OS</p>
+    <h1>一行脚本，<br>一套完整客服系统。</h1>
+    <p class="sub">One script tag. A full support desk.</p>
+    <p class="lead">把实时聊天组件嵌进任意网站，直连在线客服工作台——路由、排队、转接与历史记录全部内置。</p>
+  </section>
+
+  <div class="dataline" aria-hidden="true">
+    <svg width="1728" height="130" viewBox="0 0 1728 130" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="sigGlow" x="-6%" y="-120%" width="112%" height="340%">
+          <feGaussianBlur stdDeviation="5"/>
+        </filter>
+      </defs>
+      <path class="dl-glow" d="M0 92C70 92 96 74 144 74C192 74 216 108 288 108C360 108 384 64 456 64C528 64 552 112 624 112C696 112 720 82 792 82C864 82 888 54 960 54C1032 54 1056 100 1128 100C1200 100 1224 76 1296 76C1368 76 1392 118 1464 118C1536 118 1560 72 1632 72C1704 72 1704 90 1728 90"/>
+      <path class="dl-line" d="M0 92C70 92 96 74 144 74C192 74 216 108 288 108C360 108 384 64 456 64C528 64 552 112 624 112C696 112 720 82 792 82C864 82 888 54 960 54C1032 54 1056 100 1128 100C1200 100 1224 76 1296 76C1368 76 1392 118 1464 118C1536 118 1560 72 1632 72C1704 72 1704 90 1728 90"/>
+      <circle class="dl-halo" cx="960" cy="54" r="13"/>
+      <circle class="dl-dot" cx="456" cy="64" r="4.5"/>
+      <circle class="dl-dot" cx="960" cy="54" r="5"/>
+      <circle class="dl-dot" cx="1632" cy="72" r="4.5"/>
+    </svg>
+  </div>
+
+  <footer class="metafoot">
+    <div class="metaitems">
+      <span>Go 单二进制，一次部署</span>
+      <i class="rule" aria-hidden="true"></i>
+      <span>白标，无水印</span>
+      <i class="rule" aria-hidden="true"></i>
+      <span>7 种语言，浅色 / 深色</span>
+    </div>
+    <span class="stamp">TextAI · et42x.xyz</span>
+  </footer>
+
+</body>
+</html>

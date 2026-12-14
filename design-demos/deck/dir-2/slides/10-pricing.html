@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 定价</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  .grid{ margin-top:46px; display:grid; grid-template-columns:.82fr 1.18fr; gap:64px; align-items:center; }
+
+  /* ── 左：唯一套餐 ── */
+  .plan{ border:2px solid var(--ink); padding:34px 36px 38px; }
+  .ptag{ font-family:var(--mono); font-size:16px; letter-spacing:.16em; color:var(--signal-text); }
+  .plan h3{ margin-top:14px; font-size:34px; font-weight:700; letter-spacing:-.015em; color:var(--ink); }
+  .price{ margin-top:22px; display:flex; align-items:flex-end; gap:16px; }
+  .price .big{ font-size:170px; font-weight:600; line-height:.82; letter-spacing:-.04em; color:var(--ink); }
+  .price .unit{ padding-bottom:20px; font-family:var(--mono); font-size:24px; color:var(--muted); }
+  .pnote{ margin-top:24px; font-size:24px; line-height:1.5; color:var(--ink-soft); }
+  .feats{ list-style:none; margin-top:26px; padding-top:26px; border-top:1px solid var(--rule-strong); display:flex; flex-direction:column; gap:15px; }
+  .feats li{ display:flex; align-items:center; gap:13px; font-size:23px; color:var(--ink); }
+  .feats li .d{ width:9px; height:9px; border-radius:50%; background:var(--signal); flex:none; }
+
+  /* ── 右：三种周期 ── */
+  .thead{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); padding-bottom:20px; border-bottom:1px solid var(--rule-strong); }
+  .trow{ padding:26px 0; border-bottom:1px solid var(--rule); }
+  .trow:last-child{ border-bottom:none; }
+  .trow-top{ display:flex; align-items:baseline; }
+  .tn{ font-size:26px; font-weight:600; color:var(--ink); }
+  .tn em{ font-family:var(--mono); font-style:normal; font-size:16px; letter-spacing:.04em; color:var(--muted); margin-left:12px; }
+  .tprice{ margin-left:auto; font-family:var(--mono); font-size:17px; color:var(--muted); }
+  .tprice b{ font-size:38px; font-weight:600; color:var(--ink); letter-spacing:-.02em; margin-right:8px; }
+  .tbar{ margin-top:16px; height:14px; background:#efeee8; position:relative; }
+  .tbar i{ display:block; height:100%; background:var(--signal); }
+  .trow-note{ margin-top:11px; font-family:var(--mono); font-size:17px; color:var(--muted); }
+  .trow-note b{ color:var(--signal-text); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">定价 / Pricing</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">一个套餐，全部功能。</h2>
+    <p class="secsub">专业版为按席位计费的固定订阅，以 USDT 结算。没有分级、没有开通费，随时可取消。</p>
+
+    <div class="grid">
+
+      <div class="plan">
+        <div class="ptag">PRO</div>
+        <h3>专业版</h3>
+        <div class="price"><span class="big num">30</span><span class="unit">USDT / 月</span></div>
+        <p class="pnote">按席位计费，无开通费，随时可取消。</p>
+        <ul class="feats">
+          <li><span class="d"></span>不限会话数量</li>
+          <li><span class="d"></span>WebSocket 实时送达</li>
+          <li><span class="d"></span>智能路由与转接</li>
+          <li><span class="d"></span>白标组件，无水印</li>
+          <li><span class="d"></span>免费新增 3 个席位</li>
+        </ul>
+      </div>
+
+      <div class="terms">
+        <div class="thead">结算周期 / Billing</div>
+
+        <div class="trow">
+          <div class="trow-top">
+            <span class="tn">包月 <em>Monthly</em></span>
+            <span class="tprice"><b class="num">30</b>USDT / 月</span>
+          </div>
+          <div class="tbar"><i style="width:2%"></i></div>
+          <div class="trow-note">基准价</div>
+        </div>
+
+        <div class="trow">
+          <div class="trow-top">
+            <span class="tn">半年 <em>Half-year</em></span>
+            <span class="tprice"><b class="num">160</b>USDT / 半年</span>
+          </div>
+          <div class="tbar"><i style="width:33%"></i></div>
+          <div class="trow-note">比包月 <b>省 20 USDT</b></div>
+        </div>
+
+        <div class="trow">
+          <div class="trow-top">
+            <span class="tn">包年 <em>Yearly</em></span>
+            <span class="tprice"><b class="num">300</b>USDT / 年</span>
+          </div>
+          <div class="tbar"><i style="width:100%"></i></div>
+          <div class="trow-note">比包月 <b>省 60 USDT</b>，相当于免两个月</div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>10 / 12</span><span>定价 / Pricing</span></span>
+    <span class="grow">TextAI · et42x.xyz</span>
+  </footer>
+
+</div>
+</body>
+</html>

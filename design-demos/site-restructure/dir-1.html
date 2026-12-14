@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dir 1 · 四折精简 — TextAI</title>
+<link rel="stylesheet" href="../../web/assets/site.css" />
+<style>
+  /* ---- draft-local additions (Dir 1 · 四折精简) ---- */
+  .hero-live { margin-top: 34px; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .hero-live .lm { border-left: 1px solid var(--rule); padding: 0 18px; min-width: 0; }
+  .hero-live .lm:first-child { border-left: 0; padding-left: 0; }
+  .hero-live .lb { font-size: 12px; color: var(--muted); }
+  .hero-live .lr { display: flex; align-items: baseline; gap: 5px; margin-top: 8px; }
+  .hero-live .ln { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -.045em; font-size: clamp(24px, 2.6vw, 34px); line-height: .9; }
+  .hero-live .lu { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
+  .hero-live .lrule { height: 1px; background: var(--ink); margin-top: 8px; }
+
+  .trust-list { margin-top: 22px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; border-top: 2px solid var(--ink); padding-top: 22px; }
+  .trust-list .t h3 { font-size: 17px; letter-spacing: -.02em; }
+  .trust-list .t p { margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+  .embed-mini { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .toggle-row .chip { cursor: pointer; }
+
+  /* pricing — one shared feature set; a price ladder instead of three identical cards */
+  .price-ladder { margin-top: 26px; border-top: 2px solid var(--ink); }
+  .pr-row { display: grid; grid-template-columns: 208px 170px minmax(0, 1fr) auto; gap: 30px; align-items: center; padding: 24px 16px; border-bottom: 1px solid var(--rule); }
+  .pr-row.feat { background: var(--sel); }
+  .pr-term b { font-size: 19px; letter-spacing: -.02em; }
+  .pr-term em { display: block; margin-top: 5px; font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .pr-num { display: flex; align-items: baseline; gap: 7px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .pr-num b { font-size: clamp(30px, 3.4vw, 44px); font-weight: 700; letter-spacing: -.045em; }
+  .pr-num span { font-size: 13px; color: var(--muted); }
+  .pr-eff .eb { height: 12px; background: var(--ink); }
+  .pr-row.feat .pr-eff .eb { background: var(--signal); }
+  .pr-eff .el { margin-top: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .includes { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .includes .ih { font-family: var(--mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+
+  /* isolation diagram — three sealed cells, one per company */
+  .iso { margin-top: 26px; width: 100%; height: auto; display: block; }
+  .iso text { font-family: var(--mono); font-size: 11px; fill: var(--ink); }
+  .iso .cap { font-weight: 700; letter-spacing: .1em; fill: var(--muted); }
+  .iso .sub { fill: var(--muted); }
+  .iso .box { fill: none; stroke: var(--rule-strong); }
+  .iso .wall { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+
+  @media (max-width: 1000px) {
+    .hero-live { grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
+    .trust-list { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .embed-mini { grid-template-columns: minmax(0, 1fr); }
+    .pr-row { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; padding: 22px 12px; }
+    .pr-eff { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#" aria-label="TextAI">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+        <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+        <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+      <span class="wm">TextAI<span class="pipe">|</span></span>
+    </a>
+    <nav class="nav-menu" aria-label="Main">
+      <div class="nav-item"><a class="nav-trigger" href="#console" style="text-decoration:none">Product</a></div>
+      <div class="nav-item"><a class="nav-trigger" href="#pricing" style="text-decoration:none">Pricing</a></div>
+      <div class="nav-item"><a class="nav-trigger" href="#embed" style="text-decoration:none">Docs</a></div>
+      <div class="nav-item"><a class="nav-trigger" href="#trust" style="text-decoration:none">Security</a></div>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-text-link" href="#">Log in</a>
+      <a class="btn btn-solid btn-sm" href="#pricing">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO + LIVE STRIP ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <aside class="rail">
+        <a href="#console" data-active="1"><span class="x">01</span><span>Product</span></a>
+        <a href="#pricing"><span class="x">02</span><span>Pricing</span></a>
+        <a href="#embed"><span class="x">03</span><span>Embed</span></a>
+        <a href="#trust"><span class="x">04</span><span>Your data</span></a>
+      </aside>
+
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="dot"></span>Realtime customer service</span>
+        <h1>Supercharge your business with text intelligence.<em>One script tag. A full support desk.</em></h1>
+        <p class="hero-sub">
+          TextAI drops a realtime chat widget into any website and connects it to a
+          live agent console — routing, queueing, transfers and history included.
+          No build step, no framework, no per-seat surprises.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="#pricing">See pricing</a>
+          <a class="btn btn-outline" href="#embed">Get the snippet</a>
+        </div>
+        <div class="hero-meta">
+          <span>Go binary, single deploy</span>
+          <span>White-label, no watermarks</span>
+          <span>7 languages, light and dark</span>
+        </div>
+
+        <div class="hero-live">
+          <div class="lm"><div class="lb">Active conversations</div><div class="lr"><span class="ln">128</span><span class="lu">live</span></div><div class="lrule"></div></div>
+          <div class="lm"><div class="lb">Median first response</div><div class="lr"><span class="ln">42</span><span class="lu">s</span></div><div class="lrule"></div></div>
+          <div class="lm"><div class="lb">Containment</div><div class="lr"><span class="ln">63.4</span><span class="lu">%</span></div><div class="lrule"></div></div>
+          <div class="lm"><div class="lb">CSAT</div><div class="lr"><span class="ln">4.72</span><span class="lu">/5</span></div><div class="lrule"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 · PRODUCT (console) ============ -->
+  <section class="sec" id="console">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="n">01</span><h2>The console your team lives in</h2>
+        <span class="aside">1440×900 · dark parity</span>
+      </div>
+      <p class="sec-lede">One surface, six live figures, one chart of record. Every row drills down; every figure is tabular so columns never jitter.</p>
+
+      <div class="preview">
+        <div class="pv-cmd">
+          <span class="t">Overview</span>
+          <span>et42x.xyz · all sites</span>
+          <span class="seg"><span>24h</span><span class="on">7d</span><span>30d</span><span>90d</span></span>
+          <span class="conn">&#9679; 128 connected</span>
+        </div>
+        <div class="pv-body">
+          <div class="pv-rail">
+            <div class="it on"><span class="x">01</span><span>Overview</span></div>
+            <div class="it"><span class="x">02</span><span>Inbox</span></div>
+            <div class="it"><span class="x">03</span><span>Conversations</span></div>
+            <div class="it"><span class="x">04</span><span>Agents</span></div>
+            <div class="it"><span class="x">05</span><span>Knowledge</span></div>
+            <div class="it"><span class="x">06</span><span>Reports</span></div>
+            <div class="it"><span class="x">07</span><span>Settings</span></div>
+          </div>
+          <div class="pv-main">
+            <div class="pv-mast"><b>TextAI · operations board</b><span>Issue 128 · sample data</span></div>
+            <div class="pv-metrics">
+              <div class="c"><div class="l">Active conversations</div><div class="n">128</div><div class="r"></div></div>
+              <div class="c"><div class="l">Median first response</div><div class="n">42s</div><div class="r"></div></div>
+              <div class="c"><div class="l">Containment</div><div class="n">63.4%</div><div class="r"></div></div>
+            </div>
+            <svg class="pv-chart" viewBox="0 0 560 130" aria-hidden="true">
+              <line x1="26" y1="112" x2="548" y2="112" stroke="var(--rule-strong)" stroke-width="1"/>
+              <g stroke="var(--rule)" stroke-width="1">
+                <line x1="26" y1="32" x2="548" y2="32"/>
+                <line x1="26" y1="60" x2="548" y2="60"/>
+                <line x1="26" y1="86" x2="548" y2="86"/>
+              </g>
+              <path d="M26 104 L70 104 L114 102 L158 92 L202 70 L246 50 L290 42 L334 46 L378 32 L422 24 L466 40 L510 74 L548 98"
+                fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 3"/>
+              <path d="M26 108 L70 106 L114 100 L158 80 L202 52 L246 36 L290 26 L334 34 L378 20 L422 14 L466 34 L510 78 L548 100 L548 112 L26 112 Z" fill="var(--fill-ink)"/>
+              <path d="M26 108 L70 106 L114 100 L158 80 L202 52 L246 36 L290 26 L334 34 L378 20 L422 14 L466 34 L510 78 L548 100"
+                fill="none" stroke="var(--ink)" stroke-width="2"/>
+              <circle cx="422" cy="14" r="3" fill="var(--signal)"/>
+            </svg>
+          </div>
+          <div class="pv-side">
+            <div class="st">LIVE QUEUE · 3</div>
+            <div class="row"><span>v_9f3c…</span><span>1m 40s</span></div>
+            <div class="row"><span>v_a71e…</span><span>0m 52s</span></div>
+            <div class="row"><span>v_2bd9…</span><span>0m 18s</span></div>
+            <div class="st mt">SLA WATCH</div>
+            <div class="row"><span>breaching</span><span>0</span></div>
+            <div class="row"><span>at risk</span><span>2</span></div>
+            <div class="st mt">SITES</div>
+            <div class="row"><span>et42x.xyz</span><span>78%</span></div>
+            <div class="row"><span>chat.et42x.xyz</span><span>22%</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="foot">Fig. 00 — static preview, built in HTML to the same rules as the live console. Figures rendered tabular-nums.</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 · PRICING (MIDDLE) ============ -->
+  <section class="sec" id="pricing">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="n">02</span><h2>One plan. Everything included.</h2>
+        <span class="aside">per seat · USDT</span>
+      </div>
+      <p class="sec-lede">Pro is one plan; the only choice is how long you pay for it. Longer terms cost less per month and take nothing away.</p>
+
+      <div class="price-ladder">
+        <div class="pr-row">
+          <div class="pr-term"><b>Monthly</b><em>Cancel anytime</em></div>
+          <div class="pr-num"><b>30</b><span>USDT</span></div>
+          <div class="pr-eff"><div class="eb" style="width:100%"></div><div class="el">30.00 per seat / month</div></div>
+          <a class="btn btn-outline btn-sm" href="#embed">Choose</a>
+        </div>
+        <div class="pr-row">
+          <div class="pr-term"><b>Half-year</b><em>Save 20 USDT</em></div>
+          <div class="pr-num"><b>160</b><span>USDT</span></div>
+          <div class="pr-eff"><div class="eb" style="width:88.9%"></div><div class="el">26.67 per seat / month</div></div>
+          <a class="btn btn-outline btn-sm" href="#embed">Choose</a>
+        </div>
+        <div class="pr-row feat">
+          <div class="pr-term"><b>Yearly</b><em>Best value · save 60</em></div>
+          <div class="pr-num"><b>300</b><span>USDT</span></div>
+          <div class="pr-eff"><div class="eb" style="width:83.3%"></div><div class="el">25.00 per seat / month — two months free</div></div>
+          <a class="btn btn-solid btn-sm" href="#embed">Choose yearly</a>
+        </div>
+      </div>
+
+      <p class="includes">
+        <span class="ih">Every plan includes</span>
+        <span class="chip">Unlimited conversations</span>
+        <span class="chip">Realtime WebSocket</span>
+        <span class="chip">Smart routing &amp; transfers</span>
+        <span class="chip">White-label, no watermarks</span>
+        <span class="chip">+3 seats free</span>
+      </p>
+
+      <p class="plans-contact">
+        <span>To subscribe or ask about volume pricing, message us on Telegram</span>
+        <a class="contact-link" href="#">@Text2AI_bot</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 03 · EMBED (one line) ============ -->
+  <section class="sec" id="embed">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="n">03</span><h2>Live in one line.</h2>
+        <span class="aside">Get started</span>
+      </div>
+
+      <div class="embed-mini">
+        <div>
+          <p class="sec-lede" style="margin-top:0">Paste this before <code>&lt;/body&gt;</code>. TextAI opens the session, upgrades to WebSocket and renders the widget on its own — you never touch a socket.</p>
+          <div class="steps">
+            <div class="step"><span class="num">01</span><div><b>Add the script</b><span>Point <code>data-site</code> at your site key.</span></div></div>
+            <div class="step"><span class="num">02</span><div><b>Whitelist your domain</b><span>Set <code>TEXTAI_ALLOWED_ORIGINS</code> to allow the origin.</span></div></div>
+            <div class="step"><span class="num">03</span><div><b>Answer in the console</b><span>Agents log in at <code>/admin/</code> and reply in realtime.</span></div></div>
+          </div>
+          <div class="toggle-row">
+            <span class="chip on">Floating bubble</span>
+            <span class="chip">Input bar</span>
+            <span class="chip">English</span>
+            <span class="chip">中文</span>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head"><span>&#9679;</span> index.html</div>
+          <pre><code><span class="tag-name">&lt;script</span>
+  <span class="tag-attr">src</span>=<span class="tag-val">"https://YOUR_HOST/widget.js"</span>
+  <span class="tag-attr">data-site</span>=<span class="tag-val">"demo-site"</span>
+  <span class="tag-attr">async</span><span class="tag-name">&gt;&lt;/script&gt;</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 · YOUR DATA ============ -->
+  <section class="sec" id="trust">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="n">04</span><h2>Your conversations never leave your database.</h2>
+        <span class="aside">Database isolation</span>
+      </div>
+      <div class="trust-list">
+        <div class="t"><h3>One private database per company</h3><p>Each company runs on its own database file, its own realtime hub and its own signing key — no shared tables, no cross-tenant rows.</p></div>
+        <div class="t"><h3>Your conversations stay yours</h3><p>Visitor messages, replies and transcripts are written only to that company's database, never merged into a platform-wide pool.</p></div>
+        <div class="t"><h3>Never exposed to TextAI</h3><p>TextAI staff cannot read tenant conversation content; the platform sees only account and billing metadata, never chat.</p></div>
+      </div>
+
+      <svg class="iso" viewBox="0 0 940 150" role="img" aria-label="Each company is a sealed cell with its own database file, its own realtime hub and its own signing key.">
+        <g>
+          <rect x="4" y="14" width="300" height="106" class="wall"/>
+          <text x="20" y="38" class="cap">COMPANY A</text>
+          <rect x="20" y="52" width="84" height="52" class="box"/>
+          <text x="30" y="74">DATABASE</text><text x="30" y="92" class="sub">own file</text>
+          <rect x="112" y="52" width="84" height="52" class="box"/>
+          <text x="122" y="74">REALTIME</text><text x="122" y="92" class="sub">own hub</text>
+          <rect x="204" y="52" width="84" height="52" class="box"/>
+          <text x="214" y="74">JWT KEY</text><text x="214" y="92" class="sub">own secret</text>
+        </g>
+        <g>
+          <rect x="320" y="14" width="300" height="106" class="wall"/>
+          <text x="336" y="38" class="cap">COMPANY B</text>
+          <rect x="336" y="52" width="84" height="52" class="box"/>
+          <text x="346" y="74">DATABASE</text><text x="346" y="92" class="sub">own file</text>
+          <rect x="428" y="52" width="84" height="52" class="box"/>
+          <text x="438" y="74">REALTIME</text><text x="438" y="92" class="sub">own hub</text>
+          <rect x="520" y="52" width="84" height="52" class="box"/>
+          <text x="530" y="74">JWT KEY</text><text x="530" y="92" class="sub">own secret</text>
+        </g>
+        <g>
+          <rect x="636" y="14" width="300" height="106" class="wall"/>
+          <text x="652" y="38" class="cap">COMPANY C</text>
+          <rect x="652" y="52" width="84" height="52" class="box"/>
+          <text x="662" y="74">DATABASE</text><text x="662" y="92" class="sub">own file</text>
+          <rect x="744" y="52" width="84" height="52" class="box"/>
+          <text x="754" y="74">REALTIME</text><text x="754" y="92" class="sub">own hub</text>
+          <rect x="836" y="52" width="84" height="52" class="box"/>
+          <text x="846" y="74">JWT KEY</text><text x="846" y="92" class="sub">own secret</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="sec" id="platform">
+    <div class="wrap">
+      <div class="cta-sec">
+        <div>
+          <h2>Ready when your visitors are.</h2>
+          <p class="sub">Spin up the single binary, drop in one script tag, and start answering in minutes.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-solid" href="#pricing">Choose a plan</a>
+          <a class="btn btn-outline" href="#">See the widget</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <a class="brand" href="#" aria-label="TextAI">
+        <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+        <span class="wm">TextAI<span class="pipe">|</span></span>
+      </a>
+      <nav class="footer-links">
+        <a href="#console">Product</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#embed">Docs</a>
+        <a href="#">Status</a>
+        <a href="#">Log in</a>
+        <a href="#">Telegram @Text2AI_bot</a>
+      </nav>
+    </div>
+    <p class="footer-legal">
+      TextAI is for lawful use only. You must comply with all applicable laws and regulations in your
+      jurisdiction, and you may not use the service for fraud, scams, gambling, money laundering,
+      infringement, or the distribution of illegal content. You are responsible for the legality of your
+      own content and business; we may suspend violating accounts and cooperate with lawful requests
+      from authorities.
+    </p>
+    <small>&copy; 2026 TextAI. Realtime text, built in.</small>
+  </div>
+</footer>
+
+</body>
+</html>

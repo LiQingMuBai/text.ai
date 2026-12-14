@@ -33,17 +33,40 @@ func (s *Store) ConversationsByVisitor(ctx context.Context, visitorID string, li
 	return out, rows.Err()
 }
 
-// CountMessagesOfVisitor counts every message a visitor has ever sent.
+// CountMessagesOfVisitor counts every message stored against a visitor's
+// conversations. The count is run by the message backend, so the visitor's
+// conversations are resolved in this database first: they may live in a server
+// the backend cannot join to.
 func (s *Store) CountMessagesOfVisitor(ctx context.Context, visitorID string) (int, error) {
-	var n int
-	err := s.db.QueryRowContext(ctx, `
-        SELECT COUNT(*) FROM messages m
-        JOIN conversations c ON c.id = m.conversation_id
-        WHERE c.visitor_id = ?`, visitorID).Scan(&n)
+	convIDs, err := s.conversationIDsOfVisitor(ctx, visitorID)
 	if err != nil {
-		return 0, fmt.Errorf("count visitor messages: %w", err)
+		return 0, err
 	}
-	return n, nil
+	if len(convIDs) == 0 {
+		return 0, nil
+	}
+	return s.messageBackend().countMessagesInConversations(ctx, convIDs)
+}
+
+// conversationIDsOfVisitor lists the ids of a visitor's conversations. It reads
+// only the conversations table, which is what lets a search or a count run
+// against a message database that is not the same one.
+func (s *Store) conversationIDsOfVisitor(ctx context.Context, visitorID string) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id FROM conversations WHERE visitor_id = ?`, visitorID)
+	if err != nil {
+		return nil, fmt.Errorf("list visitor conversations: %w", err)
+	}
+	defer rows.Close()
+
+	var out []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("scan visitor conversation: %w", err)
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
 }
 
 // LatestRatingOfVisitor returns the most recent rating left by a visitor, if any.

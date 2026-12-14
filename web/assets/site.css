@@ -16,6 +16,7 @@
   --rule-strong: #c9c9c5;
   --signal: #1f6feb;
   --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, .07);
   --alert: #d946ef;
   --gold: #d4af37;
   --on-ink: #fbfbfa;
@@ -41,6 +42,7 @@
   --rule-strong: #3d3d40;
   --signal: #5a97ff;
   --warn: #e0a94e;
+  --warn-soft: rgba(224, 169, 78, .14);
   --alert: #e879f9;
   --on-ink: #0f0f10;
 
@@ -378,14 +380,57 @@ code { font-family: var(--mono); }
 /* Gold never carries body text (#d4af37 on white is 2.1:1); the featured signal
    lives in the tinted surface and the solid button, not in the small print. */
 .plan.featured .plan-note { color: var(--ink-soft); }
-.plan-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.plan-list li { position: relative; padding-left: 20px; color: var(--ink-soft); font-size: 14px; }
-.plan-list li::before { content: ''; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; background: var(--gold); }
 .plan .btn { margin-top: auto; width: 100%; }
+
+/* The three cards differ only in billing period, so the feature set they all
+   share is written once here as a chip row instead of three times inside them. */
+.includes { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.includes .ih {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--muted); margin-right: 4px;
+}
 
 .plans-contact { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 14px; color: var(--muted); }
 .contact-link { color: var(--signal); border-bottom: 1px solid var(--signal); display: inline-block; padding: 6px 0; }
 .contact-link:hover { text-decoration: none; }
+
+/* ------------------------------------------------------------------ folds
+   The page keeps every section but lets the last three collapse behind a
+   summary line, so the top of the site stays short without losing content. */
+.folds { margin-top: 26px; border-top: 2px solid var(--ink); }
+.fold { border-bottom: 1px solid var(--rule); }
+.fold > summary {
+  display: flex; align-items: baseline; gap: 14px; padding: 20px 0;
+  cursor: pointer; list-style: none;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary .caret { color: var(--muted); font-size: 15px; line-height: 1; transition: transform .16s ease; }
+.fold[open] > summary .caret { transform: rotate(90deg); }
+.fold > summary .n { font-family: var(--mono); font-size: 13px; color: var(--signal); font-variant-numeric: tabular-nums; }
+.fold > summary h2 { font-size: clamp(19px, 2.3vw, 27px); font-weight: 700; letter-spacing: -.03em; }
+.fold > summary .aside { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.fold > summary:hover h2 { text-decoration: underline; }
+.fold-body { padding: 0 0 30px; }
+.fold-body > .folds { margin-top: 0; }
+.fold-sub { margin-top: 32px; }
+.fold-sub h3 { font-size: clamp(19px, 2.3vw, 27px); font-weight: 700; letter-spacing: -.03em; }
+.fold-sub p { margin-top: 8px; color: var(--muted); font-size: 14px; max-width: 62ch; }
+
+/* ------------------------------------------------------- security cards */
+.trust-list { margin-top: 22px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+.trust-list .t .tag { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.trust-list .t h3 { margin-top: 8px; font-size: 17px; letter-spacing: -.02em; line-height: 1.2; }
+.trust-list .t p { margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+/* The isolation diagram is a fixed 940-wide drawing. Below that width its
+   mono labels would shrink past legibility, so the frame pans instead. */
+.iso-wrap { margin-top: 26px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.iso { width: 100%; min-width: 720px; height: auto; display: block; }
+.iso text { font-family: var(--mono); font-size: 11px; fill: var(--ink); }
+.iso .cap { font-weight: 700; letter-spacing: .1em; fill: var(--muted); }
+.iso .sub { fill: var(--muted); }
+.iso .box { fill: none; stroke: var(--rule-strong); }
+.iso .wall { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 
 /* ---------------------------------------------------------------- together */
 .partners { margin-top: 24px; border-top: 2px solid var(--ink); }
@@ -414,6 +459,20 @@ code { font-family: var(--mono); }
 .footer-links { display: flex; gap: 6px 24px; flex-wrap: wrap; }
 .footer-links a { font-family: var(--mono); font-size: 13px; color: var(--muted); display: inline-block; padding: 9px 0; }
 .footer-links a:hover { color: var(--ink); text-decoration: none; }
+/* The lawful-use notice. Amber carries the caution (the shared tokens reserve
+   amber for warnings), drawn as a left rule + soft fill + square marker; the
+   text stays high contrast so it is still legible at 12px. */
+.legal {
+  max-width: 900px; margin: 22px 0 0; padding: 15px 18px 16px;
+  border-left: 3px solid var(--warn); background: var(--warn-soft);
+}
+.legal-tag {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--warn);
+}
+.legal-tag::before { content: ""; width: 9px; height: 9px; background: var(--warn); flex: none; }
+.legal-body { margin: 0; font-size: 12px; line-height: 1.7; color: var(--ink-soft); }
 .footer small {
   display: block; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--rule);
   font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
@@ -430,6 +489,9 @@ code { font-family: var(--mono); }
   .plate.flip > .p-fig { order: 0; }
   .plate.flip > .p-txt { order: 0; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trust-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .fold > summary { flex-wrap: wrap; }
+  .fold > summary .aside { margin-left: 0; flex-basis: 100%; }
   .embed-grid { grid-template-columns: minmax(0, 1fr); }
   .opts { grid-template-columns: minmax(0, 1fr); }
   .plans { grid-template-columns: minmax(0, 1fr); }
@@ -445,6 +507,7 @@ code { font-family: var(--mono); }
   .lm { border-left: 1px solid var(--rule); padding-left: 12px; }
   .lm:nth-child(2n+1) { border-left: 0; padding-left: 0; }
   .cards { grid-template-columns: minmax(0, 1fr); }
+  .trust-list { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .nav-inner { gap: 12px; }
   .brand { min-height: 40px; }
   .wm { font-size: 16px; }

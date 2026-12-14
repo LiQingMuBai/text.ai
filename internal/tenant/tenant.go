@@ -23,6 +23,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/masion/textai/internal/api"
 	"github.com/masion/textai/internal/auth"
@@ -61,6 +62,10 @@ var ErrNoCredential = errors.New("tenant: no administrator credential on file")
 // labelPattern accepts the labels we are willing to turn into a DNS name.
 var labelPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$`)
 
+// maxCompanyName caps a company display name, counted in characters. It matches
+// the maxlength enforced by the console form.
+const maxCompanyName = 60
+
 // reservedLabels cannot be handed to a company because they are either used by
 // the platform itself or would shadow common infrastructure host names.
 var reservedLabels = map[string]bool{
@@ -81,7 +86,6 @@ type Target struct {
 // company, which is what makes the isolation complete.
 type Instance struct {
 	Label     string
-	Name      string
 	CreatedAt time.Time
 
 	// AdminUser is the login of the company's first administrator and
@@ -90,8 +94,10 @@ type Instance struct {
 	AdminUser string
 	adminPass string
 
-	// policy carries the subscription state (expiry + seat limit). It is
-	// embedded through a pointer so copying an Instance never copies a lock.
+	// policy carries the company's mutable state (display name, subscription
+	// expiry and seat limit). It is embedded through a pointer so copying an
+	// Instance never copies a lock; the promoted CompanyName method therefore
+	// always reports the live name.
 	*policy
 
 	cfg     *config.Config
@@ -105,12 +111,29 @@ type Instance struct {
 // (which renews it), so both sides always agree.
 type policy struct {
 	mu        sync.RWMutex
+	name      string
 	expiresAt time.Time
 	seatLimit int
 }
 
-func newPolicy(expiresAt time.Time, seatLimit int) *policy {
-	return &policy{expiresAt: expiresAt, seatLimit: seatLimit}
+func newPolicy(name string, expiresAt time.Time, seatLimit int) *policy {
+	return &policy{name: name, expiresAt: expiresAt, seatLimit: seatLimit}
+}
+
+// CompanyName reports the display name of the company. It lives here, rather
+// than in the immutable configuration, so the platform console can rename a
+// company without a restart and the console login gate sees the new name.
+func (p *policy) CompanyName() string {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.name
+}
+
+// setName replaces the display name.
+func (p *policy) setName(name string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.name = name
 }
 
 // SeatLimit reports how many operator accounts the company may hold. A value
@@ -379,6 +402,32 @@ func (m *Manager) SetSeatLimit(label string, limit int) (*Instance, error) {
 	return inst, nil
 }
 
+// Rename replaces a company's display name. The label is immutable, so the
+// sub-domain, the console URL and the company database never move: only the
+// name shown on the platform console and accepted at the company login changes.
+func (m *Manager) Rename(label, name string) (*Instance, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil, errors.New("公司名称不能为空")
+	}
+	if utf8.RuneCountInString(name) > maxCompanyName {
+		return nil, fmt.Errorf("公司名称最多 %d 个字符", maxCompanyName)
+	}
+	label = strings.ToLower(strings.TrimSpace(label))
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	inst, ok := m.tenants[label]
+	if !ok {
+		return nil, ErrNotFound
+	}
+	inst.setName(name)
+	if err := m.saveRegistry(); err != nil {
+		inst.setName(inst.cfg.CompanyName)
+		return nil, err
+	}
+	return inst, nil
+}
+
 // ResetAdminPassword replaces the password of one of a company's administrator
 // accounts. The platform operator uses it when a company loses access to its
 // own console.
@@ -506,7 +555,7 @@ func (m *Manager) build(ctx context.Context, rec registryRecord) (*Instance, err
 	tcfg.CompanyName = rec.Name
 	tcfg.CompanyLabel = rec.Label
 
-	st, err := store.Open(ctx, tcfg.DBPath)
+	st, err := store.Open(ctx, store.Options{Driver: store.DriverSQLite, DSN: tcfg.DBPath})
 	if err != nil {
 		return nil, err
 	}
@@ -523,13 +572,12 @@ func (m *Manager) build(ctx context.Context, rec registryRecord) (*Instance, err
 	router := routing.New(st, connections)
 	tokens := auth.New(deriveSecret(m.cfg.JWTSecret, rec.Label), tcfg.JWTTTL)
 	core := service.New(&tcfg, st, connections, router, tokens)
-	pol := newPolicy(rec.ExpiresAt, rec.SeatLimit)
+	pol := newPolicy(rec.Name, rec.ExpiresAt, rec.SeatLimit)
 	core.SetPolicy(pol)
 	handler := api.New(&tcfg, core, tokens)
 
 	return &Instance{
 		Label:     rec.Label,
-		Name:      rec.Name,
 		CreatedAt: rec.CreatedAt,
 		AdminUser: rec.AdminUser,
 		adminPass: rec.AdminPass,
@@ -615,7 +663,7 @@ func (m *Manager) saveRegistry() error {
 			expires, seats := inst.state()
 			records = append(records, registryRecord{
 				Label:     inst.Label,
-				Name:      inst.Name,
+				Name:      inst.CompanyName(),
 				CreatedAt: inst.CreatedAt,
 				ExpiresAt: expires,
 				SeatLimit: seats,

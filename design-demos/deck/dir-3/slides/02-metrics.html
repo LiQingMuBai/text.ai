@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>TextAI · 指标 Metrics</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  /* 顶部：一句话标题带 */
+  .band{
+    padding:84px 0 30px;
+    border-bottom:1px solid var(--rule-strong);
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:60px;
+  }
+  .band h2{
+    font-size:48px;
+    font-weight:700;
+    line-height:1.15;
+    letter-spacing:-0.015em;
+    color:var(--ink);
+  }
+  .band small{
+    font-family:var(--mono);
+    font-size:18px;
+    color:var(--muted);
+    white-space:nowrap;
+    padding-bottom:8px;
+  }
+
+  /* 主体：非对称严格网格 */
+  .matrix{
+    flex:1;
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    column-gap:24px;
+    padding-top:58px;
+  }
+
+  /* 主指标（占左 4 栏，放大） */
+  .metric{grid-column:1 / 5;display:flex;flex-direction:column;padding-top:16px;}
+  .mhead{display:flex;flex-direction:column;gap:8px;margin-bottom:30px;}
+  .mhead .zh{font-size:24px;font-weight:600;color:var(--ink);}
+  .mhead .en{font-size:22px;color:var(--muted);}
+  .mvalue{display:flex;align-items:baseline;gap:18px;}
+  .mvalue .num{font-size:130px;}
+  .mvalue .unit{font-size:22px;color:var(--muted);display:inline-flex;align-items:center;}
+  .mvalue .unit .dot{
+    width:9px;height:9px;background:var(--gold);
+    display:inline-block;margin-right:9px;transform:translateY(-2px);
+  }
+  .mrule{height:1px;background:var(--ink);margin:26px 0 18px;}
+  .mdelta{font-size:24px;color:var(--signal);}
+
+  /* 右侧 5 个指标：压缩成小表格（占右 7 栏） */
+  .rows{grid-column:6 / 13;display:flex;flex-direction:column;justify-content:space-between;}
+  .row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:end;
+    column-gap:40px;
+    padding:16px 0;
+    border-bottom:1px solid var(--rule);
+  }
+  .row:last-child{border-bottom:none;}
+  .rlabel{display:flex;flex-direction:column;gap:5px;padding-bottom:8px;}
+  .rlabel .zh{font-size:24px;font-weight:600;color:var(--ink);}
+  .rlabel .en{font-size:22px;color:var(--muted);}
+  .rval{display:flex;flex-direction:column;align-items:flex-end;}
+  .rnum{display:flex;align-items:baseline;gap:12px;}
+  .rnum .num{font-size:76px;}
+  .rnum .unit{font-size:22px;color:var(--muted);}
+  .rrule{width:100%;height:1px;background:var(--ink);margin:11px 0 9px;}
+  .rnote{font-size:24px;}
+  .rnote.sig{color:var(--signal);}
+  .rnote.plain{color:var(--muted);}
+
+  /* 底部图注 */
+  .caption{
+    padding:0 0 46px;
+    display:flex;
+    justify-content:flex-end;
+  }
+  .caption figcaption{
+    font-family:var(--mono);
+    font-size:16px;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+  <div class="gridlines" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+
+  <div class="page">
+    <header class="band">
+      <h2>实时指标：近 7 天的客服运行快照。</h2>
+      <small>et42x.xyz · 近 7 天 · sample data · 演示数据</small>
+    </header>
+
+    <main class="matrix">
+      <section class="metric" aria-label="主指标">
+        <div class="mhead">
+          <span class="zh">进行中会话</span>
+          <span class="en">Active conversations</span>
+        </div>
+        <div class="mvalue">
+          <span class="num">128</span>
+          <span class="unit"><span class="dot" aria-hidden="true"></span>在线 live</span>
+        </div>
+        <div class="mrule"></div>
+        <div class="mdelta">↑ 较上期 +12</div>
+      </section>
+
+      <section class="rows">
+        <div class="row">
+          <div class="rlabel">
+            <span class="zh">首次响应中位数</span>
+            <span class="en">Median first response</span>
+          </div>
+          <div class="rval">
+            <div class="rnum"><span class="num">42</span><span class="unit">秒 s</span></div>
+            <div class="rrule"></div>
+            <div class="rnote sig">↓ 较上期 −11%</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="rlabel">
+            <span class="zh">解决时长中位数</span>
+            <span class="en">Median resolution</span>
+          </div>
+          <div class="rval">
+            <div class="rnum"><span class="num">6分12秒</span></div>
+            <div class="rrule"></div>
+            <div class="rnote sig">↓ 较上期 −8%</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="rlabel">
+            <span class="zh">自助解决率</span>
+            <span class="en">Containment</span>
+          </div>
+          <div class="rval">
+            <div class="rnum"><span class="num">63.4</span><span class="unit">%</span></div>
+            <div class="rrule"></div>
+            <div class="rnote sig">↑ 较上期 +4.1pp</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="rlabel">
+            <span class="zh">满意度</span>
+            <span class="en">CSAT</span>
+          </div>
+          <div class="rval">
+            <div class="rnum"><span class="num">4.72</span><span class="unit">/5</span></div>
+            <div class="rrule"></div>
+            <div class="rnote plain">n=1,204</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="rlabel">
+            <span class="zh">队列深度</span>
+            <span class="en">Queue depth</span>
+          </div>
+          <div class="rval">
+            <div class="rnum"><span class="num">3</span><span class="unit">等待中 waiting</span></div>
+            <div class="rrule"></div>
+            <div class="rnote plain">最长等待 1分40秒</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="caption">
+      <figcaption>Fig. 01 — sample data · 演示数据</figcaption>
+    </footer>
+  </div>
+</body>
+</html>

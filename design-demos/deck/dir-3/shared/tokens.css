@@ -1,0 +1,68 @@
+/* TextAI Deck · Dir 3 · 制度网格 Institutional Grid — shared tokens */
+:root{
+  --paper:#fbfbfa;        /* 品牌纸白 */
+  --ink:#0d0d0e;          /* 墨 */
+  --ink-soft:#3a3a3c;     /* 次级墨 */
+  --muted:#6f6f72;        /* 注释灰 */
+  --rule:#e2e2df;         /* 发丝线 1px */
+  --rule-strong:#c9c9c5;  /* 强分隔线 */
+  --signal:#1f6feb;       /* 唯一信号蓝：链接 / 强调（文本仅用于 >=24px） */
+  --gold:#d4af37;         /* 品牌金：只做填充 / 圆点 / 发丝线 */
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{background:var(--paper);}
+body{
+  width:1920px;
+  height:1080px;
+  margin:0;
+  overflow:hidden;
+  position:relative;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:geometricPrecision;
+}
+
+/* 等宽 / 数字工具类 */
+.mono{font-family:var(--mono);}
+.num{
+  font-family:var(--mono);
+  font-variant-numeric:tabular-nums;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  line-height:1;
+}
+
+/* 可见的 12 栏模块网格：从顶到底贯穿整页，极淡发丝线 */
+.gridlines{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  column-gap:24px;
+  padding:0 88px;
+}
+.gridlines i{
+  display:block;
+  height:100%;
+  border-left:1px solid var(--rule);
+  opacity:.6;
+}
+.gridlines i:last-child{border-right:1px solid var(--rule);}
+
+/* 页面画布 */
+.page{
+  position:relative;
+  z-index:1;
+  height:1080px;
+  padding:0 88px;
+  display:flex;
+  flex-direction:column;
+}

@@ -1,5 +1,10 @@
-// Package store persists agents, visitors, conversations and messages in a
-// single SQLite file. It is the only package that talks SQL.
+// Package store persists agents, visitors, conversations and messages. It is
+// the only package that talks SQL.
+//
+// A deployment runs on either SQLite (the default: one file next to the binary,
+// nothing to install) or PostgreSQL (a real server, one database per company).
+// Statements are written once with `?` placeholders and rewritten to the `$1`,
+// `$2` … form on the way to postgres, so no query exists in two dialects.
 package store
 
 import (
@@ -8,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,23 +22,255 @@ import (
 
 	"github.com/masion/textai/internal/model"
 
-	_ "modernc.org/sqlite" // pure-Go sqlite driver, keeps the binary cgo-free
+	_ "github.com/go-sql-driver/mysql" // mysql driver, used only by message backends, "mysql"
+	_ "github.com/jackc/pgx/v5/stdlib" // postgres driver, registered as "pgx"
+	_ "modernc.org/sqlite"             // pure-Go sqlite driver, keeps the binary cgo-free
 )
 
 // ErrNotFound is returned when a requested row does not exist.
 var ErrNotFound = errors.New("store: not found")
 
+// Driver names accepted by Options.Driver.
+const (
+	// DriverSQLite keeps everything in one local file.
+	DriverSQLite = "sqlite"
+	// DriverPostgres keeps everything in a PostgreSQL server.
+	DriverPostgres = "postgres"
+	// DriverMySQL is only ever a message backend: a company may keep its chat
+	// transcripts in MySQL while every other table stays in the main database.
+	DriverMySQL = "mysql"
+)
+
+// dialect identifies the SQL a connection speaks. Statements in this package
+// are written once with `?` placeholders; only PostgreSQL needs them reworded.
+type dialect string
+
+const (
+	dialectSQLite   dialect = "sqlite"
+	dialectPostgres dialect = "postgres"
+	dialectMySQL    dialect = "mysql"
+)
+
 // memSeq names in-memory databases so distinct stores never share one.
 var memSeq atomic.Uint64
 
-// Store wraps the SQLite handle.
-type Store struct {
-	db *sql.DB
+// Options describes the database a Store is opened on.
+type Options struct {
+	// Driver is DriverSQLite (the default when empty) or DriverPostgres.
+	Driver string
+	// DSN is the SQLite file path, the literal ":memory:" for a throw-away
+	// SQLite database, or a PostgreSQL connection string.
+	DSN string
+	// MaxOpenConns caps the connection pool. Zero picks the driver default.
+	MaxOpenConns int
+	// SkipPing defers the connectivity check from open time to the first
+	// statement. It is used when attaching a company's message backend at
+	// startup: the process must come up even when that server is down, so the
+	// send path (not the boot path) reports the failure.
+	SkipPing bool
 }
 
-// Open creates the database file (and its parent directory) when missing and
-// applies the schema.
-func Open(ctx context.Context, path string) (*Store, error) {
+// Store wraps the database handle.
+type Store struct {
+	db *db
+	// messages, when set, is the database that holds the messages table. A
+	// company may keep its chat transcripts in its own PostgreSQL or MySQL
+	// server while every other table stays here; a nil pointer means messages
+	// live in this same database. It is an atomic pointer so a company can
+	// switch its message database while the service is running.
+	messages atomic.Pointer[Store]
+}
+
+// AttachMessages routes message storage to an external database. Passing nil
+// restores the default, where messages live in this store. The swap is atomic,
+// so it is safe to call while requests are in flight.
+func (s *Store) AttachMessages(ms *Store) { s.messages.Store(ms) }
+
+// messageBackend returns the database holding messages: the attached one when a
+// company configured its own, otherwise this store.
+func (s *Store) messageBackend() *Store {
+	if ms := s.messages.Load(); ms != nil {
+		return ms
+	}
+	return s
+}
+
+// execer is what *db and *tx have in common, so a statement can run either on
+// the pool or inside a transaction.
+type execer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
+// db is *sql.DB plus the placeholder rewrite a dialect may need. Every
+// statement in this package runs through it, which is what lets the SQL itself
+// stay dialect neutral.
+type db struct {
+	*sql.DB
+	dialect dialect
+}
+
+func (d *db) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
+	return d.DB.ExecContext(ctx, fixQuery(d.dialect, query), args...)
+}
+
+func (d *db) QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error) {
+	return d.DB.QueryContext(ctx, fixQuery(d.dialect, query), args...)
+}
+
+func (d *db) QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row {
+	return d.DB.QueryRowContext(ctx, fixQuery(d.dialect, query), args...)
+}
+
+func (d *db) BeginTx(ctx context.Context, opts *sql.TxOptions) (*tx, error) {
+	inner, err := d.DB.BeginTx(ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return &tx{Tx: inner, dialect: d.dialect}, nil
+}
+
+// tx is *sql.Tx with the same placeholder rewrite as db.
+type tx struct {
+	*sql.Tx
+	dialect dialect
+}
+
+func (t *tx) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
+	return t.Tx.ExecContext(ctx, fixQuery(t.dialect, query), args...)
+}
+
+func (t *tx) QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error) {
+	return t.Tx.QueryContext(ctx, fixQuery(t.dialect, query), args...)
+}
+
+func (t *tx) QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row {
+	return t.Tx.QueryRowContext(ctx, fixQuery(t.dialect, query), args...)
+}
+
+// fixQuery adapts a statement to the dialect it is about to run on. Only
+// PostgreSQL numbers its placeholders, so SQLite and MySQL pass a `?` through
+// unchanged.
+func fixQuery(d dialect, query string) string {
+	if d == dialectPostgres {
+		return rebind(query)
+	}
+	return query
+}
+
+// Open opens the database described by opts and applies the full schema. It
+// accepts the drivers a whole deployment runs on; MySQL only ever appears as an
+// external message backend, so it is handled by OpenMessages instead.
+func Open(ctx context.Context, opts Options) (*Store, error) {
+	switch opts.Driver {
+	case "", DriverSQLite:
+		return openWithSchema(ctx, opts, dialectSQLite)
+	case DriverPostgres:
+		return openWithSchema(ctx, opts, dialectPostgres)
+	default:
+		return nil, fmt.Errorf("store: unknown driver %q", opts.Driver)
+	}
+}
+
+// OpenMessages opens a database that holds nothing but the messages table. It
+// is how a company's own PostgreSQL or MySQL server becomes this store's
+// message backend, so unlike Open it also accepts MySQL.
+func OpenMessages(ctx context.Context, opts Options) (*Store, error) {
+	var d dialect
+	switch opts.Driver {
+	case "", DriverSQLite:
+		d = dialectSQLite
+	case DriverPostgres:
+		d = dialectPostgres
+	case DriverMySQL:
+		d = dialectMySQL
+	default:
+		return nil, fmt.Errorf("store: unknown driver %q", opts.Driver)
+	}
+
+	raw, err := openConnection(ctx, opts, d)
+	if err != nil {
+		return nil, err
+	}
+	s := &Store{db: &db{DB: raw, dialect: d}}
+	for _, stmt := range messagesStatements(d) {
+		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
+			_ = raw.Close()
+			return nil, fmt.Errorf("apply messages schema: %w", err)
+		}
+	}
+	return s, nil
+}
+
+// openWithSchema opens the main database and applies the whole schema.
+func openWithSchema(ctx context.Context, opts Options, d dialect) (*Store, error) {
+	raw, err := openConnection(ctx, opts, d)
+	if err != nil {
+		return nil, err
+	}
+	s := &Store{db: &db{DB: raw, dialect: d}}
+	if err := s.migrate(ctx); err != nil {
+		_ = raw.Close()
+		return nil, err
+	}
+	return s, nil
+}
+
+// openConnection dials the server for a dialect, sets the pool limits and makes
+// sure the connection works. It touches no schema.
+func openConnection(ctx context.Context, opts Options, d dialect) (*sql.DB, error) {
+	var (
+		raw *sql.DB
+		err error
+	)
+	switch d {
+	case dialectSQLite:
+		raw, err = openSQLiteConn(opts)
+	case dialectPostgres:
+		if opts.DSN == "" {
+			return nil, errors.New("store: postgres driver needs a DSN")
+		}
+		raw, err = sql.Open("pgx", opts.DSN)
+	case dialectMySQL:
+		if opts.DSN == "" {
+			return nil, errors.New("store: mysql driver needs a DSN")
+		}
+		raw, err = sql.Open("mysql", opts.DSN)
+	default:
+		return nil, fmt.Errorf("store: unknown dialect %q", d)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", d, err)
+	}
+
+	// One company owns one database, so the pool stays deliberately small: a
+	// platform hosting many companies holds one pool per company.
+	maxOpen, maxIdle := 10, 2
+	if d == dialectSQLite {
+		maxOpen, maxIdle = 8, 4
+	}
+	if opts.MaxOpenConns > 0 {
+		maxOpen = opts.MaxOpenConns
+	}
+	raw.SetMaxOpenConns(maxOpen)
+	raw.SetMaxIdleConns(maxIdle)
+	raw.SetConnMaxLifetime(time.Hour)
+
+	if err := raw.PingContext(ctx); err != nil {
+		if !opts.SkipPing {
+			_ = raw.Close()
+			return nil, fmt.Errorf("ping %s: %w", d, err)
+		}
+	}
+	return raw, nil
+}
+
+// openSQLiteConn builds the DSN for a SQLite database, creating the file's
+// parent directory when needed, and hands back an unpinged pool.
+func openSQLiteConn(opts Options) (*sql.DB, error) {
+	path := opts.DSN
+	if path == "" {
+		path = ":memory:"
+	}
 	if path != ":memory:" {
 		if dir := filepath.Dir(path); dir != "" && dir != "." {
 			if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -48,75 +286,21 @@ func Open(ctx context.Context, path string) (*Store, error) {
 		// stores would silently share one database and leak state between them.
 		dsn = fmt.Sprintf("file:memdb%d?mode=memory&cache=shared&_pragma=journal_mode(MEMORY)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)", memSeq.Add(1))
 	}
-	db, err := sql.Open("sqlite", dsn)
-	if err != nil {
-		return nil, fmt.Errorf("open sqlite: %w", err)
-	}
-	db.SetMaxOpenConns(8)
-	db.SetMaxIdleConns(4)
-	db.SetConnMaxLifetime(time.Hour)
-
-	if err := db.PingContext(ctx); err != nil {
-		return nil, fmt.Errorf("ping sqlite: %w", err)
-	}
-
-	s := &Store{db: db}
-	if err := s.migrate(ctx); err != nil {
-		return nil, err
-	}
-	return s, nil
+	return sql.Open("sqlite", dsn)
 }
 
 // Close releases the database handle.
 func (s *Store) Close() error { return s.db.Close() }
 
-const schema = `
-CREATE TABLE IF NOT EXISTS agents (
-    id             TEXT PRIMARY KEY,
-    username       TEXT NOT NULL UNIQUE,
-    password_hash  TEXT NOT NULL,
-    display_name   TEXT NOT NULL,
-    role           TEXT NOT NULL DEFAULT 'agent',
-    status         TEXT NOT NULL DEFAULT 'offline',
-    max_concurrent INTEGER NOT NULL DEFAULT 100,
-    created_at     TEXT NOT NULL
-);
+// Ping verifies that the database is reachable. It is used to report the live
+// status of a company's message backend to the console.
+func (s *Store) Ping(ctx context.Context) error { return s.db.PingContext(ctx) }
 
-CREATE TABLE IF NOT EXISTS sites (
-    key        TEXT PRIMARY KEY,
-    name       TEXT NOT NULL,
-    config     TEXT NOT NULL DEFAULT '{}',
-    created_at TEXT NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS visitors (
-    id         TEXT PRIMARY KEY,
-    site_key   TEXT NOT NULL,
-    name       TEXT NOT NULL DEFAULT '',
-    channel    TEXT NOT NULL DEFAULT 'web',
-    meta       TEXT NOT NULL DEFAULT '{}',
-    first_seen TEXT NOT NULL,
-    last_seen  TEXT NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS conversations (
-    id             TEXT PRIMARY KEY,
-    site_key       TEXT NOT NULL,
-    visitor_id     TEXT NOT NULL,
-    agent_id       TEXT NOT NULL DEFAULT '',
-    channel        TEXT NOT NULL DEFAULT 'web',
-    status         TEXT NOT NULL DEFAULT 'queued',
-    unread_agent   INTEGER NOT NULL DEFAULT 0,
-    unread_visitor INTEGER NOT NULL DEFAULT 0,
-    created_at     TEXT NOT NULL,
-    updated_at     TEXT NOT NULL,
-    last_message_at TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_conv_status  ON conversations(status, created_at);
-CREATE INDEX IF NOT EXISTS idx_conv_visitor ON conversations(visitor_id, status);
-CREATE INDEX IF NOT EXISTS idx_conv_agent   ON conversations(agent_id, status);
-
-CREATE TABLE IF NOT EXISTS messages (
+// messagesSchema is the DDL of the messages table and the indexes that back
+// history lookups, written for SQLite and PostgreSQL. It is applied as part of
+// the main schema and, on its own, when a company attaches its own database.
+var messagesSchema = []string{
+	`CREATE TABLE IF NOT EXISTS messages (
     id              TEXT PRIMARY KEY,
     conversation_id TEXT NOT NULL,
     sender_type     TEXT NOT NULL,
@@ -127,21 +311,93 @@ CREATE TABLE IF NOT EXISTS messages (
     status          TEXT NOT NULL DEFAULT 'sent',
     client_msg_id   TEXT NOT NULL DEFAULT '',
     created_at      TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_msg_conv ON messages(conversation_id, created_at);
-CREATE INDEX IF NOT EXISTS idx_msg_client ON messages(conversation_id, client_msg_id);
+)`,
+	`CREATE INDEX IF NOT EXISTS idx_msg_conv ON messages(conversation_id, created_at)`,
+	`CREATE INDEX IF NOT EXISTS idx_msg_client ON messages(conversation_id, client_msg_id)`,
+}
 
-CREATE TABLE IF NOT EXISTS ratings (
+// messagesStatements returns the DDL that creates the messages table in the
+// given dialect. MySQL has no "CREATE INDEX IF NOT EXISTS", so there the
+// indexes are declared inside the table, which "CREATE TABLE IF NOT EXISTS"
+// keeps idempotent. The text columns also get bounded types there, because
+// MySQL cannot put a TEXT column in a primary key.
+func messagesStatements(d dialect) []string {
+	if d != dialectMySQL {
+		return messagesSchema
+	}
+	return []string{`CREATE TABLE IF NOT EXISTS messages (
+    id              VARCHAR(64)  NOT NULL PRIMARY KEY,
+    conversation_id VARCHAR(64)  NOT NULL,
+    sender_type     VARCHAR(16)  NOT NULL,
+    sender_id       VARCHAR(64)  NOT NULL DEFAULT '',
+    sender_name     VARCHAR(191) NOT NULL DEFAULT '',
+    content_type    VARCHAR(16)  NOT NULL DEFAULT 'text',
+    content         MEDIUMTEXT   NOT NULL,
+    status          VARCHAR(16)  NOT NULL DEFAULT 'sent',
+    client_msg_id   VARCHAR(64)  NOT NULL DEFAULT '',
+    created_at      VARCHAR(40)  NOT NULL,
+    KEY idx_msg_conv (conversation_id, created_at),
+    KEY idx_msg_client (conversation_id, client_msg_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`}
+}
+
+// schemaStatements is the DDL of every table, one statement per element. Both
+// backends apply it statement by statement: SQLite does not mind either way and
+// PostgreSQL refuses several statements in a single call.
+var schemaStatements = append([]string{
+	`CREATE TABLE IF NOT EXISTS agents (
+    id             TEXT PRIMARY KEY,
+    username       TEXT NOT NULL UNIQUE,
+    password_hash  TEXT NOT NULL,
+    display_name   TEXT NOT NULL,
+    role           TEXT NOT NULL DEFAULT 'agent',
+    status         TEXT NOT NULL DEFAULT 'offline',
+    max_concurrent INTEGER NOT NULL DEFAULT 100,
+    created_at     TEXT NOT NULL
+)`,
+	`CREATE TABLE IF NOT EXISTS sites (
+    key        TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    config     TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+)`,
+	`CREATE TABLE IF NOT EXISTS visitors (
+    id         TEXT PRIMARY KEY,
+    site_key   TEXT NOT NULL,
+    name       TEXT NOT NULL DEFAULT '',
+    channel    TEXT NOT NULL DEFAULT 'web',
+    meta       TEXT NOT NULL DEFAULT '{}',
+    first_seen TEXT NOT NULL,
+    last_seen  TEXT NOT NULL
+)`,
+	`CREATE TABLE IF NOT EXISTS conversations (
+    id             TEXT PRIMARY KEY,
+    site_key       TEXT NOT NULL,
+    visitor_id     TEXT NOT NULL,
+    agent_id       TEXT NOT NULL DEFAULT '',
+    channel        TEXT NOT NULL DEFAULT 'web',
+    status         TEXT NOT NULL DEFAULT 'queued',
+    unread_agent   INTEGER NOT NULL DEFAULT 0,
+    unread_visitor INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT NOT NULL,
+    updated_at     TEXT NOT NULL,
+    last_message_at      TEXT,
+    last_message_preview TEXT NOT NULL DEFAULT '',
+    last_message_type    TEXT NOT NULL DEFAULT 'text'
+)`,
+	`CREATE INDEX IF NOT EXISTS idx_conv_status  ON conversations(status, created_at)`,
+	`CREATE INDEX IF NOT EXISTS idx_conv_visitor ON conversations(visitor_id, status)`,
+	`CREATE INDEX IF NOT EXISTS idx_conv_agent   ON conversations(agent_id, status)`,
+	`CREATE TABLE IF NOT EXISTS ratings (
     id              TEXT PRIMARY KEY,
     conversation_id TEXT NOT NULL,
     score           INTEGER NOT NULL,
     comment         TEXT NOT NULL DEFAULT '',
     created_at      TEXT NOT NULL
-);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_rating_conv ON ratings(conversation_id);
-CREATE INDEX IF NOT EXISTS idx_rating_created ON ratings(created_at);
-
-CREATE TABLE IF NOT EXISTS audit_log (
+)`,
+	`CREATE UNIQUE INDEX IF NOT EXISTS idx_rating_conv ON ratings(conversation_id)`,
+	`CREATE INDEX IF NOT EXISTS idx_rating_created ON ratings(created_at)`,
+	`CREATE TABLE IF NOT EXISTS audit_log (
     id         TEXT PRIMARY KEY,
     actor_id   TEXT NOT NULL DEFAULT '',
     actor_name TEXT NOT NULL DEFAULT '',
@@ -149,26 +405,51 @@ CREATE TABLE IF NOT EXISTS audit_log (
     target     TEXT NOT NULL DEFAULT '',
     detail     TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
-`
+)`,
+	`CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at)`,
+	`CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+)`,
+}, messagesSchema...)
+
+// columnsAddedLater are the columns that appeared after the first release and
+// therefore are missing from databases created by it. The whole definition
+// (name, type, default) travels with each entry, so columns with different
+// defaults are handled without special cases.
+var columnsAddedLater = []struct{ table, definition string }{
+	{"visitors", `channel TEXT NOT NULL DEFAULT 'web'`},
+	{"conversations", `channel TEXT NOT NULL DEFAULT 'web'`},
+	{"conversations", `last_message_preview TEXT NOT NULL DEFAULT ''`},
+	{"conversations", `last_message_type TEXT NOT NULL DEFAULT 'text'`},
+}
 
 func (s *Store) migrate(ctx context.Context) error {
-	if _, err := s.db.ExecContext(ctx, schema); err != nil {
-		return fmt.Errorf("apply schema: %w", err)
+	for _, stmt := range schemaStatements {
+		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
+			return fmt.Errorf("apply schema: %w", err)
+		}
 	}
-	// Columns added after the first release: SQLite has no "ADD COLUMN IF NOT
-	// EXISTS", so the statement is attempted and a duplicate-column error is
-	// treated as success.
-	for _, stmt := range []string{
-		`ALTER TABLE visitors ADD COLUMN channel TEXT NOT NULL DEFAULT 'web'`,
-		`ALTER TABLE conversations ADD COLUMN channel TEXT NOT NULL DEFAULT 'web'`,
-	} {
-		if _, err := s.db.ExecContext(ctx, stmt); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+
+	// PostgreSQL can add a column conditionally; SQLite has no "ADD COLUMN IF
+	// NOT EXISTS", so there the statement is attempted and a duplicate-column
+	// error is treated as success.
+	for _, c := range columnsAddedLater {
+		stmt := fmt.Sprintf(`ALTER TABLE %s ADD COLUMN %s`, c.table, c.definition)
+		if s.db.dialect == dialectPostgres {
+			stmt = fmt.Sprintf(`ALTER TABLE %s ADD COLUMN IF NOT EXISTS %s`, c.table, c.definition)
+		}
+		if _, err := s.db.ExecContext(ctx, stmt); err != nil && !isDuplicateColumn(err) {
 			return fmt.Errorf("migrate column: %w", err)
 		}
 	}
 	return nil
+}
+
+// isDuplicateColumn reports SQLite's "column already exists" error, which is
+// how a repeated ADD COLUMN is tolerated there.
+func isDuplicateColumn(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "duplicate column")
 }
 
 // ---------------------------------------------------------------------------
@@ -386,12 +667,15 @@ func (s *Store) CreateConversation(ctx context.Context, c model.Conversation) er
 	return nil
 }
 
+// conversationSelect reads a conversation with everything a console row needs.
+// The inbox preview comes from the conversation's own columns rather than from
+// the transcript, so this query keeps working when messages live in a separate
+// database that this one cannot join against.
 const conversationSelect = `
 SELECT c.id, c.site_key, c.visitor_id, c.agent_id, c.channel, c.status, c.unread_agent, c.unread_visitor,
        c.created_at, c.updated_at, c.last_message_at,
        COALESCE(v.name, ''), COALESCE(a.display_name, ''),
-       COALESCE((SELECT m.content FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1), ''),
-       COALESCE((SELECT m.content_type FROM messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC LIMIT 1), '')
+       c.last_message_preview, c.last_message_type
 FROM conversations c
 LEFT JOIN visitors v ON v.id = c.visitor_id
 LEFT JOIN agents   a ON a.id = c.agent_id`
@@ -670,46 +954,105 @@ func (s *Store) ClearUnread(ctx context.Context, convID, side string) error {
 // Messages
 // ---------------------------------------------------------------------------
 
-// CreateMessage persists a message and touches its conversation in one go.
+// CreateMessage persists a message and refreshes the conversation's counters
+// and preview. When messages live beside every other table the two halves share
+// one transaction; when a company keeps its messages in its own database they
+// run in sequence, because the two servers cannot share a transaction.
 func (s *Store) CreateMessage(ctx context.Context, m model.Message) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin message tx: %w", err)
-	}
-	defer func() { _ = tx.Rollback() }()
+	backend := s.messageBackend()
+	if backend == s {
+		// Default deployment: one database, so the insert and the derived
+		// conversation state either both land or neither does.
+		tx, err := s.db.BeginTx(ctx, nil)
+		if err != nil {
+			return fmt.Errorf("begin message tx: %w", err)
+		}
+		defer func() { _ = tx.Rollback() }()
 
-	if _, err := tx.ExecContext(ctx, `
+		if err := insertMessage(ctx, tx, m); err != nil {
+			return err
+		}
+		if err := touchConversation(ctx, tx, m); err != nil {
+			return err
+		}
+		if err := tx.Commit(); err != nil {
+			return fmt.Errorf("commit message tx: %w", err)
+		}
+		return nil
+	}
+
+	// The company's own database is the source of truth for messages: a failed
+	// write fails the send, and nothing is stored here, because a message the
+	// customer cannot find in their own database has not really been kept.
+	if err := insertMessage(ctx, backend.db, m); err != nil {
+		return err
+	}
+	// Counters and preview stay here. They are a derived view that the next
+	// message or a reload can recompute, so a hiccup updating them must not
+	// turn a stored message into a failed send.
+	if err := touchConversation(ctx, s.db, m); err != nil {
+		slog.Error("message stored but conversation state was not updated",
+			"conversation", m.ConversationID, "error", err)
+	}
+	return nil
+}
+
+// insertMessage writes one row into messages. It takes an execer rather than
+// reaching for a connection itself so it can run on the pool or inside a
+// transaction, and against whichever database holds messages.
+func insertMessage(ctx context.Context, ex execer, m model.Message) error {
+	if _, err := ex.ExecContext(ctx, `
         INSERT INTO messages (id, conversation_id, sender_type, sender_id, sender_name, content_type, content, status, client_msg_id, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		m.ID, m.ConversationID, m.SenderType, m.SenderID, m.SenderName, m.ContentType, m.Content, m.Status, m.ClientMsgID, fmtTime(m.CreatedAt)); err != nil {
 		return fmt.Errorf("insert message: %w", err)
 	}
+	return nil
+}
 
-	column := "unread_agent"
-	if m.SenderType == model.SenderVisitor {
-		column = "unread_agent"
-	} else if m.SenderType == model.SenderAgent {
-		column = "unread_visitor"
-	}
-	update := fmt.Sprintf(`
-        UPDATE conversations SET last_message_at = ?, updated_at = ?, %s = %s + 1 WHERE id = ?`, column, column)
+// touchConversation refreshes the derived conversation state after a message:
+// its activity timestamps, the inbox preview, and the unread counter of the
+// side the message was sent to. A system message moves the timestamps and the
+// preview but bumps no counter.
+func touchConversation(ctx context.Context, ex execer, m model.Message) error {
+	at := fmtTime(m.CreatedAt)
 	if m.SenderType == model.SenderSystem {
-		update = `UPDATE conversations SET last_message_at = ?, updated_at = ? WHERE id = ?`
-		if _, err := tx.ExecContext(ctx, update, fmtTime(m.CreatedAt), fmtTime(m.CreatedAt), m.ConversationID); err != nil {
+		if _, err := ex.ExecContext(ctx, `
+            UPDATE conversations
+            SET last_message_at = ?, updated_at = ?, last_message_preview = ?, last_message_type = ?
+            WHERE id = ?`, at, at, m.Content, m.ContentType, m.ConversationID); err != nil {
 			return fmt.Errorf("touch conversation: %w", err)
 		}
-	} else if _, err := tx.ExecContext(ctx, update, fmtTime(m.CreatedAt), fmtTime(m.CreatedAt), m.ConversationID); err != nil {
-		return fmt.Errorf("touch conversation: %w", err)
+		return nil
 	}
-
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit message tx: %w", err)
+	column := unreadCounterFor(m.SenderType)
+	query := fmt.Sprintf(`
+        UPDATE conversations
+        SET last_message_at = ?, updated_at = ?, last_message_preview = ?, last_message_type = ?, %s = %s + 1
+        WHERE id = ?`, column, column)
+	if _, err := ex.ExecContext(ctx, query, at, at, m.Content, m.ContentType, m.ConversationID); err != nil {
+		return fmt.Errorf("touch conversation: %w", err)
 	}
 	return nil
 }
 
+// unreadCounterFor names the unread counter that tracks messages sent by the
+// given sender: an agent's reply is unread for the visitor and vice versa, and
+// anything else is treated as agent-side traffic.
+func unreadCounterFor(senderType string) string {
+	if senderType == model.SenderAgent {
+		return "unread_visitor"
+	}
+	return "unread_agent"
+}
+
 // Message loads a single message by its id.
 func (s *Store) Message(ctx context.Context, messageID string) (model.Message, error) {
+	return s.messageBackend().messageByID(ctx, messageID)
+}
+
+// messageByID reads one message from this store's messages table.
+func (s *Store) messageByID(ctx context.Context, messageID string) (model.Message, error) {
 	row := s.db.QueryRowContext(ctx, `
         SELECT id, conversation_id, sender_type, sender_id, sender_name, content_type, content, status, client_msg_id, created_at
         FROM messages WHERE id = ?`, messageID)
@@ -723,6 +1066,12 @@ func (s *Store) Message(ctx context.Context, messageID string) (model.Message, e
 // Messages returns the newest `limit` messages of a conversation, oldest first.
 // `before` paginates backwards when non-zero.
 func (s *Store) Messages(ctx context.Context, convID string, before time.Time, limit int) ([]model.Message, error) {
+	return s.messageBackend().messagesOf(ctx, convID, before, limit)
+}
+
+// messagesOf reads a page of a conversation's history from this store's
+// messages table.
+func (s *Store) messagesOf(ctx context.Context, convID string, before time.Time, limit int) ([]model.Message, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
@@ -762,22 +1111,45 @@ func (s *Store) Messages(ctx context.Context, convID string, before time.Time, l
 }
 
 // SearchMessages looks for a keyword in message bodies, newest first. The
-// keyword is escaped here so callers may pass user input verbatim.
+// keyword is escaped here so callers may pass user input verbatim. A visitor
+// filter is resolved to conversation ids in this database first, because the
+// database holding messages may be the customer's own and cannot be joined to
+// conversations.
 func (s *Store) SearchMessages(ctx context.Context, keyword, visitorID string, limit int) ([]model.Message, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
-	query := `
-        SELECT m.id, m.conversation_id, m.sender_type, m.sender_id, m.sender_name, m.content_type, m.content, m.status, m.client_msg_id, m.created_at
-        FROM messages m
-        JOIN conversations c ON c.id = m.conversation_id
-        WHERE m.content LIKE ? ESCAPE '\'`
-	args := []any{"%" + LikeEscape(keyword) + "%"}
+	var convIDs []string
 	if visitorID != "" {
-		query += ` AND c.visitor_id = ?`
-		args = append(args, visitorID)
+		ids, err := s.conversationIDsOfVisitor(ctx, visitorID)
+		if err != nil {
+			return nil, err
+		}
+		if len(ids) == 0 {
+			return nil, nil
+		}
+		convIDs = ids
 	}
-	query += ` ORDER BY m.created_at DESC LIMIT ?`
+	return s.messageBackend().searchMessages(ctx, keyword, convIDs, limit)
+}
+
+// searchMessages scans this store's own messages table for a keyword, optionally
+// restricted to a set of conversations (nil means every conversation). It is a
+// pure message primitive: it reads nothing else, so it runs just as well against
+// a customer's database.
+func (s *Store) searchMessages(ctx context.Context, keyword string, convIDs []string, limit int) ([]model.Message, error) {
+	query := `
+        SELECT id, conversation_id, sender_type, sender_id, sender_name, content_type, content, status, client_msg_id, created_at
+        FROM messages
+        WHERE content LIKE ? ESCAPE '\'`
+	args := []any{"%" + LikeEscape(keyword) + "%"}
+	if convIDs != nil {
+		query += ` AND conversation_id IN (` + placeholders(len(convIDs)) + `)`
+		for _, id := range convIDs {
+			args = append(args, id)
+		}
+	}
+	query += ` ORDER BY created_at DESC LIMIT ?`
 	args = append(args, limit)
 
 	rows, err := s.db.QueryContext(ctx, query, args...)
@@ -797,68 +1169,138 @@ func (s *Store) SearchMessages(ctx context.Context, keyword, visitorID string, l
 	return out, rows.Err()
 }
 
+// countMessagesInConversations counts this store's messages that belong to any
+// of the given conversations. The ids are batched to stay within a backend's
+// placeholder limit, and the batches simply add up.
+func (s *Store) countMessagesInConversations(ctx context.Context, convIDs []string) (int, error) {
+	total := 0
+	err := forEachChunk(convIDs, func(batch []string) error {
+		args := make([]any, 0, len(batch))
+		for _, id := range batch {
+			args = append(args, id)
+		}
+		var n int
+		if err := s.db.QueryRowContext(ctx,
+			`SELECT COUNT(*) FROM messages WHERE conversation_id IN (`+placeholders(len(batch))+`)`, args...).Scan(&n); err != nil {
+			return fmt.Errorf("count messages: %w", err)
+		}
+		total += n
+		return nil
+	})
+	if err != nil {
+		return 0, err
+	}
+	return total, nil
+}
+
+// placeholders renders the `?, ?, ?` run that fills an IN clause. Callers pass a
+// positive count, which the chunking helper guarantees.
+func placeholders(n int) string {
+	if n <= 0 {
+		return ""
+	}
+	return strings.Repeat("?,", n-1) + "?"
+}
+
+// forEachChunk hands fn successive batches of ids. A report over a busy window
+// can name more conversations than a backend allows placeholders in a single
+// statement; batching keeps each statement small. Order is irrelevant for the
+// callers, which accumulate into maps or totals.
+func forEachChunk(ids []string, fn func(batch []string) error) error {
+	const size = 500
+	for start := 0; start < len(ids); start += size {
+		end := start + size
+		if end > len(ids) {
+			end = len(ids)
+		}
+		if err := fn(ids[start:end]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // MarkReadUpTo promotes every message sent by `senderType` before `upTo` to
 // the `read` state and clears the matching unread counter.
 func (s *Store) MarkReadUpTo(ctx context.Context, convID, senderType string, upTo time.Time) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin read tx: %w", err)
-	}
-	defer func() { _ = tx.Rollback() }()
-
-	if _, err := tx.ExecContext(ctx, `
+	backend := s.messageBackend()
+	if _, err := backend.db.ExecContext(ctx, `
         UPDATE messages SET status = ? WHERE conversation_id = ? AND sender_type = ? AND status <> ? AND created_at <= ?`,
 		model.MsgRead, convID, senderType, model.MsgRead, fmtTime(upTo)); err != nil {
 		return fmt.Errorf("mark messages read: %w", err)
 	}
 
-	column := "unread_agent"
-	if senderType == model.SenderVisitor {
-		column = "unread_agent"
-	} else if senderType == model.SenderAgent {
-		column = "unread_visitor"
-	}
-	update := fmt.Sprintf(`UPDATE conversations SET %s = 0 WHERE id = ?`, column)
-	if _, err := tx.ExecContext(ctx, update, convID); err != nil {
-		return fmt.Errorf("reset unread: %w", err)
-	}
-
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit read tx: %w", err)
+	// The unread counter lives here and is derived state: once the messages are
+	// marked read, a failure to reset the counter must not fail the call.
+	column := unreadCounterFor(senderType)
+	if _, err := s.db.ExecContext(ctx, fmt.Sprintf(`UPDATE conversations SET %s = 0 WHERE id = ?`, column), convID); err != nil {
+		slog.Error("messages marked read but the unread counter was not reset",
+			"conversation", convID, "error", err)
 	}
 	return nil
 }
 
 // DeleteMessage removes a message and repairs the conversation's activity
-// stamp, so the inbox preview and its ordering never point at a withdrawn
-// entry. The message body preview is derived live from the transcript and
-// therefore heals on its own.
+// stamp and inbox preview, so neither the ordering nor the preview ever points
+// at a withdrawn entry. The preview is no longer read live from the transcript,
+// so it is recomputed here from the newest message left.
 func (s *Store) DeleteMessage(ctx context.Context, convID, messageID string) error {
-	tx, err := s.db.BeginTx(ctx, nil)
+	backend := s.messageBackend()
+	removed, err := backend.deleteMessage(ctx, convID, messageID)
 	if err != nil {
-		return fmt.Errorf("begin recall tx: %w", err)
+		return err
 	}
-	defer func() { _ = tx.Rollback() }()
-
-	result, err := tx.ExecContext(ctx, `DELETE FROM messages WHERE id = ? AND conversation_id = ?`, messageID, convID)
-	if err != nil {
-		return fmt.Errorf("delete message: %w", err)
-	}
-	if affected, err := result.RowsAffected(); err == nil && affected == 0 {
+	if !removed {
 		return ErrNotFound
 	}
 
-	if _, err := tx.ExecContext(ctx, `
+	last, ok, err := backend.lastMessageOf(ctx, convID)
+	if err != nil {
+		return err
+	}
+	var lastAt any
+	preview, contentType := "", "text"
+	if ok {
+		lastAt = fmtTime(last.CreatedAt)
+		preview, contentType = last.Content, last.ContentType
+	}
+	if _, err := s.db.ExecContext(ctx, `
         UPDATE conversations
-        SET last_message_at = (SELECT MAX(created_at) FROM messages WHERE conversation_id = ?)
-        WHERE id = ?`, convID, convID); err != nil {
+        SET last_message_at = ?, last_message_preview = ?, last_message_type = ?
+        WHERE id = ?`, lastAt, preview, contentType, convID); err != nil {
 		return fmt.Errorf("touch conversation: %w", err)
 	}
-
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit recall tx: %w", err)
-	}
 	return nil
+}
+
+// deleteMessage removes one message from this store's messages table and
+// reports whether a row was actually there.
+func (s *Store) deleteMessage(ctx context.Context, convID, messageID string) (bool, error) {
+	result, err := s.db.ExecContext(ctx, `DELETE FROM messages WHERE id = ? AND conversation_id = ?`, messageID, convID)
+	if err != nil {
+		return false, fmt.Errorf("delete message: %w", err)
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("delete message: %w", err)
+	}
+	return affected > 0, nil
+}
+
+// lastMessageOf returns the newest message of a conversation, if any, so the
+// conversation preview can be rebuilt after a recall.
+func (s *Store) lastMessageOf(ctx context.Context, convID string) (model.Message, bool, error) {
+	row := s.db.QueryRowContext(ctx, `
+        SELECT id, conversation_id, sender_type, sender_id, sender_name, content_type, content, status, client_msg_id, created_at
+        FROM messages WHERE conversation_id = ? ORDER BY created_at DESC LIMIT 1`, convID)
+	m, err := scanMessage(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return m, false, nil
+	}
+	if err != nil {
+		return m, false, err
+	}
+	return m, true, nil
 }
 
 func scanMessage(row scanner) (model.Message, error) {

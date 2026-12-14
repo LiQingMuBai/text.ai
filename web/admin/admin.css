@@ -148,6 +148,13 @@
 
 .topbar-title { min-width: 0; }
 .topbar-title h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.03em; }
+/* The company this console belongs to, named above the view so an operator
+   always knows whose workspace they are working in. */
+.topbar-company {
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  margin-bottom: 2px; max-width: 340px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .topbar-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 2px; }
 
 .presence-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
@@ -642,14 +649,17 @@
 
 .market-card-head { display: flex; align-items: center; gap: 12px; }
 
-/* Marketplace entry badges follow the same monogram rule as avatars. */
+/* Marketplace entry badges carry the product's own mark on a paper tile, so the
+   brand colours read identically in both themes. Entries without a mark keep the
+   monogram rule shared with the avatars. */
 .market-badge {
   flex: none; width: 40px; height: 40px; border-radius: var(--radius);
-  display: grid; place-items: center; font-size: 16px; font-weight: 700;
-  background: var(--brand-ink); color: var(--brand-gold);
+  display: grid; place-items: center; overflow: hidden;
+  background: #fff; border: 1px solid var(--line);
+  color: var(--brand-ink); font-size: 16px; font-weight: 700;
   font-family: var(--mono); font-variant-numeric: tabular-nums;
 }
-[data-theme='dark'] .market-badge { background: var(--brand-gold); color: var(--brand-ink); }
+.market-badge svg { width: 26px; height: 26px; display: block; }
 
 .market-card-meta { min-width: 0; }
 .market-card-name { font-size: 14px; font-weight: 600; }

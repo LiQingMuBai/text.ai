@@ -2,7 +2,6 @@ package store
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
 	"time"
 
@@ -67,29 +66,32 @@ func (s *Store) Report(ctx context.Context, from, to time.Time) (model.Report, e
 	}
 	rep.Conversations = len(convRows)
 
-	// Messages in the window: total, per-day, and per-agent.
+	// Messages in the window: total, per-day, and per-agent. The message rows
+	// come from the backend and the owning agent from this database, because a
+	// company may keep its transcripts in a server this one cannot join to.
 	dailyMsg := map[string]int{}
-	msgRows, err := s.db.QueryContext(ctx, `
-        SELECT m.created_at, c.agent_id FROM messages m
-        JOIN conversations c ON c.id = m.conversation_id
-        WHERE m.created_at >= ? AND m.created_at < ?`, fmtTime(from), fmtTime(to))
+	msgWindow, err := s.messageBackend().messagesInWindow(ctx, from, to)
 	if err != nil {
-		return rep, fmt.Errorf("report messages: %w", err)
+		return rep, err
 	}
-	defer msgRows.Close()
-	for msgRows.Next() {
-		var created, agentID string
-		if err := msgRows.Scan(&created, &agentID); err != nil {
-			return rep, fmt.Errorf("scan report message: %w", err)
+	convIDs := make([]string, 0, len(msgWindow))
+	seen := map[string]bool{}
+	for _, m := range msgWindow {
+		if !seen[m.conversationID] {
+			seen[m.conversationID] = true
+			convIDs = append(convIDs, m.conversationID)
 		}
+	}
+	convAgents, err := s.conversationAgentIDs(ctx, convIDs)
+	if err != nil {
+		return rep, err
+	}
+	for _, m := range msgWindow {
 		rep.Messages++
-		dailyMsg[parseTime(created).UTC().Format("2006-01-02")]++
-		if agentID != "" {
+		dailyMsg[m.createdAt.UTC().Format("2006-01-02")]++
+		if agentID := convAgents[m.conversationID]; agentID != "" {
 			agentReport(perAgent, agentID).Messages++
 		}
-	}
-	if err := msgRows.Err(); err != nil {
-		return rep, err
 	}
 
 	// Ratings in the window: overall and per-agent.
@@ -152,12 +154,9 @@ func (s *Store) Report(ctx context.Context, from, to time.Time) (model.Report, e
 
 func (s *Store) reportConversations(ctx context.Context, from, to time.Time) ([]reportRow, error) {
 	rows, err := s.db.QueryContext(ctx, `
-        SELECT c.id, c.agent_id, c.status, c.created_at, c.updated_at,
-               (SELECT MIN(m.created_at) FROM messages m WHERE m.conversation_id = c.id AND m.sender_type = ?),
-               (SELECT MIN(m.created_at) FROM messages m WHERE m.conversation_id = c.id AND m.sender_type = ?)
+        SELECT c.id, c.agent_id, c.status, c.created_at, c.updated_at
         FROM conversations c
-        WHERE c.created_at >= ? AND c.created_at < ?`,
-		model.SenderVisitor, model.SenderAgent, fmtTime(from), fmtTime(to))
+        WHERE c.created_at >= ? AND c.created_at < ?`, fmtTime(from), fmtTime(to))
 	if err != nil {
 		return nil, fmt.Errorf("report conversations: %w", err)
 	}
@@ -169,23 +168,141 @@ func (s *Store) reportConversations(ctx context.Context, from, to time.Time) ([]
 			r       reportRow
 			created string
 			updated string
-			firstV  sql.NullString
-			firstA  sql.NullString
 		)
-		if err := rows.Scan(&r.id, &r.agentID, &r.status, &created, &updated, &firstV, &firstA); err != nil {
+		if err := rows.Scan(&r.id, &r.agentID, &r.status, &created, &updated); err != nil {
 			return nil, fmt.Errorf("scan report conversation: %w", err)
 		}
 		r.created = parseTime(created)
 		r.updated = parseTime(updated)
-		if firstV.Valid {
-			r.firstVisitor = parseTime(firstV.String)
-		}
-		if firstA.Valid {
-			r.firstAgent = parseTime(firstA.String)
-		}
 		out = append(out, r)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	// The first message each side sent is read from the message backend, which
+	// may be the customer's own database and so cannot be a sub-query here. A
+	// conversation with no such message keeps a zero time, exactly as it did
+	// when the times came from an SQL sub-query that returned NULL.
+	backend := s.messageBackend()
+	ids := make([]string, 0, len(out))
+	for _, r := range out {
+		ids = append(ids, r.id)
+	}
+	firstVisitor, err := backend.firstBySender(ctx, ids, model.SenderVisitor)
+	if err != nil {
+		return nil, err
+	}
+	firstAgent, err := backend.firstBySender(ctx, ids, model.SenderAgent)
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		out[i].firstVisitor = firstVisitor[out[i].id]
+		out[i].firstAgent = firstAgent[out[i].id]
+	}
+	return out, nil
+}
+
+// storedMessageTime is one message reduced to what a report needs: when it was
+// sent, and which conversation it belongs to. The owning agent is looked up
+// separately, because messages may live in another database.
+type storedMessageTime struct {
+	conversationID string
+	createdAt      time.Time
+}
+
+// messagesInWindow lists the messages created in [from, to). It reads nothing
+// but the messages table, so it runs against a customer's own database.
+func (s *Store) messagesInWindow(ctx context.Context, from, to time.Time) ([]storedMessageTime, error) {
+	rows, err := s.db.QueryContext(ctx, `
+        SELECT conversation_id, created_at FROM messages
+        WHERE created_at >= ? AND created_at < ?`, fmtTime(from), fmtTime(to))
+	if err != nil {
+		return nil, fmt.Errorf("report messages: %w", err)
+	}
+	defer rows.Close()
+
+	var out []storedMessageTime
+	for rows.Next() {
+		var convID, created string
+		if err := rows.Scan(&convID, &created); err != nil {
+			return nil, fmt.Errorf("scan report message: %w", err)
+		}
+		out = append(out, storedMessageTime{conversationID: convID, createdAt: parseTime(created)})
+	}
 	return out, rows.Err()
+}
+
+// firstBySender maps each conversation to the time of its first message from the
+// given sender. The ids are batched because a report over a busy window can
+// name more conversations than a backend allows placeholders in one statement.
+func (s *Store) firstBySender(ctx context.Context, convIDs []string, senderType string) (map[string]time.Time, error) {
+	out := map[string]time.Time{}
+	if len(convIDs) == 0 {
+		return out, nil
+	}
+	err := forEachChunk(convIDs, func(batch []string) error {
+		args := make([]any, 0, len(batch)+1)
+		args = append(args, senderType)
+		for _, id := range batch {
+			args = append(args, id)
+		}
+		rows, err := s.db.QueryContext(ctx, `
+            SELECT conversation_id, MIN(created_at) FROM messages
+            WHERE sender_type = ? AND conversation_id IN (`+placeholders(len(batch))+`)
+            GROUP BY conversation_id`, args...)
+		if err != nil {
+			return fmt.Errorf("report first message: %w", err)
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var convID, created string
+			if err := rows.Scan(&convID, &created); err != nil {
+				return fmt.Errorf("scan first message: %w", err)
+			}
+			out[convID] = parseTime(created)
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// conversationAgentIDs resolves the agent owning each of the given
+// conversations, so messages can be attributed without a join across
+// databases.
+func (s *Store) conversationAgentIDs(ctx context.Context, convIDs []string) (map[string]string, error) {
+	out := map[string]string{}
+	if len(convIDs) == 0 {
+		return out, nil
+	}
+	err := forEachChunk(convIDs, func(batch []string) error {
+		args := make([]any, 0, len(batch))
+		for _, id := range batch {
+			args = append(args, id)
+		}
+		rows, err := s.db.QueryContext(ctx,
+			`SELECT id, agent_id FROM conversations WHERE id IN (`+placeholders(len(batch))+`)`, args...)
+		if err != nil {
+			return fmt.Errorf("resolve conversation agents: %w", err)
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var id, agentID string
+			if err := rows.Scan(&id, &agentID); err != nil {
+				return fmt.Errorf("scan conversation agent: %w", err)
+			}
+			out[id] = agentID
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (s *Store) agentNames(ctx context.Context) (map[string]string, error) {

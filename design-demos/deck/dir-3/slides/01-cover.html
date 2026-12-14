@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>TextAI · 封面 Cover</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  /* 可见 12 栏网格层 */
+  .masthead{
+    height:106px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--rule-strong);
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .wordmark{font-size:27px;font-weight:700;letter-spacing:-0.01em;}
+  .pipe{width:2px;height:26px;background:var(--gold);margin-left:3px;}
+  .band-label{
+    font-family:var(--mono);
+    font-size:17px;
+    color:var(--muted);
+    letter-spacing:.04em;
+  }
+
+  /* 版心中部：hero */
+  .body{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding-bottom:24px;
+  }
+  .title{
+    font-size:154px;
+    font-weight:700;
+    line-height:1.04;
+    letter-spacing:-0.02em;
+    color:var(--ink);
+  }
+  .title .ln{display:block;}
+  .title .hl{color:var(--signal);}
+  .subtitle{
+    margin-top:46px;
+    font-size:54px;
+    font-weight:500;
+    letter-spacing:-0.01em;
+    color:var(--ink-soft);
+  }
+  .lede{
+    margin-top:26px;
+    max-width:1520px;
+    font-size:30px;
+    line-height:1.5;
+    color:var(--muted);
+  }
+
+  /* 下半部：三栏对仗信息块 */
+  .facts{
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    column-gap:24px;
+    border-top:1px solid var(--rule);
+  }
+  .fact{grid-column:span 4;position:relative;padding:30px 0 34px;}
+  .fact + .fact{padding-left:52px;}
+  .fact + .fact::before{
+    content:"";
+    position:absolute;
+    left:0;top:0;bottom:0;
+    width:1px;
+    background:var(--rule-strong);
+  }
+  .fact .tag{
+    display:block;
+    font-family:var(--mono);
+    font-size:19px;
+    color:var(--ink);
+    letter-spacing:.01em;
+    margin-bottom:14px;
+  }
+  .fact .say{
+    font-size:28px;
+    line-height:1.4;
+    color:var(--ink-soft);
+    max-width:430px;
+  }
+
+  /* 底部 */
+  .colophon{
+    height:66px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    border-top:1px solid var(--rule-strong);
+  }
+  .colophon span{
+    font-family:var(--mono);
+    font-size:18px;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+  <div class="gridlines" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+
+  <div class="page">
+    <header class="masthead">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+        <span class="wordmark">TextAI</span>
+        <span class="pipe" aria-hidden="true"></span>
+      </div>
+      <span class="band-label">CHANNEL &amp; PARTNER PITCH</span>
+    </header>
+
+    <main class="body">
+      <h1 class="title"><span class="ln">一行脚本，</span><span class="ln">一套<span class="hl">完整客服系统</span>。</span></h1>
+      <p class="subtitle">One script tag. A full support desk.</p>
+      <p class="lede">把实时聊天组件嵌进任意网站，直连在线客服工作台——路由、排队、转接与历史记录全部内置。</p>
+    </main>
+
+    <section class="facts">
+      <div class="fact">
+        <span class="tag">部署 / Deploy</span>
+        <p class="say">Go 单二进制，放到服务器指个域名就上线</p>
+      </div>
+      <div class="fact">
+        <span class="tag">白标 / White-label</span>
+        <p class="say">主题色、名称、语言完全自定义，无水印</p>
+      </div>
+      <div class="fact">
+        <span class="tag">语言 / Languages</span>
+        <p class="say">7 种语言，浅色与深色主题</p>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <span>TextAI · et42x.xyz</span>
+    </footer>
+  </div>
+</body>
+</html>

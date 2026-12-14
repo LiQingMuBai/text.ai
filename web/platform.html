@@ -94,6 +94,7 @@
     .hist .b.zero{background:var(--line2); height:2px}
     .hist .b.dead{background:var(--danger)}
     .hist .b.warn{background:var(--amber)}
+    .hist .b.blue{background:var(--blue)}
     .hist .n{font-family:var(--mono); font-size:12px; color:var(--ink2)}
     .hist .cap{font-size:12px; color:var(--muted); white-space:nowrap}
     .hist .cap.dead{color:#a2188f}
@@ -560,6 +561,7 @@
         'hist.dead': 'Expired',
         'table.noMatch': 'No tenants match.',
         'table.empty': 'No tenants provisioned yet.',
+        'op.rename': 'Rename',
         'op.renew': 'Renew',
         'op.limit': 'Limit',
         'op.pass': 'Password',
@@ -567,11 +569,18 @@
         'toast.copyFail': 'Copy failed — select manually',
         'toast.copyUnsupported': 'This browser does not support automatic copy',
         'toast.copied': 'Credentials copied',
+        'toast.renamed': 'Renamed to {name}',
         'toast.renewed': 'Renewed until {date}',
         'toast.limitUpdated': 'Sub-account limit updated',
         'toast.passReset': 'Admin password reset',
         'toast.removed': 'Removed {label}',
         'toast.created': 'Provisioned {host}, valid until {date}',
+        'dlg.renameTitle': 'Rename tenant',
+        'dlg.newName': 'Company name',
+        'dlg.renameHint': 'Only the display name changes — the subdomain, console URL and data stay as they are.',
+        'dlg.renameSave': 'Save name',
+        'dlg.renameRequired': 'Enter a company name',
+        'dlg.renameTooLong': 'Company name is too long (max 60)',
         'dlg.renewTitle': 'Renew',
         'dlg.current': 'Current expiry',
         'dlg.renewTerm': 'Renewal term',
@@ -682,6 +691,7 @@
         'hist.dead': '已过期',
         'table.noMatch': '没有匹配的公司',
         'table.empty': '还没有开通任何公司。',
+        'op.rename': '改名',
         'op.renew': '续期',
         'op.limit': '上限',
         'op.pass': '改密',
@@ -689,11 +699,18 @@
         'toast.copyFail': '复制失败，请手动选择',
         'toast.copyUnsupported': '当前浏览器不支持自动复制',
         'toast.copied': '已复制账号密码',
+        'toast.renamed': '已改名为 {name}',
         'toast.renewed': '已续期至 {date}',
         'toast.limitUpdated': '已更新子账号上限',
         'toast.passReset': '已重置管理员密码',
         'toast.removed': '已移除 {label}',
         'toast.created': '已开通 {host}，有效期至 {date}',
+        'dlg.renameTitle': '修改公司名称',
+        'dlg.newName': '公司名称',
+        'dlg.renameHint': '仅修改展示名称：子域名、后台地址与数据均保持不变。',
+        'dlg.renameSave': '保存名称',
+        'dlg.renameRequired': '请输入公司名称',
+        'dlg.renameTooLong': '公司名称过长（最多 60 个字符）',
         'dlg.renewTitle': '续期',
         'dlg.current': '当前到期',
         'dlg.renewTerm': '续期时长',
@@ -865,7 +882,7 @@
         { cap: '≤ 30d', cls: 'warn', test: (c) => !c.expired && c.hasExpiry && c.days <= 30, n: 0 },
         { cap: '31–90d', cls: '', test: (c) => c.hasExpiry && !c.expired && c.days > 30 && c.days <= 90, n: 0 },
         { cap: '91–180d', cls: '', test: (c) => c.hasExpiry && c.days > 90 && c.days <= 180, n: 0 },
-        { cap: '181–365d', cls: '', test: (c) => c.hasExpiry && c.days > 180 && c.days <= 365, n: 0 },
+        { cap: '181–365d', cls: 'blue', test: (c) => c.hasExpiry && c.days > 180 && c.days <= 365, n: 0 },
         { cap: '> 365d', cls: '', test: (c) => c.hasExpiry && c.days > 365, n: 0 },
       ];
       rows.forEach((c) => buckets.forEach((b) => { if (b.test(c)) b.n++; }));
@@ -942,6 +959,7 @@
           '<td class="mono">' + daysTxt + '</td>' +
           '<td class="c"><span class="pill ' + c.status + '"><i></i>' + t('status.' + c.status) + '</span></td>' +
           '<td><div class="ops">' +
+            '<button type="button" data-act="rename" data-label="' + esc(c.label) + '">' + t('op.rename') + '</button>' +
             '<button type="button" data-act="renew" data-label="' + esc(c.label) + '">' + t('op.renew') + '</button>' +
             '<button type="button" data-act="limit" data-label="' + esc(c.label) + '">' + t('op.limit') + '</button>' +
             '<button type="button" data-act="pass" data-label="' + esc(c.label) + '">' + t('op.pass') + '</button>' +
@@ -1007,6 +1025,7 @@
       if (!c) return;
       const act = btn.dataset.act;
       if (act === 'peek') peekCredential(c, btn);
+      else if (act === 'rename') renameCompany(c);
       else if (act === 'renew') renewCompany(c);
       else if (act === 'limit') editSeatLimit(c);
       else if (act === 'pass') resetAdminPassword(c);
@@ -1096,6 +1115,37 @@
         if (go) { e.preventDefault(); go.click(); }
       }
     });
+
+    async function renameCompany(c) {
+      const name = await openDialog({
+        kicker: labelOf(c), title: t('dlg.renameTitle'),
+        html: '<div class="lg">' +
+            lgRow(t('dlg.current'), esc(c.name)) +
+            lgRow(t('dlg.consoleUrl'), esc(c.label + '.' + state.rootDomain)) +
+          '</div>' +
+          '<label class="fld"><span>' + t('dlg.newName') + '</span>' +
+            '<input id="d-name" value="' + esc(c.name) + '" maxlength="60" /></label>' +
+          '<p class="hint">' + t('dlg.renameHint') + '</p>',
+        actions: [
+          { label: t('common.cancel'), cancel: true },
+          { label: t('dlg.renameSave'), primary: true,
+            validate: (root) => {
+              const v = root.querySelector('#d-name').value.trim();
+              if (!v) return t('dlg.renameRequired');
+              return v.length > 60 ? t('dlg.renameTooLong') : '';
+            },
+            pick: (root) => root.querySelector('#d-name').value.trim() }
+        ]
+      });
+      if (!name || name === c.name) return;
+      try {
+        await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/name', {
+          method: 'POST', body: JSON.stringify({ name })
+        });
+        toast(t('toast.renamed', { name }));
+        await loadCompanies();
+      } catch (err) { toast(err.message, 'error'); }
+    }
 
     async function renewCompany(c) {
       const today = todayIso();

@@ -48,6 +48,7 @@ func (m *Manager) platformHandler() http.Handler {
 	mux.HandleFunc("GET /api/v1/platform/tenants", m.requirePlatform(m.handleListCompanies))
 	mux.HandleFunc("POST /api/v1/platform/tenants", m.requirePlatform(m.handleCreateCompany))
 	mux.HandleFunc("POST /api/v1/platform/tenants/{label}/renew", m.requirePlatform(m.handleRenewCompany))
+	mux.HandleFunc("POST /api/v1/platform/tenants/{label}/name", m.requirePlatform(m.handleRenameCompany))
 	mux.HandleFunc("POST /api/v1/platform/tenants/{label}/seat-limit", m.requirePlatform(m.handleSetSeatLimit))
 	mux.HandleFunc("POST /api/v1/platform/tenants/{label}/password", m.requirePlatform(m.handleResetAdminPassword))
 	mux.HandleFunc("GET /api/v1/platform/tenants/{label}/credential", m.requirePlatform(m.handleShowCredential))
@@ -191,7 +192,7 @@ func (m *Manager) viewOf(r *http.Request, inst *Instance) companyView {
 	expires, seatLimit := inst.state()
 	view := companyView{
 		Label:     inst.Label,
-		Name:      inst.Name,
+		Name:      inst.CompanyName(),
 		URL:       m.companyURL(inst.Label),
 		AdminUser: inst.AdminUser,
 		CreatedAt: inst.CreatedAt.UTC().Format("2006-01-02"),
@@ -241,6 +242,25 @@ func (m *Manager) handleRenewCompany(w http.ResponseWriter, r *http.Request) {
 	inst, err := m.Renew(r.PathValue("label"), req.Months)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"code": "renew_failed", "message": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, m.viewOf(r, inst))
+}
+
+// handleRenameCompany changes a company's display name. The sub-domain label is
+// immutable, so the console URL never moves; only the name shown on the console
+// and required at the company login changes.
+func (m *Manager) handleRenameCompany(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Name string `json:"name"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"code": "bad_request", "message": "invalid JSON body"})
+		return
+	}
+	inst, err := m.Rename(r.PathValue("label"), req.Name)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"code": "rename_failed", "message": err.Error()})
 		return
 	}
 	writeJSON(w, http.StatusOK, m.viewOf(r, inst))

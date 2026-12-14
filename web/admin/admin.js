@@ -612,6 +612,7 @@ const state = {
   captchaEnabled: false,
   captchaId: '',
   companyRequired: false,
+  companyName: '',
   report: null,
   audit: [],
   profile: null,
@@ -748,7 +749,7 @@ function boot() {
 
   if (state.token) {
     api('/api/v1/auth/me')
-      .then((agent) => { state.agent = agent; showApp(); })
+      .then((body) => { state.agent = body.agent; state.companyName = body.companyName || ''; showApp(); })
       .catch(() => { state.token = ''; localStorage.removeItem(STORE_KEYS.token); showLogin(); });
   } else {
     showLogin();
@@ -763,6 +764,7 @@ function cacheElements() {
     captchaField: id('captcha-field'), captchaInput: id('login-captcha'), captchaImage: id('captcha-image'),
     companyField: id('company-field'), loginCompany: id('login-company'),
     app: id('app'), meName: id('me-name'), mePresence: id('me-presence'), railAvatar: id('rail-avatar'),
+    companyTag: id('company-tag'),
     viewTitle: id('view-title'), stats: id('stats'), topnav: id('topnav'),
     statusSelect: id('status-select'), localeSelect: id('locale-select'),
     themeToggle: id('theme-toggle'), logout: id('logout'),
@@ -1155,37 +1157,112 @@ const MARKET_TABS = [
   { id: 'mcp', key: 'market.tab.mcp' }
 ];
 
+// Customer-support catalogue: message channels, assistant skills and data
+// connectors an agent actually uses on the desk. Every entry carries an English
+// pair plus a Chinese pair; marketField() picks one from the console locale.
 const MARKET_ITEMS = {
   plugins: [
-    { name: 'GitLens', vendor: 'GitKraken', desc: 'Git supercharged: blame, history and rich line annotations in the editor.' },
-    { name: 'Prettier', vendor: 'Community', desc: 'Opinionated code formatter for JavaScript, TypeScript, CSS, JSON and Markdown.' },
-    { name: 'ESLint', vendor: 'OpenJS Foundation', desc: 'Find and fix problems in your JavaScript and TypeScript code.' },
-    { name: 'Python', vendor: 'Microsoft', desc: 'IntelliSense, linting, debugging and refactoring for Python projects.' },
-    { name: 'Docker', vendor: 'Microsoft', desc: 'Build, manage and debug containerized applications from the editor.' },
-    { name: 'REST Client', vendor: 'Huachao Mao', desc: 'Send HTTP requests and inspect responses without leaving the editor.' },
-    { name: 'Live Server', vendor: 'Ritwick Dey', desc: 'Launch a local development server with live reload for web pages.' },
-    { name: 'Markdown All in One', vendor: 'Yu Zhang', desc: 'Shortcuts, preview and table of contents to write Markdown faster.' }
+    { name: 'WeChat', nameZh: '微信客服', vendor: 'Tencent', vendorZh: '腾讯',
+      desc: 'Bring WeChat official-account and mini-program messages into one shared inbox.',
+      descZh: '接入微信公众号与小程序客服消息，统一收进共享收件箱。' },
+    { name: 'WeCom', nameZh: '企业微信', vendor: 'Tencent', vendorZh: '腾讯',
+      desc: 'Serve customers from WeCom and keep conversations in sync with your workspace.',
+      descZh: '从企业微信接待客户，会话与工作台实时同步。' },
+    { name: 'DingTalk', nameZh: '钉钉', vendor: 'Alibaba', vendorZh: '阿里',
+      desc: 'Route DingTalk group and direct messages into the support desk.',
+      descZh: '把钉钉群聊与单聊消息接入客服工作台分流处理。' },
+    { name: 'Feishu', nameZh: '飞书', vendor: 'ByteDance', vendorZh: '字节跳动',
+      desc: 'Handle Feishu / Lark conversations and interactive cards in one console.',
+      descZh: '在控制台内处理飞书 / Lark 会话与交互卡片。' },
+    { name: 'WhatsApp', vendor: 'Meta',
+      desc: 'Answer WhatsApp Business chats with templates and quick replies.',
+      descZh: '通过消息模板与快捷回复响应 WhatsApp Business 会话。' },
+    { name: 'Telegram', vendor: 'Telegram',
+      desc: 'Connect Telegram bots and channels for instant first-line support.',
+      descZh: '接入 Telegram 机器人与频道，提供一线即时客服。' },
+    { name: 'Slack', vendor: 'Salesforce',
+      desc: 'Pull Slack Connect threads into the customer support queue.',
+      descZh: '把 Slack Connect 会话纳入客服工单队列。' }
   ],
   skills: [
-    { name: 'Code Review', vendor: 'Built-in', desc: 'Review a diff or pull request and report risks, bugs and style issues.' },
-    { name: 'Unit Test Writer', vendor: 'Built-in', desc: 'Generate focused unit tests with edge cases for a function or module.' },
-    { name: 'API Docs', vendor: 'Built-in', desc: 'Turn source comments and endpoints into reference documentation.' },
-    { name: 'SQL Assistant', vendor: 'Built-in', desc: 'Write, explain and optimise SQL queries against a known schema.' },
-    { name: 'i18n Translator', vendor: 'Built-in', desc: 'Translate resource files while keeping keys and placeholders intact.' },
-    { name: 'Commit Message', vendor: 'Built-in', desc: 'Draft a clear conventional-commit message from staged changes.' },
-    { name: 'Regex Builder', vendor: 'Built-in', desc: 'Build and explain regular expressions from plain-language rules.' },
-    { name: 'Refactor Assistant', vendor: 'Built-in', desc: 'Suggest safe refactors and apply them consistently across files.' }
+    { name: 'Translation', nameZh: '中英翻译', vendor: 'TextAI',
+      desc: 'Translate messages between Chinese and English while preserving tone.',
+      descZh: '在中英之间互译消息，保持原有语气不失真。' },
+    { name: 'Cantonese', nameZh: '粤语', vendor: 'TextAI',
+      desc: 'Recognise and reply in Cantonese, including colloquial wording.',
+      descZh: '识别并用粤语（含口语化表达）回复客户。' },
+    { name: 'English', nameZh: '英语', vendor: 'TextAI',
+      desc: 'Answer overseas customers in natural, professional English.',
+      descZh: '用自然、专业的英语应答海外客户。' },
+    { name: 'Cute Persona', nameZh: '萝莉语气', vendor: 'TextAI',
+      desc: 'Switch to a lively, friendly persona for community and gaming audiences.',
+      descZh: '切换到活泼可爱的语气，适合社群与游戏类客户。' },
+    { name: 'Empathy', nameZh: '情绪安抚', vendor: 'TextAI',
+      desc: 'Detect frustration and respond in a calm, reassuring tone.',
+      descZh: '识别客户情绪，用克制、安抚的语气回应。' },
+    { name: 'Intent', nameZh: '意图识别', vendor: 'TextAI',
+      desc: 'Classify each message by intent such as refund, order or complaint.',
+      descZh: '识别退款、订单、投诉等意图并自动分流。' },
+    { name: 'Summary', nameZh: '会话摘要', vendor: 'TextAI',
+      desc: 'Condense a long thread into a short hand-off summary.',
+      descZh: '把冗长会话浓缩成简短的交接摘要。' }
   ],
   mcp: [
-    { name: 'Filesystem', vendor: 'Official', desc: 'Read, write and search files inside explicitly allowed directories.' },
-    { name: 'GitHub', vendor: 'Official', desc: 'Browse repositories, issues and pull requests, and search code.' },
-    { name: 'PostgreSQL', vendor: 'Official', desc: 'Inspect a PostgreSQL schema and run read-only queries.' },
-    { name: 'SQLite', vendor: 'Official', desc: 'Explore local SQLite databases and run quick queries.' },
-    { name: 'Playwright', vendor: 'Community', desc: 'Drive a real browser for end-to-end checks and screenshots.' },
-    { name: 'Slack', vendor: 'Community', desc: 'Read channels and post messages from the assistant.' },
-    { name: 'Fetch', vendor: 'Official', desc: 'Fetch web pages and convert them into readable content.' },
-    { name: 'Memory', vendor: 'Official', desc: 'Persist notes and facts so context survives across sessions.' }
+    { name: 'Knowledge Base', nameZh: '知识库', vendor: 'TextAI',
+      desc: 'Search help-centre articles, FAQs and past resolutions.',
+      descZh: '检索帮助中心文章、FAQ 与历史解决方案。' },
+    { name: 'Customer 360', nameZh: '客户档案', vendor: 'TextAI',
+      desc: 'Pull profile, order history and lifetime value for a contact.',
+      descZh: '拉取客户资料、订单历史与生命周期价值。' },
+    { name: 'Orders', nameZh: '订单系统', vendor: 'TextAI',
+      desc: 'Look up order status and trigger fulfilment actions.',
+      descZh: '查询订单状态并触发履约操作。' },
+    { name: 'Ticketing', nameZh: '工单系统', vendor: 'TextAI',
+      desc: 'Create, update and escalate tickets in your helpdesk.',
+      descZh: '在工单系统中创建、更新与升级工单。' },
+    { name: 'Logistics', nameZh: '物流查询', vendor: 'TextAI',
+      desc: 'Track shipments and share live delivery updates with customers.',
+      descZh: '追踪运单并向客户同步实时物流进度。' },
+    { name: 'Payments', nameZh: '支付退款', vendor: 'TextAI',
+      desc: 'Check payments and issue refunds within set guardrails.',
+      descZh: '查询支付记录，并在风控约束内发起退款。' }
   ]
+};
+
+// Product marks for the marketplace cards. Channel plugins draw each vendor's
+// own logo so a listing is recognisable at a glance; the assistant skills and
+// data connectors have no brand, so they use the line glyphs below. Any entry
+// without a mark falls back to the monogram badge in marketCard().
+const MARKET_LINE = (paths) =>
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+  'stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+
+const MARKET_ICONS = {
+  /* plugins — message channels, each drawn with the vendor's own logo */
+  WeChat: '<svg viewBox="0 0 24 24"><path fill="#07C160" d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/></svg>',
+  WeCom: '<svg viewBox="0 0 24 24"><path fill="#2E7BFF" d="m17.326 8.158l-.003-.007a6.6 6.6 0 0 0-1.178-1.674c-1.266-1.307-3.067-2.19-5.102-2.417a9.3 9.3 0 0 0-2.124 0h-.001c-2.061.228-3.882 1.107-5.14 2.405a6.7 6.7 0 0 0-1.194 1.682A5.7 5.7 0 0 0 2 10.657c0 1.106.332 2.218.988 3.201l.006.01c.391.594 1.092 1.39 1.637 1.83l.983.793l-.208.875l.527-.267l.708-.358l.761.225c.467.137.955.227 1.517.29h.005q.515.06 1.026.059c.355 0 .724-.02 1.095-.06a9 9 0 0 0 1.346-.258c.095.7.43 1.337.932 1.81c-.658.208-1.352.358-2.061.436c-.442.048-.883.072-1.312.072q-.627 0-1.253-.072a10.7 10.7 0 0 1-1.861-.36l-2.84 1.438s-.29.131-.44.131c-.418 0-.702-.285-.702-.704c0-.252.067-.598.128-.84l.394-1.653c-.728-.586-1.563-1.544-2.052-2.287A7.76 7.76 0 0 1 0 10.658a7.7 7.7 0 0 1 .787-3.39a8.7 8.7 0 0 1 1.551-2.19c1.61-1.665 3.878-2.73 6.359-3.006a11.3 11.3 0 0 1 2.565 0c2.47.275 4.712 1.353 6.323 3.017a8.6 8.6 0 0 1 1.539 2.192c.466.945.769 1.937.769 2.978a3.06 3.06 0 0 0-2-.005c-.001-.644-.189-1.329-.564-2.09zm4.125 6.977l-.024-.024l-.024-.018l-.024-.018l-.096-.095a4.24 4.24 0 0 1-1.169-2.192q0-.038-.006-.075l-.006-.056l-.035-.144a1.3 1.3 0 0 0-.358-.61a1.386 1.386 0 0 0-1.957 0a1.4 1.4 0 0 0 0 1.963c.191.191.418.311.668.371c.024.012.06.012.084.012q.019 0 .041.006q.023.005.042.006a4.24 4.24 0 0 1 2.231 1.186c.048.048.096.095.131.143a.323.323 0 0 0 .466 0a.35.35 0 0 0 .036-.455m-1.05 4.37l-.025.025c-.119.096-.31.096-.453-.036a.326.326 0 0 1 0-.467c.047-.036.094-.083.141-.13l.002-.002a4.27 4.27 0 0 0 1.187-2.28q.005-.024.006-.043c0-.024 0-.06.012-.084a1.386 1.386 0 0 1 2.326-.67a1.4 1.4 0 0 1 0 1.964c-.167.18-.382.299-.608.359l-.143.036l-.057.005q-.035.006-.075.007a4.2 4.2 0 0 0-2.183 1.173l-.095.096q-.009.01-.018.024t-.018.024m-4.392-1.053l.024.024l.024.018q.015.009.024.018l.096.096a4.25 4.25 0 0 1 1.169 2.19q0 .04.006.076q.005.03.006.057l.035.143c.06.228.18.443.358.611c.537.539 1.42.539 1.957 0a1.4 1.4 0 0 0 0-1.964a1.4 1.4 0 0 0-.668-.371c-.024-.012-.06-.012-.084-.012q-.018 0-.041-.006l-.042-.006a4.25 4.25 0 0 1-2.231-1.185a1.4 1.4 0 0 1-.131-.144a.323.323 0 0 0-.466 0a.325.325 0 0 0-.036.455m1.039-4.358l.024-.024a.32.32 0 0 1 .453.035a.326.326 0 0 1 0 .467c-.047.036-.094.083-.141.13l-.002.002a4.27 4.27 0 0 0-1.187 2.281l-.006.042c0 .024 0 .06-.012.084a1.386 1.386 0 0 1-2.326.67a1.4 1.4 0 0 1 0-1.963c.166-.18.381-.3.608-.36l.143-.035q.026 0 .056-.006q.037-.005.075-.006a4.2 4.2 0 0 0 2.183-1.174l.096-.095l.018-.025z"/></svg>',
+  DingTalk: '<svg viewBox="0 0 1024 1024"><path fill="#0089FF" d="M573.7 252.5C422.5 197.4 201.3 96.7 201.3 96.7c-15.7-4.1-17.9 11.1-17.9 11.1c-5 61.1 33.6 160.5 53.6 182.8c19.9 22.3 319.1 113.7 319.1 113.7S326 357.9 270.5 341.9c-55.6-16-37.9 17.8-37.9 17.8c11.4 61.7 64.9 131.8 107.2 138.4c42.2 6.6 220.1 4 220.1 4s-35.5 4.1-93.2 11.9c-42.7 5.8-97 12.5-111.1 17.8c-33.1 12.5 24 62.6 24 62.6c84.7 76.8 129.7 50.5 129.7 50.5c33.3-10.7 61.4-18.5 85.2-24.2L565 743.1h84.6L603 928l205.3-271.9H700.8l22.3-38.7c.3.5.4.8.4.8S799.8 496.1 829 433.8l.6-1h-.1c5-10.8 8.6-19.7 10-25.8c17-71.3-114.5-99.4-265.8-154.5"/></svg>',
+  Feishu: '<svg viewBox="0 0 48 48"><g fill="#3370FF" fill-rule="evenodd" clip-rule="evenodd"><path d="M41.0716 5.99409L3.31071 16.5187L12.3856 25.8126L20.7998 25.9594L30.4827 16.5187C30.2266 15.9943 30.0985 15.5552 30.0985 15.2013C30.0985 14.4074 30.4104 13.7786 30.8947 13.333C31.7241 12.57 32.7222 12.4558 33.8889 12.9905L41.0716 5.99409Z"/><path d="M42.1021 6.72842L31.5775 44.4893L22.2836 35.4144L22.1367 27.0002L31.5115 17.4816C32.0195 17.8454 32.5743 18.0105 33.1759 17.9769C34.0784 17.9264 34.6614 17.3813 34.9349 17.0602C35.2083 16.7392 35.5293 16.2051 35.5025 15.4113C35.4847 14.8821 35.3109 14.3941 34.9812 13.9472L42.1021 6.72842Z"/></g></svg>',
+  WhatsApp: '<svg viewBox="0 0 24 24"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>',
+  Telegram: '<svg viewBox="0 0 24 24"><path fill="#26A5E4" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
+  Slack: '<svg viewBox="0 0 24 24"><path fill="#4A154B" d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>',
+
+  /* skills — assistant behaviours, drawn as line glyphs */
+  Translation: MARKET_LINE('<path d="M4 5.2h7.4M7.7 5.2v1.7M5.6 12c1.9-.4 3.4-1.5 4.3-3.2M4.2 9.4c2 2 4.3 3.1 6.8 3.6"/><path d="M12.6 20.2l3.4-8 3.4 8M13.9 17.2h4.2"/>'),
+  Cantonese: MARKET_LINE('<path d="M3.5 5.5h17v10.5h-9.4L4 20v-4z"/><path d="M8 12.4v-2.2M11 13.6V8.4M14 12.6V9.8M17 11.6v-.6"/>'),
+  English: MARKET_LINE('<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.3 2.5 2.3 14.4 0 16.8M12 3.6c-2.3 2.5-2.3 14.4 0 16.8"/>'),
+  'Cute Persona': MARKET_LINE('<circle cx="12" cy="12" r="8.4"/><path d="M9 10h.01M15 10h.01"/><path d="M8.6 13.8c.9 1.4 2.2 2.1 3.4 2.1s2.5-.7 3.4-2.1"/>'),
+  Empathy: MARKET_LINE('<path d="M12 20.2C8.9 18.2 4 15 4 10.4a4.5 4.5 0 0 1 8-2.7 4.5 4.5 0 0 1 8 2.7c0 4.6-4.9 7.8-8 9.8z"/>'),
+  Intent: MARKET_LINE('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/>'),
+  Summary: MARKET_LINE('<path d="M4.5 6.5h15M4.5 10.5h15M4.5 14.5h9M4.5 18.5h6"/>'),
+
+  /* mcp — data connectors, drawn as line glyphs */
+  'Knowledge Base': MARKET_LINE('<path d="M12 6.2v13.4"/><path d="M4.5 4.8h5A2.5 2.5 0 0 1 12 7.3v12.3a2 2 0 0 0-2-1.9H4.5z"/><path d="M19.5 4.8h-5A2.5 2.5 0 0 0 12 7.3v12.3a2 2 0 0 1 2-1.9h5.5z"/>'),
+  'Customer 360': MARKET_LINE('<circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c0-3.6 3.1-5.7 7.2-5.7s7.2 2.1 7.2 5.7"/>'),
+  Orders: MARKET_LINE('<path d="M12 3.2 20 7.4v9.2L12 20.8 4 16.6V7.4z"/><path d="M4 7.4 12 11.6l8-4.2M12 11.6v9.2"/>'),
+  Ticketing: MARKET_LINE('<path d="M4 7.6h16v2.9a2.5 2.5 0 0 0 0 5v2.9H4v-2.9a2.5 2.5 0 0 0 0-5z"/><path d="M14.4 7.6v11"/>'),
+  Logistics: MARKET_LINE('<path d="M2.6 6.6h10.6v9.2H2.6z"/><path d="M13.2 9.6h3.9l3 3.1v3.1h-6.9z"/><circle cx="6.6" cy="17.6" r="1.7"/><circle cx="16.6" cy="17.6" r="1.7"/>'),
+  Payments: MARKET_LINE('<rect x="3" y="6" width="18" height="12" rx="1.6"/><path d="M3 10.2h18M6.6 14.6h4"/>')
 };
 
 let marketTab = 'plugins';
@@ -1213,6 +1290,13 @@ function renderMarketplace() {
   });
 }
 
+// Pick the localised field for a marketplace entry. Chinese consoles read the
+// *Zh pair; every other locale falls back to the English copy.
+function marketField(item, field) {
+  const zh = (state.locale || '').indexOf('zh') === 0;
+  return zh && item[field + 'Zh'] ? item[field + 'Zh'] : item[field];
+}
+
 function marketCard(item) {
   const card = document.createElement('article');
   card.className = 'market-card';
@@ -1222,23 +1306,25 @@ function marketCard(item) {
 
   const badge = document.createElement('span');
   badge.className = 'market-badge';
-  badge.textContent = initials(item.name);
+  const mark = MARKET_ICONS[item.name];
+  if (mark) badge.innerHTML = mark;
+  else badge.textContent = initials(item.name);
   head.appendChild(badge);
 
   const meta = document.createElement('div');
   meta.className = 'market-card-meta';
   const name = document.createElement('div');
   name.className = 'market-card-name';
-  name.textContent = item.name;
+  name.textContent = marketField(item, 'name');
   const vendor = document.createElement('div');
   vendor.className = 'market-card-vendor';
-  vendor.textContent = item.vendor;
+  vendor.textContent = marketField(item, 'vendor');
   meta.append(name, vendor);
   head.appendChild(meta);
 
   const desc = document.createElement('p');
   desc.className = 'market-card-desc';
-  desc.textContent = item.desc;
+  desc.textContent = marketField(item, 'desc');
 
   const foot = document.createElement('div');
   foot.className = 'market-card-foot';
@@ -1913,6 +1999,7 @@ function login(username, password) {
     .then((body) => {
       state.token = body.token;
       state.agent = body.agent;
+      state.companyName = body.companyName || '';
       localStorage.setItem(STORE_KEYS.token, body.token);
       el.loginPass.value = '';
       el.captchaInput.value = '';
@@ -1930,6 +2017,7 @@ function showApp() {
   el.app.hidden = false;
   el.meName.textContent = state.agent.displayName + ' · ' + state.agent.username;
   el.railAvatar.textContent = initials(state.agent.displayName);
+  renderCompanyTag();
   el.statusSelect.value = state.agent.status === 'busy' ? 'busy' : 'online';
   setPresence(el.statusSelect.value);
   renderViewTitle();
@@ -1942,6 +2030,15 @@ function showApp() {
   if (el.seatsCard) el.seatsCard.hidden = state.agent.role !== 'admin';
   clearInterval(state.pollTimer);
   state.pollTimer = setInterval(refreshAll, 15000);
+}
+
+// renderCompanyTag names the company this console serves. The name comes from
+// the authenticated session, so it is only ever shown behind the login gate.
+function renderCompanyTag() {
+  if (!el.companyTag) return;
+  const name = state.companyName || '';
+  el.companyTag.textContent = name;
+  el.companyTag.hidden = !name;
 }
 
 // The presence dot next to the agent name mirrors the availability select.

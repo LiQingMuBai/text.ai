@@ -41,7 +41,7 @@ func newStack(t *testing.T) (*httptest.Server, *store.Store, *service.Service, *
 		WSIdleTimeout:  30 * time.Second,
 	}
 
-	st, err := store.Open(context.Background(), cfg.DBPath)
+	st, err := store.Open(context.Background(), store.Options{DSN: cfg.DBPath})
 	if err != nil {
 		t.Fatalf("open store: %v", err)
 	}

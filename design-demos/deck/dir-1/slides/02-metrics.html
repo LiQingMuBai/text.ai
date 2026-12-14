@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 实时指标</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  body.deck {
+    display: flex;
+    flex-direction: column;
+    padding: 56px 80px 46px;
+  }
+
+  /* ── 标题带 ── */
+  .band {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bandleft { display: flex; align-items: center; gap: 20px; }
+  .markbox {
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 68px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .scope {
+    display: flex;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 16px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding-bottom: 6px;
+  }
+  .scope .rule { margin: 0 16px; height: 14px; }
+
+  /* ── 主体：左标签列 + 右指标网格 ── */
+  .board {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    margin-top: 40px;
+    min-height: 0;
+  }
+  .rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 6px 40px 6px 0;
+    border-right: 1px solid var(--line);
+  }
+  .railrow { display: flex; align-items: center; gap: 14px; }
+  .railrow .rlabel {
+    font-family: var(--mono);
+    font-size: 17px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-left: 40px;
+  }
+  .cell {
+    background: var(--bg);
+    padding: 32px 32px 30px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .cellhead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .clabel {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink-soft);
+  }
+  .cnote {
+    margin: 7px 0 0;
+    font-family: var(--mono);
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  .cval {
+    margin-top: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .cbig {
+    font-size: 104px;
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .cunit {
+    font-family: var(--mono);
+    font-size: 22px;
+    color: var(--muted);
+  }
+  .cdelta {
+    margin: 20px 0 0;
+    font-family: var(--mono);
+    font-size: 18px;
+    letter-spacing: 0.02em;
+  }
+  .cdelta.sig { color: var(--signal); }
+  .cdelta.dim { color: var(--muted); }
+
+  .spark { flex: none; margin-top: 4px; }
+  .spark path { fill: none; stroke: var(--signal); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .spark .tail { fill: var(--signal); }
+
+  .fig {
+    margin: 26px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body class="deck">
+
+  <header class="band">
+    <div class="bandleft">
+      <span class="markbox">
+        <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <h2>实时指标</h2>
+    </div>
+    <div class="scope">
+      <span>et42x.xyz</span>
+      <i class="rule" aria-hidden="true"></i>
+      <span>近 7 天</span>
+      <i class="rule" aria-hidden="true"></i>
+      <span>sample data</span>
+      <i class="rule" aria-hidden="true"></i>
+      <span>演示数据</span>
+    </div>
+  </header>
+
+  <section class="board">
+    <nav class="rail" aria-label="指标索引">
+      <div class="railrow"><span class="dot" aria-hidden="true"></span><span class="rlabel">ACTIVE</span></div>
+      <div class="railrow"><span class="dot" aria-hidden="true"></span><span class="rlabel">FIRST RESPONSE</span></div>
+      <div class="railrow"><span class="dot" aria-hidden="true"></span><span class="rlabel">RESOLUTION</span></div>
+      <div class="railrow"><span class="dot" aria-hidden="true"></span><span class="rlabel">CONTAINMENT</span></div>
+      <div class="railrow"><span class="dot" aria-hidden="true"></span><span class="rlabel">CSAT</span></div>
+      <div class="railrow"><span class="dot" aria-hidden="true"></span><span class="rlabel">QUEUE</span></div>
+    </nav>
+
+    <div class="grid">
+
+      <article class="cell">
+        <div class="cellhead">
+          <div>
+            <h3 class="clabel">进行中会话</h3>
+            <p class="cnote">Active conversations</p>
+          </div>
+          <svg class="spark" width="118" height="34" viewBox="0 0 118 34" aria-hidden="true">
+            <path d="M2 27L18 24L34 26L50 18L66 21L82 12L98 15L112 6"/>
+            <circle class="tail" cx="112" cy="6" r="3"/>
+          </svg>
+        </div>
+        <div class="cval"><span class="num cbig">128</span><span class="cunit">在线</span></div>
+        <p class="cdelta sig">↑ 较上期 +12</p>
+      </article>
+
+      <article class="cell">
+        <div class="cellhead">
+          <div>
+            <h3 class="clabel">首次响应中位数</h3>
+            <p class="cnote">Median first response</p>
+          </div>
+          <svg class="spark" width="118" height="34" viewBox="0 0 118 34" aria-hidden="true">
+            <path d="M2 8L18 12L34 10L50 17L66 15L82 23L98 24L112 30"/>
+            <circle class="tail" cx="112" cy="30" r="3"/>
+          </svg>
+        </div>
+        <div class="cval"><span class="num cbig">42</span><span class="cunit">秒</span></div>
+        <p class="cdelta sig">↓ 较上期 −11%</p>
+      </article>
+
+      <article class="cell">
+        <div class="cellhead">
+          <div>
+            <h3 class="clabel">解决时长中位数</h3>
+            <p class="cnote">Median resolution</p>
+          </div>
+        </div>
+        <div class="cval"><span class="num cbig">6分12秒</span></div>
+        <p class="cdelta sig">↓ 较上期 −8%</p>
+      </article>
+
+      <article class="cell">
+        <div class="cellhead">
+          <div>
+            <h3 class="clabel">自助解决率</h3>
+            <p class="cnote">Containment</p>
+          </div>
+        </div>
+        <div class="cval"><span class="num cbig">63.4</span><span class="cunit">%</span></div>
+        <p class="cdelta sig">↑ 较上期 +4.1pp</p>
+      </article>
+
+      <article class="cell">
+        <div class="cellhead">
+          <div>
+            <h3 class="clabel">满意度</h3>
+            <p class="cnote">CSAT</p>
+          </div>
+        </div>
+        <div class="cval"><span class="num cbig">4.72</span><span class="cunit">/5</span></div>
+        <p class="cdelta dim">n=1,204</p>
+      </article>
+
+      <article class="cell">
+        <div class="cellhead">
+          <div>
+            <h3 class="clabel">队列深度</h3>
+            <p class="cnote">Queue depth</p>
+          </div>
+        </div>
+        <div class="cval"><span class="num cbig">3</span><span class="cunit">等待中</span></div>
+        <p class="cdelta dim">最长等待 1分40秒</p>
+      </article>
+
+    </div>
+  </section>
+
+  <p class="fig caption">Fig. 01 — sample data · 演示数据</p>
+
+</body>
+</html>

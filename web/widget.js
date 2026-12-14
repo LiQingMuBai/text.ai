@@ -251,6 +251,7 @@
     .welcome-brand {
       font-family: var(--mono); font-size: 12px; letter-spacing: .2em;
       font-weight: 600; text-transform: uppercase; color: var(--ink);
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .welcome-head .close { margin-left: auto; }
     .welcome-view {
@@ -298,6 +299,7 @@
     .head .title {
       font-family: var(--mono); font-size: 12px; font-weight: 600;
       letter-spacing: .2em; text-transform: uppercase; white-space: nowrap;
+      min-width: 0; overflow: hidden; text-overflow: ellipsis;
     }
     .head .sub {
       margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 7px;
@@ -875,11 +877,11 @@
     this.config = config;
     this.locale = detectLocale(this.options.locale || config.locale);
     this.t = LOCALES[this.locale] || LOCALES.en;
-    this.el.title.textContent = config.title || this.t.title;
+    this.el.title.textContent = config.title || config.companyName || this.t.title;
     this.el.sub.title = config.subtitle || this.t.subtitle;
     this.el.input.placeholder = config.placeholder || this.t.placeholder;
     this.el.send.querySelector('.send-label').textContent = this.t.send;
-    this.el.welcomeAssistant.textContent = this.t.assistant || LOCALES.en.assistant;
+    this.el.welcomeAssistant.textContent = config.companyName || this.t.assistant || LOCALES.en.assistant;
     this.el.welcomeTitle.textContent = this.t.welcomeTitle || LOCALES.en.welcomeTitle;
     this.el.welcomePrompt.textContent = this.t.welcomePrompt || LOCALES.en.welcomePrompt;
     this.el.welcomeStart.textContent = this.t.welcomeStart || LOCALES.en.welcomeStart;
