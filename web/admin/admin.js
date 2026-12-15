@@ -8,6 +8,7 @@ const I18N = {
     'actions.attach': '发送图片', 'chat.image': '[图片]',
     'notice.imageType': '仅支持 PNG / JPG 图片', 'notice.imageSize': '图片需小于 10MB', 'notice.imageFailed': '图片发送失败，请重试',
     'chat.empty': '请选择会话', 'chat.placeholder': '输入消息…', 'chat.unassigned': '等待分配',
+    'chat.searchPlaceholder': '在会话中搜索消息', 'chat.searchNoMatch': '无匹配',
     'chat.assigned': '由 {name} 处理', 'chat.waiting': '排队中 · 前方 {n} 人', 'chat.closed': '会话已结束',
     'chat.noConversations': '暂无会话', 'chat.visitor': '访客', 'chat.online': '在线', 'chat.offline': '离线',
     'chat.visitorOnline': '访客在线', 'chat.visitorOffline': '访客已离线',
@@ -47,6 +48,9 @@ const I18N = {
     'market.tab.plugins': '插件', 'market.tab.skills': '技能', 'market.tab.mcp': 'MCP',
     'market.install': '安装', 'market.soon': '即将开放',
     'nav.dashboard': '实时大盘', 'nav.reports': '报表分析', 'nav.audit': '审计日志', 'nav.knowledge': '知识库',
+    'ms.nav': '消息检索', 'ms.title': '消息检索', 'ms.hint': '在访客与客服的往来消息中按关键词模糊检索，点击结果可跳转到对应会话。',
+    'ms.placeholder': '输入关键词检索消息', 'ms.empty': '没有匹配的消息', 'ms.noQuery': '输入关键词开始检索。',
+    'ms.count': '共 {n} 条结果', 'ms.visitor': '访客', 'ms.agent': '客服',
     'dash.title': '实时大盘', 'dash.hint': '实时呈现排队、会话与客服状态，每 15 秒自动刷新。',
     'dash.active': '进行中', 'dash.waiting': '排队中', 'dash.online': '在线', 'dash.busy': '忙碌',
     'dash.offline': '离线', 'dash.visitors': '在线访客', 'dash.empty': '暂无数据', 'dash.noqueue': '无人排队',
@@ -69,6 +73,8 @@ const I18N = {
     'kb.lede': '在需要坐席之前先回答问题。近 7 天有 <b>3,056</b> 次会话自助解决——占进入队列总量的 <b>63.4%</b>。',
     'profile.title': '访客档案', 'profile.channel': '渠道', 'profile.firstSeen': '首次访问', 'profile.lastSeen': '最近访问',
     'profile.convs': '历史会话', 'profile.msgs': '消息数', 'profile.rating': '最近评价', 'profile.none': '暂无',
+    'profile.note': '备注', 'profile.notePlaceholder': '内部备注，访客不可见', 'profile.noteSave': '保存',
+    'profile.noteSaved': '备注已保存', 'profile.noteUpdated': '更新于 {by} · {time}',
     'channel.web': '网页', 'channel.email': '邮件', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': '微信', 'channel.app': 'App',
     'rating.none': '未评价',
     'seats.edit': '编辑', 'seats.changepw': '重置密码', 'seats.delete': '删除', 'seats.save': '保存', 'seats.cancel': '取消',
@@ -85,6 +91,7 @@ const I18N = {
     'actions.attach': '傳送圖片', 'chat.image': '[圖片]',
     'notice.imageType': '僅支援 PNG / JPG 圖片', 'notice.imageSize': '圖片需小於 10MB', 'notice.imageFailed': '圖片傳送失敗，請重試',
     'chat.empty': '請選擇會話', 'chat.placeholder': '輸入訊息…', 'chat.unassigned': '等待分配',
+    'chat.searchPlaceholder': '在會話中搜尋訊息', 'chat.searchNoMatch': '無相符',
     'chat.assigned': '由 {name} 處理', 'chat.waiting': '排隊中 · 前方 {n} 人', 'chat.closed': '會話已結束',
     'chat.noConversations': '暫無會話', 'chat.visitor': '訪客', 'chat.online': '在線', 'chat.offline': '離線',
     'chat.visitorOnline': '訪客在線', 'chat.visitorOffline': '訪客已離線',
@@ -124,6 +131,9 @@ const I18N = {
     'market.tab.plugins': '外掛', 'market.tab.skills': '技能', 'market.tab.mcp': 'MCP',
     'market.install': '安裝', 'market.soon': '即將開放',
     'nav.dashboard': '即時大盤', 'nav.reports': '報表分析', 'nav.audit': '稽核日誌', 'nav.knowledge': '知識庫',
+    'ms.nav': '訊息檢索', 'ms.title': '訊息檢索', 'ms.hint': '在訪客與客服的往來訊息中以關鍵字模糊檢索，點擊結果可跳轉至對應會話。',
+    'ms.placeholder': '輸入關鍵字檢索訊息', 'ms.empty': '沒有符合的訊息', 'ms.noQuery': '輸入關鍵字開始檢索。',
+    'ms.count': '共 {n} 筆結果', 'ms.visitor': '訪客', 'ms.agent': '客服',
     'dash.title': '即時大盤', 'dash.hint': '即時呈現排隊、會話與客服狀態，每 15 秒自動更新。',
     'dash.active': '進行中', 'dash.waiting': '排隊中', 'dash.online': '在線', 'dash.busy': '忙碌',
     'dash.offline': '離線', 'dash.visitors': '在線訪客', 'dash.empty': '暫無資料', 'dash.noqueue': '無人排隊',
@@ -146,6 +156,8 @@ const I18N = {
     'kb.lede': '在需要客服之前先回答問題。近 7 天有 <b>3,056</b> 次工作階段自助解決——佔進入佇列總量的 <b>63.4%</b>。',
     'profile.title': '訪客檔案', 'profile.channel': '渠道', 'profile.firstSeen': '首次造訪', 'profile.lastSeen': '最近造訪',
     'profile.convs': '歷史會話', 'profile.msgs': '訊息數', 'profile.rating': '最近評價', 'profile.none': '暫無',
+    'profile.note': '備註', 'profile.notePlaceholder': '內部備註，訪客不可見', 'profile.noteSave': '儲存',
+    'profile.noteSaved': '備註已儲存', 'profile.noteUpdated': '更新於 {by} · {time}',
     'channel.web': '網頁', 'channel.email': '郵件', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': '微信', 'channel.app': 'App',
     'rating.none': '未評價',
     'seats.edit': '編輯', 'seats.changepw': '重設密碼', 'seats.delete': '刪除', 'seats.save': '儲存', 'seats.cancel': '取消',
@@ -162,6 +174,7 @@ const I18N = {
     'actions.attach': 'Send image', 'chat.image': '[Image]',
     'notice.imageType': 'Only PNG / JPG images are supported', 'notice.imageSize': 'Image must be under 10 MB', 'notice.imageFailed': 'Image failed to send, please retry',
     'chat.empty': 'Select a conversation', 'chat.placeholder': 'Write a message…', 'chat.unassigned': 'Waiting for an agent',
+    'chat.searchPlaceholder': 'Search in this conversation', 'chat.searchNoMatch': 'No matches',
     'chat.assigned': 'Handled by {name}', 'chat.waiting': 'Queued · {n} ahead', 'chat.closed': 'Conversation closed',
     'chat.noConversations': 'No conversations yet', 'chat.visitor': 'Visitor', 'chat.online': 'online', 'chat.offline': 'offline',
     'chat.visitorOnline': 'Visitor online', 'chat.visitorOffline': 'Visitor offline',
@@ -201,6 +214,9 @@ const I18N = {
     'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
     'market.install': 'Install', 'market.soon': 'Coming soon',
     'nav.dashboard': 'Live overview', 'nav.reports': 'Reports', 'nav.audit': 'Audit log', 'nav.knowledge': 'Knowledge',
+    'ms.nav': 'Search', 'ms.title': 'Message search', 'ms.hint': 'Fuzzy-search the messages exchanged between visitors and agents. Click a result to jump to its conversation.',
+    'ms.placeholder': 'Search message text', 'ms.empty': 'No matching messages', 'ms.noQuery': 'Type a keyword to start searching.',
+    'ms.count': '{n} results', 'ms.visitor': 'Visitor', 'ms.agent': 'Agent',
     'dash.title': 'Live overview', 'dash.hint': 'Live view of the queue, conversations and agents. Refreshes every 15 seconds.',
     'dash.active': 'Active', 'dash.waiting': 'Queued', 'dash.online': 'Online', 'dash.busy': 'Busy',
     'dash.offline': 'Offline', 'dash.visitors': 'Visitors', 'dash.empty': 'No data yet', 'dash.noqueue': 'Nobody waiting',
@@ -223,6 +239,8 @@ const I18N = {
     'kb.lede': 'Answers that resolve questions before an agent is needed. <b>3,056</b> self-served sessions in the last 7 days — <b>63.4%</b> of everything that reached the queue.',
     'profile.title': 'Visitor profile', 'profile.channel': 'Channel', 'profile.firstSeen': 'First seen', 'profile.lastSeen': 'Last seen',
     'profile.convs': 'Conversations', 'profile.msgs': 'Messages', 'profile.rating': 'Last rating', 'profile.none': 'None',
+    'profile.note': 'Note', 'profile.notePlaceholder': 'Internal note, hidden from the visitor', 'profile.noteSave': 'Save',
+    'profile.noteSaved': 'Note saved', 'profile.noteUpdated': 'Updated by {by} · {time}',
     'channel.web': 'Web', 'channel.email': 'Email', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
     'rating.none': 'Not rated',
     'seats.edit': 'Edit', 'seats.changepw': 'Reset password', 'seats.delete': 'Delete', 'seats.save': 'Save', 'seats.cancel': 'Cancel',
@@ -239,6 +257,7 @@ const I18N = {
     'actions.attach': '画像を送信', 'chat.image': '[画像]',
     'notice.imageType': 'PNG / JPG のみ対応しています', 'notice.imageSize': '画像は 10MB 未満にしてください', 'notice.imageFailed': '画像の送信に失敗しました。もう一度お試しください',
     'chat.empty': '会話を選択してください', 'chat.placeholder': 'メッセージを入力…', 'chat.unassigned': '担当者待ち',
+    'chat.searchPlaceholder': 'この会話内を検索', 'chat.searchNoMatch': '一致なし',
     'chat.assigned': '{name} が対応中', 'chat.waiting': '待機中 · 先に {n} 名', 'chat.closed': '会話は終了しました',
     'chat.noConversations': '会話はありません', 'chat.visitor': '訪問者', 'chat.online': 'オンライン', 'chat.offline': 'オフライン',
     'chat.visitorOnline': '訪問者オンライン', 'chat.visitorOffline': '訪問者オフライン',
@@ -277,6 +296,9 @@ const I18N = {
     'market.tab.plugins': 'プラグイン', 'market.tab.skills': 'スキル', 'market.tab.mcp': 'MCP',
     'market.install': 'インストール', 'market.soon': '近日公開',
     'nav.dashboard': 'リアルタイム概況', 'nav.reports': 'レポート', 'nav.audit': '監査ログ', 'nav.knowledge': 'ナレッジ',
+    'ms.nav': 'メッセージ検索', 'ms.title': 'メッセージ検索', 'ms.hint': '訪問者と担当者のやり取りをキーワードで曖昧検索します。結果をクリックすると該当の会話を開きます。',
+    'ms.placeholder': 'キーワードでメッセージを検索', 'ms.empty': '一致するメッセージはありません', 'ms.noQuery': 'キーワードを入力して検索を開始してください。',
+    'ms.count': '{n} 件の結果', 'ms.visitor': '訪問者', 'ms.agent': '担当者',
     'dash.title': 'リアルタイム概況', 'dash.hint': '待機・会話・担当者の状況をリアルタイム表示します。15 秒ごとに更新。',
     'dash.active': '対応中', 'dash.waiting': '待機中', 'dash.online': 'オンライン', 'dash.busy': '多忙',
     'dash.offline': 'オフライン', 'dash.visitors': '訪問者', 'dash.empty': 'データなし', 'dash.noqueue': '待機なし',
@@ -299,6 +321,8 @@ const I18N = {
     'kb.lede': '担当者の前に疑問を解決する回答。直近 7 日で <b>3,056</b> 件のセッションを自己解決——キューに到達した全体の <b>63.4%</b> です。',
     'profile.title': '訪問者プロフィール', 'profile.channel': 'チャネル', 'profile.firstSeen': '初回訪問', 'profile.lastSeen': '最終訪問',
     'profile.convs': '会話数', 'profile.msgs': 'メッセージ数', 'profile.rating': '最新評価', 'profile.none': 'なし',
+    'profile.note': 'メモ', 'profile.notePlaceholder': '内部メモ（訪問者には表示されません）', 'profile.noteSave': '保存',
+    'profile.noteSaved': 'メモを保存しました', 'profile.noteUpdated': '{by} が {time} に更新',
     'channel.web': 'Web', 'channel.email': 'メール', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
     'rating.none': '未評価',
     'seats.edit': '編集', 'seats.changepw': 'パスワード再設定', 'seats.delete': '削除', 'seats.save': '保存', 'seats.cancel': 'キャンセル',
@@ -315,6 +339,7 @@ const I18N = {
     'actions.attach': '이미지 보내기', 'chat.image': '[이미지]',
     'notice.imageType': 'PNG / JPG 이미지만 지원합니다', 'notice.imageSize': '이미지는 10MB 미만이어야 합니다', 'notice.imageFailed': '이미지 전송에 실패했습니다. 다시 시도해 주세요',
     'chat.empty': '상담을 선택하세요', 'chat.placeholder': '메시지를 입력하세요…', 'chat.unassigned': '상담원 대기 중',
+    'chat.searchPlaceholder': '이 대화에서 검색', 'chat.searchNoMatch': '일치 없음',
     'chat.assigned': '{name} 님이 응대 중', 'chat.waiting': '대기 중 · 앞에 {n}명', 'chat.closed': '상담이 종료되었습니다',
     'chat.noConversations': '상담이 없습니다', 'chat.visitor': '방문자', 'chat.online': '온라인', 'chat.offline': '오프라인',
     'chat.visitorOnline': '방문자 온라인', 'chat.visitorOffline': '방문자 오프라인',
@@ -353,6 +378,9 @@ const I18N = {
     'market.tab.plugins': '플러그인', 'market.tab.skills': '스킬', 'market.tab.mcp': 'MCP',
     'market.install': '설치', 'market.soon': '곧 제공',
     'nav.dashboard': '실시간 현황', 'nav.reports': '리포트', 'nav.audit': '감사 로그', 'nav.knowledge': '지식 베이스',
+    'ms.nav': '메시지 검색', 'ms.title': '메시지 검색', 'ms.hint': '방문자와 상담원이 주고받은 메시지를 키워드로 유사 검색합니다. 결과를 클릭하면 해당 대화로 이동합니다.',
+    'ms.placeholder': '키워드로 메시지 검색', 'ms.empty': '일치하는 메시지가 없습니다', 'ms.noQuery': '키워드를 입력하여 검색을 시작하세요.',
+    'ms.count': '결과 {n}건', 'ms.visitor': '방문자', 'ms.agent': '상담원',
     'dash.title': '실시간 현황', 'dash.hint': '대기·상담·상담원 현황을 실시간으로 보여줍니다. 15초마다 갱신됩니다.',
     'dash.active': '진행 중', 'dash.waiting': '대기 중', 'dash.online': '온라인', 'dash.busy': '응대 중',
     'dash.offline': '오프라인', 'dash.visitors': '방문자', 'dash.empty': '데이터 없음', 'dash.noqueue': '대기 없음',
@@ -375,6 +403,8 @@ const I18N = {
     'kb.lede': '상담원 없이 먼저 답을 주는 해결책. 최근 7일 동안 <b>3,056</b>건의 세션이 자가 해결——대기열에 도달한 전체의 <b>63.4%</b>입니다.',
     'profile.title': '방문자 프로필', 'profile.channel': '채널', 'profile.firstSeen': '최초 방문', 'profile.lastSeen': '최근 방문',
     'profile.convs': '상담 수', 'profile.msgs': '메시지 수', 'profile.rating': '최근 평가', 'profile.none': '없음',
+    'profile.note': '메모', 'profile.notePlaceholder': '내부 메모, 방문자에게 표시되지 않음', 'profile.noteSave': '저장',
+    'profile.noteSaved': '메모가 저장되었습니다', 'profile.noteUpdated': '{by} · {time} 업데이트',
     'channel.web': '웹', 'channel.email': '이메일', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
     'rating.none': '미평가',
     'seats.edit': '편집', 'seats.changepw': '비밀번호 재설정', 'seats.delete': '삭제', 'seats.save': '저장', 'seats.cancel': '취소',
@@ -391,6 +421,7 @@ const I18N = {
     'actions.attach': 'Envoyer une image', 'chat.image': '[Image]',
     'notice.imageType': 'Seules les images PNG / JPG sont acceptées', 'notice.imageSize': "L'image doit faire moins de 10 Mo", 'notice.imageFailed': "L'envoi de l'image a échoué, veuillez réessayer",
     'chat.empty': 'Sélectionnez une conversation', 'chat.placeholder': 'Écrivez un message…', 'chat.unassigned': 'En attente d’un agent',
+    'chat.searchPlaceholder': 'Rechercher dans cette conversation', 'chat.searchNoMatch': 'Aucun résultat',
     'chat.assigned': 'Pris en charge par {name}', 'chat.waiting': 'En file · {n} devant', 'chat.closed': 'Conversation terminée',
     'chat.noConversations': 'Aucune conversation', 'chat.visitor': 'Visiteur', 'chat.online': 'en ligne', 'chat.offline': 'hors ligne',
     'chat.visitorOnline': 'Visiteur en ligne', 'chat.visitorOffline': 'Visiteur hors ligne',
@@ -429,6 +460,9 @@ const I18N = {
     'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
     'market.install': 'Installer', 'market.soon': 'Bientôt disponible',
     'nav.dashboard': 'Vue en direct', 'nav.reports': 'Rapports', 'nav.audit': "Journal d'audit", 'nav.knowledge': 'Base de connaissances',
+    'ms.nav': 'Recherche', 'ms.title': 'Recherche de messages', 'ms.hint': 'Recherchez les messages échangés entre visiteurs et agents. Cliquez sur un résultat pour ouvrir la conversation.',
+    'ms.placeholder': 'Rechercher dans les messages', 'ms.empty': 'Aucun message correspondant', 'ms.noQuery': 'Saisissez un mot-clé pour lancer la recherche.',
+    'ms.count': '{n} résultats', 'ms.visitor': 'Visiteur', 'ms.agent': 'Agent',
     'dash.title': 'Vue en direct', 'dash.hint': 'Vue en direct de la file, des conversations et des agents. Rafraîchie toutes les 15 secondes.',
     'dash.active': 'En cours', 'dash.waiting': 'En attente', 'dash.online': 'En ligne', 'dash.busy': 'Occupé',
     'dash.offline': 'Hors ligne', 'dash.visitors': 'Visiteurs', 'dash.empty': 'Aucune donnée', 'dash.noqueue': 'Personne en attente',
@@ -451,6 +485,8 @@ const I18N = {
     'kb.lede': "Des réponses qui résolvent les questions avant l'intervention d'un agent. <b>3 056</b> sessions auto-résolues ces 7 derniers jours — <b>63,4 %</b> de tout ce qui a atteint la file.",
     'profile.title': 'Profil du visiteur', 'profile.channel': 'Canal', 'profile.firstSeen': 'Première visite', 'profile.lastSeen': 'Dernière visite',
     'profile.convs': 'Conversations', 'profile.msgs': 'Messages', 'profile.rating': 'Dernière note', 'profile.none': 'Aucun',
+    'profile.note': 'Note', 'profile.notePlaceholder': 'Note interne, invisible pour le visiteur', 'profile.noteSave': 'Enregistrer',
+    'profile.noteSaved': 'Note enregistrée', 'profile.noteUpdated': 'Mis à jour par {by} · {time}',
     'channel.web': 'Web', 'channel.email': 'E-mail', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
     'rating.none': 'Non évalué',
     'seats.edit': 'Modifier', 'seats.changepw': 'Réinitialiser le mot de passe', 'seats.delete': 'Supprimer', 'seats.save': 'Enregistrer', 'seats.cancel': 'Annuler',
@@ -467,6 +503,7 @@ const I18N = {
     'actions.attach': 'Enviar una imagen', 'chat.image': '[Imagen]',
     'notice.imageType': 'Solo se admiten imágenes PNG / JPG', 'notice.imageSize': 'La imagen debe pesar menos de 10 MB', 'notice.imageFailed': 'No se pudo enviar la imagen, inténtalo de nuevo',
     'chat.empty': 'Selecciona una conversación', 'chat.placeholder': 'Escribe un mensaje…', 'chat.unassigned': 'Esperando agente',
+    'chat.searchPlaceholder': 'Buscar en esta conversación', 'chat.searchNoMatch': 'Sin coincidencias',
     'chat.assigned': 'Atendida por {name}', 'chat.waiting': 'En cola · {n} delante', 'chat.closed': 'Conversación cerrada',
     'chat.noConversations': 'Sin conversaciones', 'chat.visitor': 'Visitante', 'chat.online': 'en línea', 'chat.offline': 'desconectado',
     'chat.visitorOnline': 'Visitante en línea', 'chat.visitorOffline': 'Visitante desconectado',
@@ -505,6 +542,9 @@ const I18N = {
     'market.tab.plugins': 'Plugins', 'market.tab.skills': 'Skills', 'market.tab.mcp': 'MCP',
     'market.install': 'Instalar', 'market.soon': 'Próximamente',
     'nav.dashboard': 'Vista en vivo', 'nav.reports': 'Informes', 'nav.audit': 'Registro de auditoría', 'nav.knowledge': 'Base de conocimiento',
+    'ms.nav': 'Búsqueda', 'ms.title': 'Búsqueda de mensajes', 'ms.hint': 'Busca por palabra clave en los mensajes entre visitantes y agentes. Haz clic en un resultado para abrir la conversación.',
+    'ms.placeholder': 'Buscar en los mensajes', 'ms.empty': 'No hay mensajes coincidentes', 'ms.noQuery': 'Escribe una palabra clave para buscar.',
+    'ms.count': '{n} resultados', 'ms.visitor': 'Visitante', 'ms.agent': 'Agente',
     'dash.title': 'Vista en vivo', 'dash.hint': 'Vista en vivo de la cola, las conversaciones y los agentes. Se actualiza cada 15 segundos.',
     'dash.active': 'En curso', 'dash.waiting': 'En espera', 'dash.online': 'En línea', 'dash.busy': 'Ocupado',
     'dash.offline': 'Desconectado', 'dash.visitors': 'Visitantes', 'dash.empty': 'Sin datos', 'dash.noqueue': 'Nadie esperando',
@@ -527,6 +567,8 @@ const I18N = {
     'kb.lede': 'Respuestas que resuelven dudas antes de necesitar un agente. <b>3.056</b> sesiones auto-resueltas en los últimos 7 días — <b>63,4 %</b> de todo lo que llegó a la cola.',
     'profile.title': 'Perfil del visitante', 'profile.channel': 'Canal', 'profile.firstSeen': 'Primera visita', 'profile.lastSeen': 'Última visita',
     'profile.convs': 'Conversaciones', 'profile.msgs': 'Mensajes', 'profile.rating': 'Última nota', 'profile.none': 'Ninguno',
+    'profile.note': 'Nota', 'profile.notePlaceholder': 'Nota interna, oculta para el visitante', 'profile.noteSave': 'Guardar',
+    'profile.noteSaved': 'Nota guardada', 'profile.noteUpdated': 'Actualizada por {by} · {time}',
     'channel.web': 'Web', 'channel.email': 'Correo', 'channel.whatsapp': 'WhatsApp', 'channel.wechat': 'WeChat', 'channel.app': 'App',
     'rating.none': 'Sin valorar',
     'seats.edit': 'Editar', 'seats.changepw': 'Restablecer contraseña', 'seats.delete': 'Eliminar', 'seats.save': 'Guardar', 'seats.cancel': 'Cancelar',
@@ -541,7 +583,7 @@ const I18N = {
 const STORE_KEYS = { token: 'textai.token', theme: 'textai.theme', locale: 'textai.locale' };
 const MAX_FAQS = 24;
 const MAX_NAV = 8;
-const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit'];
+const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit', 'searchview'];
 
 // Rows are identified by a client-side key while editing so a parent link
 // survives adding, removing and reordering rows. Ids are only assigned on save.
@@ -574,7 +616,8 @@ const ICONS = {
   dashboard: SVG_OPEN + '<path d="M3.5 17a8.5 8.5 0 0 1 17 0"/><path d="M3.5 17h3M17.5 17h3M12 8.5v1.6"/><path class="ic-line" d="M12 17l4.6-4.6" stroke-width="2.2"/></svg>',
   reports: SVG_OPEN + '<path d="M4 20h17"/><rect x="4.5" y="15" width="3" height="5"/><rect x="9" y="12" width="3" height="8"/><rect x="13.5" y="9.5" width="3" height="10.5"/><rect class="ic-solid" x="18" y="6" width="3" height="14"/></svg>',
   audit: SVG_OPEN + '<rect class="ic-solid" x="3.5" y="5.5" width="3" height="3"/><path d="M9 7h11.5"/><rect x="3.5" y="11" width="3" height="3"/><path d="M9 12.5h11.5"/><rect x="3.5" y="16.5" width="3" height="3"/><path d="M9 18h8"/></svg>',
-  knowledge: SVG_OPEN + '<path d="M4 4.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z"/><path d="M20 4.5h-5.5a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2H20Z"/><path class="ic-line" d="M7 8.5h2.5M7 11.5h2.5"/></svg>'
+  knowledge: SVG_OPEN + '<path d="M4 4.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z"/><path d="M20 4.5h-5.5a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2H20Z"/><path class="ic-line" d="M7 8.5h2.5M7 11.5h2.5"/></svg>',
+  searchview: SVG_OPEN + '<circle cx="10.5" cy="10.5" r="6.5"/><path class="ic-line" d="M15.4 15.4 20.5 20.5" stroke-width="2.2"/></svg>'
 };
 
 const CHAT_EMPTY_ICON = SVG_OPEN + '<path d="M4 5.5h16v10H10L6 19v-3.5H4z"/><circle class="ic-dot" cx="9" cy="10.5" r="1.15"/><circle cx="12" cy="10.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1.15" fill="currentColor" stroke="none"/></svg>';
@@ -587,6 +630,7 @@ function navIcon(target) {
   if (target === 'knowledge') return ICONS.knowledge;
   if (target === 'reports') return ICONS.reports;
   if (target === 'audit') return ICONS.audit;
+  if (target === 'searchview') return ICONS.searchview;
   return ICONS.link;
 }
 
@@ -617,7 +661,9 @@ const state = {
   audit: [],
   profile: null,
   profileVisitorId: '',
-  kbFilter: { status: 'all', cat: 'all', q: '' }
+  kbFilter: { status: 'all', cat: 'all', q: '' },
+  ms: { keyword: '', results: [] },
+  chatSearch: { q: '', matches: [], active: 0 }
 };
 
 const el = {};
@@ -654,6 +700,30 @@ function uid(prefix) {
 function initials(name) {
   const clean = (name || '').trim();
   return clean ? clean.slice(0, 1).toUpperCase() : 'V';
+}
+
+// visitorBaseName is the visitor's human-readable name before any note prefix.
+// It mirrors the server's visitorName and falls back to the id tail (no
+// "Visitor" word, so anonymous visitors read as a bare id such as "ca8f").
+function visitorBaseName(conv) {
+  if (!conv) return t('chat.visitor');
+  return conv.visitorName || String(conv.visitorId || '').slice(-4);
+}
+
+// visitorNoteTag is the first four characters of the agent's private remark,
+// shown in front of the visitor name so operators can spot flagged visitors at
+// a glance. Returns an empty string when the visitor has no note.
+function visitorNoteTag(conv) {
+  const note = ((conv && conv.visitorNote) || '').trim();
+  return note ? [...note].slice(0, 4).join('') : '';
+}
+
+// visitorLabel is the full display name: the note tag first, then a dash, then
+// the base name (e.g. "JJ-ca8f"); the bare base name when there is no note.
+function visitorLabel(conv) {
+  const tag = visitorNoteTag(conv);
+  const base = visitorBaseName(conv);
+  return tag ? tag + '-' + base : base;
 }
 
 function timeText(iso) {
@@ -725,6 +795,7 @@ function applyI18n() {
   if (state.view === 'knowledge') renderKnowledge();
   if (state.view === 'reports') renderReports();
   if (state.view === 'audit') renderAudit();
+  if (state.view === 'searchview') renderSearchResults();
 }
 
 function applyTheme() {
@@ -772,6 +843,9 @@ function cacheElements() {
     marketTabs: id('market-tabs'), marketGrid: id('market-grid'),
     dashboard: id('dashboard'), reports: id('reports'), audit: id('audit'),
     knowledge: id('knowledge'),
+    searchview: id('searchview'), msInput: id('ms-input'), msResults: id('ms-results'), msMeta: id('ms-meta'),
+    chatSearch: id('chat-search'), chatSearchInput: id('chat-search-input'),
+    chatSearchCount: id('chat-search-count'), chatSearchPrev: id('chat-search-prev'), chatSearchNext: id('chat-search-next'),
     kbSearch: id('kb-search'), kbTree: id('kb-tree'), kbTabs: id('kb-tabs'),
     kbRows: id('kb-rows'), kbEmpty: id('kb-empty'), kbLede: id('kb-lede'),
     dashStats: id('dash-stats'), dashAgents: id('dash-agents'), dashQueue: id('dash-queue'),
@@ -779,6 +853,7 @@ function cacheElements() {
     reportExport: id('report-export'), reportStats: id('report-stats'), reportAgents: id('report-agents'),
     reportTrend: id('report-trend'), auditRows: id('audit-rows'),
     profileCard: id('profile-card'), profileFields: id('profile-fields'), profileHistory: id('profile-history'),
+    profileNote: id('profile-note'), profileNoteMeta: id('profile-note-meta'), profileNoteSave: id('profile-note-save'),
     tabs: id('tabs'), search: id('search'), list: id('list'),
     chatTitle: id('chat-title'), chatSub: id('chat-sub'), chatAvatar: id('chat-avatar'), back: id('back'),
     claim: id('claim'),
@@ -915,10 +990,25 @@ function bindEvents() {
 
   el.back.addEventListener('click', showListPane);
 
+  if (el.profileNoteSave) el.profileNoteSave.addEventListener('click', saveVisitorNote);
+
   el.search.addEventListener('input', debounce(() => {
     state.search = el.search.value.trim();
     loadConversations();
   }, 250));
+
+  if (el.msInput) el.msInput.addEventListener('input', debounce(runSearch, 250));
+
+  if (el.chatSearchInput) {
+    el.chatSearchInput.addEventListener('input', () => applyChatSearch(true));
+    el.chatSearchInput.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      chatSearchNav(event.shiftKey ? -1 : 1);
+    });
+    el.chatSearchPrev.addEventListener('click', () => chatSearchNav(-1));
+    el.chatSearchNext.addEventListener('click', () => chatSearchNav(1));
+  }
 
   el.send.addEventListener('click', sendMessage);
   el.composer.addEventListener('keydown', (event) => {
@@ -1008,7 +1098,7 @@ function bindEvents() {
     api('/api/v1/agent/conversations/' + state.current.id + '/claim', { method: 'POST' })
       .then((conv) => {
         state.current = conv;
-        toast(t('notice.claimed', { name: state.current.visitorName || state.current.visitorId }));
+        toast(t('notice.claimed', { name: visitorLabel(state.current) }));
         refreshAll();
       })
       .catch((err) => toast(t('notice.failed', { msg: err.message })));
@@ -1072,6 +1162,7 @@ function navLabel(item) {
   if (item.target === 'knowledge') return t('nav.knowledge');
   if (item.target === 'reports') return t('nav.reports');
   if (item.target === 'audit') return t('nav.audit');
+  if (item.target === 'searchview') return t('ms.nav');
   return item.target;
 }
 
@@ -1088,11 +1179,11 @@ function renderTopnav() {
     items = navItems().slice();
     // Built-in admin views are always offered even when they are absent from the
     // stored site configuration.
-    ['dashboard', 'knowledge', 'reports', 'audit', 'marketplace'].forEach((target) => {
+    ['dashboard', 'knowledge', 'reports', 'audit', 'marketplace', 'searchview'].forEach((target) => {
       if (!items.some((item) => item.target === target)) items.push({ target: target });
     });
   } else {
-    items = [{ target: 'inbox' }];
+    items = [{ target: 'inbox' }, { target: 'searchview' }];
   }
 
   items.forEach((item) => {
@@ -1112,7 +1203,8 @@ function renderTopnav() {
 
 const VIEW_TITLE_KEYS = {
   inbox: 'nav.inbox', settings: 'nav.settings', marketplace: 'nav.marketplace',
-  dashboard: 'nav.dashboard', knowledge: 'nav.knowledge', reports: 'nav.reports', audit: 'nav.audit'
+  dashboard: 'nav.dashboard', knowledge: 'nav.knowledge', reports: 'nav.reports', audit: 'nav.audit',
+  searchview: 'ms.nav'
 };
 
 function renderViewTitle() {
@@ -1137,6 +1229,7 @@ function setView(view) {
   if (el.knowledge) el.knowledge.hidden = view !== 'knowledge';
   if (el.reports) el.reports.hidden = view !== 'reports';
   if (el.audit) el.audit.hidden = view !== 'audit';
+  if (el.searchview) el.searchview.hidden = view !== 'searchview';
   renderViewTitle();
   renderTopnav();
   if (view === 'settings') loadSiteConfig();
@@ -1145,6 +1238,13 @@ function setView(view) {
   if (view === 'knowledge') renderKnowledge();
   if (view === 'reports') initReports();
   if (view === 'audit') loadAudit();
+  if (view === 'searchview') {
+    // Labels come from the cached conversation list; make sure it is loaded so a
+    // hit shows the visitor label (with note tag) rather than a bare id tail.
+    if (!state.conversations.length) loadConversations();
+    renderSearchResults();
+    if (el.msInput) el.msInput.focus();
+  }
 }
 
 /* -------------------------------------------------------- marketplace view */
@@ -1634,6 +1734,104 @@ function renderAudit() {
     });
     el.auditRows.appendChild(row);
   });
+}
+
+/* ----------------------------------------------------- message search view */
+
+// Fuzzy-search the messages exchanged between visitors and agents. The backend
+// already exposes GET /api/v1/agent/search (LIKE over message bodies); this view
+// lets an agent type a keyword and jump straight into the conversation a hit
+// came from. Search is scoped to the signed-in tenant by the server.
+function runSearch() {
+  const keyword = (el.msInput.value || '').trim();
+  state.ms.keyword = keyword;
+  if (!keyword) {
+    state.ms.results = [];
+    renderSearchResults();
+    return;
+  }
+  api('/api/v1/agent/search?limit=50&q=' + encodeURIComponent(keyword))
+    .then((body) => {
+      state.ms.results = body.messages || [];
+      renderSearchResults();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+// highlight wraps every literal occurrence of the keyword in <mark> so the hit
+// stands out. Both sides are HTML-escaped first, and regex metacharacters in
+// the keyword are neutralised, so a user-supplied string can never inject markup.
+function highlightMatches(text, keyword) {
+  const safe = esc(text || '');
+  if (!keyword) return safe;
+  const pattern = new RegExp(esc(keyword).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig');
+  return safe.replace(pattern, (match) => '<mark>' + match + '</mark>');
+}
+
+function renderSearchResults() {
+  if (!el.msResults) return;
+  const keyword = state.ms.keyword;
+  const results = state.ms.results || [];
+  el.msResults.innerHTML = '';
+
+  if (!keyword) {
+    el.msMeta.textContent = t('ms.noQuery');
+    return;
+  }
+  if (!results.length) {
+    el.msMeta.textContent = '';
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = t('ms.empty');
+    el.msResults.appendChild(empty);
+    return;
+  }
+
+  el.msMeta.textContent = t('ms.count', { n: results.length });
+  results.forEach((msg) => {
+    // Enrich with the cached conversation when we have it, so the row shows the
+    // visitor label (with note tag) instead of a bare id tail.
+    const conv = state.conversations.find((c) => c.id === msg.conversationId);
+    const isAgent = msg.senderType === 'agent';
+    const who = isAgent ? t('ms.agent') : t('ms.visitor');
+    const name = conv ? visitorLabel(conv) : t('ms.visitor');
+
+    const row = document.createElement('div');
+    row.className = 'ms-result';
+    row.setAttribute('role', 'button');
+    row.tabIndex = 0;
+    if (!isAgent) row.setAttribute('data-side', 'visitor');
+    row.addEventListener('click', () => openSearchResult(msg.conversationId));
+    row.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openSearchResult(msg.conversationId); }
+    });
+
+    const head = document.createElement('div');
+    head.className = 'ms-result-head';
+    const whoEl = document.createElement('span');
+    whoEl.className = 'ms-who';
+    whoEl.textContent = who + ' · ' + name;
+    const timeEl = document.createElement('span');
+    timeEl.className = 'ms-time';
+    timeEl.textContent = dateTimeText(msg.createdAt);
+    head.append(whoEl, timeEl);
+
+    const body = document.createElement('p');
+    body.className = 'ms-snippet';
+    if (msg.contentType === 'image') body.textContent = t('chat.image');
+    else body.innerHTML = highlightMatches(msg.content, keyword);
+
+    row.append(head, body);
+    el.msResults.appendChild(row);
+  });
+}
+
+// openSearchResult jumps back to the inbox and opens the conversation a hit came
+// from, reusing the normal thread loader so read state and history stay correct.
+function openSearchResult(convId) {
+  if (!convId) return;
+  setView('inbox');
+  loadConversations().finally(() => selectConversation(convId));
 }
 
 /* -------------------------------------------------------- site config view */
@@ -2223,7 +2421,7 @@ function renderList() {
 
     const avatar = document.createElement('div');
     avatar.className = 'avatar';
-    avatar.textContent = initials(conv.visitorName || conv.visitorId);
+    avatar.textContent = initials(visitorBaseName(conv));
     const dot = document.createElement('span');
     dot.className = 'presence-dot';
     dot.setAttribute('data-online', conv.visitorOnline ? '1' : '0');
@@ -2237,7 +2435,7 @@ function renderList() {
     row1.className = 'row1';
     const name = document.createElement('span');
     name.className = 'name';
-    name.textContent = conv.visitorName || (t('chat.visitor') + ' ' + String(conv.visitorId).slice(-4));
+    name.textContent = visitorLabel(conv);
     const time = document.createElement('span');
     time.className = 'time';
     time.textContent = timeText(conv.lastMessageAt || conv.createdAt);
@@ -2341,7 +2539,7 @@ function queueItem(conv, index) {
   position.textContent = '#' + (index + 1);
   const name = document.createElement('span');
   name.className = 'qname';
-  name.textContent = conv.visitorName || (t('chat.visitor') + ' ' + String(conv.visitorId).slice(-4));
+  name.textContent = visitorLabel(conv);
   item.append(position, name);
   item.addEventListener('click', () => selectConversation(conv.id));
   return item;
@@ -2615,6 +2813,7 @@ function renderChatHead() {
   el.emojiToggle.disabled = true;
   el.uploadToggle.disabled = true;
   closeEmojiPicker();
+  if (el.chatSearch) el.chatSearch.hidden = !conv;
 
   if (!conv) {
     el.chatTitle.textContent = t('chat.empty');
@@ -2625,8 +2824,8 @@ function renderChatHead() {
     return;
   }
 
-  el.chatAvatar.textContent = initials(conv.visitorName || conv.visitorId);
-  el.chatTitle.textContent = conv.visitorName || (t('chat.visitor') + ' ' + String(conv.visitorId).slice(-4));
+  el.chatAvatar.textContent = initials(visitorBaseName(conv));
+  el.chatTitle.textContent = visitorLabel(conv);
 
   const bits = [];
   if (conv.status === 'closed') {
@@ -2668,8 +2867,8 @@ function renderDetail() {
     return;
   }
 
-  el.detailAvatar.textContent = initials(conv.visitorName || conv.visitorId);
-  el.detailName.textContent = conv.visitorName || (t('chat.visitor') + ' ' + String(conv.visitorId).slice(-4));
+  el.detailAvatar.textContent = initials(visitorBaseName(conv));
+  el.detailName.textContent = visitorLabel(conv);
   el.detailSub.textContent = t('chat.visitor') + ' · ' + String(conv.visitorId).slice(-8);
 
   const rows = [
@@ -2722,6 +2921,32 @@ function hideProfile() {
   el.profileCard.hidden = true;
   el.profileFields.innerHTML = '';
   el.profileHistory.innerHTML = '';
+  if (el.profileNote) el.profileNote.value = '';
+  if (el.profileNoteMeta) el.profileNoteMeta.textContent = '';
+}
+
+// saveVisitorNote persists the private remark an agent keeps about the visitor
+// currently shown in the profile card. The refreshed profile comes back in the
+// response, so the panel re-renders from server state rather than guessing.
+function saveVisitorNote() {
+  const visitorId = state.profileVisitorId;
+  if (!visitorId || !el.profileNote) return;
+  const note = el.profileNote.value;
+  if (el.profileNoteSave) el.profileNoteSave.disabled = true;
+  api('/api/v1/agent/visitors/' + encodeURIComponent(visitorId) + '/note', {
+    method: 'POST',
+    body: JSON.stringify({ note })
+  })
+    .then((profile) => {
+      if (state.profileVisitorId !== visitorId) return;
+      state.profile = profile;
+      renderProfile(profile);
+      // Refresh the list so the visitor name picks up (or drops) the note tag.
+      loadConversations();
+      toast(t('profile.noteSaved'));
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })))
+    .finally(() => { if (el.profileNoteSave) el.profileNoteSave.disabled = false; });
 }
 
 function ratingText(score) {
@@ -2738,6 +2963,15 @@ function renderProfile(profile) {
   const visitor = profile.visitor;
   const rating = profile.lastRating;
   el.profileCard.hidden = false;
+
+  if (el.profileNote) {
+    el.profileNote.value = visitor.note || '';
+    if (el.profileNoteMeta) {
+      el.profileNoteMeta.textContent = visitor.note
+        ? t('profile.noteUpdated', { by: visitor.noteUpdatedBy || '—', time: dateTimeText(visitor.noteUpdatedAt) })
+        : '';
+    }
+  }
 
   const rows = [
     [t('profile.channel'), t('channel.' + (visitor.channel || 'web'))],
@@ -2798,6 +3032,7 @@ function renderMessages() {
   }
   state.messages.forEach((message) => appendMessage(message, false));
   scrollToEnd();
+  applyChatSearch(false);
 }
 
 // A date pill is inserted whenever the day changes, so long threads stay
@@ -2879,7 +3114,11 @@ function appendMessage(message, live) {
   }
   row.appendChild(wrap);
   el.messages.appendChild(row);
-  if (live) scrollToEnd();
+  if (live) {
+    scrollToEnd();
+    // Keep an active in-conversation search in sync as messages stream in.
+    if (state.chatSearch.q) applyChatSearch(false);
+  }
   return row;
 }
 
@@ -2902,6 +3141,79 @@ function scrollToEnd() {
   el.messages.scrollTop = el.messages.scrollHeight;
 }
 
+/* ------------------------------------------------ in-conversation search */
+
+// A search box that rides above the thread and filters the messages of the
+// conversation currently on screen. Matching is client-side (the thread is
+// already loaded) and case-insensitive; hits are highlighted and the agent can
+// step through them without leaving the thread.
+
+// Strip every previously applied highlight, restoring the bubbles to plain text
+// so the next pass starts from a clean DOM (idempotent for live re-applies).
+function resetChatSearchMarks() {
+  el.messages.querySelectorAll('.msg-row.is-match, .msg-row.is-active').forEach((row) => {
+    row.classList.remove('is-match', 'is-active');
+  });
+  el.messages.querySelectorAll('.msg mark').forEach((mark) => {
+    const parent = mark.parentNode;
+    parent.replaceChild(document.createTextNode(mark.textContent), mark);
+    parent.normalize();
+  });
+}
+
+function applyChatSearch(focus) {
+  if (!el.chatSearchInput) return;
+  resetChatSearchMarks();
+  const q = (el.chatSearchInput.value || '').trim();
+  if (q !== state.chatSearch.q) state.chatSearch.active = 0;
+  state.chatSearch.q = q;
+
+  const matched = [];
+  if (q) {
+    const needle = q.toLowerCase();
+    el.messages.querySelectorAll('.msg-row').forEach((row) => {
+      const bubble = row.querySelector('.msg');
+      if (!bubble || bubble.classList.contains('is-image')) return;
+      const text = bubble.textContent || '';
+      if (text.toLowerCase().indexOf(needle) === -1) return;
+      bubble.innerHTML = highlightMatches(text, q);
+      row.classList.add('is-match');
+      matched.push(row);
+    });
+  }
+  state.chatSearch.matches = matched;
+  if (state.chatSearch.active >= matched.length) state.chatSearch.active = 0;
+  updateChatSearchCount();
+  if (q) focusChatMatch(state.chatSearch.active, focus);
+}
+
+function focusChatMatch(index, scroll) {
+  const matches = state.chatSearch.matches;
+  matches.forEach((row, i) => row.classList.toggle('is-active', i === index));
+  updateChatSearchCount();
+  if (scroll && matches[index]) matches[index].scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+function updateChatSearchCount() {
+  if (!el.chatSearchCount) return;
+  const { q, matches, active } = state.chatSearch;
+  if (!q) { el.chatSearchCount.textContent = ''; return; }
+  el.chatSearchCount.textContent = matches.length ? (active + 1) + '/' + matches.length : t('chat.searchNoMatch');
+}
+
+function chatSearchNav(dir) {
+  const matches = state.chatSearch.matches;
+  if (!matches.length) return;
+  state.chatSearch.active = (state.chatSearch.active + dir + matches.length) % matches.length;
+  focusChatMatch(state.chatSearch.active, true);
+}
+
+function resetChatSearch() {
+  if (el.chatSearchInput) el.chatSearchInput.value = '';
+  state.chatSearch = { q: '', matches: [], active: 0 };
+  updateChatSearchCount();
+}
+
 /* ---------------------------------------------------------------- actions */
 
 function selectConversation(id) {
@@ -2909,6 +3221,7 @@ function selectConversation(id) {
     .then((body) => {
       state.current = state.conversations.find((c) => c.id === id) || { id, status: 'open', visitorId: id };
       state.messages = body.messages || [];
+      resetChatSearch();
       renderMessages();
       renderChatHead();
       markRead();
@@ -3092,6 +3405,7 @@ function onIncoming(message) {
   } else if (message.senderType === 'visitor') {
     notify(message);
   }
+  if (message.senderType === 'visitor') playChime();
   scheduleRefresh();
 }
 
@@ -3105,7 +3419,7 @@ function requestNotificationPermission() {
 
 function notify(message) {
   const conv = state.conversations.find((c) => c.id === message.conversationId);
-  const name = (conv && conv.visitorName) || t('chat.visitor');
+  const name = conv ? visitorLabel(conv) : t('chat.visitor');
   const title = t('notice.newMessage', { name });
   state.unreadTotal += 1;
   startTitleFlash();
@@ -3133,6 +3447,36 @@ function stopTitleFlash() {
   state.titleTimer = null;
   state.unreadTotal = 0;
   document.title = 'TextAI Console';
+}
+
+/* -------------------------------------------------------------- alert chime */
+
+// A short two-note chime played when a visitor message lands, synthesised on the
+// fly so the console ships no audio asset. The context is created lazily and
+// resumed on demand: browsers keep it suspended until the page has been
+// interacted with (the agent logs in, so it is unlocked well before any message).
+let audioCtx = null;
+
+function playChime() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const start = audioCtx.currentTime;
+    [{ freq: 880, at: 0 }, { freq: 1174.7, at: 0.12 }].forEach(({ freq, at }) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, start + at);
+      gain.gain.exponentialRampToValueAtTime(0.22, start + at + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + at + 0.2);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(start + at);
+      osc.stop(start + at + 0.22);
+    });
+  } catch (err) { /* audio unavailable */ }
 }
 
 boot();

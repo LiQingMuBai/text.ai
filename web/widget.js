@@ -152,6 +152,9 @@
       font-size: 14px;
       line-height: 1.5;
       color: var(--fg);
+      /* Stop iOS from inflating type (and thus the sheet) on orientation change. */
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
     /* Dark is the same transcript inverted: warm white type on charcoal. */
     .root[data-theme="dark"] {
@@ -529,6 +532,9 @@
       .head { padding: 0 12px; }
       .welcome-view { padding: 26px 16px 0; }
       .foot { padding: 10px 12px 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+      /* iOS Safari force-zooms the whole page when a focused field is under 16px,
+         which would blow up the fixed sheet; keep the editable fields at 16px. */
+      .composer textarea, .rating-comment { font-size: 16px; }
       .emoji-picker { width: min(220px, calc(100vw - 44px)); }
     }
     @media (max-width: 480px) {
@@ -641,6 +647,7 @@
       ratingScore: 0
     };
     this.storageKey = 'textai.visitor.' + (options.site || 'default');
+    this.audioCtx = null;
     this.build();
   }
 
@@ -799,6 +806,21 @@
       self.resizeInput();
       self.sendTyping(true);
     });
+    // A soft keyboard shrinks the visual viewport without changing vh/dvh, so
+    // the sheet would keep hugging the bottom of the screen and hide the newest
+    // messages behind the keyboard. re-sync whenever the visible area moves.
+    this.el.input.addEventListener('focus', function () { self.syncViewport(); });
+    // Blur fires when the keyboard is dismissed, giving a deterministic reset
+    // instead of relying on a final resize event arriving.
+    this.el.input.addEventListener('blur', function () { self.syncViewport(); });
+    this.onViewport = function () { self.syncViewport(); };
+    // Some in-app webviews expose visualViewport yet never fire its resize when
+    // the keyboard opens, so always watch the window/layout viewport as well.
+    window.addEventListener('resize', this.onViewport);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', this.onViewport);
+      window.visualViewport.addEventListener('scroll', this.onViewport);
+    }
     this.el.ratingStars.addEventListener('click', function (event) {
       var btn = event.target.closest('button[data-score]');
       if (!btn) return;
@@ -1621,10 +1643,44 @@
     this.state.messages.push(message);
     this.scrollToEnd();
 
-    if (live && message.senderType === 'agent' && !this.state.open) {
-      this.state.unread += 1;
-      this.renderBadge();
+    if (live && message.senderType === 'agent') {
+      this.playChime();
+      if (!this.state.open) {
+        this.state.unread += 1;
+        this.renderBadge();
+      }
     }
+  };
+
+  // A short descending two-note chime played when an agent replies to the
+  // visitor, synthesised on the fly so the SDK stays a single dependency-free
+  // file. It is a soft 990 -> 660 Hz fall, deliberately distinct from the
+  // agent console's bright 880 -> 1174.7 Hz rise so the two sides never sound
+  // alike. The context is created lazily and resumed on demand because browsers
+  // keep it suspended until the page has been interacted with; any failure is
+  // swallowed so audio can never break the chat.
+  Widget.prototype.playChime = function () {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!this.audioCtx) this.audioCtx = new Ctx();
+      if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+      var ctx = this.audioCtx;
+      var start = ctx.currentTime;
+      var notes = [{ freq: 990, at: 0 }, { freq: 660, at: 0.15 }];
+      for (var i = 0; i < notes.length; i++) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = notes[i].freq;
+        gain.gain.setValueAtTime(0.0001, start + notes[i].at);
+        gain.gain.exponentialRampToValueAtTime(0.18, start + notes[i].at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + notes[i].at + 0.24);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start + notes[i].at);
+        osc.stop(start + notes[i].at + 0.26);
+      }
+    } catch (err) { /* audio unavailable */ }
   };
 
   Widget.prototype.findRow = function (key) {
@@ -1689,12 +1745,49 @@
     body.scrollTop = body.scrollHeight;
   };
 
+  // Keep the sheet inside the visible area and pinned to the newest message when
+  // a soft keyboard appears: the keyboard shrinks the visual viewport but leaves
+  // the layout viewport (and therefore vh/dvh) untouched, so without this the
+  // bottom of the panel — the composer and the latest bubbles — sits under it.
+  Widget.prototype.syncViewport = function () {
+    var panel = this.el.panel;
+    var root = this.el.root;
+    if (!panel || !root) return;
+    var vv = window.visualViewport;
+    // A zero-height visual viewport is a transient webview frame; treat it as no
+    // keyboard so the sheet is never lifted off-screen for a frame.
+    var kb = (vv && vv.height > 0)
+      ? Math.max(0, window.innerHeight - (vv.height + vv.offsetTop))
+      : 0;
+    if (kb > 0) {
+      // The panel is anchored to the root, whose own bottom gap already lifts it
+      // off the viewport edge; add the keyboard height so its bottom edge clears
+      // the keyboard by the same breathing room the anchor used.
+      var rootGap = Math.max(0, window.innerHeight - root.getBoundingClientRect().bottom);
+      panel.style.bottom = Math.max(0, kb + 10 - rootGap) + 'px';
+      panel.style.maxHeight = Math.max(200, vv.height - 18) + 'px';
+    } else {
+      panel.style.bottom = '';
+      panel.style.maxHeight = '';
+    }
+    var self = this;
+    requestAnimationFrame(function () { self.scrollToEnd(); });
+  };
+
   Widget.prototype.destroy = function () {
     this.stopHeartbeat();
     this.state.closed = true;
     clearTimeout(this.state.demoQueueWaitTimer);
     clearInterval(this.state.demoQueueTimer);
     if (this.themeTimer) clearInterval(this.themeTimer);
+    if (this.onViewport) {
+      window.removeEventListener('resize', this.onViewport);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', this.onViewport);
+        window.visualViewport.removeEventListener('scroll', this.onViewport);
+      }
+      this.onViewport = null;
+    }
     if (this.state.ws) this.state.ws.close();
     if (this.shadow && this.shadow.host && this.shadow.host.parentNode) {
       this.shadow.host.parentNode.removeChild(this.shadow.host);

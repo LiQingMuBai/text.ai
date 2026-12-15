@@ -7,7 +7,7 @@
   <title>TextAI Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261214d" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261215f" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -96,6 +96,12 @@
               <button class="btn warn" id="close" type="button" data-i18n="actions.close" hidden>Close</button>
             </div>
           </div>
+          <div class="chat-search" id="chat-search" hidden>
+            <input class="chat-search-input" id="chat-search-input" type="search" autocomplete="off" data-i18n-attr="placeholder:chat.searchPlaceholder" />
+            <span class="chat-search-count" id="chat-search-count"></span>
+            <button class="chat-search-nav" id="chat-search-prev" type="button" aria-label="previous match">↑</button>
+            <button class="chat-search-nav" id="chat-search-next" type="button" aria-label="next match">↓</button>
+          </div>
           <div class="messages" id="messages"></div>
           <div class="typing" id="typing"></div>
           <div class="composer">
@@ -126,6 +132,14 @@
                 <h3 data-i18n="profile.title">Visitor profile</h3>
               </div>
               <dl class="detail-fields" id="profile-fields"></dl>
+              <div class="profile-note">
+                <label class="profile-note-label" for="profile-note" data-i18n="profile.note">Note</label>
+                <textarea class="profile-note-input" id="profile-note" rows="3" maxlength="500" data-i18n-attr="placeholder:profile.notePlaceholder"></textarea>
+                <div class="profile-note-foot">
+                  <span class="profile-note-meta" id="profile-note-meta"></span>
+                  <button class="seat-btn primary" type="button" id="profile-note-save" data-i18n="profile.noteSave">Save</button>
+                </div>
+              </div>
               <div class="profile-history" id="profile-history"></div>
             </section>
 
@@ -146,6 +160,24 @@
             </section>
           </div>
         </aside>
+      </main>
+
+      <main class="settings" id="searchview" hidden>
+        <div class="settings-inner">
+          <header class="settings-head">
+            <h2 data-i18n="ms.title">Message search</h2>
+            <p class="pane-note" data-i18n="ms.hint"></p>
+          </header>
+
+          <section class="config-card">
+            <input class="search" id="ms-input" type="search" autocomplete="off" data-i18n-attr="placeholder:ms.placeholder" />
+            <p class="ms-meta" id="ms-meta"></p>
+          </section>
+
+          <section class="config-card">
+            <div class="ms-results" id="ms-results"></div>
+          </section>
+        </div>
       </main>
 
       <main class="settings" id="settings" hidden>
@@ -499,6 +531,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261214e" type="module"></script>
+  <script src="/admin/admin.js?v=20261215g" type="module"></script>
 </body>
 </html>

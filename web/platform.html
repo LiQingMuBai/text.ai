@@ -70,6 +70,9 @@
     .panel .ph h2{margin:0; font-size:12px; font-weight:600}
     .panel .ph .note{font-size:12px; color:var(--faint)}
     .panel .ph .spacer{flex:1}
+    .panel .ph .phsearch{width:220px; max-width:40vw; padding:6px 9px; border:1px solid var(--line2); border-radius:0;
+      background:#fff; color:var(--ink); font:inherit; font-size:12px; outline:none}
+    .panel .ph .phsearch:focus{border-color:var(--blue)}
     .panel .pb{padding:12px}
 
     /* KPI strip */
@@ -370,7 +373,7 @@
         <div class="canvas" style="grid-template-columns:1fr">
           <div class="panel">
             <div class="ph"><h2 data-i18n="panel.tenants">Tenant details</h2><span class="note" data-i18n="panel.sortNote">Click a header to sort</span>
-              <div class="spacer"></div><span class="note mono" id="tblcount">0 tenants</span></div>
+              <div class="spacer"></div><input class="phsearch" id="tenant-search" type="search" autocomplete="off" data-i18n-attr="placeholder:search.tenant" /><span class="note mono" id="tblcount">0 tenants</span></div>
             <div class="tablewrap">
               <table class="tbl">
                 <thead>
@@ -473,7 +476,7 @@
     const TOKEN_KEY = 'textai.platform.token';
     const $ = (id) => document.getElementById(id);
     let state = { token: localStorage.getItem(TOKEN_KEY) || '', rootDomain: '', companies: [], captchaEnabled: false, captchaId: '' };
-    let sortKey = 'days', sortDir = 1, view = 'all', filter = null;
+    let sortKey = 'days', sortDir = 1, view = 'all', filter = null, query = '';
 
     /* -------- localisation (default English) -------- */
     const LOCALE_KEY = 'textai.platform.locale';
@@ -511,6 +514,7 @@
         'panel.seatNote': 'Used / limit',
         'panel.tenants': 'Tenant details',
         'panel.sortNote': 'Click a header to sort',
+        'search.tenant': 'Search company or subdomain',
         'th.company': 'Company',
         'th.admin': 'Admin',
         'th.subdomain': 'Subdomain',
@@ -641,6 +645,7 @@
         'panel.seatNote': '已用 / 上限',
         'panel.tenants': '公司明细',
         'panel.sortNote': '点击表头排序',
+        'search.tenant': '搜索公司名或子域名',
         'th.company': '公司',
         'th.admin': '管理员',
         'th.subdomain': '子域',
@@ -922,6 +927,12 @@
     function renderTable(rows) {
       let list = rows.slice();
       if (filter) list = list.filter((c) => c.status === filter);
+      const q = query.trim().toLowerCase();
+      if (q) {
+        list = list.filter((c) =>
+          String(c.name || '').toLowerCase().indexOf(q) !== -1 ||
+          String(c.label || '').toLowerCase().indexOf(q) !== -1);
+      }
       const ord = { dead: 0, warn: 1, ok: 2 };
       list.sort((a, b) => {
         let x = a[sortKey], y = b[sortKey];
@@ -994,6 +1005,12 @@
         th.appendChild(s);
         renderTable(decorate());
       });
+    });
+
+    /* -------- fuzzy search (company name / subdomain) -------- */
+    $('tenant-search').addEventListener('input', (e) => {
+      query = e.target.value || '';
+      renderTable(decorate());
     });
 
     /* -------- nav -------- */

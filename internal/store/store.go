@@ -367,6 +367,9 @@ var schemaStatements = append([]string{
     name       TEXT NOT NULL DEFAULT '',
     channel    TEXT NOT NULL DEFAULT 'web',
     meta       TEXT NOT NULL DEFAULT '{}',
+    note           TEXT NOT NULL DEFAULT '',
+    note_updated_by TEXT NOT NULL DEFAULT '',
+    note_updated_at TEXT,
     first_seen TEXT NOT NULL,
     last_seen  TEXT NOT NULL
 )`,
@@ -419,6 +422,9 @@ var schemaStatements = append([]string{
 // defaults are handled without special cases.
 var columnsAddedLater = []struct{ table, definition string }{
 	{"visitors", `channel TEXT NOT NULL DEFAULT 'web'`},
+	{"visitors", `note TEXT NOT NULL DEFAULT ''`},
+	{"visitors", `note_updated_by TEXT NOT NULL DEFAULT ''`},
+	{"visitors", `note_updated_at TEXT`},
 	{"conversations", `channel TEXT NOT NULL DEFAULT 'web'`},
 	{"conversations", `last_message_preview TEXT NOT NULL DEFAULT ''`},
 	{"conversations", `last_message_type TEXT NOT NULL DEFAULT 'text'`},
@@ -624,15 +630,17 @@ func (s *Store) UpsertVisitor(ctx context.Context, v model.Visitor) error {
 // Visitor loads a visitor by id.
 func (s *Store) Visitor(ctx context.Context, id string) (model.Visitor, error) {
 	var (
-		v       model.Visitor
-		meta    string
-		channel string
-		first   string
-		last    string
+		v         model.Visitor
+		meta      string
+		channel   string
+		first     string
+		last      string
+		noteAt    sql.NullString
 	)
 	err := s.db.QueryRowContext(ctx, `
-        SELECT id, site_key, name, channel, meta, first_seen, last_seen FROM visitors WHERE id = ?`, id).
-		Scan(&v.ID, &v.SiteKey, &v.Name, &channel, &meta, &first, &last)
+        SELECT id, site_key, name, channel, meta, first_seen, last_seen, note, note_updated_by, note_updated_at
+        FROM visitors WHERE id = ?`, id).
+		Scan(&v.ID, &v.SiteKey, &v.Name, &channel, &meta, &first, &last, &v.Note, &v.NoteUpdatedBy, &noteAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return v, ErrNotFound
 	}
@@ -643,7 +651,27 @@ func (s *Store) Visitor(ctx context.Context, id string) (model.Visitor, error) {
 	v.Channel = channel
 	v.FirstSeen = parseTime(first)
 	v.LastSeen = parseTime(last)
+	if noteAt.Valid && noteAt.String != "" {
+		t := parseTime(noteAt.String)
+		v.NoteUpdatedAt = &t
+	}
 	return v, nil
+}
+
+// SetVisitorNote records the private remark an agent keeps about a visitor. The
+// author's display name and the update time travel with the text so the console
+// can show who last edited the note and when.
+func (s *Store) SetVisitorNote(ctx context.Context, visitorID, note, author string) error {
+	res, err := s.db.ExecContext(ctx, `
+        UPDATE visitors SET note = ?, note_updated_by = ?, note_updated_at = ? WHERE id = ?`,
+		note, author, fmtTime(time.Now().UTC()), visitorID)
+	if err != nil {
+		return fmt.Errorf("set visitor note: %w", err)
+	}
+	if n, err := res.RowsAffected(); err == nil && n == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 // ---------------------------------------------------------------------------
@@ -674,7 +702,7 @@ func (s *Store) CreateConversation(ctx context.Context, c model.Conversation) er
 const conversationSelect = `
 SELECT c.id, c.site_key, c.visitor_id, c.agent_id, c.channel, c.status, c.unread_agent, c.unread_visitor,
        c.created_at, c.updated_at, c.last_message_at,
-       COALESCE(v.name, ''), COALESCE(a.display_name, ''),
+       COALESCE(v.name, ''), COALESCE(v.note, ''), COALESCE(a.display_name, ''),
        c.last_message_preview, c.last_message_type
 FROM conversations c
 LEFT JOIN visitors v ON v.id = c.visitor_id
@@ -690,7 +718,7 @@ func (s *Store) scanConversation(row scanner) (model.Conversation, error) {
 		lastType string
 	)
 	err := row.Scan(&c.ID, &c.SiteKey, &c.VisitorID, &c.AgentID, &c.Channel, &c.Status, &c.UnreadAgent, &c.UnreadVisitor,
-		&created, &updated, &lastMsg, &c.VisitorName, &c.AgentName, &lastBody, &lastType)
+		&created, &updated, &lastMsg, &c.VisitorName, &c.VisitorNote, &c.AgentName, &lastBody, &lastType)
 	if errors.Is(err, sql.ErrNoRows) {
 		return c, ErrNotFound
 	}

@@ -25,7 +25,7 @@ import (
 // widgetVersion is appended to the widget.js URL as a cache-busting query
 // parameter. Bump it whenever the visitor SDK changes so third-party sites
 // always fetch the latest build instead of a stale browser-cached copy.
-const widgetVersion = "20261214a"
+const widgetVersion = "20261215e"
 
 // API wires the HTTP layer to the service core.
 type API struct {
@@ -78,6 +78,7 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/agent/stats", a.requireAgent(a.handleStats))
 	mux.HandleFunc("GET /api/v1/agent/search", a.requireAgent(a.handleSearch))
 	mux.HandleFunc("GET /api/v1/agent/visitors/{id}", a.requireAgent(a.handleVisitorProfile))
+	mux.HandleFunc("POST /api/v1/agent/visitors/{id}/note", a.requireAgent(a.handleVisitorNote))
 	mux.HandleFunc("GET /api/v1/agent/reports", a.requireAgent(a.handleReports))
 	mux.HandleFunc("GET /api/v1/agent/reports.csv", a.requireAgent(a.handleReportsCSV))
 	mux.HandleFunc("POST /api/v1/agent/status", a.requireAgent(a.handleSetStatus))

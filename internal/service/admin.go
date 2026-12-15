@@ -212,6 +212,13 @@ func (s *Service) SubmitRating(ctx context.Context, convID string, score int, co
 	return rating, nil
 }
 
+// SetVisitorNote stores the private remark an agent keeps about a visitor. The
+// note is agent-facing only: it surfaces in the console's profile panel and is
+// never delivered to the visitor's widget.
+func (s *Service) SetVisitorNote(ctx context.Context, visitorID, note, author string) error {
+	return s.store.SetVisitorNote(ctx, visitorID, strings.TrimSpace(note), strings.TrimSpace(author))
+}
+
 // VisitorProfile assembles a visitor's history for the console's detail panel.
 func (s *Service) VisitorProfile(ctx context.Context, visitorID string) (model.VisitorProfile, error) {
 	visitor, err := s.store.Visitor(ctx, visitorID)

@@ -714,6 +714,21 @@
 .history-item:hover { background: var(--surface-2); border-radius: var(--radius-sm); }
 .history-time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+.profile-note { margin-top: 14px; }
+.profile-note-label {
+  display: block; margin-bottom: 6px; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .07em; color: var(--muted);
+}
+.profile-note-input {
+  display: block; width: 100%; box-sizing: border-box; min-height: 56px; resize: vertical;
+  padding: 8px 10px; font: inherit; font-size: 13px; line-height: 1.5;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--fg);
+}
+.profile-note-input:focus { border-color: var(--primary); outline: none; }
+.profile-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.profile-note-meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
 /* ---------------------------------------------------------- seat actions */
 
 .seats-table .col-act { width: auto; }
@@ -985,3 +1000,84 @@
   .bar-track { grid-area: track; }
   .bar-vals { grid-area: vals; }
 }
+
+/* ------------------------------------------------------- message search */
+
+/* Results read as a printed index: a mono count line, then one hairline-ruled
+   row per hit with the matching text highlighted. Visitor lines carry a muted
+   left spine so the two sides of the conversation stay distinguishable. */
+.ms-meta {
+  margin: 0; font-size: 12px; color: var(--muted);
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+}
+
+.ms-results { display: flex; flex-direction: column; margin: -4px 0; }
+
+.ms-result {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  padding: 10px 12px; border: 0; border-bottom: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  background: transparent; color: var(--fg); font: inherit;
+  transition: background .12s ease;
+}
+.ms-result:last-child { border-bottom: 0; }
+.ms-result:hover { background: var(--surface-2); }
+.ms-result:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.ms-result[data-side='visitor'] { border-left-color: var(--muted); }
+
+.ms-result-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin-bottom: 4px;
+}
+.ms-who { font-size: 12px; font-weight: 600; color: var(--fg-soft); }
+.ms-time {
+  font-size: 11px; color: var(--muted); flex: none;
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+}
+
+.ms-snippet {
+  margin: 0; font-size: 13px; line-height: 1.5; color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.ms-snippet mark {
+  padding: 0 2px; border-radius: 2px;
+  background: var(--primary-soft); color: var(--primary-ink); font-weight: 600;
+}
+
+/* ------------------------------------------- in-conversation search bar */
+
+/* Rides above the thread, hairline-separated from the header. The count reads
+   as mono tabular figures; the two nav buttons step through hits. */
+.chat-search {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--surface);
+}
+.chat-search[hidden] { display: none; }
+
+.chat-search-input {
+  flex: 1 1 auto; min-width: 0; padding: 7px 10px; font-size: 13px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--fg); outline: none;
+}
+.chat-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+.chat-search-count {
+  flex: none; min-width: 34px; text-align: right; font-size: 11px; color: var(--muted);
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+}
+.chat-search-nav {
+  flex: none; width: 26px; height: 26px; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--fg-soft); font-size: 12px; line-height: 1;
+}
+.chat-search-nav:hover { border-color: var(--primary); color: var(--fg); }
+
+/* Hits inside the thread share the list-view mark styling; the active hit gets a
+   ring on its bubble so stepping through results is obvious. */
+.messages .msg mark {
+  padding: 0 2px; border-radius: 2px;
+  background: var(--primary-soft); color: var(--primary-ink); font-weight: 600;
+}
+.msg-row.is-active .msg { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+

@@ -43,6 +43,19 @@
     background:rgba(31,111,235,.07);
     padding:2px 8px;
   }
+
+  .vband{
+    margin-top:44px;
+    padding-top:32px;
+    border-top:1px solid var(--rule);
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px 44px;
+  }
+  .vband .vt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .vband .vi{ display:flex; align-items:center; gap:12px; font-size:24px; color:var(--ink-soft); }
+  .vband .vi .mk{ width:9px; height:9px; border-radius:50%; background:var(--signal); flex:none; }
 </style>
 </head>
 <body>
@@ -67,7 +80,7 @@
     <p class="secsub">把它粘贴到 <code style="font-family:var(--mono);font-size:24px;color:var(--signal-text)">&lt;/body&gt;</code> 之前。TextAI 自行建立会话、升级为 WebSocket 并渲染组件——你无需接触任何 socket。</p>
 
     <div class="code" aria-label="嵌入脚本示例">
-      <span class="ln"><span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://et42x.xyz/widget.js"</span></span>
+      <span class="ln"><span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://masion.work/widget.js"</span></span>
       <span class="ln">        <span class="a">data-site</span>=<span class="s">"YOUR_SITE_KEY"</span></span>
       <span class="ln">        <span class="a">data-locale</span>=<span class="s">"zh-CN"</span></span>
       <span class="ln">        <span class="a">data-style</span>=<span class="s">"bar"</span><span class="t">&gt;&lt;/script&gt;</span><span class="caret" aria-hidden="true"></span></span>
@@ -90,11 +103,17 @@
         <p>客服登录 <code>/admin/</code> 即可实时回复。</p>
       </div>
     </div>
+
+    <div class="vband">
+      <span class="vt">访客端体验 / Visitor</span>
+      <span class="vi"><span class="mk" aria-hidden="true"></span>手机上输入不被软键盘遮挡</span>
+      <span class="vi"><span class="mk" aria-hidden="true"></span>iOS 打开输入框不自动放大</span>
+    </div>
   </main>
 
   <footer class="pfoot">
     <span class="seg"><span>04 / 12</span><span>一行脚本 / One line</span></span>
-    <span class="grow">TextAI · et42x.xyz</span>
+    <span class="grow">TextAI · masion.work</span>
   </footer>
 
 </div>

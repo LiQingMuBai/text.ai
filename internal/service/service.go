@@ -251,7 +251,11 @@ func (s *Service) SendVisitorMessage(ctx context.Context, convID, clientMsgID, c
 		return model.Message{}, err
 	}
 
-	s.hub.BroadcastConversation(convID, model.Envelope{Type: model.EventMessageNew, Data: msg}, "")
+	env := model.Envelope{Type: model.EventMessageNew, Data: msg}
+	s.hub.BroadcastConversation(convID, env, "")
+	// Admins are copied on every visitor message, claimed or not, so their
+	// console can chime even for conversations nobody has picked up yet.
+	s.hub.BroadcastAdmins(convID, env)
 	s.broadcastAgents(s.conversationUpdated(ctx, convID))
 	return msg, nil
 }

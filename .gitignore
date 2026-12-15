@@ -9,6 +9,8 @@
 /deploy.zip
 /textai-deploy.zip
 /textai-deploy.tar.gz
+/masion-deploy/
+/tj-deploy.zip
 
 # Runtime data (SQLite database and WAL side files)
 /data/
@@ -24,3 +26,7 @@
 .DS_Store
 .idea/
 .vscode/
+
+# Tooling caches (local agent/tooling artifacts)
+.huashu-design/
+.trae-html-share-packages/

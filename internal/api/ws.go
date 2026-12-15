@@ -76,19 +76,30 @@ func (a *API) handleWS(w http.ResponseWriter, r *http.Request) {
 	}
 
 	agentID := ""
+	var agent model.Agent
 	if role == model.RoleAgent {
 		agentID = claims.Subject
+		if loaded, err := a.svc.Store().Agent(ctx, agentID); err == nil {
+			agent = loaded
+		}
 	}
 
 	client := hub.NewClient(a.svc.Hub(), conn, role, siteKey, agentID, a.cfg.WSIdleTimeout, a.onFrame, nil)
 	client.ConvID = convID
+	// Set before Register so broadcasts never race on the flag. Admins are copied
+	// on every visitor message even before they have claimed a conversation.
+	client.IsAdmin = agent.Role == "admin"
 	a.svc.Hub().Register(client)
 
 	switch role {
 	case model.RoleVisitor:
 		a.bootstrapVisitor(ctx, client)
 	case model.RoleAgent:
-		a.bootstrapAgent(ctx, client)
+		if agent.ID == "" {
+			client.Send(model.Envelope{Type: model.EventError, Data: model.APIError{Code: "unknown_agent", Message: "agent not found"}})
+			return
+		}
+		a.bootstrapAgent(ctx, client, agent)
 	}
 }
 
@@ -113,13 +124,7 @@ func (a *API) bootstrapVisitor(ctx context.Context, client *hub.Client) {
 	}
 }
 
-func (a *API) bootstrapAgent(ctx context.Context, client *hub.Client) {
-	agent, err := a.svc.Store().Agent(ctx, client.AgentID)
-	if err != nil {
-		client.Send(model.Envelope{Type: model.EventError, Data: model.APIError{Code: "unknown_agent", Message: "agent not found"}})
-		return
-	}
-
+func (a *API) bootstrapAgent(ctx context.Context, client *hub.Client, agent model.Agent) {
 	// Follow every conversation currently owned by the agent and flush the
 	// waiting queue before announcing readiness, so `ready` is a true barrier:
 	// once the console sees it, no bootstrap work is still in flight.

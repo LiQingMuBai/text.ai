@@ -37,6 +37,10 @@ type Client struct {
 	Role    string
 	AgentID string
 	SiteKey string
+	// IsAdmin marks a console whose account holds the admin role. Admins are
+	// additionally copied on every visitor message (see BroadcastAdmins) so they
+	// are alerted without having to claim the conversation first.
+	IsAdmin bool
 	// ConvID is the conversation a visitor tab is bound to. Agents leave it
 	// empty because they address conversations explicitly.
 	ConvID string
@@ -397,6 +401,36 @@ func (h *Hub) BroadcastAgents(env model.Envelope) {
 		if c.Role == model.RoleAgent {
 			peers = append(peers, c)
 		}
+	}
+	h.mu.RUnlock()
+
+	for _, c := range peers {
+		c.SendRaw(data)
+	}
+}
+
+// BroadcastAdmins pushes an event to every connected administrator console that
+// is not already watching convID. Admins are copied on visitor messages so they
+// hear about traffic in conversations they have not claimed; connections that
+// do watch the room are skipped to avoid delivering the same message twice.
+func (h *Hub) BroadcastAdmins(convID string, env model.Envelope) {
+	data, err := json.Marshal(env)
+	if err != nil {
+		return
+	}
+	h.mu.RLock()
+	watching := h.byConv[convID]
+	peers := make([]*Client, 0)
+	for cid, c := range h.clients {
+		if c.Role != model.RoleAgent || !c.IsAdmin {
+			continue
+		}
+		if watching != nil {
+			if _, ok := watching[cid]; ok {
+				continue
+			}
+		}
+		peers = append(peers, c)
 	}
 	h.mu.RUnlock()
 

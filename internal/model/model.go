@@ -94,6 +94,12 @@ type Visitor struct {
 	Meta      map[string]string `json:"meta,omitempty"`
 	FirstSeen time.Time         `json:"firstSeen"`
 	LastSeen  time.Time         `json:"lastSeen"`
+	// Note is the private remark an agent keeps about this visitor. It is
+	// agent-facing only: it is never pushed to the visitor's widget. NoteUpdatedBy
+	// and NoteUpdatedAt record who last edited it and when.
+	Note          string     `json:"note,omitempty"`
+	NoteUpdatedBy string     `json:"noteUpdatedBy,omitempty"`
+	NoteUpdatedAt *time.Time `json:"noteUpdatedAt,omitempty"`
 }
 
 // Conversation links one visitor with at most one agent. VisitorOnline is a
@@ -104,6 +110,9 @@ type Conversation struct {
 	SiteKey       string     `json:"siteKey"`
 	VisitorID     string     `json:"visitorId"`
 	VisitorName   string     `json:"visitorName,omitempty"`
+	// VisitorNote mirrors the agent's private remark so the console can append
+	// a short tag to the visitor name without a second lookup. Agent-facing only.
+	VisitorNote   string     `json:"visitorNote,omitempty"`
 	AgentID       string     `json:"agentId,omitempty"`
 	AgentName     string     `json:"agentName,omitempty"`
 	Channel       string     `json:"channel,omitempty"`
