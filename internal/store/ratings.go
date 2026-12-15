@@ -13,15 +13,18 @@ import (
 // for the same conversation overwrites the first, so a visitor who re-opens the
 // prompt cannot skew the average.
 func (s *Store) SaveRating(ctx context.Context, r model.Rating) error {
-	_, err := s.db.ExecContext(ctx, `
+	d := s.db.dialect
+	query := fmt.Sprintf(`
         INSERT INTO ratings (id, conversation_id, score, comment, created_at)
         VALUES (?, ?, ?, ?, ?)
-        ON CONFLICT(conversation_id) DO UPDATE SET
-            score = excluded.score,
-            comment = excluded.comment,
-            created_at = excluded.created_at`,
-		r.ID, r.ConversationID, r.Score, r.Comment, fmtTime(r.CreatedAt))
-	if err != nil {
+        %s
+            score = %s,
+            comment = %s,
+            created_at = %s`,
+		upsertUpdateHead(d, "conversation_id"),
+		upsertNew(d, "score"), upsertNew(d, "comment"), upsertNew(d, "created_at"))
+	if _, err := s.db.ExecContext(ctx, query,
+		r.ID, r.ConversationID, r.Score, r.Comment, fmtTime(r.CreatedAt)); err != nil {
 		return fmt.Errorf("save rating: %w", err)
 	}
 	return nil

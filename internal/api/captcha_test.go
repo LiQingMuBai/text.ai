@@ -47,7 +47,7 @@ func newCaptchaStack(t *testing.T) (*httptest.Server, *store.Store) {
 	tokens := auth.New(cfg.JWTSecret, cfg.JWTTTL)
 	core := service.New(cfg, st, connections, router, tokens)
 
-	srv := httptest.NewServer(api.New(cfg, core, tokens).Handler())
+	srv := httptest.NewServer(api.New(cfg, core, tokens, nil, nil).Handler())
 	t.Cleanup(srv.Close)
 	return srv, st
 }

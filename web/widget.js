@@ -329,58 +329,85 @@
       background: none; border-radius: 0; text-align: center; max-width: none;
     }
     .sys::before, .sys::after { content: ""; height: 1px; background: var(--rule); flex: 1; }
+    /* Each message is a bubble pinned to one side of the thread: the agent
+       writes on the left, the visitor answers on the right, so the two voices
+       stay apart on a phone as clearly as on a desktop. The sender label and
+       clock ride beneath the bubble as a quiet caption. */
     .row {
-      display: grid; grid-template-columns: 60px 1fr; align-items: start;
-      padding: 11px 16px; border-bottom: 1px solid var(--rule); position: relative;
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 6px 16px; position: relative;
     }
-    .row .gut { font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--muted); }
-    .row .gut .who { display: block; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
-    .row .gut .clock { font-variant-numeric: tabular-nums; }
+    .row[data-who="agent"] { align-items: flex-start; }
+    .row[data-who="visitor"] { align-items: flex-end; }
     .row .txt {
-      font-size: 14px; line-height: 1.52; letter-spacing: -.005em; color: var(--ink);
-      min-width: 0; overflow-wrap: anywhere;
+      position: relative; order: 1; max-width: min(78%, 320px); min-width: 0;
+      display: flex; flex-direction: column;
+      color: var(--ink); overflow-wrap: anywhere; text-align: left;
     }
-    .row[data-who="agent"] { background: var(--bone); }
-    .row[data-who="agent"] .txt { border-left: 2px solid var(--gold); padding-left: 11px; }
-    .bubble { font-size: 14px; line-height: 1.52; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+    .row[data-who="agent"] .txt { align-items: flex-start; }
+    .row[data-who="visitor"] .txt { align-items: flex-end; }
+    .bubble {
+      max-width: 100%; padding: 8px 12px; border-radius: 6px;
+      font-size: 14px; line-height: 1.5; letter-spacing: -.005em;
+      color: var(--ink); background: var(--bone);
+      border: 1px solid var(--rule); border-left: 2px solid var(--gold);
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    /* The agent writes in ink-on-bone; the visitor answers reversed, so the two
+       sides read apart at a glance. */
+    .row[data-who="visitor"] .bubble {
+      color: var(--paper); background: var(--bubble-out);
+      border-color: var(--bubble-out); border-left: 1px solid var(--bubble-out);
+      border-right: 2px solid var(--gold);
+    }
+    .bubble.is-image { padding: 4px; }
     .bubble.is-image img {
       display: block; max-width: 240px; width: 100%; height: auto;
-      border-radius: 2px; background: var(--bone);
+      border-radius: 4px; background: var(--bone);
     }
     .row .txt .id { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .row .gut {
+      order: 2; display: flex; gap: 6px; align-items: baseline;
+      font-family: var(--mono); font-size: 11px; line-height: 1.4; color: var(--muted);
+    }
+    .row .gut .who { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .row .gut .clock { font-variant-numeric: tabular-nums; }
     .meta {
-      font-family: var(--mono); font-size: 12px; color: var(--muted);
-      margin-top: 3px; padding-left: 4px; display: flex; gap: 6px; align-items: center; justify-content: flex-start;
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      margin-top: 3px; display: flex; gap: 6px; align-items: center; justify-content: flex-start;
       font-variant-numeric: tabular-nums;
     }
-    .meta .tick[data-status="read"] { color: var(--ink); }
-    /* The recall control floats at the row's top-right corner and stays hidden
-       until the row is hovered or the control is focused, so touch screens stay
-       calm. */
+    .row[data-who="visitor"] .meta { justify-content: flex-end; }
+    .meta .tick[data-status="read"] { color: var(--gold); }
+    /* The recall control floats just outside the bubble, on its inner edge, and
+       stays hidden until the row is hovered or the control is focused so the
+       thread keeps its calm, uncluttered feel. */
     .msg-recall {
-      position: absolute; top: 7px; right: 14px;
+      position: absolute; top: 10px; right: 100%; margin-right: 6px;
       padding: 3px 7px; border-radius: 2px; border: 1px solid var(--rule);
-      background: var(--paper); color: var(--muted); font-family: var(--mono); font-size: 12px; white-space: nowrap;
+      background: var(--paper); color: var(--muted); font-family: var(--mono); font-size: 11px; white-space: nowrap;
       cursor: pointer; opacity: 0; transition: opacity .12s ease, color .12s ease, border-color .12s ease;
     }
     .row:hover .msg-recall, .msg-recall:focus-visible { opacity: 1; }
     .msg-recall:hover { color: var(--ink); border-color: var(--ink); }
     @media (hover: none) { .msg-recall { opacity: 1; } }
-    /* The agent's "typing" line is a further transcript row: a gutter label, the
-       gold rule on the text column, and the gold cursor that runs through this
+    /* The agent's "typing" line is the agent's bubble waiting to be filled: a
+       soft bubble on the left with the gold cursor that runs through this
        design. */
     .typing { display: none; }
     .typing[data-show="1"] {
-      display: grid; grid-template-columns: 60px 1fr; align-items: start;
-      padding: 11px 16px; border-bottom: 1px solid var(--rule); background: var(--bone);
+      display: flex; flex-direction: column; gap: 3px; align-items: flex-start;
+      padding: 6px 16px;
     }
     .typing .typing-gut {
-      font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1.6;
-      letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+      order: 2;
+      font-family: var(--mono); font-size: 11px; font-weight: 600; line-height: 1.4;
+      letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
     }
     .typing .typing-line {
-      border-left: 2px solid var(--gold); padding-left: 11px;
-      font-family: var(--mono); font-size: 12px; line-height: 1.6;
+      order: 1; padding: 8px 12px; border-radius: 6px;
+      background: var(--bone); border: 1px solid var(--rule); border-left: 2px solid var(--gold);
+      font-family: var(--mono); font-size: 12px; line-height: 1.5;
       letter-spacing: .2em; color: var(--muted);
     }
     .typing .typing-line::after {
@@ -560,7 +587,7 @@
       .welcome-view { padding: 22px 14px 0; }
       .welcome-title { font-size: 27px; }
       .welcome-start { min-height: 44px; padding: 13px 14px; }
-      .row { grid-template-columns: 52px 1fr; padding: 10px 12px; }
+      .row { padding: 5px 12px; }
       .sys { padding: 12px 12px 6px; }
     }
   `;
@@ -1193,16 +1220,21 @@
     return base + '/ws?role=visitor';
   };
 
+  // The visitor identity (token included) lives in sessionStorage, not
+  // localStorage, so every browser tab is a visitor of its own. A shared token
+  // would let two tabs resume the same conversation and mirror each other's
+  // messages. A reload inside one tab still resumes the thread, because
+  // sessionStorage survives reloads within that tab.
   Widget.prototype.syncIdentity = function () {
     var stored = null;
-    try { stored = JSON.parse(localStorage.getItem(this.storageKey) || 'null'); } catch (err) { stored = null; }
+    try { stored = JSON.parse(sessionStorage.getItem(this.storageKey) || 'null'); } catch (err) { stored = null; }
     if (!stored) stored = {};
     this.identity = stored;
     this.persistIdentity();
   };
 
   Widget.prototype.persistIdentity = function () {
-    try { localStorage.setItem(this.storageKey, JSON.stringify(this.identity)); } catch (err) { /* storage disabled */ }
+    try { sessionStorage.setItem(this.storageKey, JSON.stringify(this.identity)); } catch (err) { /* storage disabled */ }
   };
 
   // greetingText returns the operator-configured welcome message, falling back
@@ -1584,8 +1616,10 @@
     row.appendChild(text);
 
     // A visitor may withdraw their own message. The control is bound to visitor
-    // rows only and stays hidden until the row is hovered so the transcript
-    // keeps its calm, uncluttered feel.
+    // rows only and stays hidden until the row is hovered so the thread keeps
+    // its calm, uncluttered feel. It lives inside the text column so it can sit
+    // just outside the bubble on the inner edge of the visitor's right-aligned
+    // row.
     if (message.senderType === 'visitor') {
       var recall = document.createElement('button');
       recall.type = 'button';
@@ -1597,7 +1631,7 @@
           self.recallMessage(message.id || message.clientMsgId);
         };
       })(this));
-      row.appendChild(recall);
+      text.appendChild(recall);
     }
 
     row.dataset.id = message.id || '';

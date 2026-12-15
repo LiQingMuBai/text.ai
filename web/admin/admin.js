@@ -32,6 +32,19 @@ const I18N = {
     'faq.flowTitle': '访客流程', 'faq.flowHint': '访客一次只看到一个提问，顺序如下。', 'faq.flowEmpty': '还没有问题，先在下面添加一条。',
     'faq.save': '保存配置', 'faq.add': '新增问题',
     'settings.title': '站点配置', 'settings.hint': '集中管理访客端快捷问答与后台导航，保存后立即生效。',
+    'db.title': '独立数据库', 'db.hint': '把本公司指向自有的 PostgreSQL 或 MySQL 数据库。未配置前使用内建 SQLite 文件。',
+    'db.statusTitle': '连接状态', 'db.retest': '重新测试',
+    'db.formTitle': '您的数据库', 'db.formHint': '平台只会连接白名单内的主机。密码加密存储，保存后不再回显。',
+    'db.disabled': '独立数据库自助配置已由平台关闭，页面为只读。如需为公司开启该能力，请联系 TextAI 平台方开通权限。',
+    'db.driver': '引擎', 'db.host': '主机', 'db.port': '端口', 'db.name': '数据库名', 'db.user': '账号', 'db.password': '密码', 'db.sslmode': 'SSL 模式', 'db.migrate': '已有数据',
+    'db.migrateNone': '仅切换（目标库需已就绪）', 'db.migrateSchema': '仅建表，不搬数据', 'db.migrateCopy': '建表并复制本机数据',
+    'db.test': '测试连接', 'db.save': '保存并切换', 'db.clear': '回退本机库',
+    'db.state.sqlite': '本机文件', 'db.state.online': '独立库 · 在线', 'db.state.degraded': '独立库 · 异常', 'db.state.down': '独立库 · 不可用',
+    'db.banner': '数据库连接异常，消息可能无法收发，请检查数据库配置或联系平台。',
+    'db.viewSettings': '数据库设置',
+    'db.testOk': '连接成功', 'db.saved': '已保存并切换', 'db.cleared': '已回退本机数据库',
+    'db.copyWarnTitle': '复制本机数据？', 'db.copyWarn': '将把本机现有数据复制到目标库，目标库需为空，复制期间请勿写入。',
+    'db.clearTitle': '回退本机文件？', 'db.clearWarn': '本公司将切回内建 SQLite 文件。已写入独立库的数据保留在原库，不会回搬。',
     'greeting.title': '欢迎词', 'greeting.hint': '访客首次打开会话时，客服主动发送的第一条问候。留空则使用访客语言的默认问候。',
     'greeting.placeholder': '例如：你好，有什么可以帮您？',
     'locale.title': '访客端语言', 'locale.hint': '访客看到的界面语言。「自动」跟随每位访客的浏览器语言。',
@@ -115,6 +128,19 @@ const I18N = {
     'faq.flowTitle': '訪客流程', 'faq.flowHint': '訪客一次只看到一個提問，順序如下。', 'faq.flowEmpty': '還沒有問題，先在下面新增一條。',
     'faq.save': '儲存設定', 'faq.add': '新增問題',
     'settings.title': '站點設定', 'settings.hint': '集中管理訪客端快捷問答與後台導覽，儲存後立即生效。',
+    'db.title': '獨立資料庫', 'db.hint': '將本公司指向自有的 PostgreSQL 或 MySQL 資料庫。未設定前使用內建 SQLite 檔案。',
+    'db.statusTitle': '連線狀態', 'db.retest': '重新測試',
+    'db.formTitle': '您的資料庫', 'db.formHint': '平台只會連線白名單內的主機。密碼加密儲存，儲存後不再回顯。',
+    'db.disabled': '獨立資料庫自助設定已由平台關閉，頁面為唯讀。如需為公司開啟該能力，請聯繫 TextAI 平台方開通權限。',
+    'db.driver': '引擎', 'db.host': '主機', 'db.port': '連接埠', 'db.name': '資料庫名稱', 'db.user': '帳號', 'db.password': '密碼', 'db.sslmode': 'SSL 模式', 'db.migrate': '既有資料',
+    'db.migrateNone': '僅切換（目標庫需已就緒）', 'db.migrateSchema': '僅建表，不搬資料', 'db.migrateCopy': '建表並複製本機資料',
+    'db.test': '測試連線', 'db.save': '儲存並切換', 'db.clear': '回復本機庫',
+    'db.state.sqlite': '本機檔案', 'db.state.online': '獨立庫 · 上線', 'db.state.degraded': '獨立庫 · 異常', 'db.state.down': '獨立庫 · 無法使用',
+    'db.banner': '資料庫連線異常，訊息可能無法收發，請檢查資料庫設定或聯繫平台。',
+    'db.viewSettings': '資料庫設定',
+    'db.testOk': '連線成功', 'db.saved': '已儲存並切換', 'db.cleared': '已回復本機資料庫',
+    'db.copyWarnTitle': '複製本機資料？', 'db.copyWarn': '將把本機現有資料複製到目標庫，目標庫需為空，複製期間請勿寫入。',
+    'db.clearTitle': '回復本機檔案？', 'db.clearWarn': '本公司將切回內建 SQLite 檔案。已寫入獨立庫的資料保留在原庫，不會回搬。',
     'greeting.title': '歡迎詞', 'greeting.hint': '訪客首次開啟工作階段時，客服主動送出的第一則問候。留空則使用訪客語言的預設問候。',
     'greeting.placeholder': '例如：你好，有什麼可以幫您？',
     'locale.title': '訪客端語言', 'locale.hint': '訪客看到的介面語言。「自動」跟隨每位訪客的瀏覽器語言。',
@@ -198,6 +224,19 @@ const I18N = {
     'faq.flowTitle': 'Visitor flow', 'faq.flowHint': 'Visitors see one question at a time, in this order.', 'faq.flowEmpty': 'No questions yet — add one below.',
     'faq.save': 'Save configuration', 'faq.add': 'Add question',
     'settings.title': 'Site configuration', 'settings.hint': 'Manage visitor quick answers and the console navigation in one place.',
+    'db.title': 'Dedicated database', 'db.hint': 'Point this company at its own PostgreSQL or MySQL database. The built-in SQLite file is used until one is configured.',
+    'db.statusTitle': 'Connection status', 'db.retest': 'Re-test',
+    'db.formTitle': 'Your database', 'db.formHint': 'The platform only reaches hosts on its allowlist. Passwords are stored encrypted and never shown again.',
+    'db.disabled': 'Self-service database configuration is turned off by the platform, so this page is read-only. Ask the TextAI platform operator to grant your company access.',
+    'db.driver': 'Engine', 'db.host': 'Host', 'db.port': 'Port', 'db.name': 'Database', 'db.user': 'User', 'db.password': 'Password', 'db.sslmode': 'SSL mode', 'db.migrate': 'Existing data',
+    'db.migrateNone': 'Switch only (target must be ready)', 'db.migrateSchema': 'Create schema, no data', 'db.migrateCopy': 'Create schema and copy local data',
+    'db.test': 'Test connection', 'db.save': 'Save and switch', 'db.clear': 'Revert to local',
+    'db.state.sqlite': 'Local file', 'db.state.online': 'Dedicated · online', 'db.state.degraded': 'Dedicated · degraded', 'db.state.down': 'Dedicated · unavailable',
+    'db.banner': 'The database is unreachable; messages may not be sent or received. Check the database settings or contact the platform.',
+    'db.viewSettings': 'Database settings',
+    'db.testOk': 'Connection succeeded', 'db.saved': 'Saved and switched', 'db.cleared': 'Reverted to the local database',
+    'db.copyWarnTitle': 'Copy local data?', 'db.copyWarn': 'The current local data will be copied into the target database. The target must be empty; do not write during the copy.',
+    'db.clearTitle': 'Revert to local file?', 'db.clearWarn': 'The company switches back to its built-in SQLite file. Data written to the dedicated database stays there and is not copied back.',
     'greeting.title': 'Welcome message', 'greeting.hint': 'The first message an agent sends when a visitor opens a new chat. Leave empty to use the visitor\u2019s language default.',
     'greeting.placeholder': 'e.g. Hi! How can I help you today?',
     'locale.title': 'Widget language', 'locale.hint': 'Language shown to visitors. "Auto" follows each visitor\'s browser language.',
@@ -583,7 +622,7 @@ const I18N = {
 const STORE_KEYS = { token: 'textai.token', theme: 'textai.theme', locale: 'textai.locale' };
 const MAX_FAQS = 24;
 const MAX_NAV = 8;
-const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit', 'searchview'];
+const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit', 'searchview', 'database'];
 
 // Rows are identified by a client-side key while editing so a parent link
 // survives adding, removing and reordering rows. Ids are only assigned on save.
@@ -617,7 +656,8 @@ const ICONS = {
   reports: SVG_OPEN + '<path d="M4 20h17"/><rect x="4.5" y="15" width="3" height="5"/><rect x="9" y="12" width="3" height="8"/><rect x="13.5" y="9.5" width="3" height="10.5"/><rect class="ic-solid" x="18" y="6" width="3" height="14"/></svg>',
   audit: SVG_OPEN + '<rect class="ic-solid" x="3.5" y="5.5" width="3" height="3"/><path d="M9 7h11.5"/><rect x="3.5" y="11" width="3" height="3"/><path d="M9 12.5h11.5"/><rect x="3.5" y="16.5" width="3" height="3"/><path d="M9 18h8"/></svg>',
   knowledge: SVG_OPEN + '<path d="M4 4.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z"/><path d="M20 4.5h-5.5a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2H20Z"/><path class="ic-line" d="M7 8.5h2.5M7 11.5h2.5"/></svg>',
-  searchview: SVG_OPEN + '<circle cx="10.5" cy="10.5" r="6.5"/><path class="ic-line" d="M15.4 15.4 20.5 20.5" stroke-width="2.2"/></svg>'
+  searchview: SVG_OPEN + '<circle cx="10.5" cy="10.5" r="6.5"/><path class="ic-line" d="M15.4 15.4 20.5 20.5" stroke-width="2.2"/></svg>',
+  database: SVG_OPEN + '<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path class="ic-line" d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3" stroke-width="2"/></svg>'
 };
 
 const CHAT_EMPTY_ICON = SVG_OPEN + '<path d="M4 5.5h16v10H10L6 19v-3.5H4z"/><circle class="ic-dot" cx="9" cy="10.5" r="1.15"/><circle cx="12" cy="10.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1.15" fill="currentColor" stroke="none"/></svg>';
@@ -631,6 +671,7 @@ function navIcon(target) {
   if (target === 'reports') return ICONS.reports;
   if (target === 'audit') return ICONS.audit;
   if (target === 'searchview') return ICONS.searchview;
+  if (target === 'database') return ICONS.database;
   return ICONS.link;
 }
 
@@ -663,6 +704,7 @@ const state = {
   profileVisitorId: '',
   kbFilter: { status: 'all', cat: 'all', q: '' },
   ms: { keyword: '', results: [] },
+  db: null,
   chatSearch: { q: '', matches: [], active: 0 }
 };
 
@@ -796,6 +838,7 @@ function applyI18n() {
   if (state.view === 'reports') renderReports();
   if (state.view === 'audit') renderAudit();
   if (state.view === 'searchview') renderSearchResults();
+  if (state.db) renderDBStatus();
 }
 
 function applyTheme() {
@@ -843,6 +886,12 @@ function cacheElements() {
     marketTabs: id('market-tabs'), marketGrid: id('market-grid'),
     dashboard: id('dashboard'), reports: id('reports'), audit: id('audit'),
     knowledge: id('knowledge'),
+    database: id('database'), dbBanner: id('db-banner'), dbBannerText: id('db-banner-text'), dbBannerOpen: id('db-banner-open'),
+    dbStateBadge: id('db-state-badge'), dbStatusNote: id('db-status-note'), dbRetest: id('db-retest'),
+    dbFormCard: id('db-form-card'), dbDisabledNote: id('db-disabled-note'),
+    dbDriver: id('db-driver'), dbHost: id('db-host'), dbPort: id('db-port'), dbName: id('db-name'),
+    dbUser: id('db-user'), dbPassword: id('db-password'), dbSSLMode: id('db-sslmode'), dbMigrate: id('db-migrate'),
+    dbError: id('db-error'), dbTest: id('db-test'), dbSave: id('db-save'), dbClear: id('db-clear'),
     searchview: id('searchview'), msInput: id('ms-input'), msResults: id('ms-results'), msMeta: id('ms-meta'),
     chatSearch: id('chat-search'), chatSearchInput: id('chat-search-input'),
     chatSearchCount: id('chat-search-count'), chatSearchPrev: id('chat-search-prev'), chatSearchNext: id('chat-search-next'),
@@ -1138,6 +1187,13 @@ function bindEvents() {
   });
   el.navRows.addEventListener('click', onRowAction);
 
+  // Database self-service: test, save/switch and revert to the local file.
+  el.dbTest.addEventListener('click', submitDBTest);
+  el.dbSave.addEventListener('click', submitDBSave);
+  el.dbClear.addEventListener('click', clearDB);
+  el.dbRetest.addEventListener('click', loadDBStatus);
+  el.dbBannerOpen.addEventListener('click', () => setView('database'));
+
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       stopTitleFlash();
@@ -1163,6 +1219,7 @@ function navLabel(item) {
   if (item.target === 'reports') return t('nav.reports');
   if (item.target === 'audit') return t('nav.audit');
   if (item.target === 'searchview') return t('ms.nav');
+  if (item.target === 'database') return t('db.title');
   return item.target;
 }
 
@@ -1178,8 +1235,10 @@ function renderTopnav() {
   if (state.agent.role === 'admin') {
     items = navItems().slice();
     // Built-in admin views are always offered even when they are absent from the
-    // stored site configuration.
-    ['dashboard', 'knowledge', 'reports', 'audit', 'marketplace', 'searchview'].forEach((target) => {
+    // stored site configuration. The dedicated-database entry is always listed
+    // too; when the platform keeps self-service off the page opens read-only
+    // instead of disappearing.
+    ['dashboard', 'knowledge', 'reports', 'audit', 'marketplace', 'searchview', 'database'].forEach((target) => {
       if (!items.some((item) => item.target === target)) items.push({ target: target });
     });
   } else {
@@ -1204,7 +1263,7 @@ function renderTopnav() {
 const VIEW_TITLE_KEYS = {
   inbox: 'nav.inbox', settings: 'nav.settings', marketplace: 'nav.marketplace',
   dashboard: 'nav.dashboard', knowledge: 'nav.knowledge', reports: 'nav.reports', audit: 'nav.audit',
-  searchview: 'ms.nav'
+  searchview: 'ms.nav', database: 'db.title'
 };
 
 function renderViewTitle() {
@@ -1230,6 +1289,7 @@ function setView(view) {
   if (el.reports) el.reports.hidden = view !== 'reports';
   if (el.audit) el.audit.hidden = view !== 'audit';
   if (el.searchview) el.searchview.hidden = view !== 'searchview';
+  if (el.database) el.database.hidden = view !== 'database';
   renderViewTitle();
   renderTopnav();
   if (view === 'settings') loadSiteConfig();
@@ -1238,6 +1298,7 @@ function setView(view) {
   if (view === 'knowledge') renderKnowledge();
   if (view === 'reports') initReports();
   if (view === 'audit') loadAudit();
+  if (view === 'database') loadDBStatus();
   if (view === 'searchview') {
     // Labels come from the cached conversation list; make sure it is loaded so a
     // hit shows the visitor label (with note tag) rather than a bare id tail.
@@ -2225,6 +2286,7 @@ function showApp() {
   connect();
   refreshAll();
   if (state.agent.role === 'admin') loadSiteConfig();
+  if (state.agent.role === 'admin') loadDBStatus();
   if (el.seatsCard) el.seatsCard.hidden = state.agent.role !== 'admin';
   clearInterval(state.pollTimer);
   state.pollTimer = setInterval(refreshAll, 15000);
@@ -2319,6 +2381,9 @@ function handleFrame(frame) {
     case 'agent.status':
       refreshAll();
       break;
+    case 'system.db_status':
+      onDBStatus(frame.data || {});
+      break;
     default:
       break;
   }
@@ -2327,6 +2392,152 @@ function handleFrame(frame) {
 function scheduleRefresh() {
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(refreshAll, 300);
+}
+
+/* ------------------------------------------------------ dedicated database */
+
+// loadDBStatus reads the masked configuration and the live reachability of the
+// company's dedicated database and paints both the status card and the banner.
+function loadDBStatus() {
+  return api('/api/v1/admin/database')
+    .then((view) => {
+      state.db = view;
+      renderDBStatus();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+// renderDBStatus fills the settings card from the last known status and toggles
+// the persistent banner so a database outage is visible on every view.
+function renderDBStatus() {
+  const view = state.db;
+  if (!view) return;
+  const stateName = view.state || (view.configured ? 'online' : 'sqlite');
+  if (el.dbStateBadge) {
+    el.dbStateBadge.setAttribute('data-state', stateName);
+    el.dbStateBadge.textContent = t('db.state.' + stateName);
+  }
+  if (el.dbStatusNote) {
+    el.dbStatusNote.textContent = view.message || t('db.state.' + stateName);
+  }
+
+  // Self-service is off unless the platform lists allowed hosts and turns the
+  // company's switch on; the whole page is then read-only and tells the company
+  // to ask the platform operator for access.
+  const enabled = view.enabled !== false;
+  if (el.dbDisabledNote) el.dbDisabledNote.hidden = enabled;
+  [el.dbDriver, el.dbHost, el.dbPort, el.dbName, el.dbUser, el.dbPassword, el.dbSSLMode, el.dbMigrate, el.dbTest, el.dbSave, el.dbRetest].forEach((node) => {
+    if (node) node.disabled = !enabled;
+  });
+  if (el.dbClear) el.dbClear.hidden = !(enabled && view.configured);
+  if (el.database) el.database.setAttribute('data-locked', enabled ? '0' : '1');
+
+  if (el.dbDriver) el.dbDriver.value = view.driver || 'postgres';
+  if (el.dbHost) el.dbHost.value = view.host || '';
+  if (el.dbPort) el.dbPort.value = view.port || '';
+  if (el.dbName) el.dbName.value = view.database || '';
+  if (el.dbUser) el.dbUser.value = view.user || '';
+  if (el.dbSSLMode) el.dbSSLMode.value = view.sslmode || '';
+  if (el.dbPassword) el.dbPassword.value = '';
+  if (el.dbPassword) el.dbPassword.placeholder = view.configured ? '••••••' : '';
+
+  renderDBBanner(stateName, view.message || '');
+}
+
+// renderDBBanner shows the outage banner only while the state is down.
+function renderDBBanner(stateName, message) {
+  if (!el.dbBanner) return;
+  if (stateName === 'down') {
+    el.dbBannerText.textContent = message || t('db.banner');
+    el.dbBanner.hidden = false;
+  } else {
+    el.dbBanner.hidden = true;
+  }
+}
+
+// onDBStatus handles a live system.db_status event: it repaints the banner,
+// and refreshes the settings card when it is on screen.
+function onDBStatus(data) {
+  const stateName = data.state || '';
+  renderDBBanner(stateName, data.message || '');
+  if (stateName === 'down') {
+    toast(data.message || t('db.banner'));
+  }
+  if (state.view === 'database') loadDBStatus();
+}
+
+function dbFormBody() {
+  return {
+    driver: el.dbDriver ? el.dbDriver.value : 'postgres',
+    host: el.dbHost ? el.dbHost.value.trim() : '',
+    port: el.dbPort ? Number(el.dbPort.value) || 0 : 0,
+    database: el.dbName ? el.dbName.value.trim() : '',
+    user: el.dbUser ? el.dbUser.value.trim() : '',
+    password: el.dbPassword ? el.dbPassword.value : '',
+    sslmode: el.dbSSLMode ? el.dbSSLMode.value.trim() : '',
+    migrate: el.dbMigrate ? el.dbMigrate.value : 'none'
+  };
+}
+
+function showDBError(message) {
+  if (!el.dbError) return;
+  if (message) {
+    el.dbError.textContent = message;
+    el.dbError.hidden = false;
+  } else {
+    el.dbError.hidden = true;
+  }
+}
+
+function submitDBTest() {
+  showDBError('');
+  el.dbTest.disabled = true;
+  api('/api/v1/admin/database/test', { method: 'POST', body: JSON.stringify(dbFormBody()) })
+    .then((res) => toast(res.message || t('db.testOk')))
+    .catch((err) => showDBError(err.message))
+    .finally(() => { el.dbTest.disabled = false; });
+}
+
+function submitDBSave() {
+  showDBError('');
+  if (el.dbMigrate && el.dbMigrate.value === 'copy') {
+    openDialog({
+      kicker: t('db.title'),
+      title: t('db.copyWarnTitle'),
+      html: '<p class="hint">' + t('db.copyWarn') + '</p>',
+      actions: [
+        { label: t('dlg.cancel'), cancel: true },
+        { label: t('db.save'), primary: true, pick: () => true }
+      ]
+    }).then((ok) => { if (ok) doDBSave(); });
+    return;
+  }
+  doDBSave();
+}
+
+function doDBSave() {
+  el.dbSave.disabled = true;
+  api('/api/v1/admin/database', { method: 'PUT', body: JSON.stringify(dbFormBody()) })
+    .then(() => { toast(t('db.saved')); return loadDBStatus(); })
+    .catch((err) => showDBError(err.message))
+    .finally(() => { el.dbSave.disabled = false; });
+}
+
+function clearDB() {
+  openDialog({
+    kicker: t('db.title'),
+    title: t('db.clearTitle'),
+    html: '<p class="hint">' + t('db.clearWarn') + '</p>',
+    actions: [
+      { label: t('dlg.cancel'), cancel: true },
+      { label: t('db.clear'), primary: true, danger: true, pick: () => true }
+    ]
+  }).then((ok) => {
+    if (!ok) return;
+    api('/api/v1/admin/database', { method: 'DELETE' })
+      .then(() => { toast(t('db.cleared')); return loadDBStatus(); })
+      .catch((err) => showDBError(err.message));
+  });
 }
 
 /* -------------------------------------------------------------- data load */

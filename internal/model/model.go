@@ -69,8 +69,13 @@ const (
 	EventAgentStatus     = "agent.status"
 	EventQueueStats      = "queue.stats"
 	EventConversation    = "conversation.updated"
-	EventError           = "error"
-	EventPong            = "pong"
+	// EventDBStatus reports the reachability of a company's dedicated database.
+	// It is pushed to every connection of the company when that database goes
+	// down or recovers, so the console can raise (and later clear) its warning
+	// banner without waiting for the next failed request.
+	EventDBStatus = "system.db_status"
+	EventError    = "error"
+	EventPong     = "pong"
 )
 
 // Agent is a back-office operator able to serve visitors.

@@ -26,14 +26,16 @@ func (s *Store) Setting(ctx context.Context, key string) (string, bool, error) {
 }
 
 // SetSetting stores a configuration value, creating the key or overwriting the
-// previous one. The upsert is written with ON CONFLICT, which both SQLite and
-// PostgreSQL accept (MySQL is only ever a message backend, so it never runs
-// this statement).
+// previous one. The upsert is written once with ON CONFLICT and rendered for
+// the dialect on the way out, so a company whose whole database is MySQL works
+// here too.
 func (s *Store) SetSetting(ctx context.Context, key, value string) error {
-	_, err := s.db.ExecContext(ctx, `
+	d := s.db.dialect
+	query := fmt.Sprintf(`
         INSERT INTO settings (key, value) VALUES (?, ?)
-        ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, value)
-	if err != nil {
+        %s
+            value = %s`, upsertUpdateHead(d, "key"), upsertNew(d, "value"))
+	if _, err := s.db.ExecContext(ctx, query, key, value); err != nil {
 		return fmt.Errorf("set setting: %w", err)
 	}
 	return nil

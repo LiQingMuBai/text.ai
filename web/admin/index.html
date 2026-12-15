@@ -7,7 +7,7 @@
   <title>TextAI Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261215f" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261215j" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -70,6 +70,15 @@
           <button class="btn ghost" id="logout" type="button" data-i18n="actions.logout">Sign out</button>
         </div>
       </header>
+
+      <!-- Persistent warning shown whenever the company's dedicated database
+           is unreachable. It sits above every view so an operator sees it no
+           matter which console page they are on. -->
+      <div class="db-banner" id="db-banner" hidden>
+        <span class="db-banner-dot" aria-hidden="true"></span>
+        <span class="db-banner-text" id="db-banner-text"></span>
+        <button class="btn ghost db-banner-action" id="db-banner-open" type="button" data-i18n="db.viewSettings">Database settings</button>
+      </div>
 
       <main class="layout" id="layout">
         <aside class="pane list-pane">
@@ -292,6 +301,91 @@
           <div class="settings-actions">
             <button class="btn primary" id="config-save" type="button" data-i18n="faq.save">Save</button>
           </div>
+        </div>
+      </main>
+
+      <main class="settings" id="database" hidden>
+        <div class="settings-inner">
+          <header class="settings-head">
+            <h2 data-i18n="db.title">Dedicated database</h2>
+            <p class="pane-note" data-i18n="db.hint"></p>
+          </header>
+
+          <p class="db-locked-note" id="db-disabled-note" hidden>
+            <span class="db-locked-mark" aria-hidden="true"></span>
+            <span data-i18n="db.disabled"></span>
+          </p>
+
+          <section class="config-card">
+            <div class="config-card-head">
+              <h3 data-i18n="db.statusTitle">Connection status</h3>
+              <span class="db-badge" id="db-state-badge" data-state="sqlite"></span>
+            </div>
+            <p class="pane-note" id="db-status-note"></p>
+            <div class="settings-actions">
+              <button class="btn ghost" id="db-retest" type="button" data-i18n="db.retest">Re-test</button>
+            </div>
+          </section>
+
+          <section class="config-card" id="db-form-card">
+            <div class="config-card-head">
+              <h3 data-i18n="db.formTitle">Your database</h3>
+            </div>
+            <p class="pane-note" data-i18n="db.formHint"></p>
+            <div class="db-grid">
+              <label class="db-field">
+                <span data-i18n="db.driver">Engine</span>
+                <select class="select" id="db-driver">
+                  <option value="postgres">PostgreSQL</option>
+                  <option value="mysql">MySQL</option>
+                </select>
+              </label>
+              <label class="db-field">
+                <span data-i18n="db.host">Host</span>
+                <input id="db-host" maxlength="200" autocomplete="off" />
+              </label>
+              <label class="db-field">
+                <span data-i18n="db.port">Port</span>
+                <input id="db-port" type="number" min="1" max="65535" />
+              </label>
+              <label class="db-field">
+                <span data-i18n="db.name">Database</span>
+                <input id="db-name" maxlength="120" autocomplete="off" />
+              </label>
+              <label class="db-field">
+                <span data-i18n="db.user">User</span>
+                <input id="db-user" maxlength="120" autocomplete="off" />
+              </label>
+              <label class="db-field">
+                <span data-i18n="db.password">Password</span>
+                <input id="db-password" type="password" maxlength="200" autocomplete="new-password" />
+              </label>
+              <label class="db-field">
+                <span data-i18n="db.sslmode">SSL mode</span>
+                <input id="db-sslmode" maxlength="40" list="db-sslmode-options" autocomplete="off" />
+              </label>
+              <label class="db-field">
+                <span data-i18n="db.migrate">Existing data</span>
+                <select class="select" id="db-migrate">
+                  <option value="none" data-i18n="db.migrateNone">Switch only (target must be ready)</option>
+                  <option value="schema" data-i18n="db.migrateSchema">Create schema, no data</option>
+                  <option value="copy" data-i18n="db.migrateCopy">Create schema and copy local data</option>
+                </select>
+              </label>
+            </div>
+            <datalist id="db-sslmode-options">
+              <option value="require"></option>
+              <option value="verify-full"></option>
+              <option value="prefer"></option>
+              <option value="disable"></option>
+            </datalist>
+            <p class="db-error" id="db-error" hidden></p>
+            <div class="settings-actions">
+              <button class="btn ghost" id="db-test" type="button" data-i18n="db.test">Test connection</button>
+              <button class="btn primary" id="db-save" type="button" data-i18n="db.save">Save and switch</button>
+              <button class="btn warn" id="db-clear" type="button" data-i18n="db.clear" hidden>Revert to local</button>
+            </div>
+          </section>
         </div>
       </main>
 
@@ -531,6 +625,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261215g" type="module"></script>
+  <script src="/admin/admin.js?v=20261215j" type="module"></script>
 </body>
 </html>

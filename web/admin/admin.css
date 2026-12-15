@@ -297,9 +297,17 @@
   background: var(--bg);
 }
 
-.msg-row { display: flex; }
+/* Each row spans the full thread width and pins its bubble to one side: visitor
+   messages on the left, agent messages on the right. width:100% keeps the row
+   full-width even when the parent does not stretch it, and the auto margin
+   mirrors the alignment so it holds on mobile browsers that lay percentage
+   widths out differently from the desktop grid. */
+.msg-row { display: flex; width: 100%; }
+.msg-row[data-who='visitor'] { justify-content: flex-start; }
 .msg-row[data-who='agent'] { justify-content: flex-end; }
 .msg-row > div { position: relative; width: fit-content; max-width: min(76%, 560px); min-width: 0; }
+.msg-row[data-who='visitor'] > div { margin-right: auto; }
+.msg-row[data-who='agent'] > div { margin-left: auto; }
 
 .msg {
   width: fit-content; max-width: 100%; padding: 9px 13px; border-radius: 4px; font-size: 14px;
@@ -1079,5 +1087,76 @@
   background: var(--primary-soft); color: var(--primary-ink); font-weight: 600;
 }
 .msg-row.is-active .msg { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* -------------------------------------------------- dedicated database */
+
+/* A persistent strip under the top bar announcing a database outage. It is
+   shown on every view so an operator cannot miss it, and carries a single
+   action that jumps straight to the settings page. */
+.db-banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 18px; font-size: 13px; font-weight: 600;
+  color: var(--warning-ink); background: var(--warning-soft);
+  border-bottom: 1px solid var(--line);
+}
+.db-banner[hidden] { display: none; }
+.db-banner-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: var(--warning); animation: db-pulse 1.6s ease-in-out infinite;
+}
+.db-banner-text { flex: 1 1 auto; min-width: 0; }
+.db-banner-action { flex: none; }
+@keyframes db-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+.db-badge {
+  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  color: var(--muted); background: var(--surface-2); border: 1px solid var(--line);
+}
+.db-badge[data-state='online'] { color: var(--success); background: var(--success-soft); border-color: transparent; }
+.db-badge[data-state='degraded'] { color: var(--warning); background: var(--warning-soft); border-color: transparent; }
+.db-badge[data-state='down'] { color: var(--accent-strong); background: var(--surface-2); border-color: var(--accent-strong); }
+
+.db-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .db-grid { grid-template-columns: 1fr; } }
+
+.db-field { display: flex; flex-direction: column; gap: 6px; }
+.db-field > span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.db-field input, .db-field select {
+  width: 100%; padding: 8px 10px; outline: none;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--fg);
+}
+.db-field input:focus, .db-field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.db-field input:disabled, .db-field select:disabled { opacity: .55; cursor: not-allowed; }
+
+.db-error { margin: 0; font-size: 13px; color: var(--accent-strong); }
+.db-error[hidden] { display: none; }
+
+/* Platform-managed lock: shown when the operator keeps self-service off for the
+   company. The whole page stays visible but read-only. */
+.db-locked-note {
+  margin: 0;
+  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-sm);
+}
+.db-locked-note[hidden] { display: none; }
+.db-locked-mark {
+  flex: none;
+  width: 8px; height: 8px; margin-top: 5px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+/* Fade the cards that are inert while the lock is on, so the disabled controls
+   read as "not available" rather than "broken". */
+#database[data-locked='1'] .config-card { opacity: .6; }
+#database[data-locked='1'] .config-card .btn { cursor: not-allowed; }
 
 

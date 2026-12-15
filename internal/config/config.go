@@ -77,6 +77,24 @@ type Config struct {
 	// additionally requires the operator to type the company name.
 	CompanyName  string
 	CompanyLabel string
+
+	// DBHostAllowlist lists the database hosts a company may point its own
+	// dedicated database at, as host names or CIDR blocks. It is deliberately
+	// fail-closed: an empty list disables self-service database configuration
+	// entirely, so a company can never make the platform dial an arbitrary
+	// host (see the BYODB security constraints).
+	DBHostAllowlist []string
+	// DBRequireTLS refuses a self-service database whose connection does not
+	// negotiate TLS.
+	DBRequireTLS bool
+	// DBMaxOpenConns / DBMaxIdleConns cap each tenant's dedicated-database
+	// connection pool. A platform hosting many companies holds one pool per
+	// company, so these stay small.
+	DBMaxOpenConns int
+	DBMaxIdleConns int
+	// DBConnectTimeout bounds a self-service connection test and the startup
+	// probe of a dedicated database.
+	DBConnectTimeout time.Duration
 }
 
 // IsProduction reports whether the service runs in production mode.
@@ -85,6 +103,12 @@ func (c *Config) IsProduction() bool { return c.Env == "production" }
 // IsPlatform reports whether the process serves several companies, one per
 // sub-domain, from a shared root domain.
 func (c *Config) IsPlatform() bool { return c.RootDomain != "" }
+
+// DBConfigurable reports whether companies may configure their own dedicated
+// database. It is fail-closed: without at least one allowed host the platform
+// would have no way to keep a company from dialling an arbitrary address, so
+// the whole self-service feature stays off.
+func (c *Config) DBConfigurable() bool { return len(c.DBHostAllowlist) > 0 }
 
 // Load reads the `.env` file (best effort) and materialises a Config.
 func Load() (*Config, error) {
@@ -112,6 +136,24 @@ func Load() (*Config, error) {
 	}
 	if maxUploadMB < 1 {
 		maxUploadMB = 1
+	}
+	dbConnectTimeout, err := time.ParseDuration(env("TEXTAI_DB_CONNECT_TIMEOUT", "10s"))
+	if err != nil {
+		return nil, fmt.Errorf("parse TEXTAI_DB_CONNECT_TIMEOUT: %w", err)
+	}
+	dbMaxOpen, err := strconv.Atoi(env("TEXTAI_DB_MAX_OPEN_CONNS", "10"))
+	if err != nil {
+		return nil, fmt.Errorf("parse TEXTAI_DB_MAX_OPEN_CONNS: %w", err)
+	}
+	dbMaxIdle, err := strconv.Atoi(env("TEXTAI_DB_MAX_IDLE_CONNS", "2"))
+	if err != nil {
+		return nil, fmt.Errorf("parse TEXTAI_DB_MAX_IDLE_CONNS: %w", err)
+	}
+	if dbMaxOpen < 1 {
+		dbMaxOpen = 1
+	}
+	if dbMaxIdle < 0 || dbMaxIdle > dbMaxOpen {
+		dbMaxIdle = dbMaxOpen
 	}
 
 	cfg := &Config{
@@ -142,6 +184,12 @@ func Load() (*Config, error) {
 		PlatformUser:     env("TEXTAI_PLATFORM_USER", "platform"),
 		PlatformPassword: env("TEXTAI_PLATFORM_PASSWORD", ""),
 		PlatformSecret:   env("TEXTAI_PLATFORM_SECRET", ""),
+
+		DBHostAllowlist:  splitRawList(env("TEXTAI_DB_HOST_ALLOWLIST", "")),
+		DBRequireTLS:     envBool("TEXTAI_DB_REQUIRE_TLS", false),
+		DBMaxOpenConns:   dbMaxOpen,
+		DBMaxIdleConns:   dbMaxIdle,
+		DBConnectTimeout: dbConnectTimeout,
 	}
 
 	if cfg.IsProduction() {
@@ -257,6 +305,21 @@ func splitList(v string) []string {
 	}
 	if len(out) == 0 {
 		out = append(out, "*")
+	}
+	return out
+}
+
+// splitRawList splits a comma separated list and keeps it empty when there is
+// nothing to split. Unlike splitList it never invents a wildcard, so an unset
+// allowlist stays empty — which is what makes the self-service database feature
+// fail closed.
+func splitRawList(v string) []string {
+	parts := strings.Split(v, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
 	}
 	return out
 }

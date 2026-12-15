@@ -389,6 +389,28 @@ func (h *Hub) SendAgent(agentID string, env model.Envelope) {
 	}
 }
 
+// BroadcastAll pushes an event to every live connection of this hub, agents and
+// visitors alike. It is used for notices that must reach every open console
+// regardless of who is watching what — such as a dedicated database dropping,
+// which the company must learn about even though the database itself is what
+// failed.
+func (h *Hub) BroadcastAll(env model.Envelope) {
+	data, err := json.Marshal(env)
+	if err != nil {
+		return
+	}
+	h.mu.RLock()
+	peers := make([]*Client, 0, len(h.clients))
+	for _, c := range h.clients {
+		peers = append(peers, c)
+	}
+	h.mu.RUnlock()
+
+	for _, c := range peers {
+		c.SendRaw(data)
+	}
+}
+
 // BroadcastAgents pushes an event to every connected agent console.
 func (h *Hub) BroadcastAgents(env model.Envelope) {
 	data, err := json.Marshal(env)

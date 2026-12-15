@@ -141,6 +141,17 @@
     .pill.ok{color:var(--muted)} .pill.ok i{background:var(--gold)}
     .pill.warn{color:#a2680a; border-color:#eccb95} .pill.warn i{background:var(--amber)}
     .pill.dead{color:#a2188f; border-color:#e9b3e0} .pill.dead i{background:var(--danger)}
+    /* Sliding switch for the per-company database self-service flag. Knob sits
+       left for off and slides right for on, matching a physical toggle. */
+    .switch{position:relative; display:inline-block; width:38px; height:20px; padding:0;
+      border:1px solid var(--line2); background:#e9e9e5; border-radius:10px;
+      transition:background .15s ease, border-color .15s ease; vertical-align:middle}
+    .switch .knob{position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%;
+      background:#fff; border:1px solid var(--line2); transition:left .15s ease; box-shadow:0 1px 1px rgba(0,0,0,.15)}
+    .switch.on{background:var(--ink); border-color:var(--ink)}
+    .switch.on .knob{left:20px; border-color:var(--ink)}
+    .switch:hover:not(:disabled){border-color:var(--ink)}
+    .switch:disabled{opacity:.45; cursor:not-allowed}
     .ops{display:flex; gap:2px; justify-content:flex-end}
     .ops button{border:1px solid var(--line2); background:#fff; padding:3px 8px; font-size:12px}
     .ops button:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
@@ -381,6 +392,8 @@
                     <th data-k="name" data-i18n="th.company">Company</th>
                     <th data-k="adminUser" data-i18n="th.admin">Admin</th>
                     <th class="hide-sm" data-k="label" data-i18n="th.subdomain">Subdomain</th>
+                    <th class="c" data-k="dbStatus" data-i18n="th.db">Database</th>
+                    <th class="c" data-k="dbConfigEnabled" data-i18n="th.dbconfig">DB self-service</th>
                     <th data-k="seatPct" data-i18n="th.seats">Seats</th>
                     <th class="r" data-k="expires" data-i18n="th.expires">Expires</th>
                     <th data-k="days" data-i18n="th.daysLeft">Days left</th>
@@ -475,7 +488,7 @@
   <script type="module">
     const TOKEN_KEY = 'textai.platform.token';
     const $ = (id) => document.getElementById(id);
-    let state = { token: localStorage.getItem(TOKEN_KEY) || '', rootDomain: '', companies: [], captchaEnabled: false, captchaId: '' };
+    let state = { token: localStorage.getItem(TOKEN_KEY) || '', rootDomain: '', companies: [], captchaEnabled: false, captchaId: '', dbConfigurable: true };
     let sortKey = 'days', sortDir = 1, view = 'all', filter = null, query = '';
 
     /* -------- localisation (default English) -------- */
@@ -518,6 +531,14 @@
         'th.company': 'Company',
         'th.admin': 'Admin',
         'th.subdomain': 'Subdomain',
+        'th.db': 'Database',
+        'th.dbconfig': 'DB self-service',
+        'db.local': 'Local',
+        'db.online': 'Dedicated',
+        'db.degraded': 'Degraded',
+        'db.down': 'Unavailable',
+        'dbconfig.hint': 'Allow this company to configure its own dedicated database',
+        'dbconfig.globalOff': 'Disabled platform-wide: add a database host allowlist to enable this',
         'th.seats': 'Seats',
         'th.expires': 'Expires',
         'th.daysLeft': 'Days left',
@@ -610,7 +631,14 @@
         'dlg.inaccessible': 'Inaccessible',
         'dlg.dbKept': 'database kept on disk',
         'dlg.removeHint': 'The subdomain and console are disabled immediately; the SQLite file is kept for manual recovery.',
-        'dlg.removeConfirm': 'Remove'
+        'dlg.removeConfirm': 'Remove',
+        'op.dbclear': 'DB reset',
+        'op.dbclearHint': 'Revert this company to its local database',
+        'toast.dbcleared': 'Reverted {label} to its local database',
+        'toast.dbconfigOn': 'Database self-service enabled for {name}',
+        'toast.dbconfigOff': 'Database self-service disabled for {name}',
+        'dlg.dbclearTitle': 'Revert to local database',
+        'dlg.dbclearHint': 'The company stops using its dedicated database and returns to the built-in SQLite file. Data already in the dedicated database is left untouched.'
       },
       'zh-CN': {
         'meta.title': 'TextAI 平台控制台',
@@ -649,6 +677,14 @@
         'th.company': '公司',
         'th.admin': '管理员',
         'th.subdomain': '子域',
+        'th.db': '数据库',
+        'th.dbconfig': '数据库自助配置',
+        'db.local': '本机',
+        'db.online': '独立库',
+        'db.degraded': '受限',
+        'db.down': '不可用',
+        'dbconfig.hint': '允许该公司自行配置独立数据库',
+        'dbconfig.globalOff': '平台已全局关闭：需先配置数据库主机白名单才能启用',
         'th.seats': '坐席占用',
         'th.expires': '到期日',
         'th.daysLeft': '剩余天数',
@@ -741,7 +777,14 @@
         'dlg.inaccessible': '不可访问',
         'dlg.dbKept': '数据库保留在磁盘',
         'dlg.removeHint': '子域名与后台将立即停用；SQLite 数据文件保留，可由运维手工恢复。',
-        'dlg.removeConfirm': '确认移除'
+        'dlg.removeConfirm': '确认移除',
+        'op.dbclear': '重设数据库',
+        'op.dbclearHint': '让该公司回退到本机数据库',
+        'toast.dbcleared': '已将 {label} 回退到本机数据库',
+        'toast.dbconfigOn': '已为 {name} 开启数据库自助配置',
+        'toast.dbconfigOff': '已为 {name} 关闭数据库自助配置',
+        'dlg.dbclearTitle': '回退到本机数据库',
+        'dlg.dbclearHint': '该公司将停止使用独立数据库，改回内置 SQLite 文件。独立数据库中已有的数据保持原样，不做迁移。'
       }
     };
     let locale = 'en';
@@ -824,6 +867,13 @@
       });
     }
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
+
+    // dbPill maps a company's database state onto the console's pill palette.
+    function dbPill(key) {
+      if (key === 'degraded') return 'warn';
+      if (key === 'down') return 'dead';
+      return 'ok';
+    }
 
     function fmtDate(d) {
       const p = (n) => String(n).padStart(2, '0');
@@ -943,7 +993,7 @@
       });
       $('tblcount').textContent = t('common.count', { n: list.length });
       if (!list.length) {
-        $('rows').innerHTML = '<tr><td colspan="8" class="empty">' +
+        $('rows').innerHTML = '<tr><td colspan="10" class="empty">' +
           (rows.length ? t('table.noMatch') : t('table.empty')) + '</td></tr>';
         return;
       }
@@ -957,6 +1007,22 @@
         const expires = c.hasExpiry ? c.expiresAt : t('common.perpetual');
         const daysTxt = c.hasExpiry ? (c.expired ? '0d' : c.days + 'd') : '—';
         const host = c.label + '.' + state.rootDomain;
+        // dbStatus is the read-only snapshot the platform renders for a
+        // company's dedicated database. An unconfigured company reads "local".
+        const dbKey = c.dbDriver ? (c.dbStatus || 'online') : 'local';
+        const dbCell = '<span class="pill ' + dbPill(dbKey) + '" title="' + esc(c.dbMessage || '') + '"><i></i>' + t('db.' + dbKey) + '</span>';
+        // The switch gates the company's own database self-service. It slides
+        // left (off) or right (on); the platform operator is the only one who
+        // can flip it. It stays inert until the platform has an allowlist.
+        const dbToggleDisabled = state.dbConfigurable === false ? ' disabled' : '';
+        const dbToggle = '<button type="button" class="switch' + (c.dbConfigEnabled ? ' on' : '') + '"' +
+          ' data-act="dbtoggle" data-label="' + esc(c.label) + '" role="switch"' +
+          ' aria-checked="' + (c.dbConfigEnabled ? 'true' : 'false') + '"' + dbToggleDisabled +
+          ' title="' + esc(state.dbConfigurable === false ? t('dbconfig.globalOff') : t('dbconfig.hint')) + '">' +
+          '<span class="knob"></span></button>';
+        const dbClearOp = c.dbDriver
+          ? '<button type="button" class="del" data-act="dbclear" data-label="' + esc(c.label) + '" title="' + t('op.dbclearHint') + '">' + t('op.dbclear') + '</button>'
+          : '';
         return '<tr class="' + (c.expired ? 'dead' : '') + '">' +
           '<td><div class="co"><span class="nm">' + esc(c.name) + '</span><span class="lb">' + esc(c.label) + '</span></div></td>' +
           '<td><span class="cred">' +
@@ -965,6 +1031,8 @@
             '<span class="pw" hidden></span>' +
           '</span></td>' +
           '<td class="hide-sm"><a class="host" href="' + esc(c.url) + '/admin" target="_blank" rel="noopener">' + esc(host) + '</a></td>' +
+          '<td class="c">' + dbCell + '</td>' +
+          '<td class="c">' + dbToggle + '</td>' +
           '<td>' + seatCell + '</td>' +
           '<td class="r mono">' + esc(expires) + '</td>' +
           '<td class="mono">' + daysTxt + '</td>' +
@@ -974,6 +1042,7 @@
             '<button type="button" data-act="renew" data-label="' + esc(c.label) + '">' + t('op.renew') + '</button>' +
             '<button type="button" data-act="limit" data-label="' + esc(c.label) + '">' + t('op.limit') + '</button>' +
             '<button type="button" data-act="pass" data-label="' + esc(c.label) + '">' + t('op.pass') + '</button>' +
+            dbClearOp +
             '<button type="button" class="del" data-act="remove" data-label="' + esc(c.label) + '">' + t('op.remove') + '</button>' +
           '</div></td></tr>';
       }).join('');
@@ -1046,6 +1115,8 @@
       else if (act === 'renew') renewCompany(c);
       else if (act === 'limit') editSeatLimit(c);
       else if (act === 'pass') resetAdminPassword(c);
+      else if (act === 'dbclear') clearCompanyDB(c);
+      else if (act === 'dbtoggle') toggleDBConfig(c, btn);
       else if (act === 'remove') removeCompany(c);
     });
 
@@ -1303,6 +1374,52 @@
       } catch (err) { toast(err.message, 'error'); }
     }
 
+    /* -------- emergency: revert a company to its local database -------- */
+    // A company that misconfigured its dedicated database can no longer sign in
+    // to fix it. This is the platform-side escape hatch: it drops the stored
+    // connection and returns the company to its built-in SQLite file.
+    async function clearCompanyDB(c) {
+      const ok = await openDialog({
+        kicker: labelOf(c), title: t('dlg.dbclearTitle'),
+        html: '<div class="lg">' +
+            lgRow(t('common.company'), esc(c.name)) +
+            lgRow(t('dlg.consoleUrl'), esc(c.label + '.' + state.rootDomain)) +
+            lgRow(t('th.db'), t('db.' + (c.dbStatus || 'online'))) +
+          '</div>' +
+          '<p class="hint">' + t('dlg.dbclearHint') + '</p>',
+        actions: [
+          { label: t('common.cancel'), cancel: true },
+          { label: t('op.dbclear'), primary: true, danger: true, pick: () => true }
+        ]
+      });
+      if (!ok) return;
+      try {
+        await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/db-clear', { method: 'POST' });
+        toast(t('toast.dbcleared', { label: c.label }));
+        await loadCompanies();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    // toggleDBConfig flips a company's database self-service switch. The whole
+    // table is the source of truth, so the request carries the opposite of the
+    // value the button currently shows and the row is redrawn from the reply.
+    async function toggleDBConfig(c, btn) {
+      const next = !c.dbConfigEnabled;
+      btn.disabled = true;
+      try {
+        const updated = await api('/api/v1/platform/tenants/' + encodeURIComponent(c.label) + '/db-config', {
+          method: 'POST',
+          body: JSON.stringify({ enabled: next })
+        });
+        c.dbConfigEnabled = updated && typeof updated.dbConfigEnabled === 'boolean' ? updated.dbConfigEnabled : next;
+        toast(c.dbConfigEnabled ? t('toast.dbconfigOn', { name: c.name }) : t('toast.dbconfigOff', { name: c.name }));
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        renderTable(decorate());
+      }
+    }
+
     /* -------- create -------- */
     function openCreate() {
       $('label-suffix').textContent = '.' + state.rootDomain;
@@ -1339,6 +1456,7 @@
       const body = await api('/api/v1/platform/tenants');
       state.rootDomain = body.rootDomain || state.rootDomain;
       state.companies = body.companies || [];
+      state.dbConfigurable = body.dbConfigurable !== false;
       $('root-rail').textContent = state.rootDomain || '—';
       $('foot-root').textContent = state.rootDomain || '—';
       $('label-suffix').textContent = '.' + state.rootDomain;

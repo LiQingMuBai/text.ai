@@ -10,6 +10,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -59,10 +60,13 @@ type Options struct {
 	// Driver is DriverSQLite (the default when empty) or DriverPostgres.
 	Driver string
 	// DSN is the SQLite file path, the literal ":memory:" for a throw-away
-	// SQLite database, or a PostgreSQL connection string.
+	// SQLite database, or a PostgreSQL/MySQL connection string.
 	DSN string
 	// MaxOpenConns caps the connection pool. Zero picks the driver default.
 	MaxOpenConns int
+	// MaxIdleConns caps the idle half of the pool. Zero picks the driver
+	// default, which is deliberately small for a dedicated database.
+	MaxIdleConns int
 	// SkipPing defers the connectivity check from open time to the first
 	// statement. It is used when attaching a company's message backend at
 	// startup: the process must come up even when that server is down, so the
@@ -80,6 +84,13 @@ type Store struct {
 	// switch its message database while the service is running.
 	messages atomic.Pointer[Store]
 }
+
+// SetErrorHook installs a callback fired whenever a statement fails with a
+// connection-class error. A dedicated-database tenant uses it to flip its live
+// status to "down" and alert its operators the moment the database drops, long
+// before the background probe would notice. It must be called before the store
+// is shared with other goroutines.
+func (s *Store) SetErrorHook(fn func(error)) { s.db.onError = fn }
 
 // AttachMessages routes message storage to an external database. Passing nil
 // restores the default, where messages live in this store. The swap is atomic,
@@ -107,14 +118,31 @@ type execer interface {
 type db struct {
 	*sql.DB
 	dialect dialect
+	// onError, when set, is notified on every failing statement. It is used to
+	// detect a dedicated database going away mid-flight. Callbacks must be
+	// cheap and non-blocking.
+	onError func(error)
+}
+
+// note fires the error hook for a connection-class failure only, so ordinary
+// business errors (a unique violation, a missing row) never mark a database as
+// unreachable.
+func (d *db) note(err error) {
+	if err != nil && d.onError != nil && IsConnectionError(err) {
+		d.onError(err)
+	}
 }
 
 func (d *db) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
-	return d.DB.ExecContext(ctx, fixQuery(d.dialect, query), args...)
+	res, err := d.DB.ExecContext(ctx, fixQuery(d.dialect, query), args...)
+	d.note(err)
+	return res, err
 }
 
 func (d *db) QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error) {
-	return d.DB.QueryContext(ctx, fixQuery(d.dialect, query), args...)
+	rows, err := d.DB.QueryContext(ctx, fixQuery(d.dialect, query), args...)
+	d.note(err)
+	return rows, err
 }
 
 func (d *db) QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row {
@@ -147,44 +175,146 @@ func (t *tx) QueryRowContext(ctx context.Context, query string, args ...any) *sq
 	return t.Tx.QueryRowContext(ctx, fixQuery(t.dialect, query), args...)
 }
 
-// fixQuery adapts a statement to the dialect it is about to run on. Only
-// PostgreSQL numbers its placeholders, so SQLite and MySQL pass a `?` through
-// unchanged.
+// fixQuery adapts a statement to the dialect it is about to run on. PostgreSQL
+// numbers its placeholders, so `?` is rewritten there; SQLite and MySQL pass it
+// through unchanged. MySQL additionally needs its reserved words quoted — this
+// package calls a column `key` in the sites and settings tables, which MySQL
+// rejects unquoted.
 func fixQuery(d dialect, query string) string {
-	if d == dialectPostgres {
+	switch d {
+	case dialectPostgres:
 		return rebind(query)
+	case dialectMySQL:
+		return quoteReservedMySQL(query)
+	default:
+		return query
 	}
-	return query
+}
+
+// reservedMySQL are the identifiers this package uses that MySQL reserves and
+// therefore requires quoted. The schema already quotes them; the runtime DML
+// leaves them bare, so they are quoted here for MySQL only.
+var reservedMySQL = []string{"key"}
+
+// quoteReservedMySQL wraps the reserved identifiers in backticks, leaving
+// already-quoted regions (backticks, string literals) untouched so a statement
+// that quotes its own identifiers is copied verbatim.
+func quoteReservedMySQL(query string) string {
+	if !strings.Contains(query, "key") {
+		return query
+	}
+	var b strings.Builder
+	b.Grow(len(query) + 16)
+	for i := 0; i < len(query); {
+		c := query[i]
+		if c == '`' || c == '\'' || c == '"' {
+			// Copy the quoted region verbatim: never rewrite its contents, and
+			// honour MySQL's doubled-character escape ("''", "``").
+			j := i + 1
+			for j < len(query) {
+				if query[j] == c {
+					if j+1 < len(query) && query[j+1] == c {
+						j += 2
+						continue
+					}
+					j++
+					break
+				}
+				j++
+			}
+			b.WriteString(query[i:j])
+			i = j
+			continue
+		}
+		if (i == 0 || !isIdentChar(query[i-1])) {
+			if replaced, n := matchReserved(query[i:]); n > 0 {
+				b.WriteString("`" + replaced + "`")
+				i += n
+				continue
+			}
+		}
+		b.WriteByte(c)
+		i++
+	}
+	return b.String()
+}
+
+// matchReserved reports whether s starts with a reserved word standing on its
+// own (bounded by non-identifier characters), returning the word and its
+// length. It is deliberate that a substring such as "site_key" never matches.
+func matchReserved(s string) (string, int) {
+	for _, w := range reservedMySQL {
+		if !strings.HasPrefix(s, w) {
+			continue
+		}
+		if len(s) > len(w) && isIdentChar(s[len(w)]) {
+			continue
+		}
+		return w, len(w)
+	}
+	return "", 0
+}
+
+// isIdentChar reports whether c can be part of an SQL identifier. It is used to
+// tell a standalone reserved word from one embedded in a longer name.
+func isIdentChar(c byte) bool {
+	return c == '_' ||
+		(c >= 'a' && c <= 'z') ||
+		(c >= 'A' && c <= 'Z') ||
+		(c >= '0' && c <= '9')
+}
+
+// dialectFor maps a driver name to the SQL it speaks. Every entry point that
+// accepts a driver funnels through here so the set of supported backends is
+// declared once.
+func dialectFor(driver string) (dialect, error) {
+	switch driver {
+	case "", DriverSQLite:
+		return dialectSQLite, nil
+	case DriverPostgres:
+		return dialectPostgres, nil
+	case DriverMySQL:
+		return dialectMySQL, nil
+	default:
+		return "", fmt.Errorf("store: unknown driver %q", driver)
+	}
+}
+
+// Ping dials the database described by opts and reports whether it is
+// reachable, without creating any schema. A company testing its own database
+// before saving uses it; unlike Open it accepts MySQL too.
+func Ping(ctx context.Context, opts Options) error {
+	d, err := dialectFor(opts.Driver)
+	if err != nil {
+		return err
+	}
+	opts.SkipPing = false
+	raw, err := openConnection(ctx, opts, d)
+	if err != nil {
+		return err
+	}
+	return raw.Close()
 }
 
 // Open opens the database described by opts and applies the full schema. It
-// accepts the drivers a whole deployment runs on; MySQL only ever appears as an
-// external message backend, so it is handled by OpenMessages instead.
+// accepts every driver a whole deployment may run on: SQLite (the default),
+// PostgreSQL and MySQL. A dedicated-database tenant points it at the customer's
+// own server, where the entire schema — not just messages — is created.
 func Open(ctx context.Context, opts Options) (*Store, error) {
-	switch opts.Driver {
-	case "", DriverSQLite:
-		return openWithSchema(ctx, opts, dialectSQLite)
-	case DriverPostgres:
-		return openWithSchema(ctx, opts, dialectPostgres)
-	default:
-		return nil, fmt.Errorf("store: unknown driver %q", opts.Driver)
+	d, err := dialectFor(opts.Driver)
+	if err != nil {
+		return nil, err
 	}
+	return openWithSchema(ctx, opts, d)
 }
 
 // OpenMessages opens a database that holds nothing but the messages table. It
 // is how a company's own PostgreSQL or MySQL server becomes this store's
 // message backend, so unlike Open it also accepts MySQL.
 func OpenMessages(ctx context.Context, opts Options) (*Store, error) {
-	var d dialect
-	switch opts.Driver {
-	case "", DriverSQLite:
-		d = dialectSQLite
-	case DriverPostgres:
-		d = dialectPostgres
-	case DriverMySQL:
-		d = dialectMySQL
-	default:
-		return nil, fmt.Errorf("store: unknown driver %q", opts.Driver)
+	d, err := dialectFor(opts.Driver)
+	if err != nil {
+		return nil, err
 	}
 
 	raw, err := openConnection(ctx, opts, d)
@@ -201,7 +331,10 @@ func OpenMessages(ctx context.Context, opts Options) (*Store, error) {
 	return s, nil
 }
 
-// openWithSchema opens the main database and applies the whole schema.
+// openWithSchema opens the main database and applies the whole schema. When the
+// caller asked for SkipPing the schema step is best-effort: a dedicated
+// database that is unreachable at boot must not stop the process from coming
+// up, because the company still has to reach its console to fix the problem.
 func openWithSchema(ctx context.Context, opts Options, d dialect) (*Store, error) {
 	raw, err := openConnection(ctx, opts, d)
 	if err != nil {
@@ -209,6 +342,14 @@ func openWithSchema(ctx context.Context, opts Options, d dialect) (*Store, error
 	}
 	s := &Store{db: &db{DB: raw, dialect: d}}
 	if err := s.migrate(ctx); err != nil {
+		if opts.SkipPing && IsConnectionError(err) {
+			// The server is unreachable at boot, so defer the schema work to
+			// the first successful connection; the health probe and the console
+			// keep reporting the database as unavailable meanwhile. A schema
+			// error that is not a connection problem (bad credentials, missing
+			// privileges, a syntax clash) still fails loudly.
+			return s, nil
+		}
 		_ = raw.Close()
 		return nil, err
 	}
@@ -250,6 +391,12 @@ func openConnection(ctx context.Context, opts Options, d dialect) (*sql.DB, erro
 	}
 	if opts.MaxOpenConns > 0 {
 		maxOpen = opts.MaxOpenConns
+	}
+	if opts.MaxIdleConns > 0 {
+		maxIdle = opts.MaxIdleConns
+	}
+	if maxIdle > maxOpen {
+		maxIdle = maxOpen
 	}
 	raw.SetMaxOpenConns(maxOpen)
 	raw.SetMaxIdleConns(maxIdle)
@@ -341,10 +488,10 @@ func messagesStatements(d dialect) []string {
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`}
 }
 
-// schemaStatements is the DDL of every table, one statement per element. Both
-// backends apply it statement by statement: SQLite does not mind either way and
-// PostgreSQL refuses several statements in a single call.
-var schemaStatements = append([]string{
+// coreSchema is the DDL of every table except messages, written for SQLite and
+// PostgreSQL. MySQL needs bounded types and quoted reserved identifiers, so it
+// has its own copy below.
+var coreSchema = []string{
 	`CREATE TABLE IF NOT EXISTS agents (
     id             TEXT PRIMARY KEY,
     username       TEXT NOT NULL UNIQUE,
@@ -414,7 +561,96 @@ var schemaStatements = append([]string{
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 )`,
-}, messagesSchema...)
+}
+
+// mysqlCoreSchema is coreSchema ported to MySQL: primary keys become bounded
+// VARCHARs (MySQL forbids TEXT keys), timestamps become VARCHAR(40) to match
+// the RFC3339 strings every backend stores, the reserved identifier `key` is
+// quoted, and the indexes are declared inline because MySQL has no
+// "CREATE INDEX IF NOT EXISTS".
+var mysqlCoreSchema = []string{
+	`CREATE TABLE IF NOT EXISTS agents (
+    id             VARCHAR(64)  NOT NULL PRIMARY KEY,
+    username       VARCHAR(191) NOT NULL UNIQUE,
+    password_hash  VARCHAR(191) NOT NULL,
+    display_name   VARCHAR(191) NOT NULL,
+    role           VARCHAR(16)  NOT NULL DEFAULT 'agent',
+    status         VARCHAR(16)  NOT NULL DEFAULT 'offline',
+    max_concurrent INT          NOT NULL DEFAULT 100,
+    created_at     VARCHAR(40)  NOT NULL,
+    INDEX idx_agent_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	"CREATE TABLE IF NOT EXISTS sites (" + "`key`" + ` VARCHAR(64) NOT NULL PRIMARY KEY,
+    name       VARCHAR(191) NOT NULL,
+    config     MEDIUMTEXT NOT NULL,
+    created_at VARCHAR(40)  NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	`CREATE TABLE IF NOT EXISTS visitors (
+    id              VARCHAR(64)  NOT NULL PRIMARY KEY,
+    site_key        VARCHAR(64)  NOT NULL,
+    name            VARCHAR(191) NOT NULL DEFAULT '',
+    channel         VARCHAR(16)  NOT NULL DEFAULT 'web',
+    meta            TEXT         NOT NULL,
+    note            TEXT         NOT NULL,
+    note_updated_by VARCHAR(191) NOT NULL DEFAULT '',
+    note_updated_at VARCHAR(40)  NULL,
+    first_seen      VARCHAR(40)  NOT NULL,
+    last_seen       VARCHAR(40)  NOT NULL,
+    INDEX idx_visitor_site (site_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	`CREATE TABLE IF NOT EXISTS conversations (
+    id                   VARCHAR(64)  NOT NULL PRIMARY KEY,
+    site_key             VARCHAR(64)  NOT NULL,
+    visitor_id           VARCHAR(64)  NOT NULL,
+    agent_id             VARCHAR(64)  NOT NULL DEFAULT '',
+    channel              VARCHAR(16)  NOT NULL DEFAULT 'web',
+    status               VARCHAR(16)  NOT NULL DEFAULT 'queued',
+    unread_agent         INT          NOT NULL DEFAULT 0,
+    unread_visitor       INT          NOT NULL DEFAULT 0,
+    created_at           VARCHAR(40)  NOT NULL,
+    updated_at           VARCHAR(40)  NOT NULL,
+    last_message_at      VARCHAR(40)  NULL,
+    last_message_preview TEXT         NOT NULL,
+    last_message_type    VARCHAR(16)  NOT NULL DEFAULT 'text',
+    INDEX idx_conv_status (status, created_at),
+    INDEX idx_conv_visitor (visitor_id, status),
+    INDEX idx_conv_agent (agent_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	`CREATE TABLE IF NOT EXISTS ratings (
+    id              VARCHAR(64) NOT NULL PRIMARY KEY,
+    conversation_id VARCHAR(64) NOT NULL,
+    score           INT         NOT NULL,
+    comment         TEXT        NOT NULL,
+    created_at      VARCHAR(40) NOT NULL,
+    UNIQUE KEY idx_rating_conv (conversation_id),
+    INDEX idx_rating_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	`CREATE TABLE IF NOT EXISTS audit_log (
+    id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+    actor_id   VARCHAR(64)  NOT NULL DEFAULT '',
+    actor_name VARCHAR(191) NOT NULL DEFAULT '',
+    action     VARCHAR(64)  NOT NULL,
+    target     VARCHAR(191) NOT NULL DEFAULT '',
+    detail     TEXT         NOT NULL,
+    created_at VARCHAR(40)  NOT NULL,
+    INDEX idx_audit_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	"CREATE TABLE IF NOT EXISTS settings (" + "`key`" + ` VARCHAR(191) NOT NULL PRIMARY KEY,
+    value MEDIUMTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+}
+
+// schemaStatements returns the DDL of every table for the given dialect, one
+// statement per element. All backends apply it statement by statement: SQLite
+// does not mind either way and PostgreSQL refuses several statements in a
+// single call.
+func schemaStatements(d dialect) []string {
+	core := coreSchema
+	if d == dialectMySQL {
+		core = mysqlCoreSchema
+	}
+	return append(append([]string{}, core...), messagesStatements(d)...)
+}
 
 // columnsAddedLater are the columns that appeared after the first release and
 // therefore are missing from databases created by it. The whole definition
@@ -431,15 +667,17 @@ var columnsAddedLater = []struct{ table, definition string }{
 }
 
 func (s *Store) migrate(ctx context.Context) error {
-	for _, stmt := range schemaStatements {
+	for _, stmt := range schemaStatements(s.db.dialect) {
 		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
 			return fmt.Errorf("apply schema: %w", err)
 		}
 	}
 
-	// PostgreSQL can add a column conditionally; SQLite has no "ADD COLUMN IF
-	// NOT EXISTS", so there the statement is attempted and a duplicate-column
-	// error is treated as success.
+	// PostgreSQL can add a column conditionally; SQLite and MySQL have no "ADD
+	// COLUMN IF NOT EXISTS", so there the statement is attempted and a
+	// duplicate-column error is treated as success. On a freshly created MySQL
+	// database every one of these columns already exists (the MySQL schema
+	// declares them), so they are always tolerated there.
 	for _, c := range columnsAddedLater {
 		stmt := fmt.Sprintf(`ALTER TABLE %s ADD COLUMN %s`, c.table, c.definition)
 		if s.db.dialect == dialectPostgres {
@@ -452,10 +690,95 @@ func (s *Store) migrate(ctx context.Context) error {
 	return nil
 }
 
-// isDuplicateColumn reports SQLite's "column already exists" error, which is
-// how a repeated ADD COLUMN is tolerated there.
+// isDuplicateColumn reports the "column already exists" error SQLite and MySQL
+// raise when a repeated ADD COLUMN is attempted. MySQL phrases it "Duplicate
+// column name", SQLite "duplicate column name", so the match is case-folded.
 func isDuplicateColumn(err error) bool {
-	return err != nil && strings.Contains(err.Error(), "duplicate column")
+	return err != nil && strings.Contains(strings.ToLower(err.Error()), "duplicate column")
+}
+
+// IsConnectionError reports whether err means the database could not be
+// reached, as opposed to a business error such as a unique violation or a
+// missing row. A dedicated-database tenant uses it to tell a dropped or
+// unreachable server (which must alert its operators) from an ordinary failed
+// statement (which must not).
+func IsConnectionError(err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, sql.ErrConnDone) || errors.Is(err, driver.ErrBadConn) {
+		return true
+	}
+	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+		return true
+	}
+	msg := strings.ToLower(err.Error())
+	for _, s := range []string{
+		"connection refused",
+		"bad connection",
+		"broken pipe",
+		"connection reset",
+		"no such host",
+		"i/o timeout",
+		"connection timed out",
+		"unexpected eof",
+		"server has gone away",
+		"connection is closed",
+		"invalid connection",
+		"can't connect",
+		"dial tcp",
+		"context deadline exceeded",
+		"context canceled",
+	} {
+		if strings.Contains(msg, s) {
+			return true
+		}
+	}
+	return false
+}
+
+// ---------------------------------------------------------------------------
+// Upsert helpers
+//
+// An idempotent INSERT is spelled differently on each dialect: SQLite and
+// PostgreSQL use "ON CONFLICT (cols) DO UPDATE SET" and refer to the proposed
+// row as excluded.col and to the stored row as table.col; MySQL uses
+// "ON DUPLICATE KEY UPDATE" and refers to them as VALUES(col) and col. These
+// helpers keep that difference in one place, so a caller writes its assignment
+// list once.
+// ---------------------------------------------------------------------------
+
+// upsertNew names the value an INSERT proposes for a column.
+func upsertNew(d dialect, col string) string {
+	if d == dialectMySQL {
+		return "VALUES(" + col + ")"
+	}
+	return "excluded." + col
+}
+
+// upsertOld names the value already stored in a column.
+func upsertOld(d dialect, table, col string) string {
+	if d == dialectMySQL {
+		return col
+	}
+	return table + "." + col
+}
+
+// upsertUpdateHead introduces the update of a conflicting row. The conflict
+// target is meaningful on SQLite/PostgreSQL only.
+func upsertUpdateHead(d dialect, conflict string) string {
+	if d == dialectMySQL {
+		return "ON DUPLICATE KEY UPDATE"
+	}
+	return "ON CONFLICT(" + conflict + ") DO UPDATE SET"
+}
+
+// upsertIgnoreTail renders an INSERT that leaves an existing row untouched.
+func upsertIgnoreTail(d dialect, conflict string) string {
+	if d == dialectMySQL {
+		return ""
+	}
+	return " ON CONFLICT(" + conflict + ") DO NOTHING"
 }
 
 // ---------------------------------------------------------------------------
@@ -567,10 +890,15 @@ func scanAgentWithHash(row scanner) (model.Agent, string, error) {
 
 // EnsureSite creates the site row when it does not exist yet.
 func (s *Store) EnsureSite(ctx context.Context, key, name string) error {
-	_, err := s.db.ExecContext(ctx, `
-        INSERT INTO sites (key, name, config, created_at) VALUES (?, ?, '{}', ?)
-        ON CONFLICT(key) DO NOTHING`, key, name, fmtTime(time.Now().UTC()))
-	if err != nil {
+	verb := "INSERT"
+	if s.db.dialect == dialectMySQL {
+		// MySQL has no "ON CONFLICT ... DO NOTHING"; INSERT IGNORE is its
+		// spelling of "insert only when absent".
+		verb = "INSERT IGNORE"
+	}
+	query := fmt.Sprintf(`%s INTO sites (key, name, config, created_at) VALUES (?, ?, '{}', ?)%s`,
+		verb, upsertIgnoreTail(s.db.dialect, "key"))
+	if _, err := s.db.ExecContext(ctx, query, key, name, fmtTime(time.Now().UTC())); err != nil {
 		return fmt.Errorf("ensure site: %w", err)
 	}
 	return nil
@@ -612,14 +940,21 @@ func (s *Store) UpsertVisitor(ctx context.Context, v model.Visitor) error {
 	if channel == "" {
 		channel = model.ChannelWeb
 	}
-	_, err = s.db.ExecContext(ctx, `
+	d := s.db.dialect
+	query := fmt.Sprintf(`
         INSERT INTO visitors (id, site_key, name, channel, meta, first_seen, last_seen)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO UPDATE SET
-            name = CASE WHEN excluded.name <> '' THEN excluded.name ELSE visitors.name END,
-            channel = CASE WHEN excluded.channel <> '' THEN excluded.channel ELSE visitors.channel END,
-            meta = excluded.meta,
-            last_seen = excluded.last_seen`,
+        %s
+            name = CASE WHEN %s <> '' THEN %s ELSE %s END,
+            channel = CASE WHEN %s <> '' THEN %s ELSE %s END,
+            meta = %s,
+            last_seen = %s`,
+		upsertUpdateHead(d, "id"),
+		upsertNew(d, "name"), upsertNew(d, "name"), upsertOld(d, "visitors", "name"),
+		upsertNew(d, "channel"), upsertNew(d, "channel"), upsertOld(d, "visitors", "channel"),
+		upsertNew(d, "meta"),
+		upsertNew(d, "last_seen"))
+	_, err = s.db.ExecContext(ctx, query,
 		v.ID, v.SiteKey, v.Name, channel, string(meta), fmtTime(v.FirstSeen), fmtTime(v.LastSeen))
 	if err != nil {
 		return fmt.Errorf("upsert visitor: %w", err)
@@ -1373,4 +1708,76 @@ func LikeEscape(s string) string {
 	s = strings.ReplaceAll(s, "\\", "\\\\")
 	s = strings.ReplaceAll(s, "%", "\\%")
 	return strings.ReplaceAll(s, "_", "\\_")
+}
+
+// ---------------------------------------------------------------------------
+// Whole-database copy
+// ---------------------------------------------------------------------------
+
+// copyTables lists the business tables copied by CopyInto, in an order that
+// keeps rows parents-first. Each entry names its columns explicitly, so the
+// copy never depends on SELECT * returning a stable order.
+var copyTables = []struct {
+	name string
+	cols []string
+}{
+	{"agents", []string{"id", "username", "password_hash", "display_name", "role", "status", "max_concurrent", "created_at"}},
+	{"sites", []string{"key", "name", "config", "created_at"}},
+	{"visitors", []string{"id", "site_key", "name", "channel", "meta", "note", "note_updated_by", "note_updated_at", "first_seen", "last_seen"}},
+	{"conversations", []string{"id", "site_key", "visitor_id", "agent_id", "channel", "status", "unread_agent", "unread_visitor", "created_at", "updated_at", "last_message_at", "last_message_preview", "last_message_type"}},
+	{"messages", []string{"id", "conversation_id", "sender_type", "sender_id", "sender_name", "content_type", "content", "status", "client_msg_id", "created_at"}},
+	{"ratings", []string{"id", "conversation_id", "score", "comment", "created_at"}},
+	{"audit_log", []string{"id", "actor_id", "actor_name", "action", "target", "detail", "created_at"}},
+	{"settings", []string{"key", "value"}},
+}
+
+// CopyInto copies every business table of this store into dst. It is how a
+// company moves its history from the built-in SQLite file to a freshly
+// configured dedicated database (the "copy" migration). Values are copied
+// verbatim: both sides store the same Go types, so only a byte-slice to string
+// normalisation is needed. dst is expected to be empty; existing rows are not
+// merged.
+func (s *Store) CopyInto(ctx context.Context, dst *Store) error {
+	for _, t := range copyTables {
+		if err := copyTable(ctx, s.db, dst.db, t.name, t.cols); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// copyTable streams one table from src into dst, row by row, so a large
+// transcript never has to be held in memory at once.
+func copyTable(ctx context.Context, src, dst *db, table string, cols []string) error {
+	rows, err := src.QueryContext(ctx, `SELECT `+strings.Join(cols, ", ")+` FROM `+table)
+	if err != nil {
+		return fmt.Errorf("copy %s: read: %w", table, err)
+	}
+	defer rows.Close()
+
+	insertQuery := `INSERT INTO ` + table + ` (` + strings.Join(cols, ", ") + `) VALUES (` + placeholders(len(cols)) + `)`
+	for rows.Next() {
+		vals := make([]any, len(cols))
+		ptrs := make([]any, len(cols))
+		for i := range vals {
+			ptrs[i] = &vals[i]
+		}
+		if err := rows.Scan(ptrs...); err != nil {
+			return fmt.Errorf("copy %s: scan: %w", table, err)
+		}
+		// Some drivers hand text columns back as []byte; normalising them to
+		// string keeps the target dialect from misreading the value.
+		for i, v := range vals {
+			if b, ok := v.([]byte); ok {
+				vals[i] = string(b)
+			}
+		}
+		if _, err := dst.ExecContext(ctx, insertQuery, vals...); err != nil {
+			return fmt.Errorf("copy %s: insert: %w", table, err)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("copy %s: rows: %w", table, err)
+	}
+	return nil
 }

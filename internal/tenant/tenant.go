@@ -104,6 +104,30 @@ type Instance struct {
 	Store   *store.Store
 	Service *service.Service
 	API     http.Handler
+
+	// db describes the company's dedicated database. An empty driver means the
+	// company still uses its built-in SQLite file; otherwise dbDSN carries the
+	// sealed connection string and db holds the non-secret parts, kept so the
+	// console can render the saved connection without decrypting it. Both are
+	// carried here so the registry can be rewritten from the live instances.
+	db    dbInfo
+	dbDSN string
+	// health tracks the dedicated database's reachability and broadcasts every
+	// state change to the company's live connections.
+	health *dbHealth
+	// stopProbe cancels the health probe goroutine when the instance is
+	// replaced or deleted.
+	stopProbe context.CancelFunc
+}
+
+// dbInfo is the non-secret half of a company's dedicated-database configuration.
+type dbInfo struct {
+	driver   string // "" for the built-in SQLite file
+	host     string
+	port     int
+	database string
+	user     string
+	sslmode  string
 }
 
 // policy is the mutable subscription state of one company. A single value is
@@ -114,6 +138,11 @@ type policy struct {
 	name      string
 	expiresAt time.Time
 	seatLimit int
+	// dbConfigEnabled is the per-company switch that gates the company's own
+	// database self-service. It lives here so the running instance and the
+	// platform console always agree without rebuilding the instance. It
+	// defaults to false: self-service is off until the operator turns it on.
+	dbConfigEnabled bool
 }
 
 func newPolicy(name string, expiresAt time.Time, seatLimit int) *policy {
@@ -180,6 +209,21 @@ func (p *policy) setSeatLimit(limit int) {
 	p.seatLimit = limit
 }
 
+// dbConfigOn reports whether the company's own database self-service is
+// switched on by the platform operator. It is off by default.
+func (p *policy) dbConfigOn() bool {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.dbConfigEnabled
+}
+
+// setDBConfigOn flips the database self-service switch.
+func (p *policy) setDBConfigOn(enabled bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.dbConfigEnabled = enabled
+}
+
 // Manager owns the registry of companies and resolves an incoming host to
 // either the platform console or a company instance.
 type Manager struct {
@@ -189,10 +233,16 @@ type Manager struct {
 	file    string
 	plat    http.Handler
 	credKey []byte
+	// ctx is the process lifetime context, used to start (and stop) the
+	// per-company database health probes. It outlives any single request.
+	ctx context.Context
 	// loginLimiter throttles credential guessing on the platform login.
 	loginLimiter *ratelimit.Limiter
 	// captchas issues the arithmetic challenges shown on the platform login.
 	captchas *captcha.Store
+	// dbTestLimiter throttles the company-side "test connection" calls per
+	// company, so the self-service surface cannot be used as a port scanner.
+	dbTestLimiter *ratelimit.Limiter
 
 	mu      sync.RWMutex
 	tenants map[string]*Instance
@@ -214,19 +264,42 @@ type registryRecord struct {
 	// are absent on records written before credentials were kept.
 	AdminUser string `json:"adminUser,omitempty"`
 	AdminPass string `json:"adminPass,omitempty"`
+	// DBDriver is empty while the company uses its built-in SQLite file and
+	// otherwise names the dedicated backend ("postgres" / "mysql").
+	DBDriver string `json:"dbDriver,omitempty"`
+	// DBDSN is the dedicated backend's connection string, sealed with the
+	// platform key (base64 AES-GCM). It lives in the registry rather than in
+	// the company database because that database is exactly what the DSN
+	// describes: storing it there would be circular.
+	DBDSN string `json:"dbDSN,omitempty"`
+	// DBHost/DBPort/DBName/DBUser/DBSSLMode mirror the non-secret parts of the
+	// connection so the console can render the saved configuration without
+	// decrypting (or parsing) the DSN. They are never authoritative: the DSN is.
+	DBHost    string `json:"dbHost,omitempty"`
+	DBPort    int    `json:"dbPort,omitempty"`
+	DBName    string `json:"dbName,omitempty"`
+	DBUser    string `json:"dbUser,omitempty"`
+	DBSSLMode string `json:"dbSslMode,omitempty"`
+	// DBConfigEnabled gates the company's own database self-service. It is a
+	// per-company switch the platform operator flips from the console. The
+	// zero value (absent) means the company may not configure its database, so
+	// self-service stays off until the operator turns it on.
+	DBConfigEnabled bool `json:"dbConfigEnabled,omitempty"`
 }
 
 // New loads the registry and builds one instance per provisioned company.
 func New(ctx context.Context, cfg *config.Config) (*Manager, error) {
 	m := &Manager{
-		cfg:          cfg,
-		tokens:       auth.New(cfg.JWTSecret, cfg.JWTTTL),
-		dir:          cfg.TenantsDir,
-		file:         cfg.TenantsFile,
-		credKey:      deriveCredentialKey(credentialSecret(cfg)),
-		loginLimiter: ratelimit.New(10, time.Minute),
-		captchas:     captcha.NewStore(),
-		tenants:      make(map[string]*Instance),
+		cfg:           cfg,
+		tokens:        auth.New(cfg.JWTSecret, cfg.JWTTTL),
+		dir:           cfg.TenantsDir,
+		file:          cfg.TenantsFile,
+		credKey:       deriveCredentialKey(credentialSecret(cfg)),
+		ctx:           ctx,
+		loginLimiter:  ratelimit.New(10, time.Minute),
+		captchas:      captcha.NewStore(),
+		dbTestLimiter: ratelimit.New(5, time.Minute),
+		tenants:       make(map[string]*Instance),
 	}
 	if err := os.MkdirAll(m.dir, 0o755); err != nil {
 		return nil, fmt.Errorf("create tenants directory: %w", err)
@@ -237,7 +310,7 @@ func New(ctx context.Context, cfg *config.Config) (*Manager, error) {
 		return nil, err
 	}
 	for _, rec := range records {
-		inst, err := m.build(ctx, rec)
+		inst, err := m.build(ctx, rec, true)
 		if err != nil {
 			return nil, fmt.Errorf("open company %q: %w", rec.Label, err)
 		}
@@ -343,7 +416,7 @@ func (m *Manager) Create(ctx context.Context, label, name, adminUser, adminPassw
 		AdminUser: adminUser,
 		AdminPass: sealed,
 	}
-	inst, err := m.build(ctx, rec)
+	inst, err := m.build(ctx, rec, true)
 	if err != nil {
 		return nil, err
 	}
@@ -400,6 +473,36 @@ func (m *Manager) SetSeatLimit(label string, limit int) (*Instance, error) {
 		return nil, err
 	}
 	return inst, nil
+}
+
+// SetDBConfigEnabled turns a company's own database self-service on or off.
+// When off the company console can no longer read, test or change its
+// dedicated database, and the platform operator becomes the only one who can
+// revert it. A dedicated database already in use keeps running; only the
+// self-service surface is gated.
+func (m *Manager) SetDBConfigEnabled(label string, enabled bool) (*Instance, error) {
+	label = strings.ToLower(strings.TrimSpace(label))
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	inst, ok := m.tenants[label]
+	if !ok {
+		return nil, ErrNotFound
+	}
+	prev := inst.dbConfigOn()
+	inst.setDBConfigOn(enabled)
+	if err := m.saveRegistry(); err != nil {
+		inst.setDBConfigOn(prev)
+		return nil, err
+	}
+	return inst, nil
+}
+
+// dbConfigDisabled reports whether a company's database self-service is off.
+// An unknown company is treated as disabled so a stale label cannot slip past
+// the guard.
+func (m *Manager) dbConfigDisabled(label string) bool {
+	inst, ok := m.Get(label)
+	return !ok || !inst.dbConfigOn()
 }
 
 // Rename replaces a company's display name. The label is immutable, so the
@@ -503,6 +606,9 @@ func (m *Manager) Delete(label string) error {
 	if !ok {
 		return ErrNotFound
 	}
+	if inst.stopProbe != nil {
+		inst.stopProbe()
+	}
 	if err := inst.Store.Close(); err != nil {
 		return err
 	}
@@ -547,25 +653,64 @@ func ValidateLabel(label string) error {
 	return nil
 }
 
-// build assembles the isolated stack backing one company.
-func (m *Manager) build(ctx context.Context, rec registryRecord) (*Instance, error) {
+// instanceGracePeriod is how long a replaced instance's database stays open
+// after a hot swap, so requests already in flight against it can finish.
+const instanceGracePeriod = 30 * time.Second
+
+// build assembles the isolated stack backing one company. rec decides which
+// database backend it runs on: the built-in SQLite file when DBDriver is empty,
+// otherwise the company's own dedicated database. seed runs the boot statements
+// (reset presence, ensure the default site); it is false for a "copy" migration,
+// where the target must stay empty until the history has been moved across.
+func (m *Manager) build(ctx context.Context, rec registryRecord, seed bool) (*Instance, error) {
 	tcfg := *m.cfg
-	tcfg.DBPath = filepath.Join(m.dir, rec.Label+".db")
 	tcfg.PublicURL = m.companyURL(rec.Label)
 	tcfg.CompanyName = rec.Name
 	tcfg.CompanyLabel = rec.Label
+	// Attachments stay on the platform disk, but under a per-company directory
+	// so one company can never read another's uploads by guessing a file name.
+	tcfg.UploadDir = filepath.Join(m.dir, rec.Label, "uploads")
 
-	st, err := store.Open(ctx, store.Options{Driver: store.DriverSQLite, DSN: tcfg.DBPath})
+	var (
+		st  *store.Store
+		err error
+	)
+	if rec.DBDriver == "" {
+		tcfg.DBPath = filepath.Join(m.dir, rec.Label+".db")
+		st, err = store.Open(ctx, store.Options{Driver: store.DriverSQLite, DSN: tcfg.DBPath})
+	} else {
+		dsn, derr := decryptSecret(m.credKey, rec.DBDSN)
+		if derr != nil {
+			return nil, fmt.Errorf("decrypt database DSN: %w", derr)
+		}
+		// SkipPing keeps the process booting when the customer's database is
+		// unreachable: the console must still come up so the company can repair
+		// it. A syntax or privilege error still fails the build.
+		st, err = store.Open(ctx, store.Options{
+			Driver:       rec.DBDriver,
+			DSN:          dsn,
+			SkipPing:     true,
+			MaxOpenConns: m.cfg.DBMaxOpenConns,
+			MaxIdleConns: m.cfg.DBMaxIdleConns,
+		})
+	}
 	if err != nil {
 		return nil, err
 	}
-	if err := st.ResetAgentStatuses(ctx); err != nil {
-		_ = st.Close()
-		return nil, err
-	}
-	if err := st.EnsureSite(ctx, tcfg.DefaultSiteKey, rec.Name); err != nil {
-		_ = st.Close()
-		return nil, err
+
+	// A dedicated database may be unreachable at this very moment; the boot
+	// statements below are then best-effort and the health probe plus the
+	// console report the outage. For the built-in SQLite file a failure is fatal.
+	if seed {
+		bestEffort := rec.DBDriver != ""
+		if err := st.ResetAgentStatuses(ctx); err != nil && !(bestEffort && store.IsConnectionError(err)) {
+			_ = st.Close()
+			return nil, err
+		}
+		if err := st.EnsureSite(ctx, tcfg.DefaultSiteKey, rec.Name); err != nil && !(bestEffort && store.IsConnectionError(err)) {
+			_ = st.Close()
+			return nil, err
+		}
 	}
 
 	connections := hub.New(nil, nil)
@@ -573,8 +718,22 @@ func (m *Manager) build(ctx context.Context, rec registryRecord) (*Instance, err
 	tokens := auth.New(deriveSecret(m.cfg.JWTSecret, rec.Label), tcfg.JWTTTL)
 	core := service.New(&tcfg, st, connections, router, tokens)
 	pol := newPolicy(rec.Name, rec.ExpiresAt, rec.SeatLimit)
+	pol.setDBConfigOn(rec.DBConfigEnabled)
 	core.SetPolicy(pol)
-	handler := api.New(&tcfg, core, tokens)
+
+	health := newDBHealth(rec.Label, rec.DBDriver, st, connections)
+	st.SetErrorHook(health.RecordError)
+
+	probeCtx, stopProbe := context.WithCancel(m.ctx)
+	if rec.DBDriver != "" {
+		go health.Run(probeCtx)
+		// Probe once right away so a database that is already unreachable is
+		// reported before the first request has to discover it.
+		go health.probeOnce(probeCtx)
+	}
+
+	dbCfg := &dbConfigurator{mgr: m, label: rec.Label}
+	handler := api.New(&tcfg, core, tokens, dbCfg, health)
 
 	return &Instance{
 		Label:     rec.Label,
@@ -586,7 +745,67 @@ func (m *Manager) build(ctx context.Context, rec registryRecord) (*Instance, err
 		Store:     st,
 		Service:   core,
 		API:       handler.Handler(),
+		db: dbInfo{
+			driver:   rec.DBDriver,
+			host:     rec.DBHost,
+			port:     rec.DBPort,
+			database: rec.DBName,
+			user:     rec.DBUser,
+			sslmode:  rec.DBSSLMode,
+		},
+		dbDSN:     rec.DBDSN,
+		health:    health,
+		stopProbe: stopProbe,
 	}, nil
+}
+
+// retire fades out an instance that a hot swap has replaced: its health probe
+// stops at once and its database is closed after a short grace period, so the
+// requests already in flight against it are not cut off.
+func (inst *Instance) retire() {
+	if inst.stopProbe != nil {
+		inst.stopProbe()
+	}
+	if inst.Store != nil {
+		go func() {
+			time.Sleep(instanceGracePeriod)
+			_ = inst.Store.Close()
+		}()
+	}
+}
+
+// discard tears a candidate instance down at once. It is used when the swap
+// that would have installed it fails, so no probe is left running.
+func (inst *Instance) discard() {
+	if inst.stopProbe != nil {
+		inst.stopProbe()
+	}
+	if inst.Store != nil {
+		_ = inst.Store.Close()
+	}
+}
+
+// recordOf snapshot an instance back into the registry shape, so a change made
+// to one field (the database configuration) keeps every other field intact.
+func (m *Manager) recordOf(inst *Instance) registryRecord {
+	expires, seats := inst.state()
+	return registryRecord{
+		Label:           inst.Label,
+		Name:            inst.CompanyName(),
+		CreatedAt:       inst.CreatedAt,
+		ExpiresAt:       expires,
+		SeatLimit:       seats,
+		AdminUser:       inst.AdminUser,
+		AdminPass:       inst.adminPass,
+		DBDriver:        inst.db.driver,
+		DBDSN:           inst.dbDSN,
+		DBHost:          inst.db.host,
+		DBPort:          inst.db.port,
+		DBName:          inst.db.database,
+		DBUser:          inst.db.user,
+		DBSSLMode:       inst.db.sslmode,
+		DBConfigEnabled: inst.dbConfigOn(),
+	}
 }
 
 // seedCompany writes the first administrator account of a freshly created
@@ -660,16 +879,7 @@ func (m *Manager) saveRegistry() error {
 	records := make([]registryRecord, 0, len(m.order))
 	for _, label := range m.order {
 		if inst := m.tenants[label]; inst != nil {
-			expires, seats := inst.state()
-			records = append(records, registryRecord{
-				Label:     inst.Label,
-				Name:      inst.CompanyName(),
-				CreatedAt: inst.CreatedAt,
-				ExpiresAt: expires,
-				SeatLimit: seats,
-				AdminUser: inst.AdminUser,
-				AdminPass: inst.adminPass,
-			})
+			records = append(records, m.recordOf(inst))
 		}
 	}
 	raw, err := json.MarshalIndent(records, "", "  ")

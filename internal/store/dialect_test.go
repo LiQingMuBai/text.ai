@@ -46,6 +46,104 @@ func TestFixQuery(t *testing.T) {
 	}
 }
 
+// TestQuoteReservedMySQL checks that MySQL's reserved `key` column is quoted,
+// while the same word inside a longer identifier, a string literal or an
+// already-quoted region is left alone.
+func TestQuoteReservedMySQL(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{
+			in:   `SELECT config FROM sites WHERE key = ?`,
+			want: "SELECT config FROM sites WHERE `key` = ?",
+		},
+		{
+			in:   `INSERT INTO settings (key, value) VALUES (?, ?)`,
+			want: "INSERT INTO settings (`key`, value) VALUES (?, ?)",
+		},
+		{
+			in:   `UPDATE sites SET site_key = ? WHERE key = ?`,
+			want: "UPDATE sites SET site_key = ? WHERE `key` = ?",
+		},
+		{
+			in:   "INSERT INTO sites (`key`, name) VALUES (?, ?)",
+			want: "INSERT INTO sites (`key`, name) VALUES (?, ?)",
+		},
+		{
+			in:   `SELECT 'key' AS label FROM sites`,
+			want: `SELECT 'key' AS label FROM sites`,
+		},
+		{
+			in:   `SELECT monKey FROM t`,
+			want: `SELECT monKey FROM t`,
+		},
+	}
+	for _, tc := range cases {
+		if got := quoteReservedMySQL(tc.in); got != tc.want {
+			t.Fatalf("quoteReservedMySQL(%q)\n got %q\nwant %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+// TestUpsertHelpers pins the two spellings an idempotent INSERT has: the
+// excluded.col / table.col form for SQLite/PostgreSQL and the VALUES(col) /
+// bare-column form for MySQL.
+func TestUpsertHelpers(t *testing.T) {
+	for _, d := range []dialect{dialectSQLite, dialectPostgres} {
+		if got := upsertNew(d, "meta"); got != "excluded.meta" {
+			t.Fatalf("%s: upsertNew = %q", d, got)
+		}
+		if got := upsertOld(d, "visitors", "name"); got != "visitors.name" {
+			t.Fatalf("%s: upsertOld = %q", d, got)
+		}
+		if got := upsertUpdateHead(d, "id"); got != "ON CONFLICT(id) DO UPDATE SET" {
+			t.Fatalf("%s: upsertUpdateHead = %q", d, got)
+		}
+		if got := upsertIgnoreTail(d, "key"); got != " ON CONFLICT(key) DO NOTHING" {
+			t.Fatalf("%s: upsertIgnoreTail = %q", d, got)
+		}
+	}
+	if got := upsertNew(dialectMySQL, "meta"); got != "VALUES(meta)" {
+		t.Fatalf("mysql: upsertNew = %q", got)
+	}
+	if got := upsertOld(dialectMySQL, "visitors", "name"); got != "name" {
+		t.Fatalf("mysql: upsertOld = %q", got)
+	}
+	if got := upsertUpdateHead(dialectMySQL, "id"); got != "ON DUPLICATE KEY UPDATE" {
+		t.Fatalf("mysql: upsertUpdateHead = %q", got)
+	}
+	if got := upsertIgnoreTail(dialectMySQL, "key"); got != "" {
+		t.Fatalf("mysql: upsertIgnoreTail must be empty (INSERT IGNORE is used), got %q", got)
+	}
+}
+
+// TestSchemaStatementsDialects checks that each dialect gets its own core
+// schema: MySQL must not carry the unquoted reserved `key`, and neither MySQL
+// nor the others should mix their cores up.
+func TestSchemaStatementsDialects(t *testing.T) {
+	for _, d := range []dialect{dialectSQLite, dialectPostgres} {
+		for _, stmt := range schemaStatements(d) {
+			if strings.Contains(stmt, "ENGINE=InnoDB") {
+				t.Fatalf("%s must not use the MySQL schema", d)
+			}
+		}
+	}
+	mysql := schemaStatements(dialectMySQL)
+	var hasInnoDB bool
+	for _, stmt := range mysql {
+		if strings.Contains(stmt, "ENGINE=InnoDB") {
+			hasInnoDB = true
+		}
+		if strings.Contains(stmt, "CREATE INDEX IF NOT EXISTS") {
+			t.Fatalf("mysql must not use CREATE INDEX IF NOT EXISTS:\n%s", stmt)
+		}
+	}
+	if !hasInnoDB {
+		t.Fatalf("mysql schema is missing its InnoDB tables")
+	}
+	if len(mysql) <= len(messagesStatements(dialectMySQL)) {
+		t.Fatalf("mysql schema should hold the core tables plus messages")
+	}
+}
+
 // TestMessagesStatements checks the DDL a message backend is created with. The
 // MySQL variant cannot use "CREATE INDEX IF NOT EXISTS", so its indexes have to
 // live inside the table; the other dialects keep them as separate statements.

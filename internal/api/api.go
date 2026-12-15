@@ -36,16 +36,27 @@ type API struct {
 	upgrader websocket.Upgrader
 	// loginLimiter throttles credential guessing on /auth/login per client IP.
 	loginLimiter *ratelimit.Limiter
+	// db is the tenant-scoped write channel into the platform registry that
+	// lets a company configure its own dedicated database. It is nil in a
+	// single-tenant deployment, where the feature does not apply.
+	db DBConfigurator
+	// health reports whether the company's dedicated database is unreachable,
+	// so every request can fail fast with a uniform error. It is nil when the
+	// company uses its built-in SQLite file.
+	health DBHealth
 }
 
-// New builds the API layer.
-func New(cfg *config.Config, svc *service.Service, tokens *auth.Manager) *API {
+// New builds the API layer. db and health are nil in the classic single-tenant
+// deployment, which disables the dedicated-database self-service surface.
+func New(cfg *config.Config, svc *service.Service, tokens *auth.Manager, db DBConfigurator, health DBHealth) *API {
 	a := &API{
 		cfg:          cfg,
 		svc:          svc,
 		tokens:       tokens,
 		captchas:     captcha.NewStore(),
 		loginLimiter: ratelimit.New(10, time.Minute),
+		db:           db,
+		health:       health,
 	}
 	a.upgrader = a.newUpgrader()
 	return a
@@ -91,12 +102,16 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/admin/audit", a.requireAdmin(a.handleAuditLog))
 	mux.HandleFunc("GET /api/v1/admin/site-config", a.requireAdmin(a.handleGetSiteConfig))
 	mux.HandleFunc("POST /api/v1/admin/site-config", a.requireAdmin(a.handleSaveSiteConfig))
+	mux.HandleFunc("GET /api/v1/admin/database", a.requireAdmin(a.handleDBStatus))
+	mux.HandleFunc("POST /api/v1/admin/database/test", a.requireAdmin(a.handleDBTest))
+	mux.HandleFunc("PUT /api/v1/admin/database", a.requireAdmin(a.handleDBApply))
+	mux.HandleFunc("DELETE /api/v1/admin/database", a.requireAdmin(a.handleDBClear))
 
 	mux.HandleFunc("POST /api/v1/channels/{channel}/inbound", a.handleChannelInbound)
 
 	mux.HandleFunc("GET /ws", a.handleWS)
 
-	return a.cors(mux)
+	return a.cors(a.dbGuard(mux))
 }
 
 // ---------------------------------------------------------------------------
@@ -110,7 +125,7 @@ func (a *API) cors(next http.Handler) http.Handler {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Add("Vary", "Origin")
 		}
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
 		w.Header().Set("Access-Control-Max-Age", "600")
 		if r.Method == http.MethodOptions {
@@ -142,6 +157,10 @@ func (a *API) requireAgent(next agentHandler) http.HandlerFunc {
 		}
 		agent, err := a.svc.Store().Agent(r.Context(), claims.Subject)
 		if err != nil {
+			if store.IsConnectionError(err) {
+				writeError(w, http.StatusServiceUnavailable, "DB_UNAVAILABLE", dbUnavailableMessage)
+				return
+			}
 			writeError(w, http.StatusUnauthorized, "unknown_agent", "agent no longer exists")
 			return
 		}
@@ -598,6 +617,12 @@ func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, service.ErrExpired) {
 			writeError(w, http.StatusForbidden, "subscription_expired", "公司号已到期，请联系服务商续期")
+			return
+		}
+		// A dropped database must read as an outage, not as wrong credentials,
+		// otherwise the operator is sent hunting for a password problem.
+		if store.IsConnectionError(err) {
+			writeError(w, http.StatusServiceUnavailable, "DB_UNAVAILABLE", dbUnavailableMessage)
 			return
 		}
 		writeError(w, http.StatusUnauthorized, "invalid_credentials", "invalid username or password")

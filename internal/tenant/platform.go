@@ -38,6 +38,17 @@ type companyView struct {
 	Agents    int  `json:"agents"`
 	Seats     int  `json:"seats"`
 	SeatLimit int  `json:"seatLimit"`
+
+	// DBDriver is empty for the built-in SQLite file, otherwise "postgres" or
+	// "mysql". DBStatus is the reachability snapshot (sqlite / online /
+	// degraded / down) and DBMessage its sanitised explanation. They are read
+	// only and never expose the connection string.
+	DBDriver  string `json:"dbDriver"`
+	DBStatus  string `json:"dbStatus"`
+	DBMessage string `json:"dbMessage,omitempty"`
+	// DBConfigEnabled is the per-company switch that gates the company's own
+	// database self-service. The platform console renders it as a toggle.
+	DBConfigEnabled bool `json:"dbConfigEnabled"`
 }
 
 func (m *Manager) platformHandler() http.Handler {
@@ -52,6 +63,8 @@ func (m *Manager) platformHandler() http.Handler {
 	mux.HandleFunc("POST /api/v1/platform/tenants/{label}/seat-limit", m.requirePlatform(m.handleSetSeatLimit))
 	mux.HandleFunc("POST /api/v1/platform/tenants/{label}/password", m.requirePlatform(m.handleResetAdminPassword))
 	mux.HandleFunc("GET /api/v1/platform/tenants/{label}/credential", m.requirePlatform(m.handleShowCredential))
+	mux.HandleFunc("POST /api/v1/platform/tenants/{label}/db-clear", m.requirePlatform(m.handleClearCompanyDB))
+	mux.HandleFunc("POST /api/v1/platform/tenants/{label}/db-config", m.requirePlatform(m.handleSetDBConfig))
 	mux.HandleFunc("DELETE /api/v1/platform/tenants/{label}", m.requirePlatform(m.handleDeleteCompany))
 	mux.HandleFunc("GET /api/v1/health", m.handleMode)
 	return m.cors(mux)
@@ -175,7 +188,7 @@ func (m *Manager) handleListCompanies(w http.ResponseWriter, r *http.Request) {
 	for i := range instances {
 		out = append(out, m.viewOf(r, &instances[i]))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"companies": out, "rootDomain": m.cfg.RootDomain})
+	writeJSON(w, http.StatusOK, map[string]any{"companies": out, "rootDomain": m.cfg.RootDomain, "dbConfigurable": m.cfg.DBConfigurable()})
 }
 
 // viewOf renders one company for the platform console, including its
@@ -200,6 +213,13 @@ func (m *Manager) viewOf(r *http.Request, inst *Instance) companyView {
 		Seats:     seats,
 		SeatLimit: seatLimit,
 	}
+	if inst.health != nil {
+		status := inst.health.status()
+		view.DBDriver = status.Driver
+		view.DBStatus = status.State
+		view.DBMessage = status.Message
+	}
+	view.DBConfigEnabled = inst.dbConfigOn()
 	if !expires.IsZero() {
 		view.ExpiresAt = expires.UTC().Format("2006-01-02")
 		view.Expired = time.Now().UTC().After(expires)
@@ -320,6 +340,46 @@ func (m *Manager) handleDeleteCompany(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"status": "deleted"})
+}
+
+// handleClearCompanyDB is the platform-side emergency escape hatch (§8.5). It
+// reverts one company to its built-in SQLite file so an operator can unlock a
+// company that misconfigured its dedicated database and can no longer sign in
+// to fix it itself. It writes only the registry, never touches the remote
+// database.
+func (m *Manager) handleClearCompanyDB(w http.ResponseWriter, r *http.Request) {
+	if err := m.dbClear(r.Context(), r.PathValue("label"), platformRole); err != nil {
+		status := http.StatusBadRequest
+		if errors.Is(err, ErrNotFound) {
+			status = http.StatusNotFound
+		}
+		writeJSON(w, status, map[string]any{"code": "db_clear_failed", "message": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"status": "cleared"})
+}
+
+// handleSetDBConfig turns one company's own database self-service on or off.
+// It only flips the switch in the registry: a dedicated database already in
+// use keeps running, so the operator can close the door without an outage.
+func (m *Manager) handleSetDBConfig(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Enabled bool `json:"enabled"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"code": "bad_request", "message": "invalid JSON body"})
+		return
+	}
+	inst, err := m.SetDBConfigEnabled(r.PathValue("label"), req.Enabled)
+	if err != nil {
+		status := http.StatusBadRequest
+		if errors.Is(err, ErrNotFound) {
+			status = http.StatusNotFound
+		}
+		writeJSON(w, status, map[string]any{"code": "db_config_failed", "message": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, m.viewOf(r, inst))
 }
 
 // bearerToken reads the platform token from the Authorization header. Query
