@@ -67,10 +67,11 @@ const I18N = {
     'dash.title': '实时大盘', 'dash.hint': '实时呈现排队、会话与客服状态，每 15 秒自动刷新。',
     'dash.active': '进行中', 'dash.waiting': '排队中', 'dash.online': '在线', 'dash.busy': '忙碌',
     'dash.offline': '离线', 'dash.visitors': '在线访客', 'dash.empty': '暂无数据', 'dash.noqueue': '无人排队',
+    'dash.window': '近 30 天汇总', 'dash.volume': '每日会话量', 'dash.perf': '客服产出', 'dash.peak': '峰值', 'dash.updated': '更新',
     'rep.title': '报表分析', 'rep.hint': '按时间窗口统计会话、消息、响应时长与满意度。',
     'rep.from': '开始日期', 'rep.to': '结束日期', 'rep.apply': '查询', 'rep.export': '导出 CSV',
     'rep.conversations': '会话总数', 'rep.closed': '已结束', 'rep.messages': '消息总数',
-    'rep.ratings': '评价数', 'rep.avgRating': '平均满意度', 'rep.avgFirst': '平均首响(秒)', 'rep.avgResolution': '平均时长(秒)',
+    'rep.ratings': '评价数', 'rep.avgRating': '平均满意度', 'rep.avgFirst': '平均首响', 'rep.avgResolution': '平均时长',
     'rep.perAgent': '客服明细', 'rep.agent': '客服', 'rep.convs': '会话', 'rep.msgs': '消息', 'rep.avgResp': '平均首响', 'rep.rating': '满意度',
     'rep.daily': '每日趋势', 'rep.none': '该时间段暂无数据',
     'audit.title': '审计日志', 'audit.hint': '记录后台的关键操作，仅管理员可见。',
@@ -163,10 +164,11 @@ const I18N = {
     'dash.title': '即時大盤', 'dash.hint': '即時呈現排隊、會話與客服狀態，每 15 秒自動更新。',
     'dash.active': '進行中', 'dash.waiting': '排隊中', 'dash.online': '在線', 'dash.busy': '忙碌',
     'dash.offline': '離線', 'dash.visitors': '在線訪客', 'dash.empty': '暫無資料', 'dash.noqueue': '無人排隊',
+    'dash.window': '近 30 天彙總', 'dash.volume': '每日會話量', 'dash.perf': '客服產出', 'dash.peak': '峰值', 'dash.updated': '更新',
     'rep.title': '報表分析', 'rep.hint': '依時間區間統計會話、訊息、回應時長與滿意度。',
     'rep.from': '開始日期', 'rep.to': '結束日期', 'rep.apply': '查詢', 'rep.export': '匯出 CSV',
     'rep.conversations': '會話總數', 'rep.closed': '已結束', 'rep.messages': '訊息總數',
-    'rep.ratings': '評價數', 'rep.avgRating': '平均滿意度', 'rep.avgFirst': '平均首響(秒)', 'rep.avgResolution': '平均時長(秒)',
+    'rep.ratings': '評價數', 'rep.avgRating': '平均滿意度', 'rep.avgFirst': '平均首響', 'rep.avgResolution': '平均時長',
     'rep.perAgent': '客服明細', 'rep.agent': '客服', 'rep.convs': '會話', 'rep.msgs': '訊息', 'rep.avgResp': '平均首響', 'rep.rating': '滿意度',
     'rep.daily': '每日趨勢', 'rep.none': '此區間暫無資料',
     'audit.title': '稽核日誌', 'audit.hint': '記錄後台的關鍵操作，僅管理員可見。',
@@ -259,10 +261,11 @@ const I18N = {
     'dash.title': 'Live overview', 'dash.hint': 'Live view of the queue, conversations and agents. Refreshes every 15 seconds.',
     'dash.active': 'Active', 'dash.waiting': 'Queued', 'dash.online': 'Online', 'dash.busy': 'Busy',
     'dash.offline': 'Offline', 'dash.visitors': 'Visitors', 'dash.empty': 'No data yet', 'dash.noqueue': 'Nobody waiting',
+    'dash.window': 'Last 30 days', 'dash.volume': 'Daily conversations', 'dash.perf': 'Agent performance', 'dash.peak': 'Peak', 'dash.updated': 'updated',
     'rep.title': 'Reports', 'rep.hint': 'Conversations, messages, response time and satisfaction over a date range.',
     'rep.from': 'From', 'rep.to': 'To', 'rep.apply': 'Run report', 'rep.export': 'Export CSV',
     'rep.conversations': 'Conversations', 'rep.closed': 'Closed', 'rep.messages': 'Messages',
-    'rep.ratings': 'Ratings', 'rep.avgRating': 'Avg rating', 'rep.avgFirst': 'Avg first reply (s)', 'rep.avgResolution': 'Avg duration (s)',
+    'rep.ratings': 'Ratings', 'rep.avgRating': 'Avg rating', 'rep.avgFirst': 'Avg first reply', 'rep.avgResolution': 'Avg duration',
     'rep.perAgent': 'Per agent', 'rep.agent': 'Agent', 'rep.convs': 'Chats', 'rep.msgs': 'Messages', 'rep.avgResp': 'Avg first reply', 'rep.rating': 'Rating',
     'rep.daily': 'Daily trend', 'rep.none': 'No data in this range',
     'audit.title': 'Audit log', 'audit.hint': 'Privileged back-office actions. Visible to administrators only.',
@@ -341,10 +344,11 @@ const I18N = {
     'dash.title': 'リアルタイム概況', 'dash.hint': '待機・会話・担当者の状況をリアルタイム表示します。15 秒ごとに更新。',
     'dash.active': '対応中', 'dash.waiting': '待機中', 'dash.online': 'オンライン', 'dash.busy': '多忙',
     'dash.offline': 'オフライン', 'dash.visitors': '訪問者', 'dash.empty': 'データなし', 'dash.noqueue': '待機なし',
+    'dash.window': '直近 30 日', 'dash.volume': '日別会話数', 'dash.perf': '担当者別実績', 'dash.peak': 'ピーク', 'dash.updated': '更新',
     'rep.title': 'レポート', 'rep.hint': '期間ごとの会話・メッセージ・応答時間・満足度を集計します。',
     'rep.from': '開始日', 'rep.to': '終了日', 'rep.apply': '集計', 'rep.export': 'CSV 出力',
     'rep.conversations': '会話数', 'rep.closed': '終了', 'rep.messages': 'メッセージ数',
-    'rep.ratings': '評価数', 'rep.avgRating': '平均満足度', 'rep.avgFirst': '平均初回応答(秒)', 'rep.avgResolution': '平均対応時間(秒)',
+    'rep.ratings': '評価数', 'rep.avgRating': '平均満足度', 'rep.avgFirst': '平均初回応答', 'rep.avgResolution': '平均対応時間',
     'rep.perAgent': '担当者別', 'rep.agent': '担当者', 'rep.convs': '会話', 'rep.msgs': 'メッセージ', 'rep.avgResp': '平均初回応答', 'rep.rating': '満足度',
     'rep.daily': '日別推移', 'rep.none': 'この期間のデータはありません',
     'audit.title': '監査ログ', 'audit.hint': '管理画面の重要な操作を記録します。管理者のみ閲覧できます。',
@@ -423,10 +427,11 @@ const I18N = {
     'dash.title': '실시간 현황', 'dash.hint': '대기·상담·상담원 현황을 실시간으로 보여줍니다. 15초마다 갱신됩니다.',
     'dash.active': '진행 중', 'dash.waiting': '대기 중', 'dash.online': '온라인', 'dash.busy': '응대 중',
     'dash.offline': '오프라인', 'dash.visitors': '방문자', 'dash.empty': '데이터 없음', 'dash.noqueue': '대기 없음',
+    'dash.window': '최근 30일', 'dash.volume': '일별 상담 수', 'dash.perf': '상담원 실적', 'dash.peak': '피크', 'dash.updated': '업데이트',
     'rep.title': '리포트', 'rep.hint': '기간별 상담·메시지·응답 시간·만족도를 집계합니다.',
     'rep.from': '시작일', 'rep.to': '종료일', 'rep.apply': '조회', 'rep.export': 'CSV 내보내기',
     'rep.conversations': '총 상담', 'rep.closed': '종료', 'rep.messages': '총 메시지',
-    'rep.ratings': '평가 수', 'rep.avgRating': '평균 만족도', 'rep.avgFirst': '평균 첫 응답(초)', 'rep.avgResolution': '평균 처리 시간(초)',
+    'rep.ratings': '평가 수', 'rep.avgRating': '평균 만족도', 'rep.avgFirst': '평균 첫 응답', 'rep.avgResolution': '평균 처리 시간',
     'rep.perAgent': '상담원별', 'rep.agent': '상담원', 'rep.convs': '상담', 'rep.msgs': '메시지', 'rep.avgResp': '평균 첫 응답', 'rep.rating': '만족도',
     'rep.daily': '일별 추이', 'rep.none': '이 기간에 데이터가 없습니다',
     'audit.title': '감사 로그', 'audit.hint': '관리자 콘솔의 주요 작업을 기록합니다. 관리자만 볼 수 있습니다.',
@@ -505,10 +510,11 @@ const I18N = {
     'dash.title': 'Vue en direct', 'dash.hint': 'Vue en direct de la file, des conversations et des agents. Rafraîchie toutes les 15 secondes.',
     'dash.active': 'En cours', 'dash.waiting': 'En attente', 'dash.online': 'En ligne', 'dash.busy': 'Occupé',
     'dash.offline': 'Hors ligne', 'dash.visitors': 'Visiteurs', 'dash.empty': 'Aucune donnée', 'dash.noqueue': 'Personne en attente',
+    'dash.window': '30 derniers jours', 'dash.volume': 'Conversations par jour', 'dash.perf': 'Performance par agent', 'dash.peak': 'Pic', 'dash.updated': 'maj',
     'rep.title': 'Rapports', 'rep.hint': 'Conversations, messages, temps de réponse et satisfaction sur une période.',
     'rep.from': 'Du', 'rep.to': 'Au', 'rep.apply': 'Lancer', 'rep.export': 'Exporter CSV',
     'rep.conversations': 'Conversations', 'rep.closed': 'Fermées', 'rep.messages': 'Messages',
-    'rep.ratings': 'Évaluations', 'rep.avgRating': 'Note moyenne', 'rep.avgFirst': '1re réponse (s)', 'rep.avgResolution': 'Durée moy. (s)',
+    'rep.ratings': 'Évaluations', 'rep.avgRating': 'Note moyenne', 'rep.avgFirst': '1re réponse', 'rep.avgResolution': 'Durée moy.',
     'rep.perAgent': 'Par agent', 'rep.agent': 'Agent', 'rep.convs': 'Conversations', 'rep.msgs': 'Messages', 'rep.avgResp': '1re réponse', 'rep.rating': 'Note',
     'rep.daily': 'Tendance quotidienne', 'rep.none': 'Aucune donnée sur cette période',
     'audit.title': "Journal d'audit", 'audit.hint': 'Actions privilégiées du back-office. Visible par les administrateurs uniquement.',
@@ -587,10 +593,11 @@ const I18N = {
     'dash.title': 'Vista en vivo', 'dash.hint': 'Vista en vivo de la cola, las conversaciones y los agentes. Se actualiza cada 15 segundos.',
     'dash.active': 'En curso', 'dash.waiting': 'En espera', 'dash.online': 'En línea', 'dash.busy': 'Ocupado',
     'dash.offline': 'Desconectado', 'dash.visitors': 'Visitantes', 'dash.empty': 'Sin datos', 'dash.noqueue': 'Nadie esperando',
+    'dash.window': 'Últimos 30 días', 'dash.volume': 'Conversaciones por día', 'dash.perf': 'Rendimiento por agente', 'dash.peak': 'Pico', 'dash.updated': 'act.',
     'rep.title': 'Informes', 'rep.hint': 'Conversaciones, mensajes, tiempo de respuesta y satisfacción en un rango de fechas.',
     'rep.from': 'Desde', 'rep.to': 'Hasta', 'rep.apply': 'Consultar', 'rep.export': 'Exportar CSV',
     'rep.conversations': 'Conversaciones', 'rep.closed': 'Cerradas', 'rep.messages': 'Mensajes',
-    'rep.ratings': 'Valoraciones', 'rep.avgRating': 'Nota media', 'rep.avgFirst': '1ª respuesta (s)', 'rep.avgResolution': 'Duración media (s)',
+    'rep.ratings': 'Valoraciones', 'rep.avgRating': 'Nota media', 'rep.avgFirst': '1ª respuesta', 'rep.avgResolution': 'Duración media',
     'rep.perAgent': 'Por agente', 'rep.agent': 'Agente', 'rep.convs': 'Conversaciones', 'rep.msgs': 'Mensajes', 'rep.avgResp': '1ª respuesta', 'rep.rating': 'Nota',
     'rep.daily': 'Tendencia diaria', 'rep.none': 'Sin datos en este rango',
     'audit.title': 'Registro de auditoría', 'audit.hint': 'Acciones privilegiadas del back-office. Visible solo para administradores.',
@@ -699,6 +706,7 @@ const state = {
   companyRequired: false,
   companyName: '',
   report: null,
+  dashReport: null,
   audit: [],
   profile: null,
   profileVisitorId: '',
@@ -898,6 +906,8 @@ function cacheElements() {
     kbSearch: id('kb-search'), kbTree: id('kb-tree'), kbTabs: id('kb-tabs'),
     kbRows: id('kb-rows'), kbEmpty: id('kb-empty'), kbLede: id('kb-lede'),
     dashStats: id('dash-stats'), dashAgents: id('dash-agents'), dashQueue: id('dash-queue'),
+    dashIssue: id('dash-issue'), dashWindow: id('dash-window'), dashVolume: id('dash-volume'),
+    dashVolumeTag: id('dash-volume-tag'), dashPerf: id('dash-perf'), topbarTitle: id('topbar-title'),
     reportFrom: id('report-from'), reportTo: id('report-to'), reportApply: id('report-apply'),
     reportExport: id('report-export'), reportStats: id('report-stats'), reportAgents: id('report-agents'),
     reportTrend: id('report-trend'), auditRows: id('audit-rows'),
@@ -1290,6 +1300,11 @@ function setView(view) {
   if (el.audit) el.audit.hidden = view !== 'audit';
   if (el.searchview) el.searchview.hidden = view !== 'searchview';
   if (el.database) el.database.hidden = view !== 'database';
+  // The topbar strip repeats the live figures the dashboard already lays out
+  // as its masthead band, and its title repeats the masthead heading. Drop
+  // both there so the report page is not read twice.
+  if (el.stats) el.stats.hidden = view === 'dashboard';
+  if (el.topbarTitle) el.topbarTitle.hidden = view === 'dashboard';
   renderViewTitle();
   renderTopnav();
   if (view === 'settings') loadSiteConfig();
@@ -1579,20 +1594,11 @@ function renderKnowledge() {
 
 /* ---------------------------------------------------- live dashboard view */
 
-// The dashboard reuses the same live state the inbox polls every 15 seconds, so
-// it stays current without its own timer.
-function renderDashboard() {
-  if (!el.dashStats) return;
-  const stats = state.stats || {};
-  const boxes = [
-    ['dash.active', stats.open],
-    ['dash.waiting', stats.queued],
-    ['dash.online', stats.onlineAgents],
-    ['dash.busy', stats.busyAgents],
-    ['dash.offline', stats.offlineAgents],
-    ['dash.visitors', stats.visitors]
-  ];
-  el.dashStats.innerHTML = '';
+// A metric band: borderless cells split by a hairline, each a large mono figure
+// ruled off from its caption. Shared by the topbar strip and the dashboard.
+function fillMetricBand(host, boxes) {
+  if (!host) return;
+  host.innerHTML = '';
   boxes.forEach(([key, value]) => {
     const box = document.createElement('div');
     box.className = 'stat';
@@ -1601,8 +1607,39 @@ function renderDashboard() {
     const label = document.createElement('span');
     label.textContent = t(key);
     box.append(strong, label);
-    el.dashStats.appendChild(box);
+    host.appendChild(box);
   });
+}
+
+// The dashboard reuses the same live state the inbox polls every 15 seconds, so
+// it stays current without its own timer. On top of that live band it lays out
+// the report: a window aggregate band, a daily volume chart and the per-agent
+// output table, all read from the report endpoint (last 30 days by default).
+function renderDashboard() {
+  if (!el.dashStats) return;
+  const stats = state.stats || {};
+  fillMetricBand(el.dashStats, [
+    ['dash.active', stats.open],
+    ['dash.waiting', stats.queued],
+    ['dash.online', stats.onlineAgents],
+    ['dash.busy', stats.busyAgents],
+    ['dash.offline', stats.offlineAgents],
+    ['dash.visitors', stats.visitors]
+  ]);
+
+  const r = state.dashReport;
+  fillMetricBand(el.dashWindow, [
+    ['rep.conversations', r ? r.conversations : 0],
+    ['rep.closed', r ? r.closed : 0],
+    ['rep.messages', r ? r.messages : 0],
+    ['rep.avgRating', r ? formatRating(r.avgRating) : '—'],
+    ['rep.avgFirst', formatDuration(r ? r.avgFirstResponseSec : 0)],
+    ['rep.avgResolution', formatDuration(r ? r.avgResolutionSec : 0)]
+  ]);
+
+  renderDashIssue(r);
+  renderDashVolume((r && r.daily) || []);
+  renderDashPerf((r && r.perAgent) || []);
 
   el.dashAgents.innerHTML = '';
   if (!state.agents.length) {
@@ -1617,6 +1654,119 @@ function renderDashboard() {
   } else {
     state.queue.forEach((conv, index) => el.dashQueue.appendChild(queueItem(conv, index)));
   }
+}
+
+// The issue line under the masthead: company, the window the figures cover, and
+// when the page was last drawn — the same line a printed report carries.
+function renderDashIssue(report) {
+  if (!el.dashIssue) return;
+  const parts = [];
+  if (state.companyName) parts.push(state.companyName);
+  if (report && report.from && report.to) {
+    parts.push(isoDate(new Date(report.from)) + ' – ' + isoDate(new Date(report.to)));
+  }
+  const now = new Date();
+  const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  parts.push(t('dash.updated') + ' ' + hhmm);
+  el.dashIssue.textContent = parts.join(' · ');
+}
+
+// Daily conversation volume, drawn as an area + line chart in the report's
+// voice: hairline gridlines, one ink line, and the peak touched in signal blue.
+function renderDashVolume(daily) {
+  if (!el.dashVolume) return;
+  el.dashVolume.innerHTML = '';
+  if (el.dashVolumeTag) el.dashVolumeTag.textContent = '';
+  if (!daily.length) {
+    el.dashVolume.appendChild(emptyNote(t('rep.none')));
+    return;
+  }
+
+  const W = 640, H = 220, padL = 46, padR = 14, padT = 16, padB = 30;
+  const n = daily.length;
+  const max = daily.reduce((m, p) => Math.max(m, p.conversations || 0), 0) || 1;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const base = padT + plotH;
+  const X = (i) => (n === 1 ? padL + plotW / 2 : padL + (i * plotW) / (n - 1));
+  const Y = (v) => padT + (1 - v / max) * plotH;
+
+  let peak = 0;
+  daily.forEach((p, i) => {
+    if ((p.conversations || 0) > (daily[peak].conversations || 0)) peak = i;
+  });
+
+  const at = (i) => X(i).toFixed(1) + ' ' + Y(daily[i].conversations || 0).toFixed(1);
+  const line = daily.map((_, i) => (i ? 'L' : 'M') + at(i)).join(' ');
+  const area = line + ' L' + X(n - 1).toFixed(1) + ' ' + base + ' L' + X(0).toFixed(1) + ' ' + base + ' Z';
+
+  // Conversation counts are whole numbers, so fractional gridlines read badly —
+  // a max of 1 would label the mid line "1" twice. Use whole-number ticks: one
+  // line per unit up to 4, otherwise 0 / mid / max.
+  const ticks = [];
+  if (max <= 4) {
+    for (let v = 0; v <= max; v++) ticks.push(v);
+  } else {
+    ticks.push(0, Math.round(max / 2), max);
+  }
+  const grid = ticks.map((v) => {
+    const yy = Y(v).toFixed(1);
+    const stroke = v === 0 ? 'var(--rule-strong)' : 'var(--rule)';
+    return '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="' + stroke + '"/>' +
+      '<text x="' + (padL - 6) + '" y="' + (Number(yy) + 3).toFixed(1) + '" text-anchor="end" fill="var(--muted)" font-size="10">' +
+      v + '</text>';
+  }).join('');
+
+  const idxs = n > 2 ? [0, Math.round((n - 1) / 2), n - 1] : daily.map((_, i) => i);
+  const xLabels = idxs.map((i) =>
+    '<text x="' + X(i).toFixed(1) + '" y="' + (base + 18) + '" text-anchor="middle" fill="var(--muted)" font-size="10">' +
+    esc(daily[i].date.slice(5)) + '</text>').join('');
+
+  el.dashVolume.innerHTML =
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' +
+      grid +
+      '<path d="' + area + '" fill="var(--dash-fill)"/>' +
+      '<path d="' + line + '" fill="none" stroke="var(--fg)" stroke-width="2"/>' +
+      '<circle cx="' + X(peak).toFixed(1) + '" cy="' + Y(daily[peak].conversations || 0).toFixed(1) + '" r="3" fill="var(--primary)"/>' +
+      xLabels +
+    '</svg>';
+
+  if (el.dashVolumeTag) {
+    el.dashVolumeTag.textContent = t('dash.peak') + ' ' + (daily[peak].conversations || 0) + ' · ' + daily[peak].date.slice(5);
+  }
+}
+
+// Per-agent output over the window. Rows are built with the DOM so agent names
+// can never inject markup.
+function renderDashPerf(perAgent) {
+  if (!el.dashPerf) return;
+  el.dashPerf.innerHTML = '';
+  if (!perAgent.length) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 5;
+    cell.className = 'muted';
+    cell.textContent = t('rep.none');
+    row.appendChild(cell);
+    el.dashPerf.appendChild(row);
+    return;
+  }
+  perAgent.forEach((item) => {
+    const row = document.createElement('tr');
+    [
+      { text: item.agentName || item.agentId, cls: '' },
+      { text: String(item.conversations || 0), cls: 'num' },
+      { text: String(item.messages || 0), cls: 'num' },
+      { text: item.avgResponseSec ? formatDuration(item.avgResponseSec) : '—', cls: 'num' },
+      { text: item.avgRating ? formatRating(item.avgRating) : '—', cls: 'num' }
+    ].forEach(({ text, cls }) => {
+      const cell = document.createElement('td');
+      if (cls) cell.className = cls;
+      cell.textContent = text;
+      row.appendChild(cell);
+    });
+    el.dashPerf.appendChild(row);
+  });
 }
 
 /* -------------------------------------------------------- reports view */
@@ -1661,20 +1811,10 @@ function renderReports() {
     ['rep.messages', r ? r.messages : 0],
     ['rep.ratings', r ? r.ratings : 0],
     ['rep.avgRating', r ? formatRating(r.avgRating) : '—'],
-    ['rep.avgFirst', r ? Math.round(r.avgFirstResponseSec || 0) : 0],
-    ['rep.avgResolution', r ? Math.round(r.avgResolutionSec || 0) : 0]
+    ['rep.avgFirst', formatDuration(r ? r.avgFirstResponseSec : 0)],
+    ['rep.avgResolution', formatDuration(r ? r.avgResolutionSec : 0)]
   ];
-  el.reportStats.innerHTML = '';
-  boxes.forEach(([key, value]) => {
-    const box = document.createElement('div');
-    box.className = 'stat';
-    const strong = document.createElement('b');
-    strong.textContent = String(value);
-    const label = document.createElement('span');
-    label.textContent = t(key);
-    box.append(strong, label);
-    el.reportStats.appendChild(box);
-  });
+  fillMetricBand(el.reportStats, boxes);
 
   el.reportAgents.innerHTML = '';
   const perAgent = (r && r.perAgent) || [];
@@ -1693,7 +1833,7 @@ function renderReports() {
         item.agentName || item.agentId,
         String(item.conversations || 0),
         String(item.messages || 0),
-        item.avgResponseSec ? Math.round(item.avgResponseSec) + 's' : '—',
+        item.avgResponseSec ? formatDuration(item.avgResponseSec) : '—',
         item.avgRating ? formatRating(item.avgRating) : '—'
       ];
       values.forEach((value) => {
@@ -1733,6 +1873,17 @@ function renderReportTrend(daily) {
 
 function formatRating(value) {
   return value ? value.toFixed(1) : '—';
+}
+
+// Durations arrive as raw seconds, but a window aggregate can run into the
+// hundred-thousands of seconds. Show the value at the scale it is read at,
+// carrying its own unit so the caption can stay plain.
+function formatDuration(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  if (s < 60) return s + 's';
+  if (s < 3600) return Math.round(s / 60) + 'm';
+  if (s < 86400) return ((s / 3600).toFixed(1) + 'h').replace('.0h', 'h');
+  return ((s / 86400).toFixed(1) + 'd').replace('.0d', 'd');
 }
 
 // The CSV export carries the same window as the report. It streams a file, so it
@@ -2543,8 +2694,19 @@ function clearDB() {
 /* -------------------------------------------------------------- data load */
 
 function refreshAll() {
-  return Promise.all([loadConversations(), loadAgents(), loadStats(), loadQueue()])
+  const jobs = [loadConversations(), loadAgents(), loadStats(), loadQueue()];
+  if (state.view === 'dashboard') jobs.push(loadDashReport());
+  return Promise.all(jobs)
     .then(() => { if (state.view === 'dashboard') renderDashboard(); })
+    .catch(() => {});
+}
+
+// The dashboard's window aggregates, chart and per-agent table come from the
+// report endpoint over the default 30-day window. It keeps its own state slot
+// so the Reports view can hold a different range at the same time.
+function loadDashReport() {
+  return api('/api/v1/agent/reports')
+    .then((report) => { state.dashReport = report; })
     .catch(() => {});
 }
 

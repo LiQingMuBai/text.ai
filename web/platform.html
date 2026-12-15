@@ -488,7 +488,7 @@
   <script type="module">
     const TOKEN_KEY = 'textai.platform.token';
     const $ = (id) => document.getElementById(id);
-    let state = { token: localStorage.getItem(TOKEN_KEY) || '', rootDomain: '', companies: [], captchaEnabled: false, captchaId: '', dbConfigurable: true };
+    let state = { token: localStorage.getItem(TOKEN_KEY) || '', rootDomain: '', companies: [], captchaEnabled: false, captchaId: '' };
     let sortKey = 'days', sortDir = 1, view = 'all', filter = null, query = '';
 
     /* -------- localisation (default English) -------- */
@@ -538,7 +538,6 @@
         'db.degraded': 'Degraded',
         'db.down': 'Unavailable',
         'dbconfig.hint': 'Allow this company to configure its own dedicated database',
-        'dbconfig.globalOff': 'Disabled platform-wide: add a database host allowlist to enable this',
         'th.seats': 'Seats',
         'th.expires': 'Expires',
         'th.daysLeft': 'Days left',
@@ -684,7 +683,6 @@
         'db.degraded': '受限',
         'db.down': '不可用',
         'dbconfig.hint': '允许该公司自行配置独立数据库',
-        'dbconfig.globalOff': '平台已全局关闭：需先配置数据库主机白名单才能启用',
         'th.seats': '坐席占用',
         'th.expires': '到期日',
         'th.daysLeft': '剩余天数',
@@ -1013,12 +1011,11 @@
         const dbCell = '<span class="pill ' + dbPill(dbKey) + '" title="' + esc(c.dbMessage || '') + '"><i></i>' + t('db.' + dbKey) + '</span>';
         // The switch gates the company's own database self-service. It slides
         // left (off) or right (on); the platform operator is the only one who
-        // can flip it. It stays inert until the platform has an allowlist.
-        const dbToggleDisabled = state.dbConfigurable === false ? ' disabled' : '';
+        // can flip it.
         const dbToggle = '<button type="button" class="switch' + (c.dbConfigEnabled ? ' on' : '') + '"' +
           ' data-act="dbtoggle" data-label="' + esc(c.label) + '" role="switch"' +
-          ' aria-checked="' + (c.dbConfigEnabled ? 'true' : 'false') + '"' + dbToggleDisabled +
-          ' title="' + esc(state.dbConfigurable === false ? t('dbconfig.globalOff') : t('dbconfig.hint')) + '">' +
+          ' aria-checked="' + (c.dbConfigEnabled ? 'true' : 'false') + '"' +
+          ' title="' + esc(t('dbconfig.hint')) + '">' +
           '<span class="knob"></span></button>';
         const dbClearOp = c.dbDriver
           ? '<button type="button" class="del" data-act="dbclear" data-label="' + esc(c.label) + '" title="' + t('op.dbclearHint') + '">' + t('op.dbclear') + '</button>'
@@ -1456,7 +1453,6 @@
       const body = await api('/api/v1/platform/tenants');
       state.rootDomain = body.rootDomain || state.rootDomain;
       state.companies = body.companies || [];
-      state.dbConfigurable = body.dbConfigurable !== false;
       $('root-rail').textContent = state.rootDomain || '—';
       $('foot-root').textContent = state.rootDomain || '—';
       $('label-suffix').textContent = '.' + state.rootDomain;

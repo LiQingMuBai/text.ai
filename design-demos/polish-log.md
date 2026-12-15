@@ -79,3 +79,37 @@
 - `.nav-menu` 在 ≤1000px 隐藏后无汉堡入口（沿用既有结构，未新增移动端菜单，超出本次范围）。
 - 产品 mock 里的英文人名/站点等为演示占位，不参与 i18n（与原实现一致）。
 - 控制台预览为静态 HTML 复刻，不可交互（按需求 non-interactive）。
+
+---
+
+## 落地 · Live overview 补齐（web/admin 的 #dashboard）
+
+下方所有命令里的截图均通过真实运行二进制（`localhost:8099`，env `TEXTAI_ADDR/TEXTAI_CAPTCHA_ENABLED=false`）+ Playwright 逐屏获取，人工 Read 看图；`polish.py shot` 对需后端登录的多文件控制台不适用（见文末）。
+
+范围：把已批准的 Dir 2 落地靶子 `design-demos/dir-2/console.html` 的报头 / 指标带 / 图表语法，搬进真实 `#dashboard`，只用真实接口数据补齐（`/api/v1/agent/stats` 实时 6 指标；`/api/v1/agent/reports` 近 30 天窗口 → 汇总带 + `daily[]` + `perAgent[]`）。没有分布 / 漏斗 / SLA / 站点明细数据，故 `console.html` 的 Fig.02 首响直方图、Fig.03 漏斗、SLA watch、Sites share **不落地、不虚构**（记于 `direction-approved.md`）。
+
+改动文件（4 个）：
+- `web/admin/index.html`：`#dashboard` 重构为报头（`.dash-mast` 2px ink 底线）+ 实时指标带 + `01` 窗口汇总带 + `02` 每日会话量折线 + `03` 客服产出表 + Agents/Queue 两卡；两个 `?v=` 缓存戳（`admin.css`/`admin.js`）。
+- `web/admin/admin.css`：新增「dashboard · printed report」样式块（报头、编号分栏 `.sec-head`/`.snum`、折线容器、产出表 `num` 右对齐等宽），沿用 Dir 2 token。
+- `web/admin/admin.js`：`renderDashboard` 用真实数据重写；新增 `fillMetricBand` / `renderDashIssue` / `renderDashVolume`（纯 SVG，无框架）/ `renderDashPerf`；7 语言各补 5 键；`refreshAll` 在 dashboard 时并拉 `loadDashReport`；`setView` 下隐藏顶栏重复读数。
+- `design-demos/direction-approved.md`：记录本版豁免（同项目内已选定方向后的迭代）与不落地的诚实边界。
+
+### 第一轮（实现后首看，明/暗/移动三态）
+最伤三处：
+1. **平均时长以原始秒显示**：`1160549`（≈13.4 天）作巨号数字，完全不可读，且标签带「(秒)」。→ 新增 `formatDuration()`（s/m/h/d 自适应、自带上单位），仪表盘与报表的时长一律走它；7 语言 `rep.avgFirst`/`rep.avgResolution` 去掉「(秒)/(s)」后缀，单位由数值自带。
+2. **折线 y 轴刻度重复**：刻度按 0/50%/100% 取整，`max=1` 时中刻度 `round(0.5)=1` 与顶刻度同值，出现两个「1」。→ 改按整数量出刻度：`max≤4` 时逐档 0..max，否则 0/中/max。
+3. **移动端指标带换行不齐**：长标签「Avg first reply」把盒子撑宽，出现整行只剩一个盒子（≤560px）。→ 指标带改 2 列等宽 grid，发丝分隔线只落右列。
+
+### 第二轮（改后整页复看）
+最伤一处：
+- **标题同屏重复**：顶栏 h1「Live overview」与仪表盘报头 h2「Live overview」上下相邻同字。→ dashboard 视图下同时隐藏顶栏标题块（`#topbar-title`）与实时指标条（`#stats`），报头成为该页唯一标题（与既有「隐藏重复读数」同一理由）。
+
+复检结论：明/暗/移动三态均无红色、无横向溢出；数字全部等宽 + `tabular-nums`；报头闭于 2px ink 线；折线峰值蓝点 + 单色墨线 + 发丝面积在深浅底均可读；2 列移动栅格对齐。
+
+核验（Playwright 读真实 DOM）：窗口带 = `2 / 2 / 39 / — / 0s / 13.4d`；折线 SVG 文本 = `0,1` + 三个日期（无重复刻度）；移动端指标带 `display:grid` / `grid-template-columns:126px 126px`；`#topbar-title` 与 `#stats` 在 dashboard 均 `hidden`；Reports 视图同样输出 `0s` / `13.4d`（两处一致）。
+
+### 未解决 / 待确认
+- **perAgent 为空**是真实数据而非缺陷：窗口内 2 个会话均未分配客服，接口返回 `perAgent: []`，故「03 客服产出」显示诚实空态「No data in this range」。
+- `design_lint.py` / `polish.py shot` 不适用于本交付：控制台是多文件、需登录、由后端驱动的生产 Web App，`file://` 打开会因 3 个外链资源报 `ERR_FILE_NOT_FOUND`（skill 自身也把「生产级 Web App」排除在适用范围外）。故改用真实运行 + Playwright 逐屏人工复核替代脚本体检。
+- 顶栏元信息字号沿用 11px，与产品现状一致，未在本次收紧。
+

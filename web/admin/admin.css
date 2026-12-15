@@ -712,6 +712,58 @@
 .trend-bar { width: 100%; max-width: 28px; min-height: 3px; background: var(--primary); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
 .trend-label { font-size: 10px; color: var(--muted); font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* ------------------------------------------- dashboard · printed report */
+
+/* The Live overview is dressed as the report's front page: a masthead ruled in
+   heavy ink, then number bands and figures below. A faint ink wash fills the
+   volume chart's area, reversed for the dark sheet. */
+#dashboard { --dash-fill: rgba(13, 13, 14, .06); }
+[data-theme='dark'] #dashboard { --dash-fill: rgba(255, 255, 255, .07); }
+#dashboard .settings-inner { max-width: 1080px; }
+
+.dash-mast {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+  padding-bottom: 7px; border-bottom: 2px solid var(--fg);
+}
+.dash-mast h2 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.03em; }
+.dash-issue {
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-size: 12px; color: var(--muted); text-align: right; line-height: 1.45;
+}
+
+.dash-sec { display: flex; flex-direction: column; gap: 12px; }
+
+/* Numbered section rule; the signal-blue figure is the one accent. */
+.sec-head {
+  display: flex; align-items: baseline; gap: 9px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--rule-strong);
+}
+.sec-head .snum { font-family: var(--mono); font-size: 12px; color: var(--primary); font-variant-numeric: tabular-nums; }
+.sec-head h3 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
+.sec-head .tag {
+  margin-left: auto; font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-size: 12px; color: var(--muted); white-space: nowrap;
+}
+
+.dash-chart svg { width: 100%; height: auto; display: block; }
+.dash-chart svg text { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.agent-perf th.num, .agent-perf td.num {
+  text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .dash-mast { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .dash-issue { text-align: left; }
+  /* Long captions ("Avg first reply") make the flex band break into ragged
+     rows. Two equal columns keep every cell on a grid; the vertical hairline
+     runs down the second column only. */
+  #dashboard .dash-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 0; }
+  #dashboard .dash-stats .stat { border-left: 0; padding-right: 12px; }
+  #dashboard .dash-stats .stat:nth-child(even) { border-left: 1px solid var(--rule); padding-left: 12px; }
+  #dashboard .dash-stats .stat span { white-space: normal; }
+}
+
 /* ------------------------------------------------------ visitor profile */
 
 .profile-history { margin-top: 12px; display: flex; flex-direction: column; }

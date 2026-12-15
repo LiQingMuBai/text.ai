@@ -56,3 +56,25 @@
 - **登录折起节的锚点**：跳转前 `el.open = true`，避免 hash 落在关闭的 summary 上。
 - **落地文件**：`web/index.html`、`web/assets/site.css`、`web/assets/site.js`（`?v=20261214f`）。
 
+## 第三版 · 语言内优化（公司后台）
+
+**用户原话**：「Use Skill: huashu-design 对于公司后台进行页面进行优化」
+
+在 AskUserQuestion 中选定打法与范围：
+
+**原话**：「Dir 2 语言内优化（推荐）」／「Live overview 补齐」
+
+- **豁免三方向门**：同一项目内、Dir 2 方向已批准后的迭代，不重跑三方向门；沿用既有视觉语言
+  （纸白 `#fbfbfa` + 墨黑 `#0d0d0e` + 唯一信号蓝 `#1f6feb`；金色只做发丝/圆点；数字等宽 `tabular-nums`）。
+- **落地靶子**：`design-demos/dir-2/console.html`（已批准稿）的报头、巨号指标带、编号分栏与图表语法。
+- **范围**：仅 `web/admin/` 公司后台的 Live overview（`#dashboard`）。用**真实接口数据**补齐：
+  - 报头（公司 · 数据窗口 · 更新时间）
+  - 实时指标带（`/api/v1/agent/stats`）
+  - 窗口汇总带（`/api/v1/agent/reports`，默认近 30 天）
+  - 每日会话量折线图（`report.daily`）
+  - 客服产出表（`report.perAgent`）
+  - 保留实时 Agents / Queue 列表
+- **诚实原则**：没有分布 / 漏斗 / SLA / 站点明细数据，就不虚构这些面板（已批准稿中的
+  Fig.02 首响直方图、Fig.03 漏斗、SLA watch、Sites share 均不落地）。
+- **落地文件**：`web/admin/index.html`、`web/admin/admin.css`、`web/admin/admin.js`。
+

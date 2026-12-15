@@ -304,7 +304,7 @@ sequenceDiagram
 ### 8.2 鉴权与授权
 
 - 仅本租户的**管理员角色**可读写；普通客服只读或不可见。
-- 受平台主机白名单约束（§8.4）：白名单为空则整体 **403**（功能关闭）。
+- 是否对公司开放由**平台控制台的「每公司开关」**决定（与公司达成口头承诺即可开通），不再要求全局白名单；主机地址仍受 §8.4 约束。
 - 所有写操作记**平台侧审计日志**（写在 registry 同侧，**不写租户库**，以免切换库时丢失）。
 
 ### 8.3 控制台页面（公司控制台）
@@ -317,7 +317,7 @@ sequenceDiagram
 
 | 约束 | 说明 |
 | --- | --- |
-| **主机白名单（fail-closed）** | 平台配置 `TEXTAI_DB_HOST_ALLOWLIST`（主机名 / CIDR）。为空 → 自助功能整体关闭；公司只能连白名单内主机。防 SSRF / 内网探测 / 打其它服务。 |
+| **主机白名单（可选）** | 平台可选配置 `TEXTAI_DB_HOST_ALLOWLIST`（主机名 / CIDR）：配置后公司只能连白名单内主机；未配置时公司可连任意**公网**主机。是否对公司开放由每公司开关决定（口头承诺即可），**非 fail-closed**。 |
 | **禁内网 / 元数据地址** | 显式拒绝 `127.0.0.1`、`169.254.169.254`、私有网段（除非显式列入白名单）。 |
 | **防跨租户指向** | 若指向**平台托管**的库主机，强制 `database = textai_<label>`、账号为本租户专属，禁止连到他人库。 |
 | **测试接口限流** | 每租户 `test` 调用限速（如 5 次/分钟），防止被当作端口扫描器。 |
@@ -578,7 +578,7 @@ sequenceDiagram
 - [internal/tenant/secret.go](../internal/tenant/secret.go)：复用（无需改）。
 - [internal/store/store.go](../internal/store/store.go)：`Open` 接受 MySQL；`schemaStatements`/`migrate` 方言化；upsert 助手。
 - [internal/store/settings.go](../internal/store/settings.go) / [ratings.go](../internal/store/ratings.go)：upsert 走方言助手。
-- [internal/config/config.go](../internal/config/config.go)：新增 `TEXTAI_DB_HOST_ALLOWLIST`、强制 TLS 开关、池上限 / 超时等配置项。
+- [internal/config/config.go](../internal/config/config.go)：新增 `TEXTAI_DB_HOST_ALLOWLIST`（可选，不再是启用自助配置的前置条件）、强制 TLS 开关、池上限 / 超时等配置项。
 - [web/admin/*](../web/admin/)：公司控制台「数据库」设置页、**DB 不可用警示横幅**与状态徽标（§10.5）。
 - [internal/hub/hub.go](../internal/hub/hub.go)：新增 `system.db_status` 事件广播（状态跃迁时推该租户在线连接，§10.4）。
 - [web/platform.html](../web/platform.html)：公司明细只读 `dbStatus` 展示。

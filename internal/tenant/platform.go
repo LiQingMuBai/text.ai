@@ -188,7 +188,7 @@ func (m *Manager) handleListCompanies(w http.ResponseWriter, r *http.Request) {
 	for i := range instances {
 		out = append(out, m.viewOf(r, &instances[i]))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"companies": out, "rootDomain": m.cfg.RootDomain, "dbConfigurable": m.cfg.DBConfigurable()})
+	writeJSON(w, http.StatusOK, map[string]any{"companies": out, "rootDomain": m.cfg.RootDomain})
 }
 
 // viewOf renders one company for the platform console, including its

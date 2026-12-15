@@ -534,6 +534,238 @@
     .panel[data-view="welcome"] .upload-toggle { display: none; }
     .panel[data-view="welcome"] .foot { align-items: center; }
 
+    /* ============ Optional skins (data-skin) ============
+       Three alternative skins ship alongside the default Wire Transcript. Each
+       restyles the exact same markup, so behaviour never changes; they are
+       orthogonal to data-style (bubble / bar) and data-theme (light / dark). */
+    .skin-deco { display: none; }
+
+    /* ---- Skin: thought · a machined disc on a quiet sheet ---- */
+    .root[data-skin="thought"] {
+      --paper: #fafaf8; --rule: #e8e6e0; --muted: #6f6c64; --bone: #f4f3ef;
+      --shadow: 0 26px 60px rgba(11, 11, 12, .13), 0 2px 6px rgba(11, 11, 12, .05);
+    }
+    .root[data-skin="thought"][data-theme="dark"] {
+      --ink: #f2f0ea; --paper: #101012; --rule: #2a2a2c; --muted: #9a978f;
+      --bone: #1a1a1d; --shadow: 0 26px 60px rgba(0, 0, 0, .5);
+    }
+    .root[data-skin="thought"] .launcher {
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 28%, #454545, #1d1d1d 74%);
+      box-shadow: 0 14px 28px rgba(11, 11, 12, .30), 0 2px 4px rgba(11, 11, 12, .22),
+        inset 0 2px 2px rgba(255, 255, 255, .20), inset 0 -5px 9px rgba(0, 0, 0, .55);
+    }
+    .root[data-skin="thought"] .launcher::after {
+      content: ""; position: absolute; inset: 6px; border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, .5); pointer-events: none;
+    }
+    .root[data-skin="thought"] .launcher svg { position: relative; }
+    .root[data-skin="thought"] .launcher-shell { border-radius: 999px; background: #141414; }
+    .root[data-skin="thought"] .badge {
+      top: auto; bottom: -4px; right: -4px; border-radius: 50%;
+      min-width: 17px; height: 17px; padding: 0 3px;
+      background: var(--gold); color: #0b0b0c; box-shadow: 0 0 0 3px var(--paper);
+    }
+    .root[data-skin="thought"] .panel { border-radius: 14px; border-color: var(--rule); }
+    .root[data-skin="thought"] .head,
+    .root[data-skin="thought"] .welcome-head { border-bottom: 1px solid var(--rule); }
+    .root[data-skin="thought"] .mk {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: radial-gradient(circle at 50% 30%, #3a3a3a, #202020);
+    }
+    .root[data-skin="thought"] .mk::before,
+    .root[data-skin="thought"] .mk::after { display: none; }
+    .root[data-skin="thought"] .head .title,
+    .root[data-skin="thought"] .welcome-brand {
+      font-family: var(--sans); font-size: 14px; font-weight: 600;
+      letter-spacing: -.01em; text-transform: none;
+    }
+    .root[data-skin="thought"] .head .sub {
+      font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: none;
+    }
+    /* messages read as transcript rows, not bubbles */
+    .root[data-skin="thought"] .body { gap: 0; }
+    .root[data-skin="thought"] .row {
+      align-items: stretch; padding: 13px 18px; gap: 6px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .root[data-skin="thought"] .row[data-who="agent"] { background: var(--bone); }
+    .root[data-skin="thought"] .row .gut { order: 0; width: 100%; justify-content: space-between; }
+    .root[data-skin="thought"] .row .txt,
+    .root[data-skin="thought"] .row[data-who="visitor"] .txt { align-items: flex-start; max-width: 100%; }
+    .root[data-skin="thought"] .bubble {
+      padding: 0; background: none; border: 0; border-radius: 0;
+      color: var(--ink); max-width: 100%;
+    }
+    .root[data-skin="thought"] .row[data-who="visitor"] .bubble { color: var(--ink); }
+    .root[data-skin="thought"] .row[data-who="agent"] .bubble { border-left: 2px solid var(--gold); padding-left: 11px; }
+    .root[data-skin="thought"] .typing .typing-line { border-radius: 0; }
+    .root[data-skin="thought"] .foot { border-top: 0; }
+    .root[data-skin="thought"] .composer textarea {
+      border: 1px solid var(--rule); border-radius: 22px; background: var(--paper);
+      padding: 11px 16px; min-height: 44px;
+    }
+    .root[data-skin="thought"] .send {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--ink);
+      color: var(--paper); padding: 0; flex: 0 0 auto;
+      display: grid; place-items: center;
+    }
+    .root[data-skin="thought"] .send .send-label { display: none; }
+    .root[data-skin="thought"] .send svg { display: block; width: 18px; height: 18px; }
+    .root[data-skin="thought"] .welcome-start {
+      border-radius: 24px; font-family: var(--sans); font-size: 14px; font-weight: 600;
+      text-transform: none; letter-spacing: 0; text-align: center;
+    }
+
+    /* ---- Skin: warm · warm paper, one gold knot, a serif voice ---- */
+    .root[data-skin="warm"] {
+      --ink: #1a1613; --paper: #faf9f5; --rule: #e8ddcd; --muted: #7a6f61;
+      --bone: #ffffff; --bubble-in: #ffffff; --bubble-out: #9c4f2e;
+      --shadow: 0 28px 60px rgba(60, 40, 25, .14), 0 2px 6px rgba(60, 40, 25, .06);
+      --serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", serif;
+    }
+    .root[data-skin="warm"][data-theme="dark"] {
+      --ink: #f3ece3; --paper: #17130f; --rule: #3a3128; --muted: #b8a892;
+      --bone: #221c16; --bubble-in: #221c16; --bubble-out: #b56a45;
+      --shadow: 0 28px 60px rgba(0, 0, 0, .55);
+    }
+    .root[data-skin="warm"] .launcher {
+      border-radius: 16px; background: #9c4f2e;
+      box-shadow: 0 14px 26px rgba(120, 60, 30, .30), inset 0 -3px 6px rgba(0, 0, 0, .18);
+    }
+    .root[data-skin="warm"] .launcher svg { color: #fbeee4; }
+    .root[data-skin="warm"] .launcher-shell { border-radius: 999px; background: #9c4f2e; }
+    .root[data-skin="warm"] .badge {
+      top: -4px; right: -4px; border-radius: 50%; background: #dac2af; color: #1a1613;
+      box-shadow: 0 0 0 3px var(--paper);
+    }
+    .root[data-skin="warm"] .panel { border-radius: 12px; border-color: var(--rule); }
+    .root[data-skin="warm"] .head,
+    .root[data-skin="warm"] .welcome-head { border-bottom: 1px solid var(--rule); min-height: 60px; }
+    .root[data-skin="warm"] .mk { width: 32px; height: 32px; border-radius: 50%; background: #9c4f2e; }
+    .root[data-skin="warm"] .mk::before,
+    .root[data-skin="warm"] .mk::after { display: none; }
+    .root[data-skin="warm"] .head .title,
+    .root[data-skin="warm"] .welcome-brand {
+      font-family: var(--serif); font-size: 17px; font-weight: 400;
+      letter-spacing: .01em; text-transform: none;
+    }
+    .root[data-skin="warm"] .head .sub {
+      font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: none;
+    }
+    .root[data-skin="warm"] .body { padding: 14px 18px; gap: 9px; }
+    .root[data-skin="warm"] .row { padding: 0; }
+    .root[data-skin="warm"] .row .gut { order: 2; margin-top: 5px; }
+    .root[data-skin="warm"] .row[data-who="visitor"] .gut { justify-content: flex-end; }
+    .root[data-skin="warm"] .bubble {
+      border-radius: 14px; border: 1px solid var(--rule); background: var(--bubble-in);
+      color: var(--ink); border-bottom-left-radius: 4px;
+    }
+    .root[data-skin="warm"] .row[data-who="visitor"] .bubble {
+      background: var(--bubble-out); color: #fdf5ef; border-color: var(--bubble-out);
+      border-left-width: 0; border-right-width: 0;
+      border-bottom-left-radius: 14px; border-bottom-right-radius: 4px;
+    }
+    .root[data-skin="warm"] .typing .typing-line {
+      border-radius: 14px; border-bottom-left-radius: 4px; background: var(--bubble-in);
+    }
+    .root[data-skin="warm"] .quick { border-top: 0; }
+    .root[data-skin="warm"] .quick-list {
+      flex-direction: row; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; max-height: none;
+    }
+    .root[data-skin="warm"] .quick-btn {
+      border: 1px solid var(--rule); border-radius: 999px; background: var(--paper);
+      padding: 7px 13px; font-size: 13px;
+    }
+    .root[data-skin="warm"] .quick-btn[data-kind="human"] {
+      border-color: var(--bubble-out); color: var(--bubble-out); text-decoration: none;
+    }
+    .root[data-skin="warm"] .foot { border-top: 1px solid var(--rule); }
+    .root[data-skin="warm"] .composer textarea {
+      border: 1px solid var(--rule); border-radius: 23px; background: var(--paper);
+      padding: 12px 18px; min-height: 46px;
+    }
+    .root[data-skin="warm"] .send {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--bubble-out);
+      color: #fdf5ef; padding: 0; flex: 0 0 auto; display: grid; place-items: center;
+    }
+    .root[data-skin="warm"] .send .send-label { display: none; }
+    .root[data-skin="warm"] .send svg { display: block; width: 19px; height: 19px; }
+    .root[data-skin="warm"] .skin-knot { display: block; width: 150px; height: 150px; margin: 6px auto 0; }
+    .root[data-skin="warm"] .skin-knot svg { width: 100%; height: 100%; }
+    .root[data-skin="warm"] .welcome-hero { border-bottom: 0; padding-bottom: 0; }
+    .root[data-skin="warm"] .welcome-title {
+      font-family: var(--serif); font-size: 31px; font-weight: 400;
+      letter-spacing: -.01em; text-align: center;
+    }
+    .root[data-skin="warm"] .welcome-prompt { text-align: center; }
+    .root[data-skin="warm"] .welcome-start {
+      border-radius: 12px; background: var(--bubble-out); color: #fdf5ef; border-color: var(--bubble-out);
+    }
+
+    /* ---- Skin: offset · misregistered stripes on deep ink ---- */
+    .root[data-skin="offset"] {
+      --ink: #f2f1ec; --paper: #0e0e10; --rule: rgba(242, 241, 236, .16); --muted: #a9a49a;
+      --bone: #1c1c22; --bubble-in: #1c1c22; --bubble-out: #f2f1ec;
+      --shadow: 10px 12px 0 rgba(242, 241, 236, .05);
+    }
+    .root[data-skin="offset"] .launcher {
+      border-radius: 0; border: 2px solid var(--ink); color: #0e0e10;
+      background: repeating-linear-gradient(117deg, #f2f1ec 0 6px, #d4af37 6px 12px);
+      box-shadow: 6px 7px 0 rgba(242, 241, 236, .07);
+    }
+    .root[data-skin="offset"] .launcher::before {
+      content: ""; position: absolute; left: -8px; top: -8px; width: 16px; height: 16px;
+      background: var(--gold); transform: rotate(15deg); pointer-events: none;
+    }
+    .root[data-skin="offset"] .launcher svg { position: relative; color: #0e0e10; }
+    .root[data-skin="offset"] .launcher-shell { border-radius: 0; }
+    .root[data-skin="offset"] .badge { border-radius: 0; background: var(--gold); color: #0e0e10; }
+    .root[data-skin="offset"] .panel { border-radius: 0; border: 2px solid var(--ink); }
+    .root[data-skin="offset"] .head,
+    .root[data-skin="offset"] .welcome-head { border-bottom: 2px solid var(--ink); }
+    .root[data-skin="offset"] .mk {
+      width: 16px; height: 16px; border-radius: 0;
+      background-image: repeating-linear-gradient(117deg, #f2f1ec 0 4px, #d4af37 4px 8px);
+    }
+    .root[data-skin="offset"] .mk::before,
+    .root[data-skin="offset"] .mk::after { display: none; }
+    .root[data-skin="offset"] .head .title,
+    .root[data-skin="offset"] .welcome-brand {
+      font-family: var(--sans); font-size: 15px; font-weight: 800;
+      letter-spacing: -.01em; text-transform: none;
+    }
+    .root[data-skin="offset"] .head .sub { font-family: var(--mono); letter-spacing: .06em; }
+    .root[data-skin="offset"] .bubble { border-radius: 0; border: 2px solid var(--ink); }
+    .root[data-skin="offset"] .row[data-who="agent"] .bubble { background: var(--bone); border-color: var(--ink); }
+    .root[data-skin="offset"] .row[data-who="visitor"] .bubble {
+      background: var(--ink); color: #0e0e10; border-color: var(--ink);
+    }
+    .root[data-skin="offset"] .typing .typing-line { border-radius: 0; border: 2px solid var(--ink); }
+    .root[data-skin="offset"] .quick { border-top: 2px solid var(--ink); }
+    .root[data-skin="offset"] .quick-btn { border-top: 0; border-bottom: 2px solid var(--rule); font-weight: 600; }
+    .root[data-skin="offset"] .foot { border-top: 2px solid var(--ink); }
+    .root[data-skin="offset"] .composer textarea {
+      border: 2px solid var(--ink); border-radius: 0; background: var(--paper); padding: 9px 12px;
+    }
+    .root[data-skin="offset"] .send {
+      background: var(--gold); color: #0e0e10; border-radius: 0;
+      padding: 9px 12px; display: grid; place-items: center;
+    }
+    .root[data-skin="offset"] .send .send-label { display: none; }
+    .root[data-skin="offset"] .send svg { display: block; width: 19px; height: 19px; }
+    .root[data-skin="offset"] .welcome-hero { border-bottom: 0; }
+    .root[data-skin="offset"] .welcome-title {
+      font-size: 44px; font-weight: 900; letter-spacing: -.035em; text-transform: uppercase;
+      color: transparent; -webkit-background-clip: text; background-clip: text;
+      background-image: repeating-linear-gradient(117deg, #f2f1ec 0 6px, #d4af37 6px 12px);
+    }
+    .root[data-skin="offset"] .skin-wave { display: block; width: 96px; height: 12px; margin: 4px 0 0; color: var(--ink); }
+    .root[data-skin="offset"] .skin-wave svg { width: 100%; height: 100%; }
+    .root[data-skin="offset"] .welcome-start {
+      border-radius: 0; background: var(--gold); color: #0e0e10; border-color: var(--gold);
+    }
+
     @media (max-width: 768px) {
       .root {
         right: max(10px, env(safe-area-inset-right));
@@ -626,6 +858,7 @@
       attrs.locale = script.getAttribute('data-locale') || '';
       attrs.theme = script.getAttribute('data-theme') || '';
       attrs.style = script.getAttribute('data-style') || '';
+      attrs.skin = script.getAttribute('data-skin') || '';
       attrs.auto = script.getAttribute('data-auto');
       attrs.demoQueueStart = script.getAttribute('data-demo-queue') || '';
       attrs.demoQueueMin = script.getAttribute('data-demo-queue-min') || '';
@@ -709,7 +942,9 @@
       '    <button class="close welcome-close" type="button" aria-label="close">&#215;</button>',
       '  </div>',
       '  <div class="welcome-view">',
+      '    <span class="skin-deco skin-knot" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M100 30c38 0 68 29 68 64 0 33-27 60-64 60-33 0-60-24-60-55 0-28 23-50 52-50 26 0 47 20 47 44 0 22-18 40-40 40-20 0-36-15-36-34 0-17 13-30 30-30 14 0 26 10 26 23" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/></svg></span>',
       '    <div class="welcome-hero"><h1 class="welcome-title"></h1></div>',
+      '    <span class="skin-deco skin-wave" aria-hidden="true"><svg viewBox="0 0 120 12"><path d="M2 6c8-8 16 8 24 0s16-8 24 0 16 8 24 0 16-8 24 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>',
       '    <div class="welcome-prompt"></div>',
       '    <button class="welcome-start" type="button"></button>',
       '  </div>',
@@ -946,6 +1181,14 @@
     // only. The default is "bubble"; anything else falls back to the bar skin.
     var style = this.options.style || config.style || 'bubble';
     this.el.root.setAttribute('data-style', style === 'bubble' ? 'bubble' : 'bar');
+    // Named skins ship with the SDK and restyle the same markup; an unknown or
+    // missing value falls back to the default Wire Transcript look.
+    var skin = this.options.skin || config.skin || '';
+    if (skin === 'thought' || skin === 'warm' || skin === 'offset') {
+      this.el.root.setAttribute('data-skin', skin);
+    } else {
+      this.el.root.removeAttribute('data-skin');
+    }
     this.el.emojiPicker.innerHTML = EMOJIS.map(function (emoji) {
       return '<button class="emoji-item" type="button" data-emoji="' + emoji + '" aria-label="Insert ' + emoji + '">' + emoji + '</button>';
     }).join('');

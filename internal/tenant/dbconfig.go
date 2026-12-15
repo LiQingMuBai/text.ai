@@ -78,14 +78,13 @@ func (m *Manager) dbStatusView(label string) api.DBConfigView {
 	view := api.DBConfigView{Password: dbPasswordMask}
 	inst, ok := m.Get(label)
 	if !ok {
-		// An unknown company still reports whether the feature exists at all.
-		view.Enabled = m.cfg.DBConfigurable()
+		// An unknown company has no switch, so the feature stays off for it.
+		view.Enabled = false
 		return view
 	}
-	// Enabled is the conjunction of the platform-wide switch (an allowlist
-	// must exist to stay fail-closed) and the per-company switch the operator
-	// flips from the platform console.
-	view.Enabled = m.cfg.DBConfigurable() && inst.dbConfigOn()
+	// Enabled is the per-company switch the platform operator flips from the
+	// platform console; the platform no longer requires a global allowlist.
+	view.Enabled = inst.dbConfigOn()
 	view.Configured = inst.db.driver != ""
 	view.Driver = inst.db.driver
 	view.Host = inst.db.host
@@ -256,9 +255,6 @@ func (m *Manager) connectTimeout() time.Duration {
 // validateCandidate applies the BYODB security constraints to a candidate
 // connection before anything is dialled or saved.
 func (m *Manager) validateCandidate(cand api.DBConfig) error {
-	if !m.cfg.DBConfigurable() {
-		return errors.New("平台未开启独立数据库自助配置")
-	}
 	if cand.Driver != store.DriverPostgres && cand.Driver != store.DriverMySQL {
 		return errors.New("仅支持 postgres 或 mysql 引擎")
 	}
@@ -277,18 +273,17 @@ func (m *Manager) validateCandidate(cand api.DBConfig) error {
 	return nil
 }
 
-// checkAllowedHost enforces the platform host allowlist and refuses private or
-// link-local addresses outright, so a company cannot point the platform at an
-// internal service or a cloud metadata endpoint.
+// checkAllowedHost refuses private, loopback and metadata addresses outright so
+// a company cannot point the platform at an internal service or a cloud
+// metadata endpoint. When the platform has configured an allowlist the host
+// must additionally appear in it; the allowlist is optional, and a matching
+// entry is the only way to permit a private address on purpose.
 func (m *Manager) checkAllowedHost(host string) error {
 	host = strings.TrimSpace(host)
 	if host == "" {
 		return errors.New("数据库主机不能为空")
 	}
 	ip := net.ParseIP(host)
-	if len(m.cfg.DBHostAllowlist) == 0 {
-		return errors.New("平台未配置允许的数据库主机")
-	}
 	for _, entry := range m.cfg.DBHostAllowlist {
 		entry = strings.TrimSpace(entry)
 		if entry == "" {
@@ -304,7 +299,10 @@ func (m *Manager) checkAllowedHost(host string) error {
 	if ip != nil && isBlockedIP(ip) {
 		return errors.New("该地址属于内网或保留网段，不在平台白名单内")
 	}
-	return errors.New("目标主机不在平台白名单内")
+	if len(m.cfg.DBHostAllowlist) > 0 {
+		return errors.New("目标主机不在平台白名单内")
+	}
+	return nil
 }
 
 // isBlockedIP reports whether ip is a loopback, link-local, private or

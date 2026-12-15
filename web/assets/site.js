@@ -121,9 +121,17 @@
       'embed.opt.en.desc': 'With no <code>data-locale</code> the widget renders in English; <code>data-locale="en"</code> makes it explicit.',
       'embed.opt.zh.tag': 'zh-CN', 'embed.opt.zh.title': 'Simplified Chinese UI',
       'embed.opt.zh.desc': 'Add <code>data-locale="zh-CN"</code> to render every label and prompt in 简体中文.',
+      'embed.opts.skin.tag': 'Widget skin', 'embed.opts.skin.title': 'Three extra looks',
+      'embed.opts.skin.desc': 'Every skin below ships with the SDK and restyles the same widget — same behaviour, a different voice. Set <code>data-skin</code> to pick one, or leave it out for the default Wire Transcript.',
+      'embed.opt.thought.tag': 'thought', 'embed.opt.thought.title': 'Quiet transcript',
+      'embed.opt.thought.desc': 'Add <code>data-skin="thought"</code> for a machined disc launcher and a bubble-free transcript — messages read as ruler-separated rows on a quiet sheet.',
+      'embed.opt.warm.tag': 'warm', 'embed.opt.warm.title': 'Warm concierge',
+      'embed.opt.warm.desc': 'Add <code>data-skin="warm"</code> for warm paper, a serif voice and a single gold knot anchoring the welcome screen — a boutique, human tone.',
+      'embed.opt.offset.tag': 'offset', 'embed.opt.offset.title': 'Ink & offset',
+      'embed.opt.offset.desc': 'Add <code>data-skin="offset"</code> for a deep-ink panel with misregistered gold-and-white stripes — bold, printed, unmistakable.',
       'embed.opt.cue': 'Preview',
 
-      'fold.options': 'More embed options', 'fold.optionsAside': 'bubble / bar · en / zh-CN',
+      'fold.options': 'More embed options', 'fold.optionsAside': 'bubble / bar · en / zh-CN · 3 skins',
       'fold.build': 'What you can build', 'fold.buildAside': 'chat · automate · solve · educate · engage',
       'fold.release': 'Shipped this release', 'fold.releaseAside': 'realtime · routing · memory · white-label',
       'fold.trust': 'Your data, and our partners', 'fold.trustAside': 'database isolation · resell',
@@ -286,9 +294,17 @@
       'embed.opt.en.desc': '不写 <code>data-locale</code> 即为英文；也可显式写 <code>data-locale="en"</code>。',
       'embed.opt.zh.tag': 'zh-CN', 'embed.opt.zh.title': '简体中文界面',
       'embed.opt.zh.desc': '加上 <code>data-locale="zh-CN"</code>，所有标签与提示均以简体中文呈现。',
+      'embed.opts.skin.tag': '组件皮肤', 'embed.opts.skin.title': '三款额外外观',
+      'embed.opts.skin.desc': '以下每一套皮肤都随 SDK 一同分发，只改外观、不动行为。用 <code>data-skin</code> 选择一款；不写则为默认的 Wire Transcript。',
+      'embed.opt.thought.tag': 'thought', 'embed.opt.thought.title': '安静的记录纸',
+      'embed.opt.thought.desc': '加上 <code>data-skin="thought"</code>：入口化作一枚可按的实体圆钮，会话变成无气泡的记录纸——消息以发丝线分隔，一行一行读。',
+      'embed.opt.warm.tag': 'warm', 'embed.opt.warm.title': '暖意客服',
+      'embed.opt.warm.desc': '加上 <code>data-skin="warm"</code>：暖纸底、衬线体的语气，欢迎页由一笔金色活结锚定——更像精品店里的真人。',
+      'embed.opt.offset.tag': 'offset', 'embed.opt.offset.title': '墨黑错位',
+      'embed.opt.offset.desc': '加上 <code>data-skin="offset"</code>：深墨面板配上没对准的墨金条纹——浓烈、像套印、一眼认出。',
       'embed.opt.cue': '预览',
 
-      'fold.options': '更多嵌入选项', 'fold.optionsAside': '气泡 / 输入条 · en / zh-CN',
+      'fold.options': '更多嵌入选项', 'fold.optionsAside': '气泡 / 输入条 · en / zh-CN · 3 款皮肤',
       'fold.build': '你可以做出什么', 'fold.buildAside': '聊天 · 自动化 · 解决 · 教育 · 触达',
       'fold.release': '本次发布已上线', 'fold.releaseAside': '实时 · 路由 · 记忆 · 白标',
       'fold.trust': '你的数据，与我们的伙伴', 'fold.trustAside': '数据库隔离 · 转售',
@@ -407,33 +423,35 @@
 (function () {
   'use strict';
 
-  var state = { style: 'bubble', locale: 'en' };
+  var state = { style: 'bubble', locale: 'en', skin: '' };
   var mounted = false;
 
   function cards() {
     return Array.prototype.slice.call(
-      document.querySelectorAll('[data-widget-style],[data-widget-locale]')
+      document.querySelectorAll('[data-widget-style],[data-widget-locale],[data-widget-skin]')
     );
   }
 
   function sync() {
     cards().forEach(function (card) {
       var on = (card.hasAttribute('data-widget-style') && card.getAttribute('data-widget-style') === state.style) ||
-               (card.hasAttribute('data-widget-locale') && card.getAttribute('data-widget-locale') === state.locale);
+               (card.hasAttribute('data-widget-locale') && card.getAttribute('data-widget-locale') === state.locale) ||
+               (card.hasAttribute('data-widget-skin') && card.getAttribute('data-widget-skin') === state.skin);
       card.classList.toggle('sel', on);
       card.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
 
-  // mount rebuilds the widget with the current locale. `open` decides whether
-  // the panel is left expanded: a card pick opens it so the change is visible,
-  // while a language switch preserves whatever the visitor already had.
+  // mount rebuilds the widget with the current locale, style and skin. `open`
+  // decides whether the panel is left expanded: a card pick opens it so the
+  // change is visible, while a language switch preserves whatever the visitor
+  // already had.
   function mount(open) {
     var api = window.TextAI;
     if (!api || typeof api.init !== 'function') return;
     var wasOpen = api.instance && api.instance.state && api.instance.state.open;
     if (api.instance) api.destroy();
-    api.init({ style: state.style, locale: state.locale });
+    api.init({ style: state.style, locale: state.locale, skin: state.skin });
     if (open === undefined ? wasOpen : open) api.open();
     mounted = true;
   }
@@ -441,6 +459,7 @@
   function pick(card) {
     if (card.hasAttribute('data-widget-style')) state.style = card.getAttribute('data-widget-style');
     if (card.hasAttribute('data-widget-locale')) state.locale = card.getAttribute('data-widget-locale');
+    if (card.hasAttribute('data-widget-skin')) state.skin = card.getAttribute('data-widget-skin');
     sync();
     mount(true);
   }

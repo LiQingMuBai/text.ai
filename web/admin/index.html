@@ -7,7 +7,7 @@
   <title>TextAI Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261215j" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261215m" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -54,7 +54,7 @@
 
     <div class="workspace">
       <header class="topbar">
-        <div class="topbar-title">
+        <div class="topbar-title" id="topbar-title">
           <div class="topbar-company" id="company-tag" hidden></div>
           <h1 id="view-title">Inbox</h1>
           <div class="topbar-sub">
@@ -402,12 +402,59 @@
       </main>
 
       <main class="settings" id="dashboard" hidden>
-        <div class="settings-inner">
-          <header class="settings-head">
+        <div class="settings-inner dash">
+          <!-- Masthead: title left, the issue line (company · window · updated)
+               right, closed by a heavy ink rule as in the printed report. -->
+          <header class="dash-mast">
             <h2 data-i18n="dash.title">Live overview</h2>
-            <p class="pane-note" data-i18n="dash.hint"></p>
+            <div class="dash-issue" id="dash-issue"></div>
           </header>
+          <p class="pane-note" data-i18n="dash.hint"></p>
+
+          <!-- Realtime band: the live figures the inbox polls every 15s. -->
           <div class="dash-stats" id="dash-stats"></div>
+
+          <!-- 01 · window aggregates from the report endpoint (last 30 days). -->
+          <section class="dash-sec">
+            <div class="sec-head">
+              <span class="snum">01</span>
+              <h3 data-i18n="dash.window"></h3>
+            </div>
+            <div class="dash-stats" id="dash-window"></div>
+          </section>
+
+          <!-- 02 · daily conversation volume, drawn from report.daily. -->
+          <section class="dash-sec">
+            <div class="sec-head">
+              <span class="snum">02</span>
+              <h3 data-i18n="dash.volume"></h3>
+              <span class="tag" id="dash-volume-tag"></span>
+            </div>
+            <div class="dash-chart" id="dash-volume"></div>
+          </section>
+
+          <!-- 03 · per-agent output, from report.perAgent. -->
+          <section class="dash-sec">
+            <div class="sec-head">
+              <span class="snum">03</span>
+              <h3 data-i18n="dash.perf"></h3>
+            </div>
+            <div class="table-wrap">
+              <table class="config-table agent-perf">
+                <thead>
+                  <tr>
+                    <th data-i18n="rep.agent"></th>
+                    <th class="num" data-i18n="rep.convs"></th>
+                    <th class="num" data-i18n="rep.msgs"></th>
+                    <th class="num" data-i18n="rep.avgResp"></th>
+                    <th class="num" data-i18n="rep.rating"></th>
+                  </tr>
+                </thead>
+                <tbody id="dash-perf"></tbody>
+              </table>
+            </div>
+          </section>
+
           <section class="config-card">
             <div class="config-card-head">
               <h3 data-i18n="nav.agents">Agents</h3>
@@ -625,6 +672,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261215j" type="module"></script>
+  <script src="/admin/admin.js?v=20261215m" type="module"></script>
 </body>
 </html>
