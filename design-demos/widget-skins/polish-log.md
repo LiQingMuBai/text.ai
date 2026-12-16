@@ -61,3 +61,18 @@ skins 三版挤在一个家族。按「撞了的那版换骨架或换来源」�
 - 条纹错位改用「浅字 + 金」，在深底上套印感更足；主按钮与发送键改金填充（深字 9.2:1）。
 - 访客气泡反相（浅底深字），客服气泡用凹陷底 + 浅边，浮在深底上是两块可分的卡。
 - 结果：dir-3 与 dir-1/dir-2 色板距离 0.57/0.58，彻底离开浅色家族；三版各占一族（记录纸 / 暖陶土 / 深墨金）。
+
+## widget.js · 手机横竖屏适配 · 第 1 轮 · 2026-12-15
+
+截图：`/tmp/review/land-*.png`（844×390 横屏 / 390×844 竖屏 × default·azure·warm）
+
+逐屏看原尺寸截图，最伤的三处：
+1. **横屏面板只剩半截高**：既有断点都是宽度查询（`max-width:768px` / `480px`），手机横屏宽度 > 768px 时全部失效，面板回落成桌面态的 `height:560px`＋`max-height:calc(100dvh - 104px)`，实测 body 区只剩 ~286px，两条气泡就撑满。
+2. **横屏没有专属规则**：横屏缺 safe-area 收边，刘海一侧的面板会顶到圆角/挖孔；底部发送键贴着 home 指示条。
+3. **误伤风险**：默认 transcript 皮肤是「裸输入框 + 大写 SEND 文字按钮」，若横屏统一把 `.send` 改成 40×40 圆钮会把它压变形。
+
+这一轮改了什么（`web/widget.js` STYLE 末尾新增一段）：
+- 加 `@media (orientation: landscape) and (max-height: 520px)`：面板改为**按高度铺满** `height: calc(100dvh - 16px - top - bottom)`、宽 `min(600px, 100vw - 16px …)`、贴右下角，并全套 `env(safe-area-inset-*)` 收边。
+- 收紧 chrome：`.head` 内边距、`.foot` 底部 `max(8px, safe-area-bottom)`、`.welcome-view` / `.welcome-start` 压薄，emoji 选择器按视口收窄。
+- 发送键/输入框的尺寸覆盖**只写 `.root[data-skin]`**：`textarea {min-height:40px}`、`.send {40×40}`、`.send svg {17×17}`，让四套皮肤变圆钮胶囊、默认 SEND 文字键不受影响；`font-size:16px` 防 iOS 聚焦缩放。
+- 复核：横屏 body 高度 286→374px（844×390）、289→359px（667×375）；default/azure/warm 三皮肤 chat 与 welcome 截图正常，默认 SEND 标签保持。

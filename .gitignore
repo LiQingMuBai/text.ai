@@ -11,6 +11,8 @@
 /textai-deploy.tar.gz
 /masion-deploy/
 /tj-deploy.zip
+/jimmy-depoly.zip
+/*.tar.gz
 
 # Runtime data (SQLite database and WAL side files)
 /data/

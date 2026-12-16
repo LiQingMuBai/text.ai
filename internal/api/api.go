@@ -554,11 +554,13 @@ type loginRequest struct {
 // handleCaptcha hands out a fresh arithmetic challenge rendered as an SVG. The
 // answer stays server-side; the client returns it together with the id when it
 // submits the login form. It also reports whether the console must ask for the
-// company name, so the form can reveal that field on multi-tenant hosts.
+// company name, and what that name is, so a multi-tenant host can reveal the
+// field already filled in (the operator may still overwrite it).
 func (a *API) handleCaptcha(w http.ResponseWriter, _ *http.Request) {
-	companyRequired := a.companyName() != ""
+	name := a.companyName()
+	companyRequired := name != ""
 	if !a.cfg.CaptchaEnabled {
-		writeJSON(w, http.StatusOK, map[string]any{"enabled": false, "companyRequired": companyRequired})
+		writeJSON(w, http.StatusOK, map[string]any{"enabled": false, "companyRequired": companyRequired, "companyName": name})
 		return
 	}
 	captchaID, svg := a.captchas.Issue()
@@ -568,6 +570,7 @@ func (a *API) handleCaptcha(w http.ResponseWriter, _ *http.Request) {
 		"image":           svg,
 		"expiresIn":       int(captcha.TTL.Seconds()),
 		"companyRequired": companyRequired,
+		"companyName":     name,
 	})
 }
 

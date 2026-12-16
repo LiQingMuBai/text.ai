@@ -535,7 +535,7 @@
     .panel[data-view="welcome"] .foot { align-items: center; }
 
     /* ============ Optional skins (data-skin) ============
-       Three alternative skins ship alongside the default Wire Transcript. Each
+       Four alternative skins ship alongside the default Wire Transcript. Each
        restyles the exact same markup, so behaviour never changes; they are
        orthogonal to data-style (bubble / bar) and data-theme (light / dark). */
     .skin-deco { display: none; }
@@ -766,6 +766,100 @@
       border-radius: 0; background: var(--gold); color: #0e0e10; border-color: var(--gold);
     }
 
+    /* ---- Skin: azure · a cool blue signal on a clean sheet ---- */
+    .root[data-skin="azure"] {
+      --ink: #101a2e; --paper: #f7f9fc; --rule: #dbe4f1; --muted: #566a88;
+      --bone: #eef3fb; --bubble-in: #eef3fb; --bubble-out: #2563eb;
+      --azure: #2563eb; --azure-bright: #4f8bff; --azure-deep: #1d4ed8;
+      --shadow: 0 26px 60px rgba(23, 43, 77, .16), 0 2px 6px rgba(23, 43, 77, .06);
+    }
+    .root[data-skin="azure"][data-theme="dark"] {
+      --ink: #e9f0fb; --paper: #0d1424; --rule: #22304a; --muted: #93a3bd;
+      --bone: #16203a; --bubble-in: #16203a; --bubble-out: #3b82f6;
+      --azure: #3b82f6; --azure-bright: #60a5fa; --azure-deep: #2563eb;
+      --shadow: 0 26px 60px rgba(0, 0, 0, .55);
+    }
+    .root[data-skin="azure"] .launcher {
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 28%, var(--azure-bright), var(--azure-deep) 78%);
+      box-shadow: 0 14px 28px rgba(37, 99, 235, .34), 0 2px 4px rgba(23, 43, 77, .22),
+        inset 0 2px 2px rgba(255, 255, 255, .35), inset 0 -5px 9px rgba(0, 0, 0, .28);
+    }
+    .root[data-skin="azure"] .launcher::after {
+      content: ""; position: absolute; inset: 6px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .45); pointer-events: none;
+    }
+    .root[data-skin="azure"] .launcher svg { position: relative; color: #ffffff; }
+    .root[data-skin="azure"] .launcher-shell { border-radius: 999px; background: var(--azure-deep); }
+    .root[data-skin="azure"] .badge {
+      top: -4px; right: -4px; border-radius: 999px; min-width: 18px; height: 18px; padding: 0 4px;
+      background: var(--azure); color: #ffffff; box-shadow: 0 0 0 3px var(--paper);
+    }
+    .root[data-skin="azure"] .panel { border-radius: 16px; border-color: var(--rule); }
+    .root[data-skin="azure"] .head,
+    .root[data-skin="azure"] .welcome-head { border-bottom: 1px solid var(--rule); min-height: 60px; }
+    .root[data-skin="azure"] .mk {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: radial-gradient(circle at 50% 26%, var(--azure-bright), var(--azure-deep) 80%);
+    }
+    .root[data-skin="azure"] .mk::before,
+    .root[data-skin="azure"] .mk::after { display: none; }
+    .root[data-skin="azure"] .head .title,
+    .root[data-skin="azure"] .welcome-brand {
+      font-family: var(--sans); font-size: 15px; font-weight: 600;
+      letter-spacing: -.01em; text-transform: none;
+    }
+    .root[data-skin="azure"] .head .sub {
+      font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: none;
+    }
+    .root[data-skin="azure"] .body { padding: 14px 18px; gap: 9px; }
+    .root[data-skin="azure"] .row { padding: 0; }
+    .root[data-skin="azure"] .bubble {
+      border-radius: 15px; border: 1px solid var(--rule); background: var(--bubble-in);
+      color: var(--ink); border-bottom-left-radius: 5px;
+    }
+    .root[data-skin="azure"] .row[data-who="visitor"] .bubble {
+      background: var(--bubble-out); color: #f5f9ff; border-color: var(--bubble-out);
+      border-left-width: 0; border-right-width: 0;
+      border-bottom-left-radius: 15px; border-bottom-right-radius: 5px;
+    }
+    .root[data-skin="azure"] .typing .typing-line {
+      border-radius: 15px; border-bottom-left-radius: 5px; background: var(--bubble-in);
+    }
+    .root[data-skin="azure"] .quick { border-top: 0; }
+    .root[data-skin="azure"] .quick-btn {
+      border: 1px solid var(--rule); border-radius: 999px; background: var(--paper);
+      padding: 7px 13px; font-size: 13px;
+    }
+    .root[data-skin="azure"] .quick-btn[data-kind="human"] {
+      border-color: var(--bubble-out); color: var(--bubble-out); text-decoration: none;
+    }
+    .root[data-skin="azure"] .foot { border-top: 1px solid var(--rule); }
+    .root[data-skin="azure"] .composer textarea {
+      border: 1px solid var(--rule); border-radius: 23px; background: var(--paper);
+      padding: 12px 18px; min-height: 46px;
+    }
+    .root[data-skin="azure"] .send {
+      width: 46px; height: 46px; border-radius: 50%; background: var(--bubble-out);
+      color: #f5f9ff; padding: 0; flex: 0 0 auto; display: grid; place-items: center;
+    }
+    .root[data-skin="azure"] .send .send-label { display: none; }
+    .root[data-skin="azure"] .send svg { display: block; width: 19px; height: 19px; }
+    .root[data-skin="azure"] .welcome-hero { border-bottom: 0; padding-bottom: 0; }
+    .root[data-skin="azure"] .welcome-title {
+      font-family: var(--sans); font-size: 30px; font-weight: 700;
+      letter-spacing: -.02em; text-align: center; margin: 0 auto;
+    }
+    .root[data-skin="azure"] .welcome-prompt { text-align: center; }
+    /* the blue wave under the headline is this skin's one signal motif */
+    .root[data-skin="azure"] .skin-wave {
+      display: block; width: 96px; height: 12px; margin: 8px auto 0; color: var(--bubble-out);
+    }
+    .root[data-skin="azure"] .skin-wave svg { width: 100%; height: 100%; }
+    .root[data-skin="azure"] .welcome-start {
+      border-radius: 12px; background: var(--bubble-out); color: #f5f9ff; border-color: var(--bubble-out);
+    }
+
     @media (max-width: 768px) {
       .root {
         right: max(10px, env(safe-area-inset-right));
@@ -821,6 +915,40 @@
       .welcome-start { min-height: 44px; padding: 13px 14px; }
       .row { padding: 5px 12px; }
       .sys { padding: 12px 12px 6px; }
+    }
+    /* Phone held sideways: the viewport is wide but very short, so the
+       width-first breakpoints above never fire and the sheet would stay narrow
+       and barely tall enough for two bubbles. Let it fill the height instead,
+       widen it a little, and trim the chrome. The launcher fades out while the
+       sheet is open, so the sheet can use the space right down to the corner. */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .root {
+        right: max(8px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      .root[data-position="left"] { left: max(8px, env(safe-area-inset-left)); }
+      .panel {
+        width: min(600px, calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+        height: calc(100vh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        max-height: none;
+        bottom: 0;
+        right: 0;
+      }
+      .root[data-position="left"] .panel { left: 0; right: auto; }
+      .head { padding: 0 12px; }
+      .foot { padding: 8px 10px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+      .welcome-view { padding: 16px 16px 0; }
+      .welcome-start { min-height: 42px; padding: 12px 16px; }
+      /* Skins render a round icon button + a padded pill input; the default
+         transcript skin uses a bare text input and an uppercase text button,
+         so only the skins may be reshaped here. */
+      .root[data-skin] .composer textarea { min-height: 40px; padding: 9px 16px; }
+      .root[data-skin] .send { width: 40px; height: 40px; }
+      .root[data-skin] .send svg { width: 17px; height: 17px; }
+      .emoji-picker { width: min(220px, calc(100vw - 44px)); }
+      /* keep iOS from zooming the sheet on focus, same as the portrait rule */
+      .composer textarea, .rating-comment { font-size: 16px; }
     }
   `;
 
@@ -1184,7 +1312,7 @@
     // Named skins ship with the SDK and restyle the same markup; an unknown or
     // missing value falls back to the default Wire Transcript look.
     var skin = this.options.skin || config.skin || '';
-    if (skin === 'thought' || skin === 'warm' || skin === 'offset') {
+    if (skin === 'thought' || skin === 'warm' || skin === 'offset' || skin === 'azure') {
       this.el.root.setAttribute('data-skin', skin);
     } else {
       this.el.root.removeAttribute('data-skin');

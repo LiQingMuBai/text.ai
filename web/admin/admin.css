@@ -71,6 +71,23 @@
 
 .brand { display: flex; align-items: center; gap: 10px; }
 
+/* Language switch on the login card: a compact hairline button pinned to the
+   right of the brand row, so the form reads in Chinese or English before the
+   operator has signed in. */
+.langbtn {
+  margin-left: auto;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.langbtn:hover { background: var(--fg); color: var(--surface); border-color: var(--fg); }
+
 /* The official mark: a gold speech bubble with the ink "T" cut out of it. */
 .brand-mark {
   width: 34px; height: 34px; flex: none;

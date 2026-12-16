@@ -8,10 +8,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root{
-      --paper:#f1f1ef; --panel:#fff; --ink:#0b0b0c; --ink2:#2f2f33;
+      --paper:#fbfbfa; --panel:#fff; --ink:#0d0d0e; --ink2:#3a3a3c;
       --muted:#5f5f64; --faint:#66666b;
-      --line:#d9d9d4; --line2:#c4c4be;
-      --blue:#1a63d8; --danger:#d946ef; --danger-ink:#a2188f; --amber:#f5a524; --gold:#d4af37;
+      --line:#e2e2df; --line2:#c9c9c5;
+      --blue:#1a63d8; --danger:#d946ef; --danger-ink:#a2188f; --amber:#f5a524; --amber-ink:#b06d05; --gold:#d4af37;
+      --hover:rgba(13,13,14,.045); --sel:rgba(26,99,216,.07); --fil:rgba(13,13,14,.06);
       --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
       --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif;
     }
@@ -26,120 +27,139 @@
     code{font-family:var(--mono); font-size:12.5px}
     [hidden]{display:none !important}
 
-    .layout{display:grid; grid-template-columns:212px 1fr; min-height:100vh; position:relative}
-    .layout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:212px;
-      background:var(--panel); border-right:1px solid var(--line2); z-index:0}
+    .layout{display:grid; grid-template-columns:200px 1fr; min-height:100vh; position:relative}
+    .layout::before{content:""; position:absolute; left:0; top:0; bottom:0; width:200px;
+      background:var(--panel); border-right:1px solid var(--line); z-index:0}
 
     /* ---------------- rail ---------------- */
     .rail{display:flex; flex-direction:column; position:sticky; top:0; height:100vh; z-index:1;
-      background:var(--panel); border-right:1px solid var(--line2)}
-    .rail .brand{padding:18px 18px 16px; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:center}
-    .rail .brand .wm{font-weight:600; font-size:14px}
-    .rail .brand .wm .p{color:var(--gold)}
-    .rail .rootdomain{padding:12px 18px; border-bottom:1px solid var(--line);
+      background:var(--panel); border-right:1px solid var(--line)}
+    .rail .brand{padding:17px 16px 15px; border-bottom:1px solid var(--line2); display:flex; gap:10px; align-items:center}
+    .rail .brand .wm{font-weight:700; font-size:14.5px; letter-spacing:-.02em}
+    .rail .brand .wm .p{color:var(--gold); font-weight:700}
+    .rail .rootdomain{padding:12px 16px; border-bottom:1px solid var(--line);
       font-size:12px; color:var(--faint)}
     .rail .rootdomain b{display:block; font-family:var(--mono); font-size:12px; color:var(--ink); margin-top:3px; font-weight:600}
-    .rail nav{padding:12px 0; flex:1; overflow:auto}
-    .rail .navlabel{font-size:12px; color:var(--faint); padding:8px 18px 6px}
-    .rail .navitem{display:flex; align-items:center; gap:9px; padding:8px 18px; color:var(--ink2);
-      border-left:2px solid transparent; font-size:13px; width:100%; text-align:left; background:none; border-top:0;border-right:0;border-bottom:0}
-    .rail .navitem:hover{background:#f6f6f4}
-    .rail .navitem[aria-current="true"]{background:#f0f4fd; border-left-color:var(--blue); color:var(--ink); font-weight:600}
-    .rail .navitem .ct{margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--faint)}
-    .rail .railfoot{padding:14px 18px; border-top:1px solid var(--line)}
-    .rail .newbtn{width:100%; background:var(--ink); color:#fff; border:0; padding:10px; font-size:13px; border-radius:0}
+    .rail nav{padding:8px 0; flex:1; overflow:auto}
+    .rail .navlabel{font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+      color:var(--faint); padding:12px 16px 6px}
+    .rail .navitem{display:flex; align-items:center; gap:9px; padding:8px 16px; color:var(--ink2);
+      border-left:2px solid transparent; font-size:13.5px; width:100%; text-align:left; background:none; border-top:0;border-right:0;border-bottom:0}
+    .rail .navitem .idx{font-family:var(--mono); font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums; width:18px; flex:none}
+    .rail .navitem .sd{width:7px; height:7px; border-radius:50%; flex:none}
+    .rail .navitem .sd.dead{background:var(--danger)}
+    .rail .navitem .sd.warn{background:var(--amber)}
+    .rail .navitem .sd.ok{background:var(--gold)}
+    .rail .navitem:hover{background:var(--hover)}
+    .rail .navitem[aria-current="true"]{background:var(--sel); border-left-color:var(--blue); color:var(--ink); font-weight:600}
+    .rail .navitem[aria-current="true"] .idx{color:var(--blue)}
+    .rail .navitem .ct{margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums}
+    .rail .railfoot{padding:14px 16px; border-top:1px solid var(--line)}
+    .rail .newbtn{width:100%; background:var(--ink); color:#fff; border:0; padding:10px; font-size:13px; border-radius:0; font-weight:600}
+    .rail .newbtn:hover{background:#000}
 
     /* ---------------- main ---------------- */
-    .main{min-width:0; display:flex; flex-direction:column}
-    .top{height:49px; background:var(--panel); border-bottom:1px solid var(--line2);
-      display:flex; align-items:center; gap:14px; padding:0 20px; position:sticky; top:0; z-index:5}
-    .top h1{margin:0; font-size:14px; font-weight:600}
-    .top .crumb{font-size:12px; color:var(--faint)}
+    .main{min-width:0; display:flex; flex-direction:column; min-height:100vh}
+    .top{height:52px; background:var(--panel); border-bottom:1px solid var(--line2);
+      display:flex; align-items:center; gap:12px; padding:0 20px; position:sticky; top:0; z-index:5}
+    .top .cmd-title{font-weight:700; font-size:15px; letter-spacing:-.02em; white-space:nowrap}
+    .top .crumb{font-family:var(--mono); font-size:12px; color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap}
     .top .spacer{flex:1}
-    .top .stamp{font-size:12px; color:var(--faint)}
-    .top .stamp b{font-family:var(--mono); color:var(--ink2); font-weight:600}
-    .top .ghost{border:1px solid var(--line2); background:#fff; padding:6px 12px; font-size:12px; border-radius:0; display:inline-flex; align-items:center; min-height:36px}
+    .top .ghost{border:1px solid var(--line2); background:#fff; padding:6px 12px; font-size:12px; border-radius:0; display:inline-flex; align-items:center; min-height:34px}
+    .top .ghost:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
 
     .langbtn{border:1px solid var(--line2); background:#fff; color:var(--ink); padding:6px 11px; font-size:12px;
       border-radius:0; display:inline-flex; align-items:center; min-height:32px}
     .langbtn:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
 
-    .canvas{padding:14px; display:grid; gap:1px; background:var(--line); border-bottom:1px solid var(--line)}
-    .panel{background:var(--panel); min-width:0}
-    .panel .ph{display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid var(--line)}
-    .panel .ph h2{margin:0; font-size:12px; font-weight:600}
-    .panel .ph .note{font-size:12px; color:var(--faint)}
-    .panel .ph .spacer{flex:1}
-    .panel .ph .phsearch{width:220px; max-width:40vw; padding:6px 9px; border:1px solid var(--line2); border-radius:0;
+    /* report body: hairline sections, no cards (Dir 2) */
+    .wrap{padding:20px 22px 40px; max-width:1360px; width:100%; margin:0 auto; flex:1}
+    .mast{display:flex; justify-content:space-between; align-items:flex-end; gap:16px;
+      padding-bottom:8px; border-bottom:2px solid var(--ink)}
+    .mast h1{margin:0; font-size:22px; font-weight:700; letter-spacing:-.035em}
+    .mast .issue{font-family:var(--mono); font-size:12px; color:var(--faint); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+    .mast .issue b{color:var(--ink2); font-weight:600}
+    .sec-head{display:flex; align-items:center; gap:10px; padding-bottom:7px; border-bottom:1px solid var(--line2); margin-top:24px}
+    .sec-head .snum{font-family:var(--mono); font-size:12px; color:var(--blue); font-variant-numeric:tabular-nums}
+    .sec-head h2{margin:0; font-size:15px; font-weight:700; letter-spacing:-.02em}
+    .sec-head .tag{margin-left:auto; font-size:12px; color:var(--muted); font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+    .sec-head .spacer{flex:1}
+    .sec-head .phsearch{width:220px; max-width:36vw; padding:6px 9px; border:1px solid var(--line2); border-radius:0;
       background:#fff; color:var(--ink); font:inherit; font-size:12px; outline:none}
-    .panel .ph .phsearch:focus{border-color:var(--blue)}
-    .panel .pb{padding:12px}
+    .sec-head .phsearch:focus{border-color:var(--blue)}
 
-    /* KPI strip */
-    .kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:1px; background:var(--line); border:1px solid var(--line)}
-    .kpi{background:var(--panel); padding:12px 13px 13px}
-    .kpi .lab{font-size:12px; color:var(--muted)}
-    .kpi .v{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:29px; line-height:1.1; margin-top:9px; letter-spacing:-.02em}
-    .kpi .v .u{font-size:13px; color:var(--faint); margin-left:2px}
-    .kpi .v .d{color:var(--faint); font-weight:400}
-    .kpi .f{font-size:12px; color:var(--faint); margin-top:6px; border-top:1px dotted var(--line); padding-top:6px}
-    .kpi.warn .v{color:#b06d05}
-    .kpi.dang .v{color:var(--danger)}
+    /* metric band (Dir 2 · three-tier numbers) */
+    .band{display:grid; grid-template-columns:repeat(6,1fr); border-bottom:2px solid var(--ink)}
+    .band .kpi{padding:15px 14px 13px; border-left:1px solid var(--line); min-width:0}
+    .band .kpi:first-child{border-left:0; padding-left:0}
+    .kpi .lab{font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .kpi .v{display:flex; align-items:baseline; gap:4px; font-family:var(--mono); font-variant-numeric:tabular-nums;
+      font-weight:700; letter-spacing:-.045em; font-size:clamp(30px,3.4vw,46px); line-height:.9; margin-top:10px; white-space:nowrap}
+    .kpi .v .u{font-size:13px; font-weight:400; color:var(--ink2); letter-spacing:0}
+    .kpi .v .d{font-size:14px; font-weight:400; color:var(--muted); letter-spacing:0}
+    .kpi .rule{height:1px; background:var(--ink); margin-top:10px}
+    .kpi .f{font-size:12px; color:var(--faint); margin-top:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .kpi.warn .v{color:var(--amber-ink)}
+    .kpi.dang .v{color:var(--danger-ink)}
 
     /* two-up */
-    .two{display:grid; grid-template-columns:7fr 5fr; gap:1px; background:var(--line); border:1px solid var(--line)}
+    .duo{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:26px}
 
-    /* histogram */
-    .hist{display:flex; align-items:flex-end; gap:10px; height:148px; padding-top:6px}
-    .hist .col{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:6px; height:100%}
-    .hist .stackbar{width:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; flex:1}
-    .hist .b{width:70%; background:var(--gold); min-height:2px}
+    /* histogram — hairline baseline (Dir 2) */
+    .hist{display:flex; align-items:stretch; gap:16px; height:170px; margin-top:20px}
+    .hist .col{flex:1; display:flex; flex-direction:column; align-items:center; gap:7px; height:100%; min-width:0}
+    .hist .n{font-family:var(--mono); font-size:12px; color:var(--ink2); font-variant-numeric:tabular-nums}
+    .hist .stackbar{width:100%; flex:1; min-height:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
+      border-bottom:1px solid var(--ink2)}
+    .hist .b{width:62%; background:var(--ink2); min-height:2px}
     .hist .b.zero{background:var(--line2); height:2px}
     .hist .b.dead{background:var(--danger)}
     .hist .b.warn{background:var(--amber)}
     .hist .b.blue{background:var(--blue)}
-    .hist .n{font-family:var(--mono); font-size:12px; color:var(--ink2)}
-    .hist .cap{font-size:12px; color:var(--muted); white-space:nowrap}
-    .hist .cap.dead{color:#a2188f}
+    .hist .cap{font-family:var(--mono); font-size:12px; color:var(--muted); white-space:nowrap}
+    .hist .cap.dead{color:var(--danger-ink)}
 
-    /* seat ranking */
-    .rank{display:flex; flex-direction:column}
-    .rank .row{display:grid; grid-template-columns:78px 1fr 66px; align-items:center; gap:10px;
-      padding:5px 0; border-bottom:1px dotted var(--line); font-size:12px}
-    .rank .row:last-child{border-bottom:0}
-    .rank .nm{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-    .rank .track{height:9px; background:#efefec; position:relative}
-    .rank .track i{position:absolute; left:0; top:0; bottom:0; background:var(--ink)}
+    /* seat ranking — load bars (Dir 2) */
+    .rank{display:flex; flex-direction:column; margin-top:20px}
+    .rank .row{display:grid; grid-template-columns:92px minmax(0,1fr) 84px; align-items:center; gap:12px; padding:7px 0}
+    .rank .nm{font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .rank .track{height:12px; background:var(--fil); position:relative}
+    .rank .track i{position:absolute; left:0; top:0; bottom:0; background:var(--ink2)}
     .rank .track i.mid{background:var(--amber)}
     .rank .track i.full{background:var(--danger)}
-    .rank .val{text-align:right; font-family:var(--mono); font-size:12px; color:var(--ink2)}
+    .rank .val{text-align:right; font-family:var(--mono); font-size:12px; color:var(--ink2); font-variant-numeric:tabular-nums; white-space:nowrap}
     .rank .val .inf{color:var(--faint)}
 
-    /* table */
+    /* table (Dir 2) */
+    .tablewrap{overflow-x:auto}
     .tbl{width:100%; border-collapse:collapse; font-size:12.5px}
-    .tbl th{text-align:left; font-size:12px; font-weight:600; color:var(--muted); padding:8px 12px;
-      border-bottom:1px solid var(--ink); white-space:nowrap; cursor:pointer; user-select:none}
+    .tbl th{text-align:left; font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:.04em;
+      text-transform:uppercase; color:var(--muted); padding:8px 9px;
+      border-bottom:1px solid var(--line2); white-space:nowrap; cursor:pointer; user-select:none}
+    .tbl th:hover{color:var(--ink)}
     .tbl th.r{text-align:right} .tbl th.c{text-align:center}
-    .tbl th .arw{color:var(--faint); margin-left:4px}
+    .tbl th .arw{color:var(--blue); margin-left:4px}
     .tbl th.sorted{color:var(--ink)}
-    .tbl td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:middle}
-    .tbl tr:hover td{background:#f7f7f5}
-    .tbl tr.dead td{background:#fdf6fd}
+    .tbl td{padding:9px 9px; border-bottom:1px solid var(--line); vertical-align:middle; white-space:nowrap}
+    .tbl tbody tr:nth-child(even){background:#f7f7f5}
+    .tbl tbody tr.dead{background:#fdf5fc}
+    .tbl tbody tr:hover{background:#eef2fb}
     .co{display:flex; flex-direction:column}
     .co .nm{font-weight:600}
     .co .lb{font-family:var(--mono); font-size:12px; color:var(--faint)}
     .host{font-family:var(--mono); font-size:12px}
     .r{text-align:right} .c{text-align:center}
+    .tbl td.r{font-family:var(--mono); font-variant-numeric:tabular-nums}
     .sbar{display:inline-flex; align-items:center; gap:8px}
-    .sbar .t{width:56px; height:7px; background:#efefec; position:relative; display:inline-block}
+    .sbar .t{width:56px; height:7px; background:var(--fil); position:relative; display:inline-block}
     .sbar .t i{position:absolute; left:0; top:0; bottom:0}
-    .sbar .t i.ok{background:var(--ink)} .sbar .t i.mid{background:var(--amber)} .sbar .t i.full{background:var(--danger)}
-    .sbar .n{font-family:var(--mono); font-size:12px}
+    .sbar .t i.ok{background:var(--ink2)} .sbar .t i.mid{background:var(--amber)} .sbar .t i.full{background:var(--danger)}
+    .sbar .n{font-family:var(--mono); font-size:12px; font-variant-numeric:tabular-nums}
     .sbar .n .lim{color:var(--faint)}
-    .pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; border:1px solid var(--line2); padding:2px 8px}
-    .pill i{width:7px; height:7px; border-radius:50%}
+    .pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; border:1px solid var(--line2); padding:2px 8px; white-space:nowrap}
+    .pill i{width:7px; height:7px; border-radius:50%; flex:none}
     .pill.ok{color:var(--muted)} .pill.ok i{background:var(--gold)}
-    .pill.warn{color:#a2680a; border-color:#eccb95} .pill.warn i{background:var(--amber)}
+    .pill.warn{color:#96600a; border-color:#eccb95} .pill.warn i{background:var(--amber)}
     .pill.dead{color:#a2188f; border-color:#e9b3e0} .pill.dead i{background:var(--danger)}
     /* Sliding switch for the per-company database self-service flag. Knob sits
        left for off and slides right for on, matching a physical toggle. */
@@ -152,8 +172,8 @@
     .switch.on .knob{left:20px; border-color:var(--ink)}
     .switch:hover:not(:disabled){border-color:var(--ink)}
     .switch:disabled{opacity:.45; cursor:not-allowed}
-    .ops{display:flex; gap:2px; justify-content:flex-end}
-    .ops button{border:1px solid var(--line2); background:#fff; padding:3px 8px; font-size:12px}
+    .ops{display:flex; gap:1px; justify-content:flex-end}
+    .ops button{border:1px solid var(--line2); background:#fff; padding:3px 6px; font-size:12px; white-space:nowrap}
     .ops button:hover{background:var(--ink); color:#fff; border-color:var(--ink)}
     .ops button.del:hover{background:var(--danger); border-color:var(--danger)}
     .cred{display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap}
@@ -165,7 +185,8 @@
     .cred .pw:hover{border-color:var(--line2)}
     .empty{padding:26px; text-align:center; color:var(--faint)}
 
-    .foot{padding:12px 20px; display:flex; justify-content:space-between; font-size:12px; color:var(--faint)}
+    .foot{padding:12px 22px; display:flex; justify-content:space-between; font-size:12px; color:var(--faint);
+      font-family:var(--mono); font-variant-numeric:tabular-nums; border-top:1px solid var(--line)}
 
     #toast{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--ink); color:#fff;
       padding:9px 16px; font-size:12px; opacity:0; pointer-events:none; transition:.18s; z-index:40}
@@ -260,14 +281,17 @@
       .rail .navitem{width:auto; border-left:0; border-bottom:2px solid transparent;
         padding:9px 11px; white-space:nowrap}
       .rail .navitem[aria-current="true"]{border-bottom-color:var(--blue); background:transparent}
+      .rail .navitem .idx{display:none}
       .rail .navitem .ct{margin-left:6px}
       .rail .railfoot{border-top:0; margin-left:auto; flex:none; padding:8px 12px}
-      .kpis{grid-template-columns:repeat(3,1fr)}
-      .two{grid-template-columns:1fr}
+      .band{grid-template-columns:repeat(3,1fr)}
+      .band .kpi:nth-child(3n+1){border-left:0; padding-left:0}
+      .duo{grid-template-columns:1fr}
     }
     @media (max-width:680px){
-      .kpis{grid-template-columns:repeat(2,1fr)}
-      .kpi .v{font-size:24px}
+      .band{grid-template-columns:repeat(2,1fr)}
+      .band .kpi:nth-child(2n+1){border-left:0; padding-left:0}
+      .kpi .v{font-size:34px}
       .hide-sm{display:none}
       .tablewrap{overflow-x:auto}
       .tablewrap table{min-width:820px}
@@ -276,9 +300,11 @@
       .co .nm,.co .lb,.host,.cred .u,.cred .pw{white-space:nowrap}
       .top{gap:10px; padding:0 14px}
       .top .crumb{display:none}
-      .top h1{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-      .top .stamp{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-      .top .ghost{flex:none; white-space:nowrap}
+      .mast{flex-direction:column; align-items:flex-start; gap:5px}
+      .mast h1{font-size:19px}
+      .mast .issue{text-align:left; white-space:normal}
+      .wrap{padding:16px 14px 32px}
+      .sec-head .phsearch{width:130px}
       .foot{flex-direction:column; gap:6px}
       .foot span{white-space:nowrap}
     }
@@ -338,13 +364,13 @@
         <div class="rootdomain"><span data-i18n="rail.rootDomain">Root domain</span><b id="root-rail">—</b></div>
         <nav>
           <div class="navlabel" data-i18n="rail.fleet">Fleet view</div>
-          <button class="navitem" aria-current="true" data-view="all"><span data-i18n="nav.overview">Overview</span><span class="ct" id="ct-all">0</span></button>
-          <button class="navitem" data-view="expiry"><span data-i18n="nav.expiry">Expiry</span><span class="ct" id="ct-expiry">0</span></button>
-          <button class="navitem" data-view="seat"><span data-i18n="nav.seats">Seats</span><span class="ct" id="ct-seat">0/0</span></button>
-          <div class="navlabel" style="margin-top:10px" data-i18n="rail.statusFilter">Status filter</div>
-          <button class="navitem" data-filter="dead"><span data-i18n="nav.dead">Expired</span><span class="ct" id="ct-dead">0</span></button>
-          <button class="navitem" data-filter="warn"><span data-i18n="nav.warn">≤ 14 days</span><span class="ct" id="ct-warn">0</span></button>
-          <button class="navitem" data-filter="ok"><span data-i18n="nav.ok">Healthy</span><span class="ct" id="ct-ok">0</span></button>
+          <button class="navitem" aria-current="true" data-view="all"><span class="idx">01</span><span data-i18n="nav.overview">Overview</span><span class="ct" id="ct-all">0</span></button>
+          <button class="navitem" data-view="expiry"><span class="idx">02</span><span data-i18n="nav.expiry">Expiry</span><span class="ct" id="ct-expiry">0</span></button>
+          <button class="navitem" data-view="seat"><span class="idx">03</span><span data-i18n="nav.seats">Seats</span><span class="ct" id="ct-seat">0/0</span></button>
+          <div class="navlabel" data-i18n="rail.statusFilter">Status filter</div>
+          <button class="navitem" data-filter="dead"><i class="sd dead"></i><span data-i18n="nav.dead">Expired</span><span class="ct" id="ct-dead">0</span></button>
+          <button class="navitem" data-filter="warn"><i class="sd warn"></i><span data-i18n="nav.warn">≤ 14 days</span><span class="ct" id="ct-warn">0</span></button>
+          <button class="navitem" data-filter="ok"><i class="sd ok"></i><span data-i18n="nav.ok">Healthy</span><span class="ct" id="ct-ok">0</span></button>
         </nav>
         <div class="railfoot">
           <button class="newbtn" type="button" id="open-create" data-i18n="rail.newTenant">＋ New tenant</button>
@@ -354,56 +380,62 @@
       <!-- main -->
       <div class="main">
         <div class="top">
-          <h1 data-i18n="top.title">Platform console</h1>
+          <span class="cmd-title" data-i18n="top.title">Platform console</span>
           <span class="crumb" data-i18n="top.crumb">Fleet / All tenants</span>
           <div class="spacer"></div>
-          <span class="stamp"><span data-i18n="top.updated">Updated</span> <b id="stamp-time">—</b><span class="hide-sm"><span data-i18n="top.sourcePrefix"> · source</span> <b>tenants.json</b></span></span>
           <button class="langbtn" type="button" data-lang-switch>中文</button>
           <button class="ghost" type="button" id="logout" data-i18n="top.logout">Sign out</button>
         </div>
 
-        <div class="canvas" style="grid-template-columns:1fr">
-          <div class="kpis" id="kpis"></div>
-        </div>
+        <div class="wrap">
+          <header class="mast">
+            <h1 data-i18n="mast.title">Fleet overview</h1>
+            <div class="issue"><span data-i18n="top.updated">Updated</span> <b id="stamp-time">—</b><br><b>tenants.json</b></div>
+          </header>
 
-        <div class="canvas" style="grid-template-columns:1fr">
-          <div class="two">
-            <div class="panel">
-              <div class="ph"><h2 data-i18n="panel.expiryDist">Expiry distribution</h2><span class="note" data-i18n="panel.expiryNote">Buckets by days left (tenants)</span>
-                <div class="spacer"></div><span class="note mono" id="hist-total">0 tenants</span></div>
-              <div class="pb"><div class="hist" id="hist"></div></div>
+          <div class="band" id="kpis"></div>
+
+          <div class="duo">
+            <div>
+              <div class="sec-head">
+                <span class="snum">01</span><h2 data-i18n="panel.expiryDist">Expiry distribution</h2>
+                <span class="tag" id="hist-total">0 tenants</span>
+              </div>
+              <div class="hist" id="hist"></div>
             </div>
-            <div class="panel">
-              <div class="ph"><h2 data-i18n="panel.seatRank">Seat usage ranking</h2><span class="note" data-i18n="panel.seatNote">Used / limit</span>
-                <div class="spacer"></div><span class="note mono" id="rank-total">0 / 0</span></div>
-              <div class="pb"><div class="rank" id="rank"></div></div>
+            <div>
+              <div class="sec-head">
+                <span class="snum">02</span><h2 data-i18n="panel.seatRank">Seat usage ranking</h2>
+                <span class="tag" id="rank-total">0 / 0</span>
+              </div>
+              <div class="rank" id="rank"></div>
             </div>
           </div>
-        </div>
 
-        <div class="canvas" style="grid-template-columns:1fr">
-          <div class="panel">
-            <div class="ph"><h2 data-i18n="panel.tenants">Tenant details</h2><span class="note" data-i18n="panel.sortNote">Click a header to sort</span>
-              <div class="spacer"></div><input class="phsearch" id="tenant-search" type="search" autocomplete="off" data-i18n-attr="placeholder:search.tenant" /><span class="note mono" id="tblcount">0 tenants</span></div>
-            <div class="tablewrap">
-              <table class="tbl">
-                <thead>
-                  <tr>
-                    <th data-k="name" data-i18n="th.company">Company</th>
-                    <th data-k="adminUser" data-i18n="th.admin">Admin</th>
-                    <th class="hide-sm" data-k="label" data-i18n="th.subdomain">Subdomain</th>
-                    <th class="c" data-k="dbStatus" data-i18n="th.db">Database</th>
-                    <th class="c" data-k="dbConfigEnabled" data-i18n="th.dbconfig">DB self-service</th>
-                    <th data-k="seatPct" data-i18n="th.seats">Seats</th>
-                    <th class="r" data-k="expires" data-i18n="th.expires">Expires</th>
-                    <th data-k="days" data-i18n="th.daysLeft">Days left</th>
-                    <th class="c" data-k="status" data-i18n="th.status">Status</th>
-                    <th class="r" data-i18n="th.actions">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="rows"></tbody>
-              </table>
-            </div>
+          <div class="sec-head">
+            <span class="snum">03</span><h2 data-i18n="panel.tenants">Tenant details</h2>
+            <div class="spacer"></div>
+            <input class="phsearch" id="tenant-search" type="search" autocomplete="off" data-i18n-attr="placeholder:search.tenant" />
+            <span class="tag" id="tblcount">0 tenants</span>
+          </div>
+          <div class="tablewrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th data-k="name" data-i18n="th.company">Company</th>
+                  <th data-k="adminUser" data-i18n="th.admin">Admin</th>
+                  <th class="hide-sm" data-k="label" data-i18n="th.subdomain">Subdomain</th>
+                  <th class="c" data-k="dbStatus" data-i18n="th.db">Database</th>
+                  <th class="c" data-k="dbConfigEnabled" data-i18n="th.dbconfig">DB self-service</th>
+                  <th data-k="seatPct" data-i18n="th.seats">Seats</th>
+                  <th class="r" data-k="expires" data-i18n="th.expires">Expires</th>
+                  <th data-k="days" data-i18n="th.daysLeft">Days left</th>
+                  <th class="c" data-k="status" data-i18n="th.status">Status</th>
+                  <th class="r" data-i18n="th.actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
           </div>
         </div>
 
@@ -517,6 +549,7 @@
         'nav.warn': '≤ 14 days',
         'nav.ok': 'Healthy',
         'top.title': 'Platform console',
+        'mast.title': 'Fleet overview',
         'top.crumb': 'Fleet / All tenants',
         'top.updated': 'Updated',
         'top.sourcePrefix': ' · source',
@@ -662,6 +695,7 @@
         'nav.warn': '14 天内',
         'nav.ok': '正常',
         'top.title': '平台控制台',
+        'mast.title': '舰队总览',
         'top.crumb': '舰队 / 全部公司号',
         'top.updated': '数据截至',
         'top.sourcePrefix': ' · 源',
@@ -923,6 +957,7 @@
             (d.d ? '<span class="d">' + d.d + '</span>' : '') +
             (d.u ? '<span class="u">' + d.u + '</span>' : '') +
           '</div>' +
+          '<div class="rule"></div>' +
           '<div class="f">' + d.f + '</div>' +
         '</div>'
       )).join('');

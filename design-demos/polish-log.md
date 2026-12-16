@@ -113,3 +113,30 @@
 - `design_lint.py` / `polish.py shot` 不适用于本交付：控制台是多文件、需登录、由后端驱动的生产 Web App，`file://` 打开会因 3 个外链资源报 `ERR_FILE_NOT_FOUND`（skill 自身也把「生产级 Web App」排除在适用范围外）。故改用真实运行 + Playwright 逐屏人工复核替代脚本体检。
 - 顶栏元信息字号沿用 11px，与产品现状一致，未在本次收紧。
 
+---
+
+## 落地 · 把 Dir 2「数据年报」搬进平台控制台（web/platform.html）
+
+范围：同项目内已选定 Dir 2 方向后的语言内重构（豁免三方向门，记于 `direction-approved.md`）。只动三处子域——**信息架构与导航 / 租户总表 / 指标与图表**；不动登录页与弹层。
+
+背景：`web/platform.html` 是平台侧（`masion.work`）的超管控制台，单文件、需登录、由 `/api/v1/platform/*` 驱动，`file://` 直开不可用。故用 `design-demos/platform-console/preview.py` 注入 9 家 mock 舰队数据（`renderAll()` 后截图），做改前/改后同源对比；lint/ledger 亦跑在该注入快照 `preview-after.html` 上。
+
+改动文件（仅 2 个）：
+- `web/platform.html`：token 对齐 Dir 2（纸白 `#fbfbfa` / 墨 `#0d0d0e` / 信号蓝 `#1a63d8` / 金色仅作发丝圆点；0 圆角；发丝线 `--line`/`--line2`；数字一律等宽 `tabular-nums`）。左栏 rail 改等宽编号 `.idx` + 状态圆点；顶栏改命令栏（`.cmd-title` + `.crumb` + `.spacer` + 语言/登出）；新增 `.wrap` + `.mast` 报头（h1 + 右对齐「数据截至 / tenants.json」）；KPI 改 `.band` 巨号度量带（三阶数字 + `.u`/`.d` 贴基线小字 + `.rule` 墨线 + `.f` 脚注）；两栏改 `.sec-head` 编号分节（`.snum` + h2 + `.tag` `margin-left:auto`）+ `.duo` 等分栅格；到期分布改发丝基线直方图；坐席排名改发丝负载条；租户总表改斑马纹（偶数行 `#f7f7f5`）+ 等宽大写表头 + 等宽数字 + hover 蓝调。全部 id/class 契约（`#rows`/`#stamp-time`/`#hist`/`#rank`/`data-k` 排序键/`data-i18n`）保留，JS 绑定与排序逻辑不受影响。
+- `design-demos/platform-console/preview.py`：在原 desktop/full 截图后追加 390×844 手机全页截图（`<tag>-mobile.png`），补上移动端把看门。
+
+截图（`design-demos/platform-console/shots/`）：
+- `before-desk.png` / `before-full.png`（改前基线，`console.before.html` 快照）
+- `after-desk.png`（1440 视口）/ `after-full.png`（1440 全页）/ `after-tab.png`（900 视口）/ `after-mobile.png`（390 全页）
+
+亲眼看图后最伤的三处（含 lint 红灯）：
+1. **总表横向溢出**：把表头提到 12px 后 `table.scrollWidth`(1264→1206) > `.tablewrap.clientWidth`(1196)，1440 视口出横向滚动条。→ 逐档收窄 th/td padding（12→10→9px）并收 `.ops` gap/padding（2→1px、8→6px），最终 `1196 == 1196`，无滚动条。
+2. **操作列按钮折行**：`改密`/`重设数据库` 等被挤成两行。→ `.ops button{white-space:nowrap}` + `.tbl td{white-space:nowrap}`，恢复单行。
+3. **编号/标签对比度不足**：`.snum` 编号蓝 `#1f6feb` 对纸底仅 4.48:1；`.pill.warn` `#a2680a` 对斑马底 `#f7f7f5` 仅 4.33:1（lint 两轮共 18 处对比度红灯）。→ `--blue` 回调 `#1a63d8`（实测 5.309:1）、warn 徽改 `#96600a`（5.284:1）；并把 `navlabel`/`.idx`/`hist .cap`/`tbl th` 由 11px 提到 12px（过「标签 ≥12px」）。
+
+复检结论：`design_lint.py check` 对 `preview-after.html` **红灯清零**（仅余 Dir 2 规格内可接受的等宽小字/编号黄灯）；桌面 1440 / 平板 900 / 手机 390 三档均无横向溢出、无 JS 报错；无外部 CDN 依赖（仅 data-URI favicon）。
+
+未解决 / 待确认：
+- 本轮仅改服务端渲染的 `platform.html`，无外链 `.css`/`.js`，故不涉及静态资源版本戳升降。
+- `//go:embed all:web`：`web/platform.html` 编入二进制，改动需重新 `go build` 交叉编译并重部署到 `masion.work` 方可见效。
+

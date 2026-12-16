@@ -828,6 +828,7 @@ function applyI18n() {
   });
   el.statusSelect.options[0].text = t('status.online');
   el.statusSelect.options[1].text = t('status.busy');
+  renderLoginLang();
   if (!state.current) {
     el.chatTitle.textContent = t('chat.empty');
     renderChatEmpty();
@@ -847,6 +848,26 @@ function applyI18n() {
   if (state.view === 'audit') renderAudit();
   if (state.view === 'searchview') renderSearchResults();
   if (state.db) renderDBStatus();
+}
+
+function renderLoginLang() {
+  if (!el.loginLang) return;
+  const zh = (state.locale || '').indexOf('zh') === 0;
+  el.loginLang.textContent = zh ? 'EN' : '中文';
+  el.loginLang.setAttribute('aria-label', zh ? 'Switch to English' : '切换到中文');
+}
+
+// setLocale switches the console language, persists the choice and repaints
+// every translated node. The in-app select and the login-card toggle share it.
+function setLocale(code) {
+  if (!I18N[code]) return;
+  state.locale = code;
+  localStorage.setItem(STORE_KEYS.locale, code);
+  el.localeSelect.value = code;
+  applyI18n();
+  renderList();
+  renderAgents();
+  renderChatHead();
 }
 
 function applyTheme() {
@@ -884,7 +905,7 @@ function cacheElements() {
     login: id('login'), loginForm: id('login-form'), loginUser: id('login-user'),
     loginPass: id('login-pass'), loginError: id('login-error'),
     captchaField: id('captcha-field'), captchaInput: id('login-captcha'), captchaImage: id('captcha-image'),
-    companyField: id('company-field'), loginCompany: id('login-company'),
+    companyField: id('company-field'), loginCompany: id('login-company'), loginLang: id('login-lang'),
     app: id('app'), meName: id('me-name'), mePresence: id('me-presence'), railAvatar: id('rail-avatar'),
     companyTag: id('company-tag'),
     viewTitle: id('view-title'), stats: id('stats'), topnav: id('topnav'),
@@ -1032,13 +1053,12 @@ function bindEvents() {
     applyTheme();
   });
 
-  el.localeSelect.addEventListener('change', () => {
-    state.locale = el.localeSelect.value;
-    localStorage.setItem(STORE_KEYS.locale, state.locale);
-    applyI18n();
-    renderList();
-    renderAgents();
-    renderChatHead();
+  el.localeSelect.addEventListener('change', () => setLocale(el.localeSelect.value));
+
+  // The login card carries its own zh/en toggle so the form can be read before
+  // signing in; it shares setLocale with the in-app language select.
+  el.loginLang.addEventListener('click', () => {
+    setLocale((state.locale || '').indexOf('zh') === 0 ? 'en' : 'zh-CN');
   });
 
   el.statusSelect.addEventListener('change', () => {
@@ -2378,6 +2398,11 @@ function loadCaptcha() {
       state.companyRequired = !!body.companyRequired;
       el.companyField.hidden = !state.companyRequired;
       el.loginCompany.required = state.companyRequired;
+      // Pre-fill the name the host already knows so the operator only types it
+      // when correcting it; leave any value they have already entered alone.
+      if (state.companyRequired && !el.loginCompany.value) {
+        el.loginCompany.value = body.companyName || '';
+      }
     })
     .catch(() => {
       state.captchaEnabled = false;
