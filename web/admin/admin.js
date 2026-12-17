@@ -31,6 +31,10 @@ const I18N = {
     'faq.question': '问题', 'faq.answer': '回答', 'faq.parent': '上级问题', 'faq.parentRoot': '— 顶级',
     'faq.flowTitle': '访客流程', 'faq.flowHint': '访客一次只看到一个提问，顺序如下。', 'faq.flowEmpty': '还没有问题，先在下面添加一条。',
     'faq.save': '保存配置', 'faq.add': '新增问题',
+    'canned.title': '预设回复', 'canned.hint': '坐席可在对话输入框一键插入的常用回复模板。',
+    'canned.add': '新增回复', 'canned.titleCol': '标题', 'canned.contentCol': '内容',
+    'canned.save': '保存', 'canned.delete': '删除', 'canned.empty': '还没有预设回复，点击右上角添加。',
+    'canned.pickerEmpty': '暂无预设回复', 'canned.toggle': '插入预设回复',
     'settings.title': '站点配置', 'settings.hint': '集中管理访客端快捷问答与后台导航，保存后立即生效。',
     'db.title': '独立数据库', 'db.hint': '把本公司指向自有的 PostgreSQL 或 MySQL 数据库。未配置前使用内建 SQLite 文件。',
     'db.statusTitle': '连接状态', 'db.retest': '重新测试',
@@ -128,6 +132,10 @@ const I18N = {
     'faq.question': '問題', 'faq.answer': '回答', 'faq.parent': '上級問題', 'faq.parentRoot': '— 頂級',
     'faq.flowTitle': '訪客流程', 'faq.flowHint': '訪客一次只看到一個提問，順序如下。', 'faq.flowEmpty': '還沒有問題，先在下面新增一條。',
     'faq.save': '儲存設定', 'faq.add': '新增問題',
+    'canned.title': '預設回覆', 'canned.hint': '客服可在對話輸入框一鍵插入的常用回覆範本。',
+    'canned.add': '新增回覆', 'canned.titleCol': '標題', 'canned.contentCol': '內容',
+    'canned.save': '儲存', 'canned.delete': '刪除', 'canned.empty': '還沒有預設回覆，點擊右上角新增。',
+    'canned.pickerEmpty': '暫無預設回覆', 'canned.toggle': '插入預設回覆',
     'settings.title': '站點設定', 'settings.hint': '集中管理訪客端快捷問答與後台導覽，儲存後立即生效。',
     'db.title': '獨立資料庫', 'db.hint': '將本公司指向自有的 PostgreSQL 或 MySQL 資料庫。未設定前使用內建 SQLite 檔案。',
     'db.statusTitle': '連線狀態', 'db.retest': '重新測試',
@@ -225,6 +233,10 @@ const I18N = {
     'faq.question': 'Question', 'faq.answer': 'Answer', 'faq.parent': 'Follows', 'faq.parentRoot': '— Top level',
     'faq.flowTitle': 'Visitor flow', 'faq.flowHint': 'Visitors see one question at a time, in this order.', 'faq.flowEmpty': 'No questions yet — add one below.',
     'faq.save': 'Save configuration', 'faq.add': 'Add question',
+    'canned.title': 'Canned replies', 'canned.hint': 'Reusable response templates agents can drop into the composer with one click.',
+    'canned.add': 'Add reply', 'canned.titleCol': 'Title', 'canned.contentCol': 'Content',
+    'canned.save': 'Save', 'canned.delete': 'Delete', 'canned.empty': 'No canned replies yet. Add one from the top-right.',
+    'canned.pickerEmpty': 'No canned replies', 'canned.toggle': 'Insert canned reply',
     'settings.title': 'Site configuration', 'settings.hint': 'Manage visitor quick answers and the console navigation in one place.',
     'db.title': 'Dedicated database', 'db.hint': 'Point this company at its own PostgreSQL or MySQL database. The built-in SQLite file is used until one is configured.',
     'db.statusTitle': 'Connection status', 'db.retest': 'Re-test',
@@ -321,6 +333,10 @@ const I18N = {
     'faq.question': '質問', 'faq.answer': '回答', 'faq.parent': '親質問', 'faq.parentRoot': '— 最上位',
     'faq.flowTitle': '訪問者の流れ', 'faq.flowHint': '訪問者には一度に 1 つの質問だけが、この順で表示されます。', 'faq.flowEmpty': 'まだ質問がありません。下で追加してください。',
     'faq.save': '設定を保存', 'faq.add': '質問を追加',
+    'canned.title': '定型文', 'canned.hint': 'オペレーターがメッセージ欄にワンクリックで挿入できる定型テンプレートです。',
+    'canned.add': '定型文を追加', 'canned.titleCol': 'タイトル', 'canned.contentCol': '内容',
+    'canned.save': '保存', 'canned.delete': '削除', 'canned.empty': '定型文がありません。右上から追加してください。',
+    'canned.pickerEmpty': '定型文がありません', 'canned.toggle': '定型文を挿入',
     'settings.title': 'サイト設定', 'settings.hint': '訪問者向けのクイック回答とコンソールのナビゲーションをまとめて管理します。',
     'greeting.title': '挨拶メッセージ', 'greeting.hint': '訪問者が初めてチャットを開いたとき、担当者から最初に送信されるメッセージです。空欄の場合は訪問者の言語の既定値を使用します。',
     'greeting.placeholder': '例：こんにちは。ご用件をお聞かせください。',
@@ -404,6 +420,10 @@ const I18N = {
     'faq.question': '질문', 'faq.answer': '답변', 'faq.parent': '상위 질문', 'faq.parentRoot': '— 최상위',
     'faq.flowTitle': '방문자 흐름', 'faq.flowHint': '방문자는 한 번에 하나의 질문만 이 순서대로 봅니다.', 'faq.flowEmpty': '아직 질문이 없습니다. 아래에서 추가하세요.',
     'faq.save': '설정 저장', 'faq.add': '질문 추가',
+    'canned.title': '자주 쓰는 답변', 'canned.hint': '상담사가 메시지 입력창에 한 번에 삽입할 수 있는 재사용 답변 템플릿입니다.',
+    'canned.add': '답변 추가', 'canned.titleCol': '제목', 'canned.contentCol': '내용',
+    'canned.save': '저장', 'canned.delete': '삭제', 'canned.empty': '자주 쓰는 답변이 없습니다. 오른쪽 위에서 추가하세요.',
+    'canned.pickerEmpty': '자주 쓰는 답변 없음', 'canned.toggle': '자주 쓰는 답변 삽입',
     'settings.title': '사이트 설정', 'settings.hint': '방문자 빠른 답변과 콘솔 내비게이션을 한곳에서 관리합니다.',
     'greeting.title': '환영 메시지', 'greeting.hint': '방문자가 처음 채팅을 열 때 상담원이 보내는 첫 메시지입니다. 비워 두면 방문자 언어의 기본값을 사용합니다.',
     'greeting.placeholder': '예: 안녕하세요! 무엇을 도와드릴까요?',
@@ -487,6 +507,10 @@ const I18N = {
     'faq.question': 'Question', 'faq.answer': 'Réponse', 'faq.parent': 'Suite de', 'faq.parentRoot': '— Premier niveau',
     'faq.flowTitle': 'Parcours du visiteur', 'faq.flowHint': 'Le visiteur ne voit qu’une question à la fois, dans cet ordre.', 'faq.flowEmpty': 'Aucune question pour l’instant — ajoutez-en une ci-dessous.',
     'faq.save': 'Enregistrer la configuration', 'faq.add': 'Ajouter une question',
+    'canned.title': 'Réponses préenregistrées', 'canned.hint': 'Modèles de réponse réutilisables que les agents peuvent insérer en un clic dans la zone de saisie.',
+    'canned.add': 'Ajouter une réponse', 'canned.titleCol': 'Titre', 'canned.contentCol': 'Contenu',
+    'canned.save': 'Enregistrer', 'canned.delete': 'Supprimer', 'canned.empty': 'Aucune réponse préenregistrée. Ajoutez-en une en haut à droite.',
+    'canned.pickerEmpty': 'Aucune réponse préenregistrée', 'canned.toggle': 'Insérer une réponse préenregistrée',
     'settings.title': 'Configuration du site', 'settings.hint': 'Gérez les réponses rapides des visiteurs et la navigation du console au même endroit.',
     'greeting.title': 'Message d\u2019accueil', 'greeting.hint': 'Le premier message envoyé par un agent lorsqu\u2019un visiteur ouvre une nouvelle conversation. Laisser vide pour utiliser la valeur par défaut de la langue du visiteur.',
     'greeting.placeholder': 'ex. Bonjour ! Comment puis-je vous aider ?',
@@ -570,6 +594,10 @@ const I18N = {
     'faq.question': 'Pregunta', 'faq.answer': 'Respuesta', 'faq.parent': 'Responde a', 'faq.parentRoot': '— Nivel superior',
     'faq.flowTitle': 'Recorrido del visitante', 'faq.flowHint': 'El visitante ve una sola pregunta a la vez, en este orden.', 'faq.flowEmpty': 'Aún no hay preguntas: añade una abajo.',
     'faq.save': 'Guardar configuración', 'faq.add': 'Añadir pregunta',
+    'canned.title': 'Respuestas predefinidas', 'canned.hint': 'Plantillas de respuesta reutilizables que los agentes pueden insertar con un clic en el cuadro de mensaje.',
+    'canned.add': 'Añadir respuesta', 'canned.titleCol': 'Título', 'canned.contentCol': 'Contenido',
+    'canned.save': 'Guardar', 'canned.delete': 'Eliminar', 'canned.empty': 'No hay respuestas predefinidas. Añade una desde la parte superior derecha.',
+    'canned.pickerEmpty': 'Sin respuestas predefinidas', 'canned.toggle': 'Insertar respuesta predefinida',
     'settings.title': 'Configuración del sitio', 'settings.hint': 'Gestiona las respuestas rápidas y la navegación del panel en un solo lugar.',
     'greeting.title': 'Mensaje de bienvenida', 'greeting.hint': 'El primer mensaje que envía un agente cuando un visitante abre un chat nuevo. Déjalo vacío para usar el valor predeterminado del idioma del visitante.',
     'greeting.placeholder': 'p. ej. ¡Hola! ¿En qué puedo ayudarte?',
@@ -940,12 +968,14 @@ function cacheElements() {
     transferSelect: id('transfer-select'), close: id('close'),
     messages: id('messages'), typing: id('typing'), composer: id('composer'), send: id('send'),
     emojiToggle: id('emoji-toggle'), emojiPicker: id('emoji-picker'),
+    cannedToggle: id('canned-toggle'), cannedPicker: id('canned-picker'),
     uploadToggle: id('upload-toggle'), uploadInput: id('upload-input'),
     agentList: id('agent-list'), queueList: id('queue-list'), agentCount: id('agent-count'), queueCount: id('queue-count'),
     detailAvatar: id('detail-avatar'), detailName: id('detail-name'), detailSub: id('detail-sub'), detailFields: id('detail-fields'),
     faqRows: id('faq-rows'), navRows: id('nav-rows'), faqAdd: id('faq-add'), navAdd: id('nav-add'),
     faqFlow: id('faq-flow'), greetingInput: id('greeting-input'), widgetLocale: id('widget-locale'),
     configSave: id('config-save'),
+    cannedCard: id('canned-card'), cannedRows: id('canned-rows'), cannedAdd: id('canned-add'),
     seatsCard: id('seats-card'), seatRows: id('seat-rows'), seatForm: id('seat-form'),
     seatName: id('seat-name'), seatUsername: id('seat-username'), seatPassword: id('seat-password'),
     seatRole: id('seat-role'), seatMax: id('seat-max'), seatSubmit: id('seat-submit'),
@@ -1108,6 +1138,12 @@ function bindEvents() {
     if (!button) return;
     insertEmoji(button.dataset.emoji || '');
   });
+  el.cannedToggle.addEventListener('click', toggleCannedPicker);
+  el.cannedPicker.addEventListener('click', (event) => {
+    const item = event.target.closest('.canned-item');
+    if (!item) return;
+    insertCannedReply(item.dataset.content || '');
+  });
   // The upload button proxies clicks to a hidden file input; the input is reset
   // after each pick so the same file can be sent again.
   el.uploadToggle.addEventListener('click', () => { if (!el.uploadToggle.disabled) el.uploadInput.click(); });
@@ -1119,9 +1155,11 @@ function bindEvents() {
   document.addEventListener('click', (event) => {
     if (el.emojiPicker.contains(event.target) || el.emojiToggle.contains(event.target)) return;
     closeEmojiPicker();
+    if (el.cannedPicker.contains(event.target) || el.cannedToggle.contains(event.target)) return;
+    closeCannedPicker();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeEmojiPicker();
+    if (event.key === 'Escape') { closeEmojiPicker(); closeCannedPicker(); }
   });
 
   el.seatForm.addEventListener('submit', createSeat);
@@ -1208,6 +1246,7 @@ function bindEvents() {
 
   el.faqAdd.addEventListener('click', () => { addFAQRow(); refreshFAQTable(); });
   el.navAdd.addEventListener('click', () => { addNavRow({}); renderRowActions(); });
+  if (el.cannedAdd) el.cannedAdd.addEventListener('click', () => addCannedRow());
   el.configSave.addEventListener('click', saveSiteConfig);
   el.faqRows.addEventListener('click', onRowAction);
   // The flow map is a live preview, so it follows every edit that reshapes it.
@@ -1327,7 +1366,7 @@ function setView(view) {
   if (el.topbarTitle) el.topbarTitle.hidden = view === 'dashboard';
   renderViewTitle();
   renderTopnav();
-  if (view === 'settings') loadSiteConfig();
+  if (view === 'settings') { loadSiteConfig(); loadCannedReplies(); }
   if (view === 'marketplace') renderMarketplace();
   if (view === 'dashboard') { renderDashboard(); refreshAll(); }
   if (view === 'knowledge') renderKnowledge();
@@ -2352,6 +2391,96 @@ function saveSiteConfig() {
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
 }
 
+/* ----------------------------------------------------- canned replies */
+
+// loadCannedReplies fetches every template and renders the settings table.
+function loadCannedReplies() {
+  if (!el.cannedRows) return;
+  api('/api/v1/agent/canned-replies')
+    .then((data) => renderCannedRows(data.replies || []))
+    .catch(() => renderCannedRows([]));
+}
+
+function renderCannedRows(replies) {
+  el.cannedRows.innerHTML = '';
+  if (!replies.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 3;
+    td.className = 'pane-note';
+    td.textContent = t('canned.empty');
+    tr.appendChild(td);
+    el.cannedRows.appendChild(tr);
+    return;
+  }
+  replies.forEach((r) => el.cannedRows.appendChild(cannedRow(r)));
+}
+
+function cannedRow(r) {
+  const tr = document.createElement('tr');
+  tr.dataset.id = r.id;
+  tr.innerHTML = [
+    '<td><input class="canned-title" maxlength="80" data-i18n-attr="placeholder:canned.titleCol"></td>',
+    '<td><textarea class="canned-content" rows="2" maxlength="2000" data-i18n-attr="placeholder:canned.contentCol"></textarea></td>',
+    '<td class="col-act">' +
+      '<button class="btn ghost" data-canned-save type="button" data-i18n="canned.save">Save</button>' +
+      '<button class="btn ghost" data-canned-delete type="button" data-i18n="canned.delete">Delete</button>' +
+      '</td>'
+  ].join('');
+  tr.querySelector('.canned-title').value = r.title;
+  tr.querySelector('.canned-content').value = r.content;
+  tr.querySelector('[data-canned-save]').addEventListener('click', () => saveCannedReply(r.id, tr));
+  tr.querySelector('[data-canned-delete]').addEventListener('click', () => deleteCannedReply(r.id));
+  applyI18n(tr);
+  return tr;
+}
+
+// addCannedRow appends an empty editable row. It is saved via the create API
+// once the agent fills in title and content and clicks Save.
+function addCannedRow() {
+  if (!el.cannedRows) return;
+  // Remove the empty-state row if present.
+  const empty = el.cannedRows.querySelector('td[colspan]');
+  if (empty) el.cannedRows.innerHTML = '';
+  const tr = document.createElement('tr');
+  tr.innerHTML = [
+    '<td><input class="canned-title" maxlength="80" data-i18n-attr="placeholder:canned.titleCol"></td>',
+    '<td><textarea class="canned-content" rows="2" maxlength="2000" data-i18n-attr="placeholder:canned.contentCol"></textarea></td>',
+    '<td class="col-act">' +
+      '<button class="btn ghost" data-canned-save type="button" data-i18n="canned.save">Save</button>' +
+      '<button class="btn ghost" data-canned-delete type="button" data-i18n="canned.delete">Delete</button>' +
+      '</td>'
+  ].join('');
+  tr.querySelector('[data-canned-save]').addEventListener('click', () => saveCannedReply(null, tr));
+  tr.querySelector('[data-canned-delete]').addEventListener('click', () => tr.remove());
+  applyI18n(tr);
+  el.cannedRows.appendChild(tr);
+  tr.querySelector('.canned-title').focus();
+}
+
+function saveCannedReply(id, tr) {
+  const title = tr.querySelector('.canned-title').value.trim();
+  const content = tr.querySelector('.canned-content').value.trim();
+  if (!title || !content) {
+    toast(t('notice.failed', { msg: t('canned.titleCol') + ' & ' + t('canned.contentCol') }));
+    return;
+  }
+  const body = JSON.stringify({ title, content });
+  const req = id
+    ? api('/api/v1/admin/canned-replies/' + id, { method: 'PATCH', body })
+    : api('/api/v1/admin/canned-replies', { method: 'POST', body });
+  req
+    .then(() => { toast(t('notice.saved')); loadCannedReplies(); })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function deleteCannedReply(id) {
+  if (!id) return;
+  api('/api/v1/admin/canned-replies/' + id, { method: 'DELETE' })
+    .then(() => { toast(t('notice.saved')); loadCannedReplies(); })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
 function debounce(fn, wait) {
   let timer = null;
   return function () {
@@ -2464,6 +2593,7 @@ function showApp() {
   if (state.agent.role === 'admin') loadSiteConfig();
   if (state.agent.role === 'admin') loadDBStatus();
   if (el.seatsCard) el.seatsCard.hidden = state.agent.role !== 'admin';
+  if (el.cannedCard) el.cannedCard.hidden = state.agent.role !== 'admin';
   clearInterval(state.pollTimer);
   state.pollTimer = setInterval(refreshAll, 15000);
 }
@@ -3209,8 +3339,10 @@ function renderChatHead() {
   el.composer.disabled = true;
   el.send.disabled = true;
   el.emojiToggle.disabled = true;
+  el.cannedToggle.disabled = true;
   el.uploadToggle.disabled = true;
   closeEmojiPicker();
+  closeCannedPicker();
   if (el.chatSearch) el.chatSearch.hidden = !conv;
 
   if (!conv) {
@@ -3244,6 +3376,7 @@ function renderChatHead() {
   el.composer.disabled = false;
   el.send.disabled = false;
   el.emojiToggle.disabled = false;
+  el.cannedToggle.disabled = false;
   el.uploadToggle.disabled = false;
   if (!conv.agentId) el.claim.hidden = false;
   el.close.hidden = false;
@@ -3651,6 +3784,68 @@ function toggleEmojiPicker() {
 function closeEmojiPicker() {
   el.emojiPicker.setAttribute('data-open', '0');
   el.emojiToggle.setAttribute('data-open', '0');
+}
+
+// Canned reply picker: lists every saved template and inserts the chosen one at
+// the caret. The list is fetched on open so newly added templates show up
+// without a console reload.
+function toggleCannedPicker() {
+  if (el.cannedToggle.disabled) return;
+  const open = el.cannedPicker.getAttribute('data-open') !== '1';
+  el.cannedPicker.setAttribute('data-open', open ? '1' : '0');
+  el.cannedToggle.setAttribute('data-open', open ? '1' : '0');
+  if (open) loadCannedPicker();
+}
+
+function closeCannedPicker() {
+  el.cannedPicker.setAttribute('data-open', '0');
+  el.cannedToggle.setAttribute('data-open', '0');
+}
+
+function loadCannedPicker() {
+  api('/api/v1/agent/canned-replies')
+    .then((data) => renderCannedPicker(data.replies || []))
+    .catch(() => renderCannedPicker([]));
+}
+
+function renderCannedPicker(replies) {
+  el.cannedPicker.innerHTML = '';
+  if (!replies.length) {
+    const empty = document.createElement('div');
+    empty.className = 'canned-empty';
+    empty.textContent = t('canned.pickerEmpty');
+    el.cannedPicker.appendChild(empty);
+    return;
+  }
+  replies.forEach((r) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'canned-item';
+    item.dataset.content = r.content;
+    const title = document.createElement('div');
+    title.className = 'canned-item-title';
+    title.textContent = r.title;
+    const snippet = document.createElement('div');
+    snippet.className = 'canned-item-snippet';
+    snippet.textContent = r.content;
+    item.append(title, snippet);
+    el.cannedPicker.appendChild(item);
+  });
+}
+
+// insertCannedReply drops a template's full content at the caret, replacing any
+// current selection, then refocuses the composer so the agent can edit or send.
+function insertCannedReply(content) {
+  if (!content) return;
+  const input = el.composer;
+  const start = input.selectionStart || 0;
+  const end = input.selectionEnd || 0;
+  input.value = input.value.slice(0, start) + content + input.value.slice(end);
+  input.selectionStart = input.selectionEnd = start + content.length;
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  input.focus();
+  closeCannedPicker();
 }
 
 // Drops an emoji at the caret so agents can mix text and reactions freely.

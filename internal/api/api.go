@@ -107,6 +107,12 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/v1/admin/database", a.requireAdmin(a.handleDBApply))
 	mux.HandleFunc("DELETE /api/v1/admin/database", a.requireAdmin(a.handleDBClear))
 
+	// Canned replies: any agent may read them; only admins may mutate.
+	mux.HandleFunc("GET /api/v1/agent/canned-replies", a.requireAgent(a.handleListCannedReplies))
+	mux.HandleFunc("POST /api/v1/admin/canned-replies", a.requireAdmin(a.handleCreateCannedReply))
+	mux.HandleFunc("PATCH /api/v1/admin/canned-replies/{id}", a.requireAdmin(a.handleUpdateCannedReply))
+	mux.HandleFunc("DELETE /api/v1/admin/canned-replies/{id}", a.requireAdmin(a.handleDeleteCannedReply))
+
 	mux.HandleFunc("POST /api/v1/channels/{channel}/inbound", a.handleChannelInbound)
 
 	mux.HandleFunc("GET /ws", a.handleWS)

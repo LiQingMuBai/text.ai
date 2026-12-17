@@ -301,6 +301,17 @@ type Report struct {
 	Daily             []DailyPoint  `json:"daily"`
 }
 
+// CannedReply is a reusable response template an agent can drop into the
+// composer with one click. Title is the short label shown in the picker;
+// Content is the full text inserted into the message box.
+type CannedReply struct {
+	ID        string    `json:"id"`
+	Title     string    `json:"title"`
+	Content   string    `json:"content"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
 // APIError is the uniform error body returned by the REST layer.
 type APIError struct {
 	Code    string `json:"code"`

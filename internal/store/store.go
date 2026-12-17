@@ -561,6 +561,14 @@ var coreSchema = []string{
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 )`,
+	`CREATE TABLE IF NOT EXISTS canned_replies (
+    id         TEXT PRIMARY KEY,
+    title      TEXT NOT NULL,
+    content    TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+)`,
+	`CREATE INDEX IF NOT EXISTS idx_canned_updated ON canned_replies(updated_at)`,
 }
 
 // mysqlCoreSchema is coreSchema ported to MySQL: primary keys become bounded
@@ -637,6 +645,14 @@ var mysqlCoreSchema = []string{
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 	"CREATE TABLE IF NOT EXISTS settings (" + "`key`" + ` VARCHAR(191) NOT NULL PRIMARY KEY,
     value MEDIUMTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	`CREATE TABLE IF NOT EXISTS canned_replies (
+    id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+    title      VARCHAR(191) NOT NULL,
+    content    MEDIUMTEXT   NOT NULL,
+    created_at VARCHAR(40)  NOT NULL,
+    updated_at VARCHAR(40)  NOT NULL,
+    INDEX idx_canned_updated (updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 }
 

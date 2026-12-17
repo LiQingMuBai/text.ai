@@ -7,7 +7,7 @@
   <title>TextAI Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261215m" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261217a" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -116,11 +116,13 @@
           <div class="typing" id="typing"></div>
           <div class="composer">
             <button class="emoji-toggle" id="emoji-toggle" type="button" aria-label="Insert emoji" disabled>☺</button>
+            <button class="canned-toggle" id="canned-toggle" type="button" aria-label="Insert canned reply" disabled>⚡</button>
             <button class="upload-toggle" id="upload-toggle" type="button" aria-label="Send image" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15"/><path d="M4 16 8.5 11.5l4 4 3-2.6L20 16.5"/><circle class="ic-solid" cx="15.5" cy="8.5" r="1.6"/></svg></button>
             <input class="upload-input" id="upload-input" type="file" accept="image/png,image/jpeg" hidden>
             <textarea id="composer" rows="1" maxlength="4000" data-i18n-attr="placeholder:chat.placeholder" disabled></textarea>
             <button class="btn primary send-btn" id="send" type="button" disabled data-i18n="actions.send">Send</button>
             <div class="emoji-picker" id="emoji-picker" data-open="0"></div>
+            <div class="canned-picker" id="canned-picker" data-open="0"></div>
           </div>
         </section>
 
@@ -238,6 +240,26 @@
                   </tr>
                 </thead>
                 <tbody id="faq-rows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="config-card" id="canned-card" hidden>
+            <div class="config-card-head">
+              <h3 data-i18n="canned.title">Canned replies</h3>
+              <button class="btn ghost" id="canned-add" type="button" data-i18n="canned.add">Add reply</button>
+            </div>
+            <p class="pane-note" data-i18n="canned.hint"></p>
+            <div class="table-wrap">
+              <table class="config-table canned-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="canned.titleCol">Title</th>
+                    <th data-i18n="canned.contentCol">Content</th>
+                    <th class="col-act"></th>
+                  </tr>
+                </thead>
+                <tbody id="canned-rows"></tbody>
               </table>
             </div>
           </section>
@@ -673,6 +695,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261215m" type="module"></script>
+  <script src="/admin/admin.js?v=20261217a" type="module"></script>
 </body>
 </html>
