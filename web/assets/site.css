@@ -382,13 +382,18 @@ code { font-family: var(--mono); }
 .plan.featured .plan-note { color: var(--ink-soft); }
 .plan .btn { margin-top: auto; width: 100%; }
 
-/* The three cards differ only in billing period, so the feature set they all
-   share is written once here as a chip row instead of three times inside them. */
-.includes { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.includes .ih {
-  font-family: var(--mono); font-size: 12px; letter-spacing: .05em;
-  text-transform: uppercase; color: var(--muted); margin-right: 4px;
+/* Every card ships the same feature set, so the same list is repeated inside
+   each plan rather than written once as a shared row. */
+.plan-feats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.plan-feats li { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.plan-feats li::before {
+  content: "—"; flex: 0 0 auto; font-family: var(--mono); color: var(--signal);
 }
+.plan-feats li:first-child {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--muted);
+}
+.plan-feats li:first-child::before { content: none; }
 
 .plans-contact { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 14px; color: var(--muted); }
 .contact-link { color: var(--signal); border-bottom: 1px solid var(--signal); display: inline-block; padding: 6px 0; }

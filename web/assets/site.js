@@ -150,6 +150,8 @@
       'pricing.f1': 'Unlimited conversations', 'pricing.f2': 'Realtime WebSocket delivery',
       'pricing.f3': 'Smart routing and transfers', 'pricing.f4': 'White-label widget, no watermarks',
       'pricing.f5': 'Add 3 extra seats, free',
+      'pricing.f6': 'Independent database', 'pricing.f7': 'AI features included',
+      'pricing.f8': 'Source-code deployment',
       'pricing.chooseMonthly': 'Choose monthly', 'pricing.chooseHalfYearly': 'Choose half-year', 'pricing.chooseYearly': 'Choose yearly',
       'pricing.contact': 'To subscribe or ask about volume pricing, message us on Telegram',
 
@@ -325,6 +327,8 @@
       'pricing.f1': '不限会话数量', 'pricing.f2': 'WebSocket 实时送达',
       'pricing.f3': '智能路由与转接', 'pricing.f4': '白标组件，无水印',
       'pricing.f5': '免费新增 3 个席位',
+      'pricing.f6': '独立数据库', 'pricing.f7': '含 AI 功能',
+      'pricing.f8': '源码部署',
       'pricing.chooseMonthly': '选择包月', 'pricing.chooseHalfYearly': '选择半年', 'pricing.chooseYearly': '选择包年',
       'pricing.contact': '如需订阅或咨询批量价格，请通过 Telegram 联系我们',
 
