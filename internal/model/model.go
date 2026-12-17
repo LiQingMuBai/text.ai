@@ -303,11 +303,14 @@ type Report struct {
 
 // CannedReply is a reusable response template an agent can drop into the
 // composer with one click. Title is the short label shown in the picker;
-// Content is the full text inserted into the message box.
+// Content is the full text inserted into the message box. Keywords, when set,
+// enable automatic matching: a visitor message containing any keyword triggers
+// an automated reply with this template's content.
 type CannedReply struct {
 	ID        string    `json:"id"`
 	Title     string    `json:"title"`
 	Content   string    `json:"content"`
+	Keywords  string    `json:"keywords"`
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
 }

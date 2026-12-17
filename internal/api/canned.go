@@ -13,8 +13,9 @@ import (
 // delete them.
 
 type cannedReplyRequest struct {
-	Title   string `json:"title"`
-	Content string `json:"content"`
+	Title    string `json:"title"`
+	Content  string `json:"content"`
+	Keywords string `json:"keywords"`
 }
 
 func (a *API) handleListCannedReplies(w http.ResponseWriter, r *http.Request, _ model.Agent) {
@@ -35,7 +36,7 @@ func (a *API) handleCreateCannedReply(w http.ResponseWriter, r *http.Request, ac
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
 		return
 	}
-	reply, err := a.svc.CreateCannedReply(r.Context(), actor, req.Title, req.Content)
+	reply, err := a.svc.CreateCannedReply(r.Context(), actor, req.Title, req.Content, req.Keywords)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "create_failed", err.Error())
 		return
@@ -49,7 +50,7 @@ func (a *API) handleUpdateCannedReply(w http.ResponseWriter, r *http.Request, ac
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
 		return
 	}
-	reply, err := a.svc.UpdateCannedReply(r.Context(), actor, r.PathValue("id"), req.Title, req.Content)
+	reply, err := a.svc.UpdateCannedReply(r.Context(), actor, r.PathValue("id"), req.Title, req.Content, req.Keywords)
 	if err != nil {
 		if err == store.ErrNotFound {
 			writeError(w, http.StatusNotFound, "not_found", "canned reply does not exist")

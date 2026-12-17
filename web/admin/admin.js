@@ -35,6 +35,7 @@ const I18N = {
     'canned.add': '新增回复', 'canned.titleCol': '标题', 'canned.contentCol': '内容',
     'canned.save': '保存', 'canned.delete': '删除', 'canned.empty': '还没有预设回复，点击右上角添加。',
     'canned.pickerEmpty': '暂无预设回复', 'canned.toggle': '插入预设回复',
+    'canned.autoReply': '关键词自动回复', 'canned.keywordsCol': '关键词', 'canned.keywordsPh': '多个关键词用逗号分隔',
     'settings.title': '站点配置', 'settings.hint': '集中管理访客端快捷问答与后台导航，保存后立即生效。',
     'db.title': '独立数据库', 'db.hint': '把本公司指向自有的 PostgreSQL 或 MySQL 数据库。未配置前使用内建 SQLite 文件。',
     'db.statusTitle': '连接状态', 'db.retest': '重新测试',
@@ -136,6 +137,7 @@ const I18N = {
     'canned.add': '新增回覆', 'canned.titleCol': '標題', 'canned.contentCol': '內容',
     'canned.save': '儲存', 'canned.delete': '刪除', 'canned.empty': '還沒有預設回覆，點擊右上角新增。',
     'canned.pickerEmpty': '暫無預設回覆', 'canned.toggle': '插入預設回覆',
+    'canned.autoReply': '關鍵字自動回覆', 'canned.keywordsCol': '關鍵字', 'canned.keywordsPh': '多個關鍵字用逗號分隔',
     'settings.title': '站點設定', 'settings.hint': '集中管理訪客端快捷問答與後台導覽，儲存後立即生效。',
     'db.title': '獨立資料庫', 'db.hint': '將本公司指向自有的 PostgreSQL 或 MySQL 資料庫。未設定前使用內建 SQLite 檔案。',
     'db.statusTitle': '連線狀態', 'db.retest': '重新測試',
@@ -237,6 +239,7 @@ const I18N = {
     'canned.add': 'Add reply', 'canned.titleCol': 'Title', 'canned.contentCol': 'Content',
     'canned.save': 'Save', 'canned.delete': 'Delete', 'canned.empty': 'No canned replies yet. Add one from the top-right.',
     'canned.pickerEmpty': 'No canned replies', 'canned.toggle': 'Insert canned reply',
+    'canned.autoReply': 'Keyword auto-reply', 'canned.keywordsCol': 'Keywords', 'canned.keywordsPh': 'Comma-separated keywords',
     'settings.title': 'Site configuration', 'settings.hint': 'Manage visitor quick answers and the console navigation in one place.',
     'db.title': 'Dedicated database', 'db.hint': 'Point this company at its own PostgreSQL or MySQL database. The built-in SQLite file is used until one is configured.',
     'db.statusTitle': 'Connection status', 'db.retest': 'Re-test',
@@ -337,6 +340,7 @@ const I18N = {
     'canned.add': '定型文を追加', 'canned.titleCol': 'タイトル', 'canned.contentCol': '内容',
     'canned.save': '保存', 'canned.delete': '削除', 'canned.empty': '定型文がありません。右上から追加してください。',
     'canned.pickerEmpty': '定型文がありません', 'canned.toggle': '定型文を挿入',
+    'canned.autoReply': 'キーワード自動応答', 'canned.keywordsCol': 'キーワード', 'canned.keywordsPh': 'カンマ区切りで複数指定',
     'settings.title': 'サイト設定', 'settings.hint': '訪問者向けのクイック回答とコンソールのナビゲーションをまとめて管理します。',
     'greeting.title': '挨拶メッセージ', 'greeting.hint': '訪問者が初めてチャットを開いたとき、担当者から最初に送信されるメッセージです。空欄の場合は訪問者の言語の既定値を使用します。',
     'greeting.placeholder': '例：こんにちは。ご用件をお聞かせください。',
@@ -424,6 +428,7 @@ const I18N = {
     'canned.add': '답변 추가', 'canned.titleCol': '제목', 'canned.contentCol': '내용',
     'canned.save': '저장', 'canned.delete': '삭제', 'canned.empty': '자주 쓰는 답변이 없습니다. 오른쪽 위에서 추가하세요.',
     'canned.pickerEmpty': '자주 쓰는 답변 없음', 'canned.toggle': '자주 쓰는 답변 삽입',
+    'canned.autoReply': '키워드 자동 답변', 'canned.keywordsCol': '키워드', 'canned.keywordsPh': '쉼표로 구분하여 여러 개 입력',
     'settings.title': '사이트 설정', 'settings.hint': '방문자 빠른 답변과 콘솔 내비게이션을 한곳에서 관리합니다.',
     'greeting.title': '환영 메시지', 'greeting.hint': '방문자가 처음 채팅을 열 때 상담원이 보내는 첫 메시지입니다. 비워 두면 방문자 언어의 기본값을 사용합니다.',
     'greeting.placeholder': '예: 안녕하세요! 무엇을 도와드릴까요?',
@@ -511,6 +516,7 @@ const I18N = {
     'canned.add': 'Ajouter une réponse', 'canned.titleCol': 'Titre', 'canned.contentCol': 'Contenu',
     'canned.save': 'Enregistrer', 'canned.delete': 'Supprimer', 'canned.empty': 'Aucune réponse préenregistrée. Ajoutez-en une en haut à droite.',
     'canned.pickerEmpty': 'Aucune réponse préenregistrée', 'canned.toggle': 'Insérer une réponse préenregistrée',
+    'canned.autoReply': 'Réponse auto par mot-clé', 'canned.keywordsCol': 'Mots-clés', 'canned.keywordsPh': 'Séparés par des virgules',
     'settings.title': 'Configuration du site', 'settings.hint': 'Gérez les réponses rapides des visiteurs et la navigation du console au même endroit.',
     'greeting.title': 'Message d\u2019accueil', 'greeting.hint': 'Le premier message envoyé par un agent lorsqu\u2019un visiteur ouvre une nouvelle conversation. Laisser vide pour utiliser la valeur par défaut de la langue du visiteur.',
     'greeting.placeholder': 'ex. Bonjour ! Comment puis-je vous aider ?',
@@ -598,6 +604,7 @@ const I18N = {
     'canned.add': 'Añadir respuesta', 'canned.titleCol': 'Título', 'canned.contentCol': 'Contenido',
     'canned.save': 'Guardar', 'canned.delete': 'Eliminar', 'canned.empty': 'No hay respuestas predefinidas. Añade una desde la parte superior derecha.',
     'canned.pickerEmpty': 'Sin respuestas predefinidas', 'canned.toggle': 'Insertar respuesta predefinida',
+    'canned.autoReply': 'Respuesta automática por palabra clave', 'canned.keywordsCol': 'Palabras clave', 'canned.keywordsPh': 'Separadas por comas',
     'settings.title': 'Configuración del sitio', 'settings.hint': 'Gestiona las respuestas rápidas y la navegación del panel en un solo lugar.',
     'greeting.title': 'Mensaje de bienvenida', 'greeting.hint': 'El primer mensaje que envía un agente cuando un visitante abre un chat nuevo. Déjalo vacío para usar el valor predeterminado del idioma del visitante.',
     'greeting.placeholder': 'p. ej. ¡Hola! ¿En qué puedo ayudarte?',
@@ -976,6 +983,7 @@ function cacheElements() {
     faqFlow: id('faq-flow'), greetingInput: id('greeting-input'), widgetLocale: id('widget-locale'),
     configSave: id('config-save'),
     cannedCard: id('canned-card'), cannedRows: id('canned-rows'), cannedAdd: id('canned-add'),
+    cannedAutoReply: id('canned-autoreply'),
     seatsCard: id('seats-card'), seatRows: id('seat-rows'), seatForm: id('seat-form'),
     seatName: id('seat-name'), seatUsername: id('seat-username'), seatPassword: id('seat-password'),
     seatRole: id('seat-role'), seatMax: id('seat-max'), seatSubmit: id('seat-submit'),
@@ -2373,14 +2381,16 @@ function loadSiteConfig() {
       state.siteConfig = cfg;
       fillConfigTables(cfg);
       renderTopnav();
+      if (el.cannedAutoReply) el.cannedAutoReply.checked = !!cfg.autoReplyEnabled;
     })
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
 }
 
 function saveSiteConfig() {
+  const autoReplyEnabled = el.cannedAutoReply ? el.cannedAutoReply.checked : false;
   api('/api/v1/admin/site-config', {
     method: 'POST',
-    body: JSON.stringify({ greeting: el.greetingInput.value.trim(), locale: el.widgetLocale.value, faqs: collectFAQs(), navigation: collectNav() })
+    body: JSON.stringify({ greeting: el.greetingInput.value.trim(), locale: el.widgetLocale.value, faqs: collectFAQs(), navigation: collectNav(), autoReplyEnabled })
   })
     .then((cfg) => {
       state.siteConfig = cfg;
@@ -2406,7 +2416,7 @@ function renderCannedRows(replies) {
   if (!replies.length) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 3;
+    td.colSpan = 4;
     td.className = 'pane-note';
     td.textContent = t('canned.empty');
     tr.appendChild(td);
@@ -2422,6 +2432,7 @@ function cannedRow(r) {
   tr.innerHTML = [
     '<td><input class="canned-title" maxlength="80" data-i18n-attr="placeholder:canned.titleCol"></td>',
     '<td><textarea class="canned-content" rows="2" maxlength="2000" data-i18n-attr="placeholder:canned.contentCol"></textarea></td>',
+    '<td><input class="canned-keywords" maxlength="200" data-i18n-attr="placeholder:canned.keywordsPh"></td>',
     '<td class="col-act">' +
       '<button class="btn ghost" data-canned-save type="button" data-i18n="canned.save">Save</button>' +
       '<button class="btn ghost" data-canned-delete type="button" data-i18n="canned.delete">Delete</button>' +
@@ -2429,6 +2440,7 @@ function cannedRow(r) {
   ].join('');
   tr.querySelector('.canned-title').value = r.title;
   tr.querySelector('.canned-content').value = r.content;
+  tr.querySelector('.canned-keywords').value = r.keywords || '';
   tr.querySelector('[data-canned-save]').addEventListener('click', () => saveCannedReply(r.id, tr));
   tr.querySelector('[data-canned-delete]').addEventListener('click', () => deleteCannedReply(r.id));
   applyI18n(tr);
@@ -2446,6 +2458,7 @@ function addCannedRow() {
   tr.innerHTML = [
     '<td><input class="canned-title" maxlength="80" data-i18n-attr="placeholder:canned.titleCol"></td>',
     '<td><textarea class="canned-content" rows="2" maxlength="2000" data-i18n-attr="placeholder:canned.contentCol"></textarea></td>',
+    '<td><input class="canned-keywords" maxlength="200" data-i18n-attr="placeholder:canned.keywordsPh"></td>',
     '<td class="col-act">' +
       '<button class="btn ghost" data-canned-save type="button" data-i18n="canned.save">Save</button>' +
       '<button class="btn ghost" data-canned-delete type="button" data-i18n="canned.delete">Delete</button>' +
@@ -2461,11 +2474,12 @@ function addCannedRow() {
 function saveCannedReply(id, tr) {
   const title = tr.querySelector('.canned-title').value.trim();
   const content = tr.querySelector('.canned-content').value.trim();
+  const keywords = tr.querySelector('.canned-keywords').value.trim();
   if (!title || !content) {
     toast(t('notice.failed', { msg: t('canned.titleCol') + ' & ' + t('canned.contentCol') }));
     return;
   }
-  const body = JSON.stringify({ title, content });
+  const body = JSON.stringify({ title, content, keywords });
   const req = id
     ? api('/api/v1/admin/canned-replies/' + id, { method: 'PATCH', body })
     : api('/api/v1/admin/canned-replies', { method: 'POST', body });

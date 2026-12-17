@@ -275,6 +275,7 @@ type WidgetConfig struct {
 	WidgetURL       string    `json:"widgetUrl"`
 	WebsocketURL    string    `json:"websocketUrl"`
 	HistoryPageSize int       `json:"historyPageSize"`
+	AutoReplyEnabled bool     `json:"autoReplyEnabled"`
 }
 
 // defaultGreeting is the welcome message shipped to Chinese sites that have not
@@ -471,11 +472,12 @@ func (a *API) handleWidgetConfig(w http.ResponseWriter, r *http.Request) {
 }
 
 type siteConfigRequest struct {
-	SiteKey    string    `json:"siteKey"`
-	Greeting   string    `json:"greeting"`
-	Locale     string    `json:"locale"`
-	FAQs       []FAQItem `json:"faqs"`
-	Navigation []NavItem `json:"navigation"`
+	SiteKey         string    `json:"siteKey"`
+	Greeting        string    `json:"greeting"`
+	Locale          string    `json:"locale"`
+	FAQs            []FAQItem `json:"faqs"`
+	Navigation      []NavItem `json:"navigation"`
+	AutoReplyEnabled bool     `json:"autoReplyEnabled"`
 }
 
 func (a *API) handleGetSiteConfig(w http.ResponseWriter, r *http.Request, _ model.Agent) {
@@ -503,6 +505,7 @@ func (a *API) handleSaveSiteConfig(w http.ResponseWriter, r *http.Request, _ mod
 	cfg.Locale = normalizeLocale(req.Locale)
 	cfg.FAQs = normalizeFAQs(req.FAQs)
 	cfg.Navigation = normalizeNav(req.Navigation)
+	cfg.AutoReplyEnabled = req.AutoReplyEnabled
 
 	raw, err := json.Marshal(cfg)
 	if err != nil {

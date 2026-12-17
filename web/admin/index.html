@@ -7,7 +7,7 @@
   <title>TextAI Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261217a" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261217b" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -247,7 +247,13 @@
           <section class="config-card" id="canned-card" hidden>
             <div class="config-card-head">
               <h3 data-i18n="canned.title">Canned replies</h3>
-              <button class="btn ghost" id="canned-add" type="button" data-i18n="canned.add">Add reply</button>
+              <div class="card-head-actions">
+                <label class="switch">
+                  <input type="checkbox" id="canned-autoreply" />
+                  <span data-i18n="canned.autoReply">Auto-reply</span>
+                </label>
+                <button class="btn ghost" id="canned-add" type="button" data-i18n="canned.add">Add reply</button>
+              </div>
             </div>
             <p class="pane-note" data-i18n="canned.hint"></p>
             <div class="table-wrap">
@@ -256,6 +262,7 @@
                   <tr>
                     <th data-i18n="canned.titleCol">Title</th>
                     <th data-i18n="canned.contentCol">Content</th>
+                    <th data-i18n="canned.keywordsCol">Keywords</th>
                     <th class="col-act"></th>
                   </tr>
                 </thead>
@@ -695,6 +702,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261217a" type="module"></script>
+  <script src="/admin/admin.js?v=20261217b" type="module"></script>
 </body>
 </html>

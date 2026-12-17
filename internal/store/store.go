@@ -565,6 +565,7 @@ var coreSchema = []string{
     id         TEXT PRIMARY KEY,
     title      TEXT NOT NULL,
     content    TEXT NOT NULL,
+    keywords   TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 )`,
@@ -650,6 +651,7 @@ var mysqlCoreSchema = []string{
     id         VARCHAR(64)  NOT NULL PRIMARY KEY,
     title      VARCHAR(191) NOT NULL,
     content    MEDIUMTEXT   NOT NULL,
+    keywords   VARCHAR(500) NOT NULL DEFAULT '',
     created_at VARCHAR(40)  NOT NULL,
     updated_at VARCHAR(40)  NOT NULL,
     INDEX idx_canned_updated (updated_at)
@@ -680,6 +682,7 @@ var columnsAddedLater = []struct{ table, definition string }{
 	{"conversations", `channel TEXT NOT NULL DEFAULT 'web'`},
 	{"conversations", `last_message_preview TEXT NOT NULL DEFAULT ''`},
 	{"conversations", `last_message_type TEXT NOT NULL DEFAULT 'text'`},
+	{"canned_replies", `keywords TEXT NOT NULL DEFAULT ''`},
 }
 
 func (s *Store) migrate(ctx context.Context) error {

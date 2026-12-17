@@ -257,6 +257,11 @@ func (s *Service) SendVisitorMessage(ctx context.Context, convID, clientMsgID, c
 	// console can chime even for conversations nobody has picked up yet.
 	s.hub.BroadcastAdmins(convID, env)
 	s.broadcastAgents(s.conversationUpdated(ctx, convID))
+
+	// Keyword auto-reply: if the conversation is unassigned and a canned
+	// template matches the visitor's message, the bot answers immediately.
+	s.maybeAutoReply(ctx, conv, content)
+
 	return msg, nil
 }
 

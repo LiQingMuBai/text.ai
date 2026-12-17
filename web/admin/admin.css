@@ -464,9 +464,19 @@
   background: var(--bg); color: var(--fg); font-size: 14px; outline: none; resize: vertical;
   font-family: var(--mono); line-height: 1.5;
 }
-.canned-table .canned-title:focus, .canned-table .canned-content:focus {
+.canned-table .canned-keywords {
+  width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--fg); font-size: 13px; outline: none; font-family: var(--mono);
+}
+.canned-table .canned-title:focus, .canned-table .canned-content:focus, .canned-table .canned-keywords:focus {
   border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft);
 }
+.card-head-actions { display: flex; align-items: center; gap: 12px; }
+.switch {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  font-size: 13px; color: var(--fg); user-select: none;
+}
+.switch input { accent-color: var(--primary); width: 16px; height: 16px; cursor: pointer; }
 
 /* ---- agent seats ---- */
 
