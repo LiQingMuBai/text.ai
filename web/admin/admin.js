@@ -36,7 +36,20 @@ const I18N = {
     'canned.save': '保存', 'canned.delete': '删除', 'canned.empty': '还没有预设回复，点击右上角添加。',
     'canned.pickerEmpty': '暂无预设回复', 'canned.toggle': '插入预设回复',
     'canned.autoReply': '关键词自动回复', 'canned.keywordsCol': '关键词', 'canned.keywordsPh': '多个关键词用逗号分隔',
+    'tk.title': '工单', 'tk.new': '新建工单', 'tk.newSubject': '未命名工单', 'tk.mine': '指派给我',
+    'tk.searchPh': '搜索工单', 'tk.selectOne': '选择左侧工单查看详情。', 'tk.empty': '暂无工单。', 'tk.noActivity': '暂无动态。',
+    'tk.thread': '动态', 'tk.subjectPh': '工单标题', 'tk.status': '状态', 'tk.priority': '优先级',
+    'tk.assignee': '负责人', 'tk.category': '分类', 'tk.categoryPh': '如：退款、技术故障',
+    'tk.replyPh': '输入回复或内部备注…', 'tk.internal': '内部备注', 'tk.internalTag': '内部', 'tk.send': '添加', 'tk.delete': '删除',
+    'tk.fromChat': '转工单', 'tk.createdFromChat': '已创建工单', 'tk.filterAll': '全部', 'tk.unassigned': '未指派', 'tk.system': '系统',
+    'tk.created': '创建', 'tk.updated': '更新', 'tk.visitor': '访客', 'tk.creator': '创建人', 'tk.conversation': '来源对话', 'tk.resolved': '解决于',
+    'tk.status.new': '新建', 'tk.status.open': '处理中', 'tk.status.pending': '待回复', 'tk.status.resolved': '已解决', 'tk.status.closed': '已关闭',
+    'tk.priority.low': '低', 'tk.priority.normal': '普通', 'tk.priority.high': '高', 'tk.priority.urgent': '紧急',
     'settings.title': '站点配置', 'settings.hint': '集中管理访客端快捷问答与后台导航，保存后立即生效。',
+    'settings.navTitle': '配置分组',
+    'settings.sec.visitor': '访客体验', 'settings.sec.visitorHint': '访客打开会话时看到与听到的一切：欢迎词、界面语言与快捷问答链路。',
+    'settings.sec.agents': '坐席效率', 'settings.sec.agentsHint': '坐席接待时会用到的效率工具：预设回复与后台导航入口。',
+    'settings.sec.team': '团队与权限', 'settings.sec.teamHint': '为团队开通席位并分配角色。',
     'db.title': '独立数据库', 'db.hint': '把本公司指向自有的 PostgreSQL 或 MySQL 数据库。未配置前使用内建 SQLite 文件。',
     'db.statusTitle': '连接状态', 'db.retest': '重新测试',
     'db.formTitle': '您的数据库', 'db.formHint': '平台只会连接白名单内的主机。密码加密存储，保存后不再回显。',
@@ -138,7 +151,20 @@ const I18N = {
     'canned.save': '儲存', 'canned.delete': '刪除', 'canned.empty': '還沒有預設回覆，點擊右上角新增。',
     'canned.pickerEmpty': '暫無預設回覆', 'canned.toggle': '插入預設回覆',
     'canned.autoReply': '關鍵字自動回覆', 'canned.keywordsCol': '關鍵字', 'canned.keywordsPh': '多個關鍵字用逗號分隔',
+    'tk.title': '工單', 'tk.new': '新增工單', 'tk.newSubject': '未命名工單', 'tk.mine': '指派給我',
+    'tk.searchPh': '搜尋工單', 'tk.selectOne': '選擇左側工單查看詳情。', 'tk.empty': '暫無工單。', 'tk.noActivity': '暫無動態。',
+    'tk.thread': '動態', 'tk.subjectPh': '工單標題', 'tk.status': '狀態', 'tk.priority': '優先級',
+    'tk.assignee': '負責人', 'tk.category': '分類', 'tk.categoryPh': '如：退款、技術故障',
+    'tk.replyPh': '輸入回覆或內部備註…', 'tk.internal': '內部備註', 'tk.internalTag': '內部', 'tk.send': '新增', 'tk.delete': '刪除',
+    'tk.fromChat': '轉工單', 'tk.createdFromChat': '已建立工單', 'tk.filterAll': '全部', 'tk.unassigned': '未指派', 'tk.system': '系統',
+    'tk.created': '建立', 'tk.updated': '更新', 'tk.visitor': '訪客', 'tk.creator': '建立人', 'tk.conversation': '來源對話', 'tk.resolved': '解決於',
+    'tk.status.new': '新增', 'tk.status.open': '處理中', 'tk.status.pending': '待回覆', 'tk.status.resolved': '已解決', 'tk.status.closed': '已關閉',
+    'tk.priority.low': '低', 'tk.priority.normal': '一般', 'tk.priority.high': '高', 'tk.priority.urgent': '緊急',
     'settings.title': '站點設定', 'settings.hint': '集中管理訪客端快捷問答與後台導覽，儲存後立即生效。',
+    'settings.navTitle': '設定分組',
+    'settings.sec.visitor': '訪客體驗', 'settings.sec.visitorHint': '訪客開啟會話時看到與聽到的一切：歡迎詞、介面語言與快捷問答流程。',
+    'settings.sec.agents': '坐席效率', 'settings.sec.agentsHint': '坐席接待時會用到的效率工具：預設回覆與後台導覽入口。',
+    'settings.sec.team': '團隊與權限', 'settings.sec.teamHint': '為團隊開通席位並分配角色。',
     'db.title': '獨立資料庫', 'db.hint': '將本公司指向自有的 PostgreSQL 或 MySQL 資料庫。未設定前使用內建 SQLite 檔案。',
     'db.statusTitle': '連線狀態', 'db.retest': '重新測試',
     'db.formTitle': '您的資料庫', 'db.formHint': '平台只會連線白名單內的主機。密碼加密儲存，儲存後不再回顯。',
@@ -240,7 +266,20 @@ const I18N = {
     'canned.save': 'Save', 'canned.delete': 'Delete', 'canned.empty': 'No canned replies yet. Add one from the top-right.',
     'canned.pickerEmpty': 'No canned replies', 'canned.toggle': 'Insert canned reply',
     'canned.autoReply': 'Keyword auto-reply', 'canned.keywordsCol': 'Keywords', 'canned.keywordsPh': 'Comma-separated keywords',
+    'tk.title': 'Tickets', 'tk.new': 'New ticket', 'tk.newSubject': 'Untitled ticket', 'tk.mine': 'Assigned to me',
+    'tk.searchPh': 'Search tickets', 'tk.selectOne': 'Select a ticket to see its details.', 'tk.empty': 'No tickets yet.', 'tk.noActivity': 'No activity yet.',
+    'tk.thread': 'Activity', 'tk.subjectPh': 'Ticket subject', 'tk.status': 'Status', 'tk.priority': 'Priority',
+    'tk.assignee': 'Assignee', 'tk.category': 'Category', 'tk.categoryPh': 'e.g. Refund, Bug',
+    'tk.replyPh': 'Write a reply or an internal note…', 'tk.internal': 'Internal note', 'tk.internalTag': 'Internal', 'tk.send': 'Add', 'tk.delete': 'Delete',
+    'tk.fromChat': 'Create ticket', 'tk.createdFromChat': 'Ticket created', 'tk.filterAll': 'All', 'tk.unassigned': 'Unassigned', 'tk.system': 'System',
+    'tk.created': 'Created', 'tk.updated': 'Updated', 'tk.visitor': 'Visitor', 'tk.creator': 'Created by', 'tk.conversation': 'From chat', 'tk.resolved': 'Resolved',
+    'tk.status.new': 'New', 'tk.status.open': 'Open', 'tk.status.pending': 'Pending', 'tk.status.resolved': 'Resolved', 'tk.status.closed': 'Closed',
+    'tk.priority.low': 'Low', 'tk.priority.normal': 'Normal', 'tk.priority.high': 'High', 'tk.priority.urgent': 'Urgent',
     'settings.title': 'Site configuration', 'settings.hint': 'Manage visitor quick answers and the console navigation in one place.',
+    'settings.navTitle': 'Groups',
+    'settings.sec.visitor': 'Visitor experience', 'settings.sec.visitorHint': 'Everything a visitor sees and hears when a chat opens: greeting, interface language, and the quick-answer flow.',
+    'settings.sec.agents': 'Agent efficiency', 'settings.sec.agentsHint': 'The tools agents use while replying: canned replies and console navigation entries.',
+    'settings.sec.team': 'Team & access', 'settings.sec.teamHint': 'Open seats for your team and assign their roles.',
     'db.title': 'Dedicated database', 'db.hint': 'Point this company at its own PostgreSQL or MySQL database. The built-in SQLite file is used until one is configured.',
     'db.statusTitle': 'Connection status', 'db.retest': 'Re-test',
     'db.formTitle': 'Your database', 'db.formHint': 'The platform only reaches hosts on its allowlist. Passwords are stored encrypted and never shown again.',
@@ -341,7 +380,20 @@ const I18N = {
     'canned.save': '保存', 'canned.delete': '削除', 'canned.empty': '定型文がありません。右上から追加してください。',
     'canned.pickerEmpty': '定型文がありません', 'canned.toggle': '定型文を挿入',
     'canned.autoReply': 'キーワード自動応答', 'canned.keywordsCol': 'キーワード', 'canned.keywordsPh': 'カンマ区切りで複数指定',
+    'tk.title': 'チケット', 'tk.new': '新規チケット', 'tk.newSubject': '無題のチケット', 'tk.mine': '自分に割り当て',
+    'tk.searchPh': 'チケットを検索', 'tk.selectOne': '左のチケットを選択すると詳細が表示されます。', 'tk.empty': 'チケットはまだありません。', 'tk.noActivity': 'まだ動きはありません。',
+    'tk.thread': '履歴', 'tk.subjectPh': 'チケット件名', 'tk.status': 'ステータス', 'tk.priority': '優先度',
+    'tk.assignee': '担当者', 'tk.category': 'カテゴリ', 'tk.categoryPh': '例：返金、不具合',
+    'tk.replyPh': '返信または内部メモを入力…', 'tk.internal': '内部メモ', 'tk.internalTag': '内部', 'tk.send': '追加', 'tk.delete': '削除',
+    'tk.fromChat': 'チケット化', 'tk.createdFromChat': 'チケットを作成しました', 'tk.filterAll': 'すべて', 'tk.unassigned': '未割り当て', 'tk.system': 'システム',
+    'tk.created': '作成', 'tk.updated': '更新', 'tk.visitor': '訪問者', 'tk.creator': '作成者', 'tk.conversation': '元の会話', 'tk.resolved': '解決',
+    'tk.status.new': '新規', 'tk.status.open': '対応中', 'tk.status.pending': '保留', 'tk.status.resolved': '解決済み', 'tk.status.closed': 'クローズ',
+    'tk.priority.low': '低', 'tk.priority.normal': '通常', 'tk.priority.high': '高', 'tk.priority.urgent': '緊急',
     'settings.title': 'サイト設定', 'settings.hint': '訪問者向けのクイック回答とコンソールのナビゲーションをまとめて管理します。',
+    'settings.navTitle': '設定グループ',
+    'settings.sec.visitor': '訪問者体験', 'settings.sec.visitorHint': '訪問者がチャットを開いたときに見聞きするすべて：挨拶、表示言語、クイック回答の流れ。',
+    'settings.sec.agents': '担当者の効率化', 'settings.sec.agentsHint': '担当者が応対時に使うツール：定型文とコンソールのナビゲーション項目。',
+    'settings.sec.team': 'チームと権限', 'settings.sec.teamHint': 'チームの席を追加し、役割を割り当てます。',
     'greeting.title': '挨拶メッセージ', 'greeting.hint': '訪問者が初めてチャットを開いたとき、担当者から最初に送信されるメッセージです。空欄の場合は訪問者の言語の既定値を使用します。',
     'greeting.placeholder': '例：こんにちは。ご用件をお聞かせください。',
     'locale.title': 'ウィジェットの言語', 'locale.hint': '訪問者に表示される言語です。「自動」は各訪問者のブラウザ言語に従います。',
@@ -429,7 +481,20 @@ const I18N = {
     'canned.save': '저장', 'canned.delete': '삭제', 'canned.empty': '자주 쓰는 답변이 없습니다. 오른쪽 위에서 추가하세요.',
     'canned.pickerEmpty': '자주 쓰는 답변 없음', 'canned.toggle': '자주 쓰는 답변 삽입',
     'canned.autoReply': '키워드 자동 답변', 'canned.keywordsCol': '키워드', 'canned.keywordsPh': '쉼표로 구분하여 여러 개 입력',
+    'tk.title': '티켓', 'tk.new': '새 티켓', 'tk.newSubject': '제목 없는 티켓', 'tk.mine': '나에게 배정됨',
+    'tk.searchPh': '티켓 검색', 'tk.selectOne': '왼쪽에서 티켓을 선택하면 세부 정보가 표시됩니다.', 'tk.empty': '아직 티켓이 없습니다.', 'tk.noActivity': '아직 활동이 없습니다.',
+    'tk.thread': '활동', 'tk.subjectPh': '티켓 제목', 'tk.status': '상태', 'tk.priority': '우선순위',
+    'tk.assignee': '담당자', 'tk.category': '분류', 'tk.categoryPh': '예: 환불, 버그',
+    'tk.replyPh': '답변 또는 내부 메모를 입력하세요…', 'tk.internal': '내부 메모', 'tk.internalTag': '내부', 'tk.send': '추가', 'tk.delete': '삭제',
+    'tk.fromChat': '티켓 생성', 'tk.createdFromChat': '티켓이 생성되었습니다', 'tk.filterAll': '전체', 'tk.unassigned': '미배정', 'tk.system': '시스템',
+    'tk.created': '생성', 'tk.updated': '업데이트', 'tk.visitor': '방문자', 'tk.creator': '생성자', 'tk.conversation': '원본 대화', 'tk.resolved': '해결됨',
+    'tk.status.new': '신규', 'tk.status.open': '처리 중', 'tk.status.pending': '대기', 'tk.status.resolved': '해결됨', 'tk.status.closed': '종료됨',
+    'tk.priority.low': '낮음', 'tk.priority.normal': '보통', 'tk.priority.high': '높음', 'tk.priority.urgent': '긴급',
     'settings.title': '사이트 설정', 'settings.hint': '방문자 빠른 답변과 콘솔 내비게이션을 한곳에서 관리합니다.',
+    'settings.navTitle': '설정 그룹',
+    'settings.sec.visitor': '방문자 경험', 'settings.sec.visitorHint': '방문자가 채팅을 열 때 보고 듣는 모든 것: 인사말, 인터페이스 언어, 빠른 답변 흐름.',
+    'settings.sec.agents': '상담원 효율', 'settings.sec.agentsHint': '상담원이 응대할 때 쓰는 도구: 자주 쓰는 답변과 콘솔 내비게이션 항목.',
+    'settings.sec.team': '팀 및 권한', 'settings.sec.teamHint': '팀 좌석을 개설하고 역할을 지정합니다.',
     'greeting.title': '환영 메시지', 'greeting.hint': '방문자가 처음 채팅을 열 때 상담원이 보내는 첫 메시지입니다. 비워 두면 방문자 언어의 기본값을 사용합니다.',
     'greeting.placeholder': '예: 안녕하세요! 무엇을 도와드릴까요?',
     'locale.title': '위젯 언어', 'locale.hint': '방문자에게 표시되는 언어입니다. "자동"은 각 방문자의 브라우저 언어를 따릅니다.',
@@ -517,7 +582,20 @@ const I18N = {
     'canned.save': 'Enregistrer', 'canned.delete': 'Supprimer', 'canned.empty': 'Aucune réponse préenregistrée. Ajoutez-en une en haut à droite.',
     'canned.pickerEmpty': 'Aucune réponse préenregistrée', 'canned.toggle': 'Insérer une réponse préenregistrée',
     'canned.autoReply': 'Réponse auto par mot-clé', 'canned.keywordsCol': 'Mots-clés', 'canned.keywordsPh': 'Séparés par des virgules',
+    'tk.title': 'Tickets', 'tk.new': 'Nouveau ticket', 'tk.newSubject': 'Ticket sans titre', 'tk.mine': 'Qui me sont assignés',
+    'tk.searchPh': 'Rechercher des tickets', 'tk.selectOne': 'Sélectionnez un ticket pour voir ses détails.', 'tk.empty': 'Aucun ticket pour le moment.', 'tk.noActivity': 'Aucune activité pour le moment.',
+    'tk.thread': 'Activité', 'tk.subjectPh': 'Objet du ticket', 'tk.status': 'Statut', 'tk.priority': 'Priorité',
+    'tk.assignee': 'Assigné à', 'tk.category': 'Catégorie', 'tk.categoryPh': 'ex. Remboursement, Bug',
+    'tk.replyPh': 'Rédigez une réponse ou une note interne…', 'tk.internal': 'Note interne', 'tk.internalTag': 'Interne', 'tk.send': 'Ajouter', 'tk.delete': 'Supprimer',
+    'tk.fromChat': 'Créer un ticket', 'tk.createdFromChat': 'Ticket créé', 'tk.filterAll': 'Tous', 'tk.unassigned': 'Non assigné', 'tk.system': 'Système',
+    'tk.created': 'Créé', 'tk.updated': 'Mis à jour', 'tk.visitor': 'Visiteur', 'tk.creator': 'Créé par', 'tk.conversation': 'Depuis le chat', 'tk.resolved': 'Résolu',
+    'tk.status.new': 'Nouveau', 'tk.status.open': 'Ouvert', 'tk.status.pending': 'En attente', 'tk.status.resolved': 'Résolu', 'tk.status.closed': 'Fermé',
+    'tk.priority.low': 'Basse', 'tk.priority.normal': 'Normale', 'tk.priority.high': 'Haute', 'tk.priority.urgent': 'Urgente',
     'settings.title': 'Configuration du site', 'settings.hint': 'Gérez les réponses rapides des visiteurs et la navigation du console au même endroit.',
+    'settings.navTitle': 'Groupes',
+    'settings.sec.visitor': 'Expérience visiteur', 'settings.sec.visitorHint': 'Tout ce qu\u2019un visiteur voit et entend à l\u2019ouverture d\u2019un chat : message d\u2019accueil, langue de l\u2019interface et parcours de réponses rapides.',
+    'settings.sec.agents': 'Efficacité conseiller', 'settings.sec.agentsHint': 'Les outils utilisés par les conseillers : réponses préenregistrées et entrées de navigation du console.',
+    'settings.sec.team': 'Équipe et accès', 'settings.sec.teamHint': 'Ouvrez des postes pour votre équipe et attribuez leurs rôles.',
     'greeting.title': 'Message d\u2019accueil', 'greeting.hint': 'Le premier message envoyé par un agent lorsqu\u2019un visiteur ouvre une nouvelle conversation. Laisser vide pour utiliser la valeur par défaut de la langue du visiteur.',
     'greeting.placeholder': 'ex. Bonjour ! Comment puis-je vous aider ?',
     'locale.title': 'Langue du widget', 'locale.hint': 'Langue affichée aux visiteurs. « Auto » suit la langue du navigateur de chaque visiteur.',
@@ -605,7 +683,20 @@ const I18N = {
     'canned.save': 'Guardar', 'canned.delete': 'Eliminar', 'canned.empty': 'No hay respuestas predefinidas. Añade una desde la parte superior derecha.',
     'canned.pickerEmpty': 'Sin respuestas predefinidas', 'canned.toggle': 'Insertar respuesta predefinida',
     'canned.autoReply': 'Respuesta automática por palabra clave', 'canned.keywordsCol': 'Palabras clave', 'canned.keywordsPh': 'Separadas por comas',
+    'tk.title': 'Tickets', 'tk.new': 'Nuevo ticket', 'tk.newSubject': 'Ticket sin título', 'tk.mine': 'Asignados a mí',
+    'tk.searchPh': 'Buscar tickets', 'tk.selectOne': 'Selecciona un ticket para ver sus detalles.', 'tk.empty': 'Aún no hay tickets.', 'tk.noActivity': 'Aún no hay actividad.',
+    'tk.thread': 'Actividad', 'tk.subjectPh': 'Asunto del ticket', 'tk.status': 'Estado', 'tk.priority': 'Prioridad',
+    'tk.assignee': 'Asignado a', 'tk.category': 'Categoría', 'tk.categoryPh': 'p. ej. Reembolso, Error',
+    'tk.replyPh': 'Escribe una respuesta o una nota interna…', 'tk.internal': 'Nota interna', 'tk.internalTag': 'Interno', 'tk.send': 'Añadir', 'tk.delete': 'Eliminar',
+    'tk.fromChat': 'Crear ticket', 'tk.createdFromChat': 'Ticket creado', 'tk.filterAll': 'Todos', 'tk.unassigned': 'Sin asignar', 'tk.system': 'Sistema',
+    'tk.created': 'Creado', 'tk.updated': 'Actualizado', 'tk.visitor': 'Visitante', 'tk.creator': 'Creado por', 'tk.conversation': 'Desde el chat', 'tk.resolved': 'Resuelto',
+    'tk.status.new': 'Nuevo', 'tk.status.open': 'Abierto', 'tk.status.pending': 'Pendiente', 'tk.status.resolved': 'Resuelto', 'tk.status.closed': 'Cerrado',
+    'tk.priority.low': 'Baja', 'tk.priority.normal': 'Normal', 'tk.priority.high': 'Alta', 'tk.priority.urgent': 'Urgente',
     'settings.title': 'Configuración del sitio', 'settings.hint': 'Gestiona las respuestas rápidas y la navegación del panel en un solo lugar.',
+    'settings.navTitle': 'Grupos',
+    'settings.sec.visitor': 'Experiencia del visitante', 'settings.sec.visitorHint': 'Todo lo que un visitante ve y oye al abrir un chat: mensaje de bienvenida, idioma de la interfaz y el flujo de respuestas rápidas.',
+    'settings.sec.agents': 'Eficiencia del agente', 'settings.sec.agentsHint': 'Las herramientas que usan los agentes al responder: respuestas predefinidas y entradas de navegación del panel.',
+    'settings.sec.team': 'Equipo y acceso', 'settings.sec.teamHint': 'Abre puestos para tu equipo y asigna sus roles.',
     'greeting.title': 'Mensaje de bienvenida', 'greeting.hint': 'El primer mensaje que envía un agente cuando un visitante abre un chat nuevo. Déjalo vacío para usar el valor predeterminado del idioma del visitante.',
     'greeting.placeholder': 'p. ej. ¡Hola! ¿En qué puedo ayudarte?',
     'locale.title': 'Idioma del widget', 'locale.hint': 'Idioma que ven los visitantes. «Auto» sigue el idioma del navegador de cada visitante.',
@@ -664,7 +755,7 @@ const I18N = {
 const STORE_KEYS = { token: 'textai.token', theme: 'textai.theme', locale: 'textai.locale' };
 const MAX_FAQS = 24;
 const MAX_NAV = 8;
-const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit', 'searchview', 'database'];
+const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit', 'searchview', 'tickets', 'database'];
 
 // Rows are identified by a client-side key while editing so a parent link
 // survives adding, removing and reordering rows. Ids are only assigned on save.
@@ -699,6 +790,7 @@ const ICONS = {
   audit: SVG_OPEN + '<rect class="ic-solid" x="3.5" y="5.5" width="3" height="3"/><path d="M9 7h11.5"/><rect x="3.5" y="11" width="3" height="3"/><path d="M9 12.5h11.5"/><rect x="3.5" y="16.5" width="3" height="3"/><path d="M9 18h8"/></svg>',
   knowledge: SVG_OPEN + '<path d="M4 4.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z"/><path d="M20 4.5h-5.5a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2H20Z"/><path class="ic-line" d="M7 8.5h2.5M7 11.5h2.5"/></svg>',
   searchview: SVG_OPEN + '<circle cx="10.5" cy="10.5" r="6.5"/><path class="ic-line" d="M15.4 15.4 20.5 20.5" stroke-width="2.2"/></svg>',
+  tickets: SVG_OPEN + '<path d="M4 5.5h16v13H4z"/><path class="ic-line" d="M8 5.5v13" stroke-width="2"/><path d="M11 9h6M11 12h6M11 15h3.5"/></svg>',
   database: SVG_OPEN + '<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path class="ic-line" d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3" stroke-width="2"/></svg>'
 };
 
@@ -713,6 +805,7 @@ function navIcon(target) {
   if (target === 'reports') return ICONS.reports;
   if (target === 'audit') return ICONS.audit;
   if (target === 'searchview') return ICONS.searchview;
+  if (target === 'tickets') return ICONS.tickets;
   if (target === 'database') return ICONS.database;
   return ICONS.link;
 }
@@ -748,7 +841,12 @@ const state = {
   kbFilter: { status: 'all', cat: 'all', q: '' },
   ms: { keyword: '', results: [] },
   db: null,
-  chatSearch: { q: '', matches: [], active: 0 }
+  chatSearch: { q: '', matches: [], active: 0 },
+  tickets: [],
+  ticketCounts: {},
+  ticketFilter: { status: '', priority: '', mine: false, q: '' },
+  ticketDetail: null,
+  settingsSection: 'visitor'
 };
 
 const el = {};
@@ -882,6 +980,7 @@ function applyI18n() {
   if (state.view === 'reports') renderReports();
   if (state.view === 'audit') renderAudit();
   if (state.view === 'searchview') renderSearchResults();
+  if (state.view === 'tickets') { renderTicketTabs(); renderTicketList(); renderTicketDetail(); }
   if (state.db) renderDBStatus();
 }
 
@@ -981,9 +1080,16 @@ function cacheElements() {
     detailAvatar: id('detail-avatar'), detailName: id('detail-name'), detailSub: id('detail-sub'), detailFields: id('detail-fields'),
     faqRows: id('faq-rows'), navRows: id('nav-rows'), faqAdd: id('faq-add'), navAdd: id('nav-add'),
     faqFlow: id('faq-flow'), greetingInput: id('greeting-input'), widgetLocale: id('widget-locale'),
-    configSave: id('config-save'),
+    configSave: id('config-save'), configSaveAgents: id('config-save-agents'), cfgNav: id('cfg-nav'),
     cannedCard: id('canned-card'), cannedRows: id('canned-rows'), cannedAdd: id('canned-add'),
     cannedAutoReply: id('canned-autoreply'),
+    tickets: id('tickets'), tkNew: id('tk-new'), tkTabs: id('tk-tabs'), tkMine: id('tk-mine'),
+    tkSearch: id('tk-search'), tkList: id('tk-list'), tkEmpty: id('tk-empty'), tkBody: id('tk-body'),
+    tkSubject: id('tk-subject'), tkSave: id('tk-save'), tkDelete: id('tk-delete'),
+    tkStatus: id('tk-status'), tkPriority: id('tk-priority'), tkAssignee: id('tk-assignee'), tkCategory: id('tk-category'),
+    tkFacts: id('tk-facts'), tkThread: id('tk-thread'), tkThreadCount: id('tk-thread-count'),
+    tkReply: id('tk-reply'), tkInternal: id('tk-internal'), tkSend: id('tk-send'),
+    chatTicket: id('chat-ticket'),
     seatsCard: id('seats-card'), seatRows: id('seat-rows'), seatForm: id('seat-form'),
     seatName: id('seat-name'), seatUsername: id('seat-username'), seatPassword: id('seat-password'),
     seatRole: id('seat-role'), seatMax: id('seat-max'), seatSubmit: id('seat-submit'),
@@ -1255,7 +1361,37 @@ function bindEvents() {
   el.faqAdd.addEventListener('click', () => { addFAQRow(); refreshFAQTable(); });
   el.navAdd.addEventListener('click', () => { addNavRow({}); renderRowActions(); });
   if (el.cannedAdd) el.cannedAdd.addEventListener('click', () => addCannedRow());
+
+  // Tickets view: the status tabs, the "mine" toggle and the search box all
+  // narrow the same list; the detail pane edits one ticket and posts replies.
+  if (el.tkNew) el.tkNew.addEventListener('click', () => createTicket());
+  if (el.tkTabs) el.tkTabs.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button || !button.dataset.status) return;
+    state.ticketFilter.status = button.dataset.status;
+    loadTickets();
+  });
+  if (el.tkMine) el.tkMine.addEventListener('change', () => {
+    state.ticketFilter.mine = el.tkMine.checked;
+    loadTickets();
+  });
+  if (el.tkSearch) el.tkSearch.addEventListener('input', debounce(() => {
+    state.ticketFilter.q = el.tkSearch.value.trim();
+    loadTickets();
+  }, 250));
+  if (el.tkSave) el.tkSave.addEventListener('click', saveTicket);
+  if (el.tkSend) el.tkSend.addEventListener('click', sendTicketReply);
+  if (el.tkDelete) el.tkDelete.addEventListener('click', deleteCurrentTicket);
+  if (el.tkSubject) el.tkSubject.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); saveTicket(); }
+  });
+  if (el.chatTicket) el.chatTicket.addEventListener('click', createTicketFromChat);
   el.configSave.addEventListener('click', saveSiteConfig);
+  if (el.configSaveAgents) el.configSaveAgents.addEventListener('click', saveSiteConfig);
+  if (el.cfgNav) el.cfgNav.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-section]');
+    if (btn) setSettingsSection(btn.getAttribute('data-section'));
+  });
   el.faqRows.addEventListener('click', onRowAction);
   // The flow map is a live preview, so it follows every edit that reshapes it.
   el.faqRows.addEventListener('input', renderFAQFlow);
@@ -1296,6 +1432,7 @@ function navLabel(item) {
   if (item.target === 'reports') return t('nav.reports');
   if (item.target === 'audit') return t('nav.audit');
   if (item.target === 'searchview') return t('ms.nav');
+  if (item.target === 'tickets') return t('tk.title');
   if (item.target === 'database') return t('db.title');
   return item.target;
 }
@@ -1315,11 +1452,11 @@ function renderTopnav() {
     // stored site configuration. The dedicated-database entry is always listed
     // too; when the platform keeps self-service off the page opens read-only
     // instead of disappearing.
-    ['dashboard', 'knowledge', 'reports', 'audit', 'marketplace', 'searchview', 'database'].forEach((target) => {
+    ['tickets', 'dashboard', 'knowledge', 'reports', 'audit', 'marketplace', 'searchview', 'database'].forEach((target) => {
       if (!items.some((item) => item.target === target)) items.push({ target: target });
     });
   } else {
-    items = [{ target: 'inbox' }, { target: 'searchview' }];
+    items = [{ target: 'inbox' }, { target: 'tickets' }, { target: 'searchview' }];
   }
 
   items.forEach((item) => {
@@ -1340,7 +1477,7 @@ function renderTopnav() {
 const VIEW_TITLE_KEYS = {
   inbox: 'nav.inbox', settings: 'nav.settings', marketplace: 'nav.marketplace',
   dashboard: 'nav.dashboard', knowledge: 'nav.knowledge', reports: 'nav.reports', audit: 'nav.audit',
-  searchview: 'ms.nav', database: 'db.title'
+  searchview: 'ms.nav', tickets: 'tk.title', database: 'db.title'
 };
 
 function renderViewTitle() {
@@ -1366,6 +1503,7 @@ function setView(view) {
   if (el.reports) el.reports.hidden = view !== 'reports';
   if (el.audit) el.audit.hidden = view !== 'audit';
   if (el.searchview) el.searchview.hidden = view !== 'searchview';
+  if (el.tickets) el.tickets.hidden = view !== 'tickets';
   if (el.database) el.database.hidden = view !== 'database';
   // The topbar strip repeats the live figures the dashboard already lays out
   // as its masthead band, and its title repeats the masthead heading. Drop
@@ -1374,12 +1512,13 @@ function setView(view) {
   if (el.topbarTitle) el.topbarTitle.hidden = view === 'dashboard';
   renderViewTitle();
   renderTopnav();
-  if (view === 'settings') { loadSiteConfig(); loadCannedReplies(); }
+  if (view === 'settings') { loadSiteConfig(); loadCannedReplies(); renderCfgNav(); }
   if (view === 'marketplace') renderMarketplace();
   if (view === 'dashboard') { renderDashboard(); refreshAll(); }
   if (view === 'knowledge') renderKnowledge();
   if (view === 'reports') initReports();
   if (view === 'audit') loadAudit();
+  if (view === 'tickets') { renderTicketTabs(); if (!state.agents.length) loadAgents(); loadTickets(); }
   if (view === 'database') loadDBStatus();
   if (view === 'searchview') {
     // Labels come from the cached conversation list; make sure it is loaded so a
@@ -2401,6 +2540,60 @@ function saveSiteConfig() {
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
 }
 
+/* ------------------------------------------------- settings sections */
+
+// The settings view is split into focus groups: a hairline section list on the
+// left, one group's cards on the right. Switching sections only toggles
+// visibility; every save still writes the whole site config in one call.
+const CFG_SECTIONS = ['visitor', 'agents', 'team'];
+
+function visibleCardCount(section) {
+  let n = 0;
+  section.querySelectorAll('.config-card').forEach((card) => { if (!card.hidden) n += 1; });
+  return n;
+}
+
+// renderCfgNav keeps the section list honest: a group whose cards are all
+// hidden for the current role drops out of the nav and is never the active one.
+function renderCfgNav() {
+  if (!el.cfgNav || !el.settings) return;
+  const counts = {};
+  CFG_SECTIONS.forEach((name) => {
+    const section = el.settings.querySelector('.cfg-section[data-section="' + name + '"]');
+    if (!section) return;
+    const n = visibleCardCount(section);
+    counts[name] = n;
+    const btn = el.cfgNav.querySelector('button[data-section="' + name + '"]');
+    if (btn) {
+      btn.hidden = n === 0;
+      const badge = btn.querySelector('.n');
+      if (badge) badge.textContent = String(n);
+    }
+  });
+  if (!counts[state.settingsSection]) {
+    state.settingsSection = CFG_SECTIONS.find((name) => counts[name] > 0) || 'visitor';
+  }
+  applySettingsSection();
+}
+
+function applySettingsSection() {
+  if (!el.settings) return;
+  el.settings.querySelectorAll('.cfg-section').forEach((section) => {
+    section.hidden = section.getAttribute('data-section') !== state.settingsSection;
+  });
+  if (el.cfgNav) {
+    el.cfgNav.querySelectorAll('button[data-section]').forEach((btn) => {
+      btn.setAttribute('data-active', btn.getAttribute('data-section') === state.settingsSection ? '1' : '0');
+    });
+  }
+}
+
+function setSettingsSection(name) {
+  if (CFG_SECTIONS.indexOf(name) < 0) return;
+  state.settingsSection = name;
+  applySettingsSection();
+}
+
 /* ----------------------------------------------------- canned replies */
 
 // loadCannedReplies fetches every template and renders the settings table.
@@ -2492,6 +2685,268 @@ function deleteCannedReply(id) {
   if (!id) return;
   api('/api/v1/admin/canned-replies/' + id, { method: 'DELETE' })
     .then(() => { toast(t('notice.saved')); loadCannedReplies(); })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+/* ----------------------------------------------------------------- tickets */
+
+// The status tabs at the top of the ticket list, plus the leading "all" entry.
+// An empty id means "no filter".
+const TICKET_STATUSES = [
+  { id: '', key: 'tk.filterAll' },
+  { id: 'new', key: 'tk.status.new' },
+  { id: 'open', key: 'tk.status.open' },
+  { id: 'pending', key: 'tk.status.pending' },
+  { id: 'resolved', key: 'tk.status.resolved' },
+  { id: 'closed', key: 'tk.status.closed' }
+];
+
+const TICKET_PRIORITIES = ['low', 'normal', 'high', 'urgent'];
+
+function ticketStatusLabel(status) {
+  return t('tk.status.' + status);
+}
+
+function ticketPriorityLabel(priority) {
+  return t('tk.priority.' + priority);
+}
+
+// renderTicketTabs paints the status filter, tagging each tab with its count
+// when the last list response carried them.
+function renderTicketTabs() {
+  if (!el.tkTabs) return;
+  el.tkTabs.innerHTML = '';
+  TICKET_STATUSES.forEach((tab) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.status = tab.id;
+    button.setAttribute('data-active', state.ticketFilter.status === tab.id ? '1' : '0');
+    const count = tab.id ? (state.ticketCounts[tab.id] || 0) : totalTicketCount();
+    button.textContent = t(tab.key) + (count ? ' ' + count : '');
+    el.tkTabs.appendChild(button);
+  });
+}
+
+function totalTicketCount() {
+  return Object.keys(state.ticketCounts).reduce((sum, key) => sum + (state.ticketCounts[key] || 0), 0);
+}
+
+// loadTickets fetches the list for the current filter and asks for the
+// per-status counters so the tabs stay in step.
+function loadTickets() {
+  const f = state.ticketFilter;
+  const params = new URLSearchParams();
+  if (f.status) params.set('status', f.status);
+  if (f.mine) params.set('mine', 'true');
+  if (f.q) params.set('q', f.q);
+  params.set('counts', 'true');
+  return api('/api/v1/agent/tickets?' + params.toString())
+    .then((data) => {
+      state.tickets = data.tickets || [];
+      if (data.counts) state.ticketCounts = data.counts;
+      renderTicketTabs();
+      renderTicketList();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function renderTicketList() {
+  if (!el.tkList) return;
+  el.tkList.innerHTML = '';
+  const tickets = state.tickets || [];
+  if (!tickets.length) {
+    const empty = document.createElement('p');
+    empty.className = 'pane-note tk-list-empty';
+    empty.textContent = t('tk.empty');
+    el.tkList.appendChild(empty);
+    return;
+  }
+  tickets.forEach((ticket) => el.tkList.appendChild(ticketRow(ticket)));
+}
+
+function ticketRow(ticket) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'tk-row';
+  row.dataset.id = ticket.id;
+  const open = state.ticketDetail && state.ticketDetail.ticket && state.ticketDetail.ticket.id === ticket.id;
+  row.setAttribute('data-active', open ? '1' : '0');
+  const assignee = ticket.assigneeName ? esc(ticket.assigneeName) : esc(t('tk.unassigned'));
+  row.innerHTML =
+    '<div class="tk-row-top">' +
+      '<span class="tk-row-subject">' + esc(ticket.subject) + '</span>' +
+      '<span class="tk-pri" data-pri="' + esc(ticket.priority) + '">' + esc(ticketPriorityLabel(ticket.priority)) + '</span>' +
+    '</div>' +
+    '<div class="tk-row-meta">' +
+      '<span class="tk-badge" data-status="' + esc(ticket.status) + '">' + esc(ticketStatusLabel(ticket.status)) + '</span>' +
+      '<span class="tk-row-assignee">' + assignee + '</span>' +
+      '<span class="tk-row-time">' + esc(dateTimeText(ticket.updatedAt)) + '</span>' +
+    '</div>';
+  row.addEventListener('click', () => openTicket(ticket.id));
+  return row;
+}
+
+function openTicket(id) {
+  return api('/api/v1/agent/tickets/' + id)
+    .then((detail) => {
+      state.ticketDetail = detail;
+      renderTicketList();
+      renderTicketDetail();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function renderTicketDetail() {
+  if (!el.tkBody) return;
+  const detail = state.ticketDetail;
+  if (!detail || !detail.ticket) {
+    el.tkEmpty.hidden = false;
+    el.tkBody.hidden = true;
+    return;
+  }
+  el.tkEmpty.hidden = true;
+  el.tkBody.hidden = false;
+  const ticket = detail.ticket;
+
+  el.tkSubject.value = ticket.subject || '';
+  el.tkCategory.value = ticket.category || '';
+  fillTicketSelect(el.tkStatus, TICKET_STATUSES.slice(1).map((s) => ({ id: s.id, label: t(s.key) })), ticket.status);
+  fillTicketSelect(el.tkPriority, TICKET_PRIORITIES.map((p) => ({ id: p, label: ticketPriorityLabel(p) })), ticket.priority);
+  fillTicketSelect(el.tkAssignee,
+    [{ id: '', label: t('tk.unassigned') }].concat(state.agents.map((a) => ({ id: a.id, label: a.displayName || a.username }))),
+    ticket.assigneeId || '');
+  el.tkDelete.hidden = !(state.agent && state.agent.role === 'admin');
+
+  renderTicketFacts(ticket);
+  renderTicketThread(detail.messages || []);
+}
+
+function fillTicketSelect(select, options, value) {
+  if (!select) return;
+  select.innerHTML = '';
+  options.forEach((opt) => {
+    const option = document.createElement('option');
+    option.value = opt.id;
+    option.textContent = opt.label;
+    select.appendChild(option);
+  });
+  select.value = value == null ? '' : value;
+}
+
+function renderTicketFacts(ticket) {
+  const facts = [
+    [t('tk.created'), dateTimeText(ticket.createdAt)],
+    [t('tk.updated'), dateTimeText(ticket.updatedAt)]
+  ];
+  if (ticket.visitorId) {
+    const name = ticket.visitorName || String(ticket.visitorId).slice(-8);
+    facts.push([t('tk.visitor'), name]);
+  }
+  if (ticket.creatorName) facts.push([t('tk.creator'), ticket.creatorName]);
+  if (ticket.conversationId) facts.push([t('tk.conversation'), String(ticket.conversationId).slice(-8)]);
+  if (ticket.resolvedAt) facts.push([t('tk.resolved'), dateTimeText(ticket.resolvedAt)]);
+  el.tkFacts.innerHTML = facts.map((row) =>
+    '<div class="tk-fact"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>').join('');
+}
+
+// renderTicketThread shows the ticket's own description first (when present),
+// then every reply and internal note in order.
+function renderTicketThread(messages) {
+  el.tkThread.innerHTML = '';
+  el.tkThreadCount.textContent = String(messages.length);
+  const ticket = state.ticketDetail.ticket;
+  if (ticket.description) {
+    el.tkThread.appendChild(ticketEntry({ authorName: ticket.creatorName || t('tk.system'), body: ticket.description, internal: false, createdAt: ticket.createdAt }, true));
+  }
+  if (!messages.length && !ticket.description) {
+    const empty = document.createElement('p');
+    empty.className = 'pane-note';
+    empty.textContent = t('tk.noActivity');
+    el.tkThread.appendChild(empty);
+    return;
+  }
+  messages.forEach((m) => el.tkThread.appendChild(ticketEntry(m, false)));
+}
+
+function ticketEntry(entry, origin) {
+  const node = document.createElement('article');
+  node.className = 'tk-entry' + (entry.internal ? ' internal' : '') + (origin ? ' origin' : '');
+  node.innerHTML =
+    '<div class="tk-entry-head">' +
+      '<span class="tk-entry-author">' + esc(entry.authorName || t('tk.system')) + '</span>' +
+      (entry.internal ? '<span class="tk-entry-flag">' + esc(t('tk.internalTag')) + '</span>' : '') +
+      '<span class="tk-entry-time">' + esc(dateTimeText(entry.createdAt)) + '</span>' +
+    '</div>' +
+    '<div class="tk-entry-body">' + esc(entry.body).replace(/\n/g, '<br />') + '</div>';
+  return node;
+}
+
+// createTicket opens a fresh blank ticket with a placeholder subject so the
+// operator lands straight in the editor.
+function createTicket() {
+  api('/api/v1/agent/tickets', { method: 'POST', body: JSON.stringify({ subject: t('tk.newSubject'), priority: 'normal' }) })
+    .then((ticket) => {
+      toast(t('notice.saved'));
+      state.ticketFilter.status = '';
+      return loadTickets().then(() => openTicket(ticket.id));
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function saveTicket() {
+  const detail = state.ticketDetail;
+  if (!detail || !detail.ticket) return;
+  const body = {
+    subject: el.tkSubject.value.trim(),
+    status: el.tkStatus.value,
+    priority: el.tkPriority.value,
+    category: el.tkCategory.value.trim(),
+    assigneeId: el.tkAssignee.value
+  };
+  api('/api/v1/agent/tickets/' + detail.ticket.id, { method: 'PATCH', body: JSON.stringify(body) })
+    .then(() => { toast(t('notice.saved')); return loadTickets(); })
+    .then(() => openTicket(detail.ticket.id))
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function sendTicketReply() {
+  const detail = state.ticketDetail;
+  if (!detail || !detail.ticket) return;
+  const body = el.tkReply.value.trim();
+  if (!body) return;
+  api('/api/v1/agent/tickets/' + detail.ticket.id + '/messages', {
+    method: 'POST',
+    body: JSON.stringify({ body, internal: el.tkInternal.checked })
+  })
+    .then(() => {
+      el.tkReply.value = '';
+      el.tkInternal.checked = false;
+      toast(t('notice.saved'));
+      return openTicket(detail.ticket.id);
+    })
+    .then(() => loadTickets())
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function deleteCurrentTicket() {
+  const detail = state.ticketDetail;
+  if (!detail || !detail.ticket) return;
+  api('/api/v1/admin/tickets/' + detail.ticket.id, { method: 'DELETE' })
+    .then(() => {
+      toast(t('notice.saved'));
+      state.ticketDetail = null;
+      renderTicketDetail();
+      return loadTickets();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+// createTicketFromChat opens a ticket seeded with the active conversation's
+// transcript and links it back to the visitor.
+function createTicketFromChat() {
+  if (!state.current) return;
+  api('/api/v1/agent/conversations/' + state.current.id + '/ticket', { method: 'POST', body: JSON.stringify({}) })
+    .then(() => toast(t('tk.createdFromChat')))
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
 }
 
@@ -2608,6 +3063,7 @@ function showApp() {
   if (state.agent.role === 'admin') loadDBStatus();
   if (el.seatsCard) el.seatsCard.hidden = state.agent.role !== 'admin';
   if (el.cannedCard) el.cannedCard.hidden = state.agent.role !== 'admin';
+  renderCfgNav();
   clearInterval(state.pollTimer);
   state.pollTimer = setInterval(refreshAll, 15000);
 }
@@ -3350,6 +3806,7 @@ function renderChatHead() {
   el.claim.hidden = true;
   el.close.hidden = true;
   el.transferSelect.hidden = true;
+  if (el.chatTicket) el.chatTicket.hidden = true;
   el.composer.disabled = true;
   el.send.disabled = true;
   el.emojiToggle.disabled = true;
@@ -3395,6 +3852,7 @@ function renderChatHead() {
   if (!conv.agentId) el.claim.hidden = false;
   el.close.hidden = false;
   el.transferSelect.hidden = false;
+  if (el.chatTicket) el.chatTicket.hidden = false;
 }
 
 // The right column summarises who is on the other end of the thread and the

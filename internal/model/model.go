@@ -24,6 +24,24 @@ const (
 	ConvClosed = "closed"
 )
 
+// Ticket lifecycle. A ticket is a durable work item that outlives a chat: it
+// carries a status, a priority and an owner until it is resolved and closed.
+const (
+	TicketNew      = "new"
+	TicketOpen     = "open"
+	TicketPending  = "pending"
+	TicketResolved = "resolved"
+	TicketClosed   = "closed"
+)
+
+// Ticket priorities, ordered from least to most urgent.
+const (
+	TicketLow    = "low"
+	TicketNormal = "normal"
+	TicketHigh   = "high"
+	TicketUrgent = "urgent"
+)
+
 // Message delivery states, ordered from weakest to strongest.
 const (
 	MsgSent      = "sent"
@@ -313,6 +331,55 @@ type CannedReply struct {
 	Keywords  string    `json:"keywords"`
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// Ticket is a durable work item behind the chat: something that needs to be
+// tracked, assigned and followed up over days rather than resolved in one
+// conversation. A ticket may be linked to the conversation and visitor it came
+// from, but it stands on its own once created.
+type Ticket struct {
+	ID          string `json:"id"`
+	Subject     string `json:"subject"`
+	Description string `json:"description"`
+	Status      string `json:"status"`
+	Priority    string `json:"priority"`
+	Category    string `json:"category"`
+	// AssigneeID is the agent who owns the ticket; empty means unassigned.
+	// AssigneeName is resolved for display and never written back.
+	AssigneeID   string `json:"assigneeId,omitempty"`
+	AssigneeName string `json:"assigneeName,omitempty"`
+	CreatorID    string `json:"creatorId,omitempty"`
+	CreatorName  string `json:"creatorName,omitempty"`
+	// VisitorID links the ticket to the end user it concerns, when known.
+	VisitorID      string     `json:"visitorId,omitempty"`
+	VisitorName    string     `json:"visitorName,omitempty"`
+	ConversationID string     `json:"conversationId,omitempty"`
+	MessageCount   int        `json:"messageCount"`
+	CreatedAt      time.Time  `json:"createdAt"`
+	UpdatedAt      time.Time  `json:"updatedAt"`
+	ResolvedAt     *time.Time `json:"resolvedAt,omitempty"`
+}
+
+// TicketMessage is one entry in a ticket's thread: either a public reply sent
+// to the requester or an internal note only the team can see.
+type TicketMessage struct {
+	ID         string    `json:"id"`
+	TicketID   string    `json:"ticketId"`
+	AuthorID   string    `json:"authorId,omitempty"`
+	AuthorName string    `json:"authorName,omitempty"`
+	Body       string    `json:"body"`
+	// Internal marks a note that must never reach the requester.
+	Internal  bool      `json:"internal"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+// TicketFilter narrows the back-office ticket list.
+type TicketFilter struct {
+	Status     string
+	Priority   string
+	AssigneeID string
+	Search     string
+	Limit      int
 }
 
 // APIError is the uniform error body returned by the REST layer.

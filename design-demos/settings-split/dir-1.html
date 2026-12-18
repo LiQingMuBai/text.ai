@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>站点配置 · 方向 1 左侧分节导航</title>
+<link rel="stylesheet" href="shared/console.css" />
+<style>
+  /* Direction 1 — the settings view becomes a small shell of its own: a
+     hairline section list on the left, one section's cards on the right.
+     Nothing scrolls past the operator except the section they are editing. */
+  .cfg-shell {
+    display: grid; grid-template-columns: 216px minmax(0, 1fr);
+    gap: 26px; max-width: 1120px; margin: 0 auto; padding: 26px 22px 56px;
+    align-items: start;
+  }
+
+  .cfg-nav { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .cfg-nav-title {
+    margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .cfg-nav button {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 9px 10px; font: inherit; font-size: 13px; text-align: left;
+    border: 0; border-left: 2px solid transparent; background: transparent;
+    color: var(--fg-soft); cursor: pointer;
+  }
+  .cfg-nav button:hover { background: var(--surface-2); color: var(--fg); }
+  .cfg-nav button[data-active='1'] {
+    background: var(--primary-soft); color: var(--primary);
+    border-left-color: var(--primary); font-weight: 600;
+  }
+  .cfg-nav .n {
+    margin-left: auto; font-size: 11px; color: var(--muted);
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+  }
+
+  .cfg-body { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .cfg-sec-head { border-bottom: 2px solid var(--fg); padding-bottom: 10px; }
+  .cfg-sec-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.025em; }
+  .cfg-sec-head p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+  .cfg-save {
+    position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px;
+    padding: 12px 0 0; background: var(--bg);
+    box-shadow: 0 -12px 14px -10px var(--bg), 0 -1px 0 var(--line);
+  }
+
+  @media (max-width: 900px) {
+    .cfg-shell { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .cfg-nav { position: static; flex-direction: row; overflow-x: auto; }
+    .cfg-nav-title { display: none; }
+    .cfg-nav button { border-left: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .cfg-nav button[data-active='1'] { border-left-color: transparent; border-bottom-color: var(--primary); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-brand"><span class="brand-mark"></span></div>
+    <nav class="rail-nav">
+      <button class="topnav-item" title="会话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v10H8l-4 4z"/></svg></button>
+      <button class="topnav-item" title="知识库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg></button>
+      <button class="topnav-item" title="报表分析"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button class="topnav-item" title="审计日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></button>
+      <button class="topnav-item" data-active="1" title="站点配置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg></button>
+    </nav>
+    <div class="rail-foot"><span class="rail-avatar">A</span></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="topbar-company">Acme 科技</div>
+        <h1>站点配置</h1>
+        <div class="topbar-sub"><span class="presence-dot" data-status="online"></span><span>管理员 · 在线</span></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn ghost">退出</button>
+      </div>
+    </header>
+
+    <main class="settings">
+      <div class="cfg-shell">
+        <nav class="cfg-nav">
+          <p class="cfg-nav-title">配置分组</p>
+          <button data-active="1">访客体验 <span class="n">3</span></button>
+          <button>坐席效率 <span class="n">2</span></button>
+          <button>团队与权限 <span class="n">1</span></button>
+        </nav>
+
+        <div class="cfg-body">
+          <header class="cfg-sec-head">
+            <h2>访客体验</h2>
+            <p>访客打开会话时看到与听到的一切：问候语、界面语言、快捷问答链路。</p>
+          </header>
+
+          <section class="config-card">
+            <div class="config-card-head"><h3>欢迎词</h3></div>
+            <p class="pane-note">访客首次打开会话时，客服主动发送的第一条问候。留空则使用访客语言的默认问候。</p>
+            <textarea class="config-textarea" rows="3" placeholder="例如：你好，有什么可以帮您？">你好，欢迎咨询 Acme 科技。请描述您遇到的问题，我会尽快为您处理。</textarea>
+          </section>
+
+          <section class="config-card">
+            <div class="config-card-head"><h3>访客端语言</h3></div>
+            <p class="pane-note">访客看到的界面语言。「自动」跟随每位访客的浏览器语言。</p>
+            <select class="select">
+              <option>自动（跟随浏览器）</option>
+              <option>简体中文</option>
+              <option>English</option>
+            </select>
+          </section>
+
+          <section class="config-card">
+            <div class="config-card-head">
+              <h3>访客快捷问答</h3>
+              <button class="btn ghost">新增问题</button>
+            </div>
+            <p class="pane-note">最多 24 组。「上级问题」留空为顶级；选某一行，则该问题只在其上级被回答后出现。</p>
+
+            <div class="faq-flow-block">
+              <div class="faq-flow-head">
+                <h4>访客流程</h4>
+                <span class="faq-flow-note">访客一次只看到一个提问，顺序如下。</span>
+              </div>
+              <div class="faq-flow">
+                <div class="flow-row">
+                  <div class="flow-label" style="--depth:0"><span class="flow-step">1</span><span class="flow-q">我想了解价格</span></div>
+                  <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:1"></span></div>
+                </div>
+                <div class="flow-row">
+                  <div class="flow-label" style="--depth:1"><span class="flow-step">2</span><span class="flow-q">支持哪些支付方式</span></div>
+                  <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:2"></span></div>
+                </div>
+                <div class="flow-row">
+                  <div class="flow-label" style="--depth:0"><span class="flow-step">1</span><span class="flow-q">如何开发票</span></div>
+                  <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:1"></span></div>
+                </div>
+                <div class="flow-row">
+                  <div class="flow-label" style="--depth:1"><span class="flow-step">2</span><span class="flow-q">能开增值税专用发票吗</span></div>
+                  <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:2"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="config-table" style="min-width:760px">
+                <thead>
+                  <tr>
+                    <th class="col-idx">#</th>
+                    <th style="width:118px">上级问题</th>
+                    <th>问题</th>
+                    <th>回答</th>
+                    <th class="col-act"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-idx">1</td>
+                    <td><select><option>— 顶级</option><option>我想了解价格</option></select></td>
+                    <td><input value="我想了解价格" /></td>
+                    <td><input value="基础版 299 元 / 席 / 月，专业版 599 元。" /></td>
+                    <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                  </tr>
+                  <tr>
+                    <td class="col-idx">2</td>
+                    <td><select><option>— 顶级</option><option selected>我想了解价格</option></select></td>
+                    <td><input value="支持哪些支付方式" /></td>
+                    <td><input value="支持对公转账、支付宝与微信支付。" /></td>
+                    <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                  </tr>
+                  <tr>
+                    <td class="col-idx">3</td>
+                    <td><select><option>— 顶级</option><option>我想了解价格</option></select></td>
+                    <td><input value="如何开发票" /></td>
+                    <td><input value="在控制台「账单」页提交开票申请，3 个工作日寄出。" /></td>
+                    <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                  </tr>
+                  <tr>
+                    <td class="col-idx">4</td>
+                    <td><select><option>— 顶级</option><option>我想了解价格</option></select></td>
+                    <td><input value="能开增值税专用发票吗" /></td>
+                    <td><input value="可以，需提供纳税人识别号与开户信息。" /></td>
+                    <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="cfg-save">
+            <button class="btn ghost">放弃改动</button>
+            <button class="btn primary">保存「访客体验」</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

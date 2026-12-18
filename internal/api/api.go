@@ -113,6 +113,16 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("PATCH /api/v1/admin/canned-replies/{id}", a.requireAdmin(a.handleUpdateCannedReply))
 	mux.HandleFunc("DELETE /api/v1/admin/canned-replies/{id}", a.requireAdmin(a.handleDeleteCannedReply))
 
+	// Tickets: a shared work queue any agent may read and update; only admins
+	// may delete one.
+	mux.HandleFunc("GET /api/v1/agent/tickets", a.requireAgent(a.handleListTickets))
+	mux.HandleFunc("POST /api/v1/agent/tickets", a.requireAgent(a.handleCreateTicket))
+	mux.HandleFunc("GET /api/v1/agent/tickets/{id}", a.requireAgent(a.handleTicketDetail))
+	mux.HandleFunc("PATCH /api/v1/agent/tickets/{id}", a.requireAgent(a.handleUpdateTicket))
+	mux.HandleFunc("POST /api/v1/agent/tickets/{id}/messages", a.requireAgent(a.handleAddTicketMessage))
+	mux.HandleFunc("DELETE /api/v1/admin/tickets/{id}", a.requireAdmin(a.handleDeleteTicket))
+	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/ticket", a.requireAgent(a.handleCreateTicketFromConversation))
+
 	mux.HandleFunc("POST /api/v1/channels/{channel}/inbound", a.handleChannelInbound)
 
 	mux.HandleFunc("GET /ws", a.handleWS)

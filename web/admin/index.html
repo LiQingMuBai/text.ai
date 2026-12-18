@@ -7,7 +7,7 @@
   <title>TextAI Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261217b" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261218b" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -102,6 +102,7 @@
             </div>
             <div class="chat-actions">
               <button class="btn ghost" id="claim" type="button" data-i18n="actions.claim" hidden>Claim</button>
+              <button class="btn ghost" id="chat-ticket" type="button" data-i18n="tk.fromChat" hidden>Ticket</button>
               <select class="select" id="transfer-select" hidden></select>
               <button class="btn warn" id="close" type="button" data-i18n="actions.close" hidden>Close</button>
             </div>
@@ -193,143 +194,172 @@
       </main>
 
       <main class="settings" id="settings" hidden>
-        <div class="settings-inner">
-          <header class="settings-head">
-            <h2 data-i18n="settings.title">Site configuration</h2>
-            <p class="pane-note" data-i18n="settings.hint"></p>
-          </header>
+        <div class="cfg-shell">
+          <nav class="cfg-nav" id="cfg-nav">
+            <p class="cfg-nav-title" data-i18n="settings.navTitle">Groups</p>
+            <button type="button" data-section="visitor" data-active="1"><span data-i18n="settings.sec.visitor">Visitor experience</span><span class="n"></span></button>
+            <button type="button" data-section="agents"><span data-i18n="settings.sec.agents">Agent efficiency</span><span class="n"></span></button>
+            <button type="button" data-section="team"><span data-i18n="settings.sec.team">Team &amp; access</span><span class="n"></span></button>
+          </nav>
 
-          <section class="config-card">
-            <div class="config-card-head">
-              <h3 data-i18n="greeting.title">Welcome message</h3>
-            </div>
-            <p class="pane-note" data-i18n="greeting.hint"></p>
-            <textarea class="config-textarea" id="greeting-input" rows="3" maxlength="300" data-i18n-attr="placeholder:greeting.placeholder"></textarea>
-          </section>
+          <div class="cfg-body">
+            <section class="cfg-section" data-section="visitor">
+              <header class="cfg-sec-head">
+                <h2 data-i18n="settings.sec.visitor">Visitor experience</h2>
+                <p data-i18n="settings.sec.visitorHint"></p>
+              </header>
 
-          <section class="config-card">
-            <div class="config-card-head">
-              <h3 data-i18n="locale.title">Widget language</h3>
-            </div>
-            <p class="pane-note" data-i18n="locale.hint"></p>
-            <select class="select" id="widget-locale" data-i18n-attr="aria-label:locale.title"></select>
-          </section>
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="greeting.title">Welcome message</h3>
+                </div>
+                <p class="pane-note" data-i18n="greeting.hint"></p>
+                <textarea class="config-textarea" id="greeting-input" rows="3" maxlength="300" data-i18n-attr="placeholder:greeting.placeholder"></textarea>
+              </section>
 
-          <section class="config-card">
-            <div class="config-card-head">
-              <h3 data-i18n="nav.faq">Quick FAQ</h3>
-              <button class="btn ghost" id="faq-add" type="button" data-i18n="faq.add">Add question</button>
-            </div>
-            <p class="pane-note" data-i18n="faq.hint"></p>
-            <div class="faq-flow-block">
-              <div class="faq-flow-head">
-                <h4 data-i18n="faq.flowTitle">Visitor flow</h4>
-                <span class="faq-flow-note" data-i18n="faq.flowHint"></span>
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="locale.title">Widget language</h3>
+                </div>
+                <p class="pane-note" data-i18n="locale.hint"></p>
+                <select class="select" id="widget-locale" data-i18n-attr="aria-label:locale.title"></select>
+              </section>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="nav.faq">Quick FAQ</h3>
+                  <button class="btn ghost" id="faq-add" type="button" data-i18n="faq.add">Add question</button>
+                </div>
+                <p class="pane-note" data-i18n="faq.hint"></p>
+                <div class="faq-flow-block">
+                  <div class="faq-flow-head">
+                    <h4 data-i18n="faq.flowTitle">Visitor flow</h4>
+                    <span class="faq-flow-note" data-i18n="faq.flowHint"></span>
+                  </div>
+                  <div class="faq-flow" id="faq-flow"></div>
+                </div>
+                <div class="table-wrap">
+                  <table class="config-table faq-table">
+                    <thead>
+                      <tr>
+                        <th class="col-idx">#</th>
+                        <th class="col-parent" data-i18n="faq.parent">Follows</th>
+                        <th data-i18n="faq.question">Question</th>
+                        <th data-i18n="faq.answer">Answer</th>
+                        <th class="col-act"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="faq-rows"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <div class="cfg-save">
+                <button class="btn primary" id="config-save" type="button" data-i18n="faq.save">Save</button>
               </div>
-              <div class="faq-flow" id="faq-flow"></div>
-            </div>
-            <div class="table-wrap">
-              <table class="config-table faq-table">
-                <thead>
-                  <tr>
-                    <th class="col-idx">#</th>
-                    <th class="col-parent" data-i18n="faq.parent">Follows</th>
-                    <th data-i18n="faq.question">Question</th>
-                    <th data-i18n="faq.answer">Answer</th>
-                    <th class="col-act"></th>
-                  </tr>
-                </thead>
-                <tbody id="faq-rows"></tbody>
-              </table>
-            </div>
-          </section>
+            </section>
 
-          <section class="config-card" id="canned-card" hidden>
-            <div class="config-card-head">
-              <h3 data-i18n="canned.title">Canned replies</h3>
-              <div class="card-head-actions">
-                <label class="switch">
-                  <input type="checkbox" id="canned-autoreply" />
-                  <span data-i18n="canned.autoReply">Auto-reply</span>
-                </label>
-                <button class="btn ghost" id="canned-add" type="button" data-i18n="canned.add">Add reply</button>
+            <section class="cfg-section" data-section="agents" hidden>
+              <header class="cfg-sec-head">
+                <h2 data-i18n="settings.sec.agents">Agent efficiency</h2>
+                <p data-i18n="settings.sec.agentsHint"></p>
+              </header>
+
+              <section class="config-card" id="canned-card" hidden>
+                <div class="config-card-head">
+                  <h3 data-i18n="canned.title">Canned replies</h3>
+                  <div class="card-head-actions">
+                    <label class="switch">
+                      <input type="checkbox" id="canned-autoreply" />
+                      <span data-i18n="canned.autoReply">Auto-reply</span>
+                    </label>
+                    <button class="btn ghost" id="canned-add" type="button" data-i18n="canned.add">Add reply</button>
+                  </div>
+                </div>
+                <p class="pane-note" data-i18n="canned.hint"></p>
+                <div class="table-wrap">
+                  <table class="config-table canned-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="canned.titleCol">Title</th>
+                        <th data-i18n="canned.contentCol">Content</th>
+                        <th data-i18n="canned.keywordsCol">Keywords</th>
+                        <th class="col-act"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="canned-rows"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="nav.title">Console navigation</h3>
+                  <button class="btn ghost" id="nav-add" type="button" data-i18n="nav.add">Add entry</button>
+                </div>
+                <p class="pane-note" data-i18n="nav.hint"></p>
+                <div class="table-wrap">
+                  <table class="config-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="nav.label">Label</th>
+                        <th data-i18n="nav.target">Target</th>
+                        <th class="col-act"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="nav-rows"></tbody>
+                  </table>
+                </div>
+                <datalist id="nav-targets">
+                  <option value="inbox"></option>
+                  <option value="settings"></option>
+                </datalist>
+              </section>
+
+              <div class="cfg-save">
+                <button class="btn primary" id="config-save-agents" type="button" data-i18n="faq.save">Save</button>
               </div>
-            </div>
-            <p class="pane-note" data-i18n="canned.hint"></p>
-            <div class="table-wrap">
-              <table class="config-table canned-table">
-                <thead>
-                  <tr>
-                    <th data-i18n="canned.titleCol">Title</th>
-                    <th data-i18n="canned.contentCol">Content</th>
-                    <th data-i18n="canned.keywordsCol">Keywords</th>
-                    <th class="col-act"></th>
-                  </tr>
-                </thead>
-                <tbody id="canned-rows"></tbody>
-              </table>
-            </div>
-          </section>
+            </section>
 
-          <section class="config-card">
-            <div class="config-card-head">
-              <h3 data-i18n="nav.title">Console navigation</h3>
-              <button class="btn ghost" id="nav-add" type="button" data-i18n="nav.add">Add entry</button>
-            </div>
-            <p class="pane-note" data-i18n="nav.hint"></p>
-            <div class="table-wrap">
-              <table class="config-table">
-                <thead>
-                  <tr>
-                    <th data-i18n="nav.label">Label</th>
-                    <th data-i18n="nav.target">Target</th>
-                    <th class="col-act"></th>
-                  </tr>
-                </thead>
-                <tbody id="nav-rows"></tbody>
-              </table>
-            </div>
-            <datalist id="nav-targets">
-              <option value="inbox"></option>
-              <option value="settings"></option>
-            </datalist>
-          </section>
+            <section class="cfg-section" data-section="team" hidden>
+              <header class="cfg-sec-head">
+                <h2 data-i18n="settings.sec.team">Team &amp; access</h2>
+                <p data-i18n="settings.sec.teamHint"></p>
+              </header>
 
-          <section class="config-card" id="seats-card" hidden>
-            <div class="config-card-head">
-              <h3 data-i18n="seats.title">Agent seats</h3>
-              <span class="faq-flow-note" data-i18n="seats.hint"></span>
-            </div>
-            <div class="table-wrap">
-              <table class="config-table seats-table">
-                <thead>
-                  <tr>
-                    <th data-i18n="seats.name">Display name</th>
-                    <th data-i18n="seats.username">Username</th>
-                    <th data-i18n="seats.role">Role</th>
-                    <th data-i18n="seats.status">Status</th>
-                    <th data-i18n="seats.max">Max concurrent</th>
-                    <th class="col-act"></th>
-                  </tr>
-                </thead>
-                <tbody id="seat-rows"></tbody>
-              </table>
-            </div>
-            <form class="seat-form" id="seat-form" autocomplete="off">
-              <input id="seat-name" maxlength="60" data-i18n-attr="placeholder:seats.name" />
-              <input id="seat-username" maxlength="60" required data-i18n-attr="placeholder:seats.username" />
-              <input id="seat-password" type="password" maxlength="100" autocomplete="new-password" required data-i18n-attr="placeholder:seats.password" />
-              <select id="seat-role">
-                <option value="agent">agent</option>
-                <option value="admin">admin</option>
-              </select>
-              <input id="seat-max" type="number" min="1" max="100" value="100" aria-label="max concurrent" />
-              <button class="btn primary" id="seat-submit" type="submit" data-i18n="seats.create">Create seat</button>
-            </form>
-          </section>
-
-          <div class="settings-actions">
-            <button class="btn primary" id="config-save" type="button" data-i18n="faq.save">Save</button>
+              <section class="config-card" id="seats-card" hidden>
+                <div class="config-card-head">
+                  <h3 data-i18n="seats.title">Agent seats</h3>
+                  <span class="faq-flow-note" data-i18n="seats.hint"></span>
+                </div>
+                <div class="table-wrap">
+                  <table class="config-table seats-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="seats.name">Display name</th>
+                        <th data-i18n="seats.username">Username</th>
+                        <th data-i18n="seats.role">Role</th>
+                        <th data-i18n="seats.status">Status</th>
+                        <th data-i18n="seats.max">Max concurrent</th>
+                        <th class="col-act"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="seat-rows"></tbody>
+                  </table>
+                </div>
+                <form class="seat-form" id="seat-form" autocomplete="off">
+                  <input id="seat-name" maxlength="60" data-i18n-attr="placeholder:seats.name" />
+                  <input id="seat-username" maxlength="60" required data-i18n-attr="placeholder:seats.username" />
+                  <input id="seat-password" type="password" maxlength="100" autocomplete="new-password" required data-i18n-attr="placeholder:seats.password" />
+                  <select id="seat-role">
+                    <option value="agent">agent</option>
+                    <option value="admin">admin</option>
+                  </select>
+                  <input id="seat-max" type="number" min="1" max="100" value="100" aria-label="max concurrent" />
+                  <button class="btn primary" id="seat-submit" type="submit" data-i18n="seats.create">Create seat</button>
+                </form>
+              </section>
+            </section>
           </div>
         </div>
       </main>
@@ -574,6 +604,55 @@
         </div>
       </main>
 
+      <main class="tickets" id="tickets" hidden>
+        <aside class="tk-list-pane">
+          <header class="tk-list-head">
+            <h2 data-i18n="tk.title">Tickets</h2>
+            <button class="btn primary" id="tk-new" type="button" data-i18n="tk.new">New ticket</button>
+          </header>
+          <div class="tk-filters">
+            <div class="tabs" id="tk-tabs"></div>
+            <label class="switch tk-mine"><input type="checkbox" id="tk-mine" /><span data-i18n="tk.mine">Assigned to me</span></label>
+          </div>
+          <input class="search" id="tk-search" type="search" autocomplete="off" data-i18n-attr="placeholder:tk.searchPh" />
+          <div class="tk-list" id="tk-list"></div>
+        </aside>
+
+        <section class="tk-detail">
+          <div class="tk-detail-empty" id="tk-empty">
+            <p data-i18n="tk.selectOne">Select a ticket to see its details.</p>
+          </div>
+          <div class="tk-detail-body" id="tk-body" hidden>
+            <header class="tk-detail-head">
+              <input class="tk-subject" id="tk-subject" maxlength="200" data-i18n-attr="placeholder:tk.subjectPh" />
+              <div class="tk-detail-actions">
+                <button class="btn ghost" id="tk-save" type="button" data-i18n="canned.save">Save</button>
+                <button class="btn warn" id="tk-delete" type="button" data-i18n="tk.delete" hidden>Delete</button>
+              </div>
+            </header>
+            <div class="tk-meta">
+              <label class="tk-field"><span data-i18n="tk.status">Status</span><select class="select" id="tk-status"></select></label>
+              <label class="tk-field"><span data-i18n="tk.priority">Priority</span><select class="select" id="tk-priority"></select></label>
+              <label class="tk-field"><span data-i18n="tk.assignee">Assignee</span><select class="select" id="tk-assignee"></select></label>
+              <label class="tk-field"><span data-i18n="tk.category">Category</span><input class="tk-category" id="tk-category" maxlength="64" data-i18n-attr="placeholder:tk.categoryPh" /></label>
+            </div>
+            <dl class="tk-facts" id="tk-facts"></dl>
+            <div class="tk-thread-head">
+              <h3 data-i18n="tk.thread">Activity</h3>
+              <span class="tk-thread-count" id="tk-thread-count"></span>
+            </div>
+            <div class="tk-thread" id="tk-thread"></div>
+            <div class="tk-composer">
+              <textarea id="tk-reply" rows="2" maxlength="5000" data-i18n-attr="placeholder:tk.replyPh"></textarea>
+              <div class="tk-composer-foot">
+                <label class="switch"><input type="checkbox" id="tk-internal" /><span data-i18n="tk.internal">Internal note</span></label>
+                <button class="btn primary" id="tk-send" type="button" data-i18n="tk.send">Add</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
       <main class="settings" id="knowledge" hidden>
         <div class="kb-inner">
 
@@ -702,6 +781,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261217b" type="module"></script>
+  <script src="/admin/admin.js?v=20261218b" type="module"></script>
 </body>
 </html>

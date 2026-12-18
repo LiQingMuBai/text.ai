@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>站点配置 · 方向 3 配置目录 + 独立子页</title>
+<link rel="stylesheet" href="shared/console.css" />
+<style>
+  /* Direction 3 — the settings entry stops being a form and becomes a table of
+     contents. Each configuration domain is one row; opening a row gives that
+     domain a full page of its own. The header is set in brand ink so the
+     index reads as a cover page rather than more form. */
+  .cfg-cover {
+    background: var(--brand-ink); color: #fbfbfa;
+    border-bottom: 2px solid var(--brand-gold);
+    padding: 26px 22px 22px;
+  }
+  .cfg-cover-inner {
+    max-width: 1160px; margin: 0 auto;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+  }
+  .cfg-cover h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.03em; }
+  .cfg-cover p { margin: 8px 0 0; font-size: 13px; color: #b9b9b6; max-width: 46ch; line-height: 1.55; }
+  .cfg-cover .stamp {
+    flex: none; text-align: right; font-family: var(--mono);
+    font-size: 11px; color: var(--brand-gold); line-height: 1.7;
+  }
+
+  .cfg-index {
+    max-width: 1160px; margin: 0 auto; padding: 26px 22px 56px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    gap: 0 40px;
+  }
+
+  /* One row per domain: index number, name + summary, current state, chevron.
+     Hairlines between rows so the list scans like a printed contents page. */
+  .cfg-item {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) 68px 18px;
+    align-items: center; gap: 14px; width: 100%;
+    padding: 16px 4px; font: inherit; text-align: left; cursor: pointer;
+    border: 0; border-bottom: 1px solid var(--line); background: transparent;
+    color: var(--fg);
+  }
+  .cfg-item:hover { background: var(--surface-2); }
+  .cfg-item:first-child, .cfg-item:nth-child(2) { border-top: 2px solid var(--fg); }
+
+  .cfg-idx {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: 13px; color: var(--muted);
+  }
+  .cfg-item-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .cfg-item-title { font-size: 15px; font-weight: 700; letter-spacing: -.015em; }
+  .cfg-item-sum {
+    font-size: 12px; color: var(--muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .cfg-state {
+    justify-self: end; text-align: center;
+    padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
+  }
+  .cfg-state[data-state='set'] { color: var(--success); border-color: var(--success); }
+  .cfg-state[data-state='count'] { color: var(--primary); border-color: var(--primary); }
+  .cfg-state[data-state='empty'] { color: var(--warning); border-color: var(--warning); }
+  .cfg-chev { width: 16px; height: 16px; color: var(--rule-strong); }
+  .cfg-item:hover .cfg-chev { color: var(--fg); }
+
+  @media (max-width: 720px) {
+    .cfg-index { grid-template-columns: minmax(0, 1fr); padding: 20px 16px 48px; }
+    .cfg-item:first-child { border-top: 2px solid var(--fg); }
+    .cfg-item:nth-child(2) { border-top: 0; }
+    .cfg-cover-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-brand"><span class="brand-mark"></span></div>
+    <nav class="rail-nav">
+      <button class="topnav-item" title="会话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v10H8l-4 4z"/></svg></button>
+      <button class="topnav-item" title="知识库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg></button>
+      <button class="topnav-item" title="报表分析"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button class="topnav-item" title="审计日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></button>
+      <button class="topnav-item" data-active="1" title="站点配置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg></button>
+    </nav>
+    <div class="rail-foot"><span class="rail-avatar">A</span></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="topbar-company">Acme 科技</div>
+        <h1>站点配置</h1>
+        <div class="topbar-sub"><span class="presence-dot" data-status="online"></span><span>管理员 · 在线</span></div>
+      </div>
+      <div class="topbar-actions"><button class="btn ghost">退出</button></div>
+    </header>
+
+    <main class="settings">
+      <header class="cfg-cover">
+        <div class="cfg-cover-inner">
+          <div>
+            <h2>站点配置</h2>
+            <p>六项配置，各自一页。这里只列目录与当前状态，点开某一项再修改它的内容。</p>
+          </div>
+          <div class="stamp">
+            6 个配置域<br />
+            上次保存 2026-12-18 17:20
+          </div>
+        </div>
+      </header>
+
+      <div class="cfg-index">
+        <button class="cfg-item">
+          <span class="cfg-idx">01</span>
+          <span class="cfg-item-main">
+            <span class="cfg-item-title">欢迎词</span>
+            <span class="cfg-item-sum">访客首次打开会话时收到的第一条问候</span>
+          </span>
+          <span class="cfg-state" data-state="set">已设置</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+
+        <button class="cfg-item">
+          <span class="cfg-idx">02</span>
+          <span class="cfg-item-main">
+            <span class="cfg-item-title">访客端语言</span>
+            <span class="cfg-item-sum">访客看到的界面语言，当前：自动（跟随浏览器）</span>
+          </span>
+          <span class="cfg-state" data-state="set">自动</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+
+        <button class="cfg-item">
+          <span class="cfg-idx">03</span>
+          <span class="cfg-item-main">
+            <span class="cfg-item-title">访客快捷问答</span>
+            <span class="cfg-item-sum">最多 24 组，按层级依次向访客提问</span>
+          </span>
+          <span class="cfg-state" data-state="count">4 组</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+
+        <button class="cfg-item">
+          <span class="cfg-idx">04</span>
+          <span class="cfg-item-main">
+            <span class="cfg-item-title">预设回复</span>
+            <span class="cfg-item-sum">坐席一键插入的回复模板，已开启关键词自动回复</span>
+          </span>
+          <span class="cfg-state" data-state="count">12 条</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+
+        <button class="cfg-item">
+          <span class="cfg-idx">05</span>
+          <span class="cfg-item-main">
+            <span class="cfg-item-title">后台导航</span>
+            <span class="cfg-item-sum">顶部导航最多 8 条，会话与站点配置为内置视图</span>
+          </span>
+          <span class="cfg-state" data-state="count">5 条</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+
+        <button class="cfg-item">
+          <span class="cfg-idx">06</span>
+          <span class="cfg-item-main">
+            <span class="cfg-item-title">客服席位</span>
+            <span class="cfg-item-sum">为团队开通席位，访客自动分配给在线客服</span>
+          </span>
+          <span class="cfg-state" data-state="count">3 位</span>
+          <svg class="cfg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

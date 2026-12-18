@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>站点配置 · 方向 2 顶部受众标签</title>
+<link rel="stylesheet" href="shared/console.css" />
+<style>
+  /* Direction 2 — keep the single scrolling page, but cut it into audience
+     tabs. The tab bar is an underline rail over the existing full-width
+     column, so the change is small; only the current audience is on screen. */
+  .cfg-tabs {
+    display: flex; gap: 2px; border-bottom: 2px solid var(--fg);
+    margin-bottom: 4px;
+  }
+  .cfg-tabs button {
+    display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+    padding: 10px 18px 11px; font: inherit; cursor: pointer;
+    border: 0; border-bottom: 2px solid transparent; margin-bottom: -2px;
+    background: transparent; color: var(--muted); text-align: left;
+  }
+  .cfg-tabs button:hover { color: var(--fg); background: var(--surface-2); }
+  .cfg-tabs button[data-active='1'] { color: var(--fg); border-bottom-color: var(--primary); }
+  .cfg-tabs .t-label { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+  .cfg-tabs .t-note { font-size: 11px; color: var(--muted); }
+  .cfg-tabs button[data-active='1'] .t-note { color: var(--fg-soft); }
+
+  /* A quiet scope chip on each card says which surface the setting touches. */
+  .scope {
+    margin-left: auto; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--line); font-size: 11px; color: var(--muted);
+  }
+  .scope[data-scope='widget'] { color: var(--primary); border-color: var(--primary); }
+  .scope[data-scope='console'] { color: var(--success); border-color: var(--success); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-brand"><span class="brand-mark"></span></div>
+    <nav class="rail-nav">
+      <button class="topnav-item" title="会话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v10H8l-4 4z"/></svg></button>
+      <button class="topnav-item" title="知识库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg></button>
+      <button class="topnav-item" title="报表分析"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button class="topnav-item" title="审计日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></button>
+      <button class="topnav-item" data-active="1" title="站点配置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg></button>
+    </nav>
+    <div class="rail-foot"><span class="rail-avatar">A</span></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="topbar-company">Acme 科技</div>
+        <h1>站点配置</h1>
+        <div class="topbar-sub"><span class="presence-dot" data-status="online"></span><span>管理员 · 在线</span></div>
+      </div>
+      <div class="topbar-actions"><button class="btn ghost">退出</button></div>
+    </header>
+
+    <main class="settings">
+      <div class="settings-inner">
+        <header class="settings-head">
+          <p class="pane-note">按受众分成三页，每页只显示会影响这一端访客或坐席的设置。</p>
+        </header>
+
+        <nav class="cfg-tabs">
+          <button data-active="1"><span class="t-label">访客端</span><span class="t-note">问候 · 语言 · 快捷问答</span></button>
+          <button><span class="t-label">坐席端</span><span class="t-note">预设回复 · 后台导航</span></button>
+          <button><span class="t-label">团队</span><span class="t-note">客服席位</span></button>
+        </nav>
+
+        <section class="config-card">
+          <div class="config-card-head">
+            <h3>欢迎词</h3>
+            <span class="scope" data-scope="widget">访客可见</span>
+          </div>
+          <p class="pane-note">访客首次打开会话时，客服主动发送的第一条问候。留空则使用访客语言的默认问候。</p>
+          <textarea class="config-textarea" rows="3" placeholder="例如：你好，有什么可以帮您？">你好，欢迎咨询 Acme 科技。请描述您遇到的问题，我会尽快为您处理。</textarea>
+        </section>
+
+        <section class="config-card">
+          <div class="config-card-head">
+            <h3>访客端语言</h3>
+            <span class="scope" data-scope="widget">访客可见</span>
+          </div>
+          <p class="pane-note">访客看到的界面语言。「自动」跟随每位访客的浏览器语言。</p>
+          <select class="select">
+            <option>自动（跟随浏览器）</option>
+            <option>简体中文</option>
+            <option>English</option>
+          </select>
+        </section>
+
+        <section class="config-card">
+          <div class="config-card-head">
+            <h3>访客快捷问答</h3>
+            <span class="scope" data-scope="widget">访客可见</span>
+            <button class="btn ghost">新增问题</button>
+          </div>
+          <p class="pane-note">最多 24 组。「上级问题」留空为顶级；选某一行，则该问题只在其上级被回答后出现。</p>
+
+          <div class="faq-flow-block">
+            <div class="faq-flow-head">
+              <h4>访客流程</h4>
+              <span class="faq-flow-note">访客一次只看到一个提问，顺序如下。</span>
+            </div>
+            <div class="faq-flow">
+              <div class="flow-row">
+                <div class="flow-label" style="--depth:0"><span class="flow-step">1</span><span class="flow-q">我想了解价格</span></div>
+                <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:1"></span></div>
+              </div>
+              <div class="flow-row">
+                <div class="flow-label" style="--depth:1"><span class="flow-step">2</span><span class="flow-q">支持哪些支付方式</span></div>
+                <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:2"></span></div>
+              </div>
+              <div class="flow-row">
+                <div class="flow-label" style="--depth:0"><span class="flow-step">1</span><span class="flow-q">如何开发票</span></div>
+                <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:1"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="config-table" style="min-width:760px">
+              <thead>
+                <tr>
+                  <th class="col-idx">#</th>
+                  <th style="width:118px">上级问题</th>
+                  <th>问题</th>
+                  <th>回答</th>
+                  <th class="col-act"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-idx">1</td>
+                  <td><select><option>— 顶级</option><option>如何开发票</option></select></td>
+                  <td><input value="我想了解价格" /></td>
+                  <td><input value="基础版 299 元 / 席 / 月，专业版 599 元。" /></td>
+                  <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                </tr>
+                <tr>
+                  <td class="col-idx">2</td>
+                  <td><select><option>— 顶级</option><option selected>我想了解价格</option></select></td>
+                  <td><input value="支持哪些支付方式" /></td>
+                  <td><input value="支持对公转账、支付宝与微信支付。" /></td>
+                  <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                </tr>
+                <tr>
+                  <td class="col-idx">3</td>
+                  <td><select><option selected>— 顶级</option><option>我想了解价格</option></select></td>
+                  <td><input value="如何开发票" /></td>
+                  <td><input value="在控制台「账单」页提交开票申请，3 个工作日寄出。" /></td>
+                  <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="settings-actions">
+          <button class="btn ghost">放弃改动</button>
+          <button class="btn primary">保存本页</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

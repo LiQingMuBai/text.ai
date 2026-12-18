@@ -570,6 +570,33 @@ var coreSchema = []string{
     updated_at TEXT NOT NULL
 )`,
 	`CREATE INDEX IF NOT EXISTS idx_canned_updated ON canned_replies(updated_at)`,
+	`CREATE TABLE IF NOT EXISTS tickets (
+    id              TEXT PRIMARY KEY,
+    subject         TEXT NOT NULL,
+    description     TEXT NOT NULL DEFAULT '',
+    status          TEXT NOT NULL DEFAULT 'new',
+    priority        TEXT NOT NULL DEFAULT 'normal',
+    category        TEXT NOT NULL DEFAULT '',
+    assignee_id     TEXT NOT NULL DEFAULT '',
+    creator_id      TEXT NOT NULL DEFAULT '',
+    visitor_id      TEXT NOT NULL DEFAULT '',
+    conversation_id TEXT NOT NULL DEFAULT '',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    resolved_at     TEXT
+)`,
+	`CREATE INDEX IF NOT EXISTS idx_ticket_status   ON tickets(status, updated_at)`,
+	`CREATE INDEX IF NOT EXISTS idx_ticket_assignee ON tickets(assignee_id, status)`,
+	`CREATE TABLE IF NOT EXISTS ticket_messages (
+    id          TEXT PRIMARY KEY,
+    ticket_id   TEXT NOT NULL,
+    author_id   TEXT NOT NULL DEFAULT '',
+    author_name TEXT NOT NULL DEFAULT '',
+    body        TEXT NOT NULL,
+    internal    INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL
+)`,
+	`CREATE INDEX IF NOT EXISTS idx_ticket_msg ON ticket_messages(ticket_id, created_at)`,
 }
 
 // mysqlCoreSchema is coreSchema ported to MySQL: primary keys become bounded
@@ -655,6 +682,33 @@ var mysqlCoreSchema = []string{
     created_at VARCHAR(40)  NOT NULL,
     updated_at VARCHAR(40)  NOT NULL,
     INDEX idx_canned_updated (updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	`CREATE TABLE IF NOT EXISTS tickets (
+    id              VARCHAR(64)  NOT NULL PRIMARY KEY,
+    subject         VARCHAR(255) NOT NULL,
+    description     TEXT         NOT NULL,
+    status          VARCHAR(16)  NOT NULL DEFAULT 'new',
+    priority        VARCHAR(16)  NOT NULL DEFAULT 'normal',
+    category        VARCHAR(64)  NOT NULL DEFAULT '',
+    assignee_id     VARCHAR(64)  NOT NULL DEFAULT '',
+    creator_id      VARCHAR(64)  NOT NULL DEFAULT '',
+    visitor_id      VARCHAR(64)  NOT NULL DEFAULT '',
+    conversation_id VARCHAR(64)  NOT NULL DEFAULT '',
+    created_at      VARCHAR(40)  NOT NULL,
+    updated_at      VARCHAR(40)  NOT NULL,
+    resolved_at     VARCHAR(40)  NULL,
+    INDEX idx_ticket_status (status, updated_at),
+    INDEX idx_ticket_assignee (assignee_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	`CREATE TABLE IF NOT EXISTS ticket_messages (
+    id          VARCHAR(64)  NOT NULL PRIMARY KEY,
+    ticket_id   VARCHAR(64)  NOT NULL,
+    author_id   VARCHAR(64)  NOT NULL DEFAULT '',
+    author_name VARCHAR(191) NOT NULL DEFAULT '',
+    body        TEXT         NOT NULL,
+    internal    INT          NOT NULL DEFAULT 0,
+    created_at  VARCHAR(40)  NOT NULL,
+    INDEX idx_ticket_msg (ticket_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 }
 

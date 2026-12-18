@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>站点配置 · 方向 3 子页（访客快捷问答）</title>
+<link rel="stylesheet" href="shared/console.css" />
+<style>
+  /* The drilled-in page for direction 3: one domain, full width, its own
+     header and its own save bar. Reachable from the index in dir-3.html. */
+  .cfg-page { max-width: 980px; margin: 0 auto; padding: 20px 22px 0; }
+
+  .cfg-back {
+    display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px;
+    padding: 4px 0; border: 0; background: transparent; cursor: pointer;
+    font: inherit; font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .cfg-back:hover { color: var(--fg); }
+  .cfg-back svg { width: 14px; height: 14px; }
+
+  .cfg-page-head { border-bottom: 2px solid var(--fg); padding-bottom: 12px; margin-bottom: 20px; }
+  .cfg-page-head .eyebrow {
+    font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .05em;
+  }
+  .cfg-page-head h2 { margin: 4px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -.03em; }
+  .cfg-page-head p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+  .cfg-page-body { display: flex; flex-direction: column; gap: 18px; }
+
+  .cfg-save {
+    position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px;
+    padding: 12px 0; margin-top: 4px;
+    background: linear-gradient(to top, var(--bg) 62%, transparent);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-brand"><span class="brand-mark"></span></div>
+    <nav class="rail-nav">
+      <button class="topnav-item" title="会话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v10H8l-4 4z"/></svg></button>
+      <button class="topnav-item" title="知识库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg></button>
+      <button class="topnav-item" title="报表分析"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button class="topnav-item" title="审计日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></button>
+      <button class="topnav-item" data-active="1" title="站点配置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/></svg></button>
+    </nav>
+    <div class="rail-foot"><span class="rail-avatar">A</span></div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="topbar-company">Acme 科技</div>
+        <h1>站点配置</h1>
+        <div class="topbar-sub"><span class="presence-dot" data-status="online"></span><span>管理员 · 在线</span></div>
+      </div>
+      <div class="topbar-actions"><button class="btn ghost">退出</button></div>
+    </header>
+
+    <main class="settings">
+      <div class="cfg-page">
+        <button class="cfg-back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+          站点配置
+        </button>
+
+        <header class="cfg-page-head">
+          <div class="eyebrow">03 / 06</div>
+          <h2>访客快捷问答</h2>
+          <p>最多 24 组。「上级问题」留空为顶级；选某一行，则该问题只在其上级被回答后出现。</p>
+        </header>
+
+        <div class="cfg-page-body">
+          <section class="config-card">
+            <div class="config-card-head">
+              <h3>访客流程</h3>
+              <span class="faq-flow-note">访客一次只看到一个提问，顺序如下。</span>
+            </div>
+            <div class="faq-flow">
+              <div class="flow-row">
+                <div class="flow-label" style="--depth:0"><span class="flow-step">1</span><span class="flow-q">我想了解价格</span></div>
+                <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:1"></span></div>
+              </div>
+              <div class="flow-row">
+                <div class="flow-label" style="--depth:1"><span class="flow-step">2</span><span class="flow-q">支持哪些支付方式</span></div>
+                <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:2"></span></div>
+              </div>
+              <div class="flow-row">
+                <div class="flow-label" style="--depth:0"><span class="flow-step">1</span><span class="flow-q">如何开发票</span></div>
+                <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:1"></span></div>
+              </div>
+              <div class="flow-row">
+                <div class="flow-label" style="--depth:1"><span class="flow-step">2</span><span class="flow-q">能开增值税专用发票吗</span></div>
+                <div class="flow-track" style="--steps:2"><span class="flow-bar" style="--step:2"></span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="config-card">
+            <div class="config-card-head">
+              <h3>问题列表</h3>
+              <button class="btn ghost">新增问题</button>
+            </div>
+            <div class="table-wrap">
+              <table class="config-table" style="min-width:760px">
+                <thead>
+                  <tr>
+                    <th class="col-idx">#</th>
+                    <th style="width:118px">上级问题</th>
+                    <th>问题</th>
+                    <th>回答</th>
+                    <th class="col-act"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-idx">1</td>
+                    <td><select><option>— 顶级</option><option>如何开发票</option></select></td>
+                    <td><input value="我想了解价格" /></td>
+                    <td><input value="基础版 299 元 / 席 / 月，专业版 599 元。" /></td>
+                    <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                  </tr>
+                  <tr>
+                    <td class="col-idx">2</td>
+                    <td><select><option>— 顶级</option><option selected>我想了解价格</option></select></td>
+                    <td><input value="支持哪些支付方式" /></td>
+                    <td><input value="支持对公转账、支付宝与微信支付。" /></td>
+                    <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                  </tr>
+                  <tr>
+                    <td class="col-idx">3</td>
+                    <td><select><option selected>— 顶级</option><option>我想了解价格</option></select></td>
+                    <td><input value="如何开发票" /></td>
+                    <td><input value="在控制台「账单」页提交开票申请，3 个工作日寄出。" /></td>
+                    <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                  </tr>
+                  <tr>
+                    <td class="col-idx">4</td>
+                    <td><select><option>— 顶级</option><option selected>如何开发票</option></select></td>
+                    <td><input value="能开增值税专用发票吗" /></td>
+                    <td><input value="可以，需提供纳税人识别号与开户信息。" /></td>
+                    <td><div class="row-actions"><button class="icon-btn">↑</button><button class="icon-btn">↓</button><button class="icon-btn" data-remove>✕</button></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="cfg-save">
+            <button class="btn ghost">放弃改动</button>
+            <button class="btn primary">保存</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
