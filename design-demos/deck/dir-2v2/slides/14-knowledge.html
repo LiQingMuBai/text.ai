@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 知识库</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  .hero{ margin-top:44px; display:grid; grid-template-columns:1.16fr .84fr; gap:56px; align-items:start; }
+
+  /* ── 主角：访客端那棵问答树 ── */
+  .panel .bar{ height:62px; gap:16px; }
+  .panel .bar .en{ font-family:var(--mono); font-size:16px; letter-spacing:.06em; color:var(--muted); }
+  .panel .bar .tag{ margin-left:auto; font-family:var(--mono); font-size:16px; color:var(--signal-text); }
+  .panel .bd{ padding:0; }
+
+  .row{ display:flex; gap:18px; align-items:flex-start; padding:20px 26px; border-bottom:1px solid var(--rule); position:relative; }
+  .row:last-child{ border-bottom:none; }
+  .row .qn{ flex:none; width:40px; padding-top:4px; font-family:var(--mono); font-size:16px; color:var(--muted); }
+  .row .body{ min-width:0; }
+  .row .q{ font-size:26px; color:var(--ink); }
+  .row .a{ margin-top:8px; font-size:24px; line-height:1.45; color:var(--muted); }
+  .row.kid{ padding-left:84px; }
+  .row.kid::before{ content:""; position:absolute; left:46px; top:0; bottom:0; width:1px; background:var(--rule-strong); }
+  .row.kid .q::before{ content:""; position:absolute; left:46px; top:33px; width:22px; height:1px; background:var(--rule-strong); }
+  .row.kid .q{ font-size:24px; color:var(--ink-soft); }
+
+  /* ── 右：结构 / 上限 / 清理 ── */
+  .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); padding-bottom:16px; border-bottom:1px solid var(--rule-strong); }
+  .bt + .bt{ margin-top:40px; }
+  .kv + .bt{ margin-top:38px; }
+
+  .kv{ margin-top:22px; display:flex; flex-direction:column; gap:14px; }
+  .kv .r{ display:grid; grid-template-columns:104px 1fr; gap:20px; align-items:baseline; }
+  .kv .k{ font-family:var(--mono); font-size:17px; color:var(--signal-text); }
+  .kv .v{ font-size:20px; line-height:1.4; color:var(--ink); }
+  .kv .v em{ font-style:normal; color:var(--muted); }
+
+  .lims{ margin-top:22px; display:flex; gap:56px; }
+  .lim .n{ font-size:60px; font-weight:600; line-height:.9; letter-spacing:-.03em; color:var(--ink); }
+  .lim .n small{ font-size:24px; font-weight:500; color:var(--ink-soft); margin-left:6px; }
+  .lim .l{ margin-top:10px; font-size:20px; color:var(--muted); }
+
+  .clean{ margin-top:24px; font-size:24px; line-height:1.5; color:var(--muted); }
+  .clean b{ color:var(--ink); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">知识库 / Knowledge</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">把常见问题，编成访客能点的一棵树。</h2>
+    <p class="secsub">每条问答都能挂子问题。访客在组件里逐层点下去，自己找到答案——不必排队等坐席。</p>
+
+    <div class="hero">
+      <section class="panel">
+        <div class="bar"><span class="ttl">快速问答</span><span class="en">Quick answers</span><span class="tag">访客端组件</span></div>
+        <div class="bd">
+          <div class="row">
+            <span class="qn">Q1</span>
+            <div class="body">
+              <div class="q">如何开通与计费？</div>
+              <div class="a">注册即开通；专业版按席位计费，支持包月、半年与包年。</div>
+            </div>
+          </div>
+          <div class="row kid">
+            <span class="qn">Q2</span>
+            <div class="body"><div class="q">专业版一个月多少钱？</div></div>
+          </div>
+          <div class="row kid">
+            <span class="qn">Q3</span>
+            <div class="body"><div class="q">可以随时取消吗？</div></div>
+          </div>
+          <div class="row">
+            <span class="qn">Q4</span>
+            <div class="body">
+              <div class="q">我的数据放在哪里？</div>
+              <div class="a">每个租户一个独立私有库，彼此不可见，平台不会读取对话内容。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div>
+        <div class="bt">每条问答的结构 / STRUCTURE</div>
+        <div class="kv">
+          <div class="r"><span class="k">question</span><span class="v">访客看到的问题</span></div>
+          <div class="r"><span class="k">answer</span><span class="v">展开后的答案</span></div>
+          <div class="r"><span class="k">parent</span><span class="v">父问题 <em>· 留空即顶级</em></span></div>
+        </div>
+
+        <div class="bt">上限 / LIMITS</div>
+        <div class="lims">
+          <div class="lim">
+            <div class="n num">24<small>条</small></div>
+            <div class="l">每个站点最多</div>
+          </div>
+          <div class="lim">
+            <div class="n num">10<small>层</small></div>
+            <div class="l">最深嵌套</div>
+          </div>
+        </div>
+
+        <div class="clean">
+          指向了不存在的父问题、指向自己、成环或超过深度上限的条目，会被<b>自动降为顶级</b>——树永远是干净的。
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>14 / 18</span><span>知识库 / Knowledge</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

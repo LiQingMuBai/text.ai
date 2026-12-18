@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 自动回复</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  .hero{ margin-top:44px; display:grid; grid-template-columns:1.28fr .72fr; gap:52px; align-items:start; }
+
+  /* ── 主角：对话流，被命中的关键词亮起来 ── */
+  .panel .bar{ height:62px; gap:16px; }
+  .panel .bar .en{ font-family:var(--mono); font-size:16px; letter-spacing:.06em; color:var(--muted); }
+  .panel .bar .tag{ margin-left:auto; font-family:var(--mono); font-size:16px; color:var(--muted); }
+  .panel .bd{ padding:0; }
+  .chat{ gap:0; }
+  .chat .m{ padding:19px 26px; border-bottom:1px solid var(--rule); }
+  .chat .m:last-child{ border-bottom:none; }
+  .chat .m.agent{ background:rgba(31,111,235,.055); }
+  .chat .m .who{ width:76px; padding-top:5px; font-size:16px; }
+  .chat .m .txt{ font-size:24px; }
+  .chat .m .stamp{ margin-left:auto; font-family:var(--mono); font-size:16px; color:var(--muted); padding-top:5px; }
+
+  /* ── 右：规则与触发 ── */
+  .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .side .bt{ padding-bottom:16px; border-bottom:1px solid var(--rule-strong); }
+  .rule{ margin-top:20px; display:flex; align-items:flex-start; gap:15px; }
+  .rule .n{ font-family:var(--mono); font-size:20px; color:var(--signal-text); flex:none; width:30px; }
+  .rule .d{ font-size:20px; line-height:1.5; color:var(--ink); }
+  .rule .d em{ font-style:normal; color:var(--muted); }
+  .cond{ margin-top:22px; display:flex; flex-direction:column; gap:15px; }
+  .cond .c{ display:flex; align-items:flex-start; gap:14px; }
+  .cond .c .mk{ width:10px; height:10px; border-radius:50%; background:var(--signal); flex:none; margin-top:8px; }
+  .cond .c .mk.hollow{ background:none; border:2px solid var(--rule-strong); }
+  .cond .c p{ font-size:20px; line-height:1.45; color:var(--ink); }
+
+  /* ── 下：一条预设回复长什么样 ── */
+  .band{ margin-top:48px; padding-top:34px; border-top:1px solid var(--rule-strong); display:flex; align-items:center; gap:40px; }
+  .band .canned{ flex:none; }
+  .band .canned .ct{ font-size:26px; font-weight:600; color:var(--ink); }
+  .band .canned .cc{ margin-top:8px; font-size:24px; line-height:1.45; color:var(--muted); max-width:620px; }
+  .band .kws{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .band .kws .kt{ font-family:var(--mono); font-size:16px; letter-spacing:.08em; color:var(--muted); margin-right:6px; }
+  .band .kws .chip{ font-size:20px; color:var(--signal-text); border:1px solid var(--signal); border-radius:2px; padding:6px 13px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">自动回复 / Auto-reply</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">访客还没等到人，答案先到了。</h2>
+    <p class="secsub">写下预设回复、配好关键词。对话还在排队、又命中关键词时，系统先替你答上一句——有人接入就交回人来答。</p>
+
+    <div class="hero">
+      <section class="panel">
+        <div class="bar"><span class="ttl">对话</span><span class="en">Conversation</span><span class="tag">排队中 · 尚无坐席</span></div>
+        <div class="bd">
+          <div class="chat">
+            <div class="m">
+              <span class="who">访客</span>
+              <span class="txt">请问<span class="hit">退款</span>要多久才<span class="hit">到账</span>？</span>
+              <span class="stamp">14:02</span>
+            </div>
+            <div class="m agent">
+              <span class="who">自动</span>
+              <span class="txt">您好，退款通常在 3–5 个工作日退回原支付方式。</span>
+              <span class="stamp">14:02</span>
+            </div>
+            <div class="m">
+              <span class="who">访客</span>
+              <span class="txt">那<span class="hit">发票</span>怎么开？</span>
+              <span class="stamp">14:03</span>
+            </div>
+            <div class="m agent">
+              <span class="who">自动</span>
+              <span class="txt">发票请在「订单详情」页申请，电子发票 24 小时内发到您的邮箱。</span>
+              <span class="stamp">14:03</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="side">
+        <div class="bt">匹配规则 / MATCH</div>
+        <div class="rule">
+          <span class="n">01</span>
+          <span class="d">按关键词做<em>不分大小写的子串匹配</em>，命中越多越优先。</span>
+        </div>
+        <div class="rule">
+          <span class="n">02</span>
+          <span class="d">命中数相同时，取<em>最近更新</em>的那一条预设。</span>
+        </div>
+        <div class="rule">
+          <span class="n">03</span>
+          <span class="d">没配关键词的预设<em>不参与自动匹配</em>，只供坐席手动选。</span>
+        </div>
+
+        <div class="bt" style="margin-top:44px;">何时自动发 / WHEN</div>
+        <div class="cond">
+          <div class="c"><span class="mk" aria-hidden="true"></span><p>对话处于排队中、还没有坐席接入</p></div>
+          <div class="c"><span class="mk" aria-hidden="true"></span><p>站点总开关已打开</p></div>
+          <div class="c"><span class="mk" aria-hidden="true"></span><p>进来的话命中了某条预设的关键词</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="canned">
+        <div class="ct">退款时效</div>
+        <div class="cc">您好，退款通常在 3–5 个工作日退回原支付方式；逾期未到请联系我们核实。</div>
+      </div>
+      <div class="kws">
+        <span class="kt">KEYWORDS</span>
+        <span class="chip">退款</span>
+        <span class="chip">到账</span>
+        <span class="chip">退货</span>
+        <span class="chip">退款多久</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>13 / 18</span><span>自动回复 / Auto-reply</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

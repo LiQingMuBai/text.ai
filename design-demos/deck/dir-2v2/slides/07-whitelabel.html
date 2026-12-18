@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 白标与多语言</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  .langrow{ margin-top:50px; display:grid; grid-template-columns:repeat(7,1fr); gap:14px; }
+  .lang{
+    border:1px solid var(--rule-strong);
+    padding:26px 18px 24px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    text-align:center;
+  }
+  .lang .nat{ font-size:33px; font-weight:600; letter-spacing:-.01em; color:var(--ink); line-height:1.1; }
+  .lang .code{ font-family:var(--mono); font-size:16px; letter-spacing:.04em; color:var(--muted); }
+  .lang.on{ border-color:var(--ink); background:#f4f3ee; }
+  .lang.on .code{ color:var(--signal-text); }
+
+  .row3{
+    margin-top:52px;
+    padding-top:38px;
+    border-top:1px solid var(--rule-strong);
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:52px;
+  }
+  .blk .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .blk h3{ margin-top:14px; font-size:27px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .blk p{ margin-top:12px; font-size:24px; line-height:1.5; color:var(--ink-soft); }
+
+  .sw{ display:flex; gap:10px; margin-top:22px; }
+  .sw i{ width:56px; height:56px; display:block; border:1px solid rgba(0,0,0,.06); }
+
+  .themes{ display:flex; gap:16px; margin-top:20px; }
+  .mini{ flex:1; border:1px solid var(--rule-strong); padding:16px 16px 18px; }
+  .mini.dark{ background:#121211; border-color:#121211; }
+  .mini .mrow{ height:9px; border-radius:5px; background:var(--rule); }
+  .mini .mrow.a{ width:70%; background:var(--signal); }
+  .mini .mrow.b{ width:46%; }
+  .mini.dark .mrow{ background:#35332e; }
+  .mini.dark .mrow.a{ background:#7aa8ff; }
+  .mini .cap{ margin-top:14px; font-family:var(--mono); font-size:16px; color:var(--muted); }
+  .mini.dark .cap{ color:#9a978e; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">白标与多语言 / White-label</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">主题色、名称、语言，都是你的。</h2>
+    <p class="secsub">无第三方水印，界面里不出现任何别家的标识；主题色、名称与语言完全自定义。</p>
+
+    <div class="langrow">
+      <div class="lang on"><span class="nat">简体中文</span><span class="code">zh-CN</span></div>
+      <div class="lang"><span class="nat">繁體中文</span><span class="code">zh-TW</span></div>
+      <div class="lang"><span class="nat">English</span><span class="code">en</span></div>
+      <div class="lang"><span class="nat">日本語</span><span class="code">ja</span></div>
+      <div class="lang"><span class="nat">한국어</span><span class="code">ko</span></div>
+      <div class="lang"><span class="nat">Français</span><span class="code">fr</span></div>
+      <div class="lang"><span class="nat">Español</span><span class="code">es</span></div>
+    </div>
+
+    <div class="row3">
+      <div class="blk">
+        <div class="bt">THEME</div>
+        <h3>主题色随你换</h3>
+        <div class="sw" aria-hidden="true">
+          <i style="background:#0b0b0c"></i>
+          <i style="background:#1f6feb"></i>
+          <i style="background:#0f9d8f"></i>
+          <i style="background:#7c5cff"></i>
+          <i style="background:#f5a524"></i>
+          <i style="background:#d4af37"></i>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="bt">THEME</div>
+        <h3>浅色与深色</h3>
+        <div class="themes" aria-hidden="true">
+          <div class="mini">
+            <div class="mrow a"></div>
+            <div class="mrow b"></div>
+            <div class="cap">Light</div>
+          </div>
+          <div class="mini dark">
+            <div class="mrow a"></div>
+            <div class="mrow b"></div>
+            <div class="cap">Dark</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="bt">BRAND</div>
+        <h3>无水印</h3>
+        <p>组件上不会出现 TextAI 的名字、链接或徽标；访客看到的是你的品牌。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>07 / 18</span><span>白标与多语言 / White-label</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

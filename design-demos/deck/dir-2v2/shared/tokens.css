@@ -1,0 +1,216 @@
+/* TextAI Deck · Dir 2 · 数据人文 Data Humanism — shared tokens (v2)
+   暖纸底 + 墨 + 信号蓝的点 / 线 / 环；品牌金只做已解决的圆点。
+   一个指标 = 一个可数的图形；一屏一个数据故事，字极少，标注贴着图形。
+
+   v2 追加：坐席效率 / 知识库 / 工单 / 线索分级 / 多渠道 五个新功能页
+   需要的组件语言（状态轨、等级徽标、控制台面板、行表、消息流）。
+   红色仍然全项目禁用：危险语义走品红，警示语义走琥珀。 */
+
+:root{
+  --paper:#fbfbf7;        /* 暖纸白 */
+  --ink:#121211;          /* 墨 */
+  --ink-soft:#403f3b;     /* 次级墨 */
+  --muted:#6f6d66;        /* 注释灰（正文对比 >=4.5:1） */
+  --rule:#e6e4dd;         /* 发丝线 1px */
+  --rule-strong:#cfcdc4;  /* 强分隔线 */
+  --dim:#cbc8bf;          /* 未点亮的会话点 */
+  --signal:#1f6feb;       /* 唯一强调色 · 信号蓝（图形 / 大号强调） */
+  --signal-text:#1557b0;  /* 信号蓝的深档：仅小号文字用，保证对比 >=4.5:1 */
+  --gold:#d4af37;         /* 品牌金 · 只做圆点 / 填充 */
+
+  /* 等级与状态语义（来自线索等级视觉规范：A 青 / B 主色 / C 琥珀 / D 墨） */
+  --teal:#0d9488;         /* A · 高分 */
+  --teal-text:#0a6b62;
+  --amber:#f59e0b;        /* C · 待跟进 */
+  --amber-text:#8a5200;   /* 琥珀的深档：小号文字用 */
+
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+body{
+  width:1920px;
+  height:1080px;
+  margin:0;
+  overflow:hidden;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:geometricPrecision;
+}
+
+/* 页面画布：顶部品牌带 + 主体 + 页脚 */
+.page{
+  height:1080px;
+  padding:0 88px;
+  display:flex;
+  flex-direction:column;
+}
+
+/* 等宽数字：对齐用 */
+.num{ font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1; }
+
+/* 实时呼吸点（信号蓝） */
+.pulse{
+  display:inline-block;
+  width:10px; height:10px;
+  border-radius:50%;
+  background:var(--signal);
+}
+.pulse.sm{ width:8px; height:8px; }
+
+/* ── 会话点阵：点即数据 ── */
+.dotfield .dim{ fill:var(--dim); }
+.dotfield .lit{ fill:var(--signal); }
+.dotfield .gold{ fill:var(--gold); }
+
+/* ── 内页通用骨架（03–18 页共用） ── */
+.phead{
+  height:84px;
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--rule-strong);
+}
+.phead .lead{ display:flex; align-items:center; gap:15px; }
+.phead .pmark{ width:30px; height:30px; display:grid; place-items:center; flex:none; }
+.kicker{ font-family:var(--mono); font-size:16px; letter-spacing:.14em; color:var(--muted); }
+.phead .right{ font-family:var(--mono); font-size:16px; letter-spacing:.04em; color:var(--muted); }
+
+.pbody{ flex:1; min-height:0; display:flex; flex-direction:column; padding:46px 0 0; }
+
+.pfoot{
+  height:56px;
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:26px;
+  border-top:1px solid var(--rule-strong);
+  font-family:var(--mono);
+  font-size:16px;
+  letter-spacing:.04em;
+  color:var(--muted);
+}
+.pfoot .seg{ display:flex; align-items:center; gap:26px; }
+.pfoot .grow{ margin-left:auto; }
+
+/* 章节标题 */
+.sechead{ font-size:54px; font-weight:700; letter-spacing:-.022em; line-height:1.12; color:var(--ink); }
+.secsub{ margin-top:16px; font-size:26px; line-height:1.45; color:var(--ink-soft); max-width:1180px; }
+
+/* 贴着图形的图注 */
+.annot{ font-family:var(--mono); font-size:16px; line-height:1.7; letter-spacing:.01em; color:var(--muted); }
+.annot .k{ color:var(--ink); }
+.annot .b{ color:var(--signal-text); }
+.annot .g{ color:var(--ink-soft); }
+
+/* 小功能项（点 + 一句话） */
+.feat{ display:flex; align-items:flex-start; gap:14px; }
+.feat .mk{ width:9px; height:9px; border-radius:50%; background:var(--signal); flex:none; margin-top:8px; }
+.feat .mk.hollow{ background:none; border:2px solid var(--rule-strong); }
+.feat h4{ font-size:24px; font-weight:600; color:var(--ink); line-height:1.25; }
+.feat p{ margin-top:5px; font-size:18px; line-height:1.5; color:var(--muted); }
+
+/* ════════════ v2 追加组件 ════════════ */
+
+/* 布局条：等分网格，替代逐页写 grid-template-columns */
+.cols{ display:grid; gap:40px; }
+.cols.c2{ grid-template-columns:1fr 1fr; }
+.cols.c3{ grid-template-columns:repeat(3,1fr); }
+.cols.c4{ grid-template-columns:repeat(4,1fr); }
+.cols.a-center{ align-items:center; }
+.stack{ display:flex; flex-direction:column; gap:22px; }
+
+/* 巨号度量块：数字 + 单位 + 双语标签 */
+.stat{ display:flex; flex-direction:column; gap:6px; }
+.stat .v{ font-size:78px; font-weight:600; line-height:.92; letter-spacing:-.03em; color:var(--ink); }
+.stat .v small{ font-size:30px; font-weight:500; letter-spacing:-.01em; color:var(--ink-soft); margin-left:6px; }
+.stat .l{ font-size:24px; font-weight:600; color:var(--ink); line-height:1.25; }
+.stat .e{ font-family:var(--mono); font-size:16px; letter-spacing:.04em; color:var(--muted); }
+.stat .v.teal{ color:var(--teal-text); }
+.stat .v.warn{ color:var(--amber-text); }
+
+/* 等级徽标：A 青 / B 主色 / C 琥珀 / D 墨 —— 字母 + 分值 + 一句释义 */
+.grade{ display:flex; align-items:flex-start; gap:16px; }
+.grade .badge{
+  width:64px; height:64px; flex:none;
+  display:grid; place-items:center;
+  font-size:34px; font-weight:700; line-height:1;
+  color:#fff; border-radius:2px; background:var(--ink);
+}
+.grade.a .badge{ background:var(--teal); }
+.grade.b .badge{ background:var(--signal); }
+.grade.c .badge{ background:var(--amber); }
+.grade.d .badge{ background:var(--ink); }
+.grade .meta{ padding-top:2px; }
+.grade .meta h4{ font-size:24px; font-weight:600; color:var(--ink); line-height:1.2; }
+.grade .meta p{ margin-top:6px; font-size:18px; line-height:1.5; color:var(--muted); }
+
+/* 状态轨：新建 → 处理中 → 待回复 → 已解决 → 已关闭 */
+.track{
+  display:flex; align-items:flex-start; gap:0;
+  border-top:1px solid var(--rule-strong);
+  padding-top:24px;
+}
+.track .node{ flex:1; position:relative; padding-right:26px; }
+.track .node::before{
+  content:""; position:absolute; left:0; top:-30px;
+  width:11px; height:11px; border-radius:50%;
+  background:var(--paper); border:2px solid var(--rule-strong);
+}
+.track .node.done::before{ background:var(--signal); border-color:var(--signal); }
+.track .node.now::before{ background:var(--paper); border-color:var(--signal); box-shadow:0 0 0 5px rgba(31,111,235,.14); }
+.track .node h4{ font-size:22px; font-weight:600; color:var(--ink); }
+.track .node span{ display:block; margin-top:6px; font-family:var(--mono); font-size:15px; letter-spacing:.03em; color:var(--muted); }
+
+/* 控制台面板：把真实界面按结构重绘（不画假界面） */
+.panel{
+  background:var(--surface,#fff);
+  border:1px solid var(--rule);
+  border-top:2px solid var(--ink);
+  display:flex; flex-direction:column;
+}
+.panel .bar{
+  height:56px; flex:none;
+  display:flex; align-items:center; gap:14px;
+  padding:0 22px;
+  border-bottom:1px solid var(--rule);
+}
+.panel .bar .ttl{ font-size:19px; font-weight:600; color:var(--ink); }
+.panel .bar .grow{ margin-left:auto; }
+.panel .bd{ padding:22px; }
+
+/* 行表：报头 + 发丝行 + 墨斑马（对齐 console 的语言） */
+.rows{ width:100%; font-size:18px; }
+.rows .hd{
+  display:flex; gap:20px; align-items:center;
+  padding:0 0 12px;
+  border-bottom:2px solid var(--ink);
+  font-family:var(--mono); font-size:15px; letter-spacing:.08em; color:var(--muted);
+}
+.rows .r{
+  display:flex; gap:20px; align-items:center;
+  padding:14px 0;
+  border-bottom:1px solid var(--rule);
+  color:var(--ink);
+}
+.rows .r:nth-child(even){ background:rgba(18,18,17,.028); }
+.rows .c1{ flex:1; min-width:0; }
+.rows .cN{ font-family:var(--mono); font-variant-numeric:tabular-nums; }
+.rows .muted{ color:var(--muted); }
+
+/* 关键词命中标记：被命中的词用信号蓝下划线 */
+.hit{ color:var(--signal-text); border-bottom:2px solid var(--signal); padding-bottom:1px; }
+
+/* 消息流：会话里的问答（无气泡尾巴，稿纸式逐行） */
+.chat{ display:flex; flex-direction:column; gap:16px; }
+.chat .m{ display:flex; gap:14px; align-items:flex-start; }
+.chat .m .who{ flex:none; width:72px; font-family:var(--mono); font-size:15px; letter-spacing:.05em; color:var(--muted); padding-top:3px; }
+.chat .m .txt{ font-size:20px; line-height:1.5; color:var(--ink); }
+.chat .m.agent .who{ color:var(--signal-text); }
+.chat .m.agent .txt{ color:var(--ink); }

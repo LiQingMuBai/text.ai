@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 实时且不丢</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  .graphic{ margin-top:52px; }
+  .graphic svg{ display:block; width:1744px; height:320px; }
+  .gm{ font-family:var(--mono); }
+  .gs{ font-family:var(--sans); }
+
+  .row3{
+    margin-top:54px;
+    padding-top:38px;
+    border-top:1px solid var(--rule-strong);
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:44px;
+  }
+  .blk .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .blk h3{ margin-top:14px; font-size:27px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .blk p{ margin-top:12px; font-size:24px; line-height:1.5; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">实时 / Realtime</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">网络会抖，会话不会断。</h2>
+    <p class="secsub">基于 WebSocket 推送，带心跳与自动重连；刷新或关闭标签页后，仍恢复同一会话、聊天记录与客服。</p>
+
+    <div class="graphic" aria-hidden="true">
+      <svg viewBox="0 0 1744 320" xmlns="http://www.w3.org/2000/svg">
+        <!-- 心跳基准线 -->
+        <line x1="0" y1="190" x2="1744" y2="190" stroke="#e6e4dd" stroke-width="1"/>
+
+        <!-- 主信号线：左段 -->
+        <path d="M0 178 C120 156 200 200 320 176 C420 156 480 200 580 178 C660 162 720 182 792 184"
+              fill="none" stroke="#1f6feb" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- 中断（不丢） -->
+        <line x1="792" y1="184" x2="952" y2="184" stroke="#f5a524" stroke-width="3.5" stroke-dasharray="3 12" stroke-linecap="round"/>
+        <!-- 主信号线：右段（同一会话，接续） -->
+        <path d="M952 184 C1040 160 1120 202 1240 176 C1340 154 1420 198 1540 176 C1630 160 1700 180 1744 182"
+              fill="none" stroke="#1f6feb" stroke-width="3.5" stroke-linecap="round"/>
+
+        <!-- 消息刻度（跨中断全部保留） -->
+        <g fill="#cbc8bf">
+          <rect x="118" y="122" width="10" height="10" rx="2"/>
+          <rect x="318" y="122" width="10" height="10" rx="2"/>
+          <rect x="518" y="122" width="10" height="10" rx="2"/>
+          <rect x="718" y="122" width="10" height="10" rx="2"/>
+          <rect x="1052" y="122" width="10" height="10" rx="2"/>
+          <rect x="1252" y="122" width="10" height="10" rx="2"/>
+          <rect x="1452" y="122" width="10" height="10" rx="2"/>
+          <rect x="1652" y="122" width="10" height="10" rx="2"/>
+        </g>
+
+        <!-- 抖动标记 -->
+        <circle cx="872" cy="184" r="7" fill="#f5a524"/>
+        <line x1="872" y1="172" x2="872" y2="150" stroke="#cfcdc4" stroke-width="1"/>
+        <text class="gs" x="872" y="136" font-size="22" font-weight="600" fill="#403f3b" text-anchor="middle">网络抖动</text>
+        <text class="gm" x="872" y="160" font-size="16" fill="#6f6d66" text-anchor="middle">最多几秒</text>
+
+        <!-- 重连标记 -->
+        <circle cx="952" cy="184" r="9" fill="#fff" stroke="#1f6feb" stroke-width="3.5"/>
+        <line x1="952" y1="171" x2="952" y2="238" stroke="#cfcdc4" stroke-width="1"/>
+        <text class="gs" x="952" y="262" font-size="22" font-weight="600" fill="#121211" text-anchor="middle">自动重连</text>
+        <text class="gm" x="952" y="285" font-size="16" fill="#6f6d66" text-anchor="middle">接续同一会话</text>
+
+        <!-- 起点 / 终点标注 -->
+        <text class="gm" x="0" y="230" font-size="16" fill="#6f6d66">会话开始</text>
+        <text class="gm" x="1744" y="230" font-size="16" fill="#6f6d66" text-anchor="end">会话结束</text>
+      </svg>
+    </div>
+
+    <div class="row3">
+      <div class="blk">
+        <div class="bt">STATES</div>
+        <h3>三种状态可追踪</h3>
+        <p>已发送、已送达、已读，双向实时同步，客服与访客看到同一进度。</p>
+      </div>
+      <div class="blk">
+        <div class="bt">HEARTBEAT</div>
+        <h3>心跳与自动重连</h3>
+        <p>掉了就自己接上，用户不必刷新页面，也不必重说一遍。</p>
+      </div>
+      <div class="blk">
+        <div class="bt">MEMORY</div>
+        <h3>刷新也丢不了</h3>
+        <p>刷新或关闭标签页后，仍恢复同一会话、聊天记录与同一位客服。</p>
+      </div>
+      <div class="blk">
+        <div class="bt">CHIME</div>
+        <h3>收到回复，听得见</h3>
+        <p>客服一回复，访客组件轻响一声提示；切到别的标签页，也不会错过回应。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>08 / 18</span><span>实时 / Realtime</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

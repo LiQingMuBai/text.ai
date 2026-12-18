@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 工单系统</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  /* ── 主角：工单状态轨 ── */
+  .trackwrap{ margin-top:70px; }
+  .track{ border-top:2px solid var(--rule-strong); padding-top:28px; }
+  .track .node::before{ top:-37px; width:13px; height:13px; }
+  .track .node h4{ font-size:25px; }
+  .track .node span{ font-family:var(--mono); font-size:16px; margin-top:8px; }
+  .track .node p{ margin-top:10px; font-size:18px; line-height:1.45; color:var(--muted); max-width:250px; }
+  .track .node.now h4{ color:var(--signal-text); }
+
+  .tracknote{ margin-top:30px; display:flex; align-items:center; gap:22px; }
+  .tracknote .arw{ font-family:var(--mono); font-size:19px; color:var(--signal-text); }
+  .tracknote .tx{ font-size:22px; color:var(--ink-soft); }
+  .tracknote .tx b{ color:var(--ink); font-weight:600; }
+
+  /* ── 下：优先级 + 工单里有什么 ── */
+  .low{ margin-top:56px; padding-top:38px; border-top:1px solid var(--rule-strong); display:grid; grid-template-columns:.92fr 1.08fr; gap:70px; }
+  .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+
+  .pri{ margin-top:24px; display:flex; flex-direction:column; gap:18px; }
+  .prow{ display:grid; grid-template-columns:64px 1fr 92px; align-items:center; gap:18px; }
+  .prow .pn{ font-size:22px; color:var(--ink); }
+  .prow .pbar{ height:16px; background:#efeee8; }
+  .prow .pbar i{ display:block; height:100%; background:var(--dim); }
+  .prow.normal .pbar i{ background:var(--signal); }
+  .prow.high .pbar i{ background:var(--amber); }
+  .prow.urgent .pbar i{ background:var(--ink); }
+  .prow .pe{ font-family:var(--mono); font-size:16px; color:var(--muted); text-align:right; }
+  .prinote{ margin-top:22px; font-size:24px; line-height:1.5; color:var(--muted); }
+
+  .feats{ margin-top:24px; display:grid; grid-template-columns:1fr 1fr; gap:26px 40px; }
+  .feats .f{ display:flex; align-items:flex-start; gap:14px; }
+  .feats .mk{ width:10px; height:10px; border-radius:50%; background:var(--signal); flex:none; margin-top:8px; }
+  .feats .mk.ink{ background:none; border:2px solid var(--rule-strong); }
+  .feats h4{ font-size:23px; font-weight:600; color:var(--ink); line-height:1.25; }
+  .feats p{ margin-top:6px; font-size:18px; line-height:1.5; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">工单系统 / Tickets</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">会话之外的活，落到工单上。</h2>
+    <p class="secsub">需要跨班次、跨部门跟进的对话，一键转成工单；公开回复发给客户，内部备注只留给自己人看。</p>
+
+    <div class="trackwrap">
+      <div class="track" aria-label="工单的五个状态">
+        <div class="node done">
+          <h4>新建</h4>
+          <span>new</span>
+          <p>刚建，还没人接手</p>
+        </div>
+        <div class="node done">
+          <h4>处理中</h4>
+          <span>open</span>
+          <p>坐席正在跟</p>
+        </div>
+        <div class="node now">
+          <h4>待跟进</h4>
+          <span>pending</span>
+          <p>等客户或等第三方</p>
+        </div>
+        <div class="node">
+          <h4>已解决</h4>
+          <span>resolved</span>
+          <p>问题处理完，待确认</p>
+        </div>
+        <div class="node">
+          <h4>已关闭</h4>
+          <span>closed</span>
+          <p>归档，不再变化</p>
+        </div>
+      </div>
+
+      <div class="tracknote">
+        <span class="arw" aria-hidden="true">→</span>
+        <span class="tx">写入第一条消息后，工单自动从 <b>新建</b> 进入 <b>处理中</b>，不必手动点。</span>
+      </div>
+    </div>
+
+    <div class="low">
+      <div>
+        <div class="bt">优先级 / PRIORITY</div>
+        <div class="pri">
+          <div class="prow low"><span class="pn">低</span><span class="pbar"><i style="width:24%"></i></span><span class="pe">low</span></div>
+          <div class="prow normal"><span class="pn">普通</span><span class="pbar"><i style="width:48%"></i></span><span class="pe">normal</span></div>
+          <div class="prow high"><span class="pn">高</span><span class="pbar"><i style="width:74%"></i></span><span class="pe">high</span></div>
+          <div class="prow urgent"><span class="pn">紧急</span><span class="pbar"><i style="width:100%"></i></span><span class="pe">urgent</span></div>
+        </div>
+        <p class="prinote">线索够热时自动升为「高」，其余默认「普通」，可随时手动改。</p>
+      </div>
+
+      <div>
+        <div class="bt">工单里有什么 / IN A TICKET</div>
+        <div class="feats">
+          <div class="f">
+            <span class="mk" aria-hidden="true"></span>
+            <div>
+              <h4>公开回复</h4>
+              <p>写给客户，随渠道送达。</p>
+            </div>
+          </div>
+          <div class="f">
+            <span class="mk ink" aria-hidden="true"></span>
+            <div>
+              <h4>内部备注</h4>
+              <p>只在本工单可见，客户看不到。</p>
+            </div>
+          </div>
+          <div class="f">
+            <span class="mk" aria-hidden="true"></span>
+            <div>
+              <h4>从对话一键建单</h4>
+              <p>自动带上聊天记录与访客身份。</p>
+            </div>
+          </div>
+          <div class="f">
+            <span class="mk ink" aria-hidden="true"></span>
+            <div>
+              <h4>共享队列</h4>
+              <p>所有坐席可取；删除仅限管理员。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>11 / 18</span><span>工单系统 / Tickets</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

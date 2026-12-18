@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 一起卖</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  .rule{ margin-top:64px; position:relative; height:1px; background:var(--rule-strong); }
+  .rule .n{ position:absolute; top:-7px; width:13px; height:13px; border-radius:50%; background:var(--paper); border:3px solid var(--signal); }
+  .rule .n1{ left:0; }
+  .rule .n2{ left:33.33%; }
+  .rule .n3{ left:66.66%; }
+  .rule .n4{ right:0; }
+
+  .cols{ margin-top:44px; display:grid; grid-template-columns:repeat(4,1fr); gap:44px; }
+  .col{ display:flex; flex-direction:column; }
+  .col .en{ font-family:var(--mono); font-size:16px; letter-spacing:.08em; color:var(--muted); }
+  .col h3{ margin-top:20px; font-size:32px; font-weight:700; letter-spacing:-.015em; color:var(--ink); }
+  .col p{ margin-top:18px; font-size:24px; line-height:1.5; color:var(--ink-soft); }
+
+  .band{
+    margin-top:70px;
+    padding-top:36px;
+    border-top:1px solid var(--rule-strong);
+    display:flex;
+    align-items:center;
+    gap:34px;
+  }
+  .band .bl{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .band .bt{ font-size:29px; font-weight:600; letter-spacing:-.01em; color:var(--ink); }
+  .band .grow{ margin-left:auto; display:flex; align-items:center; gap:14px; font-family:var(--mono); font-size:19px; color:var(--signal-text); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">一起卖 / Partner</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">文字因共享而更好。</h2>
+    <p class="secsub">在 TextAI 之上构建、转售，或接入团队现有工具。</p>
+
+    <div class="rule" aria-hidden="true">
+      <span class="n n1"></span><span class="n n2"></span><span class="n n3"></span><span class="n n4"></span>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <span class="en">PARTNERS</span>
+        <h3>合作伙伴</h3>
+        <p>以自有品牌为你的客户提供实时客服，托管、计费与支持都归你。</p>
+      </div>
+      <div class="col">
+        <span class="en">PLATFORM</span>
+        <h3>平台</h3>
+        <p>用于会话、路由与分析的 REST 与 WebSocket API，直接把能力接进你的产品。</p>
+      </div>
+      <div class="col">
+        <span class="en">MARKETPLACE</span>
+        <h3>应用市场</h3>
+        <p>由社区构建的扩展与集成，把 TextAI 接进团队日常在用的工具。</p>
+      </div>
+      <div class="col">
+        <span class="en">DEVELOPERS</span>
+        <h3>开发者</h3>
+        <p>抢先获取新接口与 SDK 路线图，参与早期共建。</p>
+      </div>
+    </div>
+
+    <div class="band">
+      <span class="bl">RESELL</span>
+      <span class="bt">以你的品牌转售，我们只做底座。</span>
+      <span class="grow">
+        <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="M10 1.5 18.5 10 10 18.5 1.5 10Z" fill="none" stroke="#1f6feb" stroke-width="2"/></svg>
+        Telegram @Text2AI_bot
+      </span>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>17 / 18</span><span>一起卖 / Partner</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

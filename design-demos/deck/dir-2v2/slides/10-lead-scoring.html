@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 线索分级</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  /* ── 主角：资格分标尺，0→80 切成 A / B / C / D 四档 ── */
+  .scale{ margin-top:40px; display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule-strong); }
+  .tier{ position:relative; padding:28px 26px 26px; border-right:1px solid var(--rule-strong); display:flex; flex-direction:column; gap:16px; }
+  .tier:last-child{ border-right:none; }
+  .tier::before{ content:""; position:absolute; left:0; right:0; top:0; height:8px; background:var(--ink); }
+  .tier.c::before{ background:var(--amber); }
+  .tier.b::before{ background:var(--signal); }
+  .tier.a::before{ background:var(--teal); }
+  .tier .gl{ width:68px; height:68px; display:grid; place-items:center; font-size:38px; font-weight:700; line-height:1; color:#fff; border-radius:2px; background:var(--ink); }
+  .tier.c .gl{ background:var(--amber); }
+  .tier.b .gl{ background:var(--signal); }
+  .tier.a .gl{ background:var(--teal); }
+  .tier .gr{ font-family:var(--mono); font-size:29px; letter-spacing:.01em; color:var(--ink); }
+  .tier .gm{ font-size:21px; line-height:1.45; color:var(--muted); }
+
+  .scale-note{ margin-top:22px; display:flex; align-items:center; gap:22px; }
+  .scale-note .eg{ display:flex; align-items:center; gap:10px; font-size:21px; color:var(--ink-soft); }
+  .scale-note .eg b{ font-family:var(--mono); font-weight:600; color:var(--ink); }
+  .scale-note .eg .badge{ width:30px; height:30px; display:grid; place-items:center; font-size:18px; font-weight:700; color:#fff; border-radius:2px; background:var(--teal); }
+
+  /* ── 下：规则 + 流转 ── */
+  .low{ margin-top:38px; padding-top:30px; border-top:1px solid var(--rule-strong); display:grid; grid-template-columns:1.06fr .94fr; gap:64px; }
+  .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+
+  .rule{ display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:20px; padding:15px 0; border-bottom:1px solid var(--rule); }
+  .rule:first-of-type{ margin-top:18px; }
+  .rule .rn{ font-size:24px; color:var(--ink); }
+  .rule .rn em{ font-family:var(--mono); font-style:normal; font-size:16px; color:var(--muted); margin-left:10px; }
+  .rule .rdots{ display:flex; gap:6px; }
+  .rule .rdots i{ width:13px; height:13px; border-radius:1px; background:var(--signal); }
+  .rule .rp{ font-family:var(--mono); font-size:22px; color:var(--muted); min-width:52px; text-align:right; }
+
+  .flow{ display:flex; flex-direction:column; gap:18px; }
+  .flow .f{ display:flex; align-items:flex-start; gap:16px; }
+  .flow .mk{ width:10px; height:10px; border-radius:50%; background:var(--signal); flex:none; margin-top:9px; }
+  .flow .mk.teal{ background:var(--teal); }
+  .flow h4{ font-size:24px; font-weight:600; color:var(--ink); line-height:1.25; }
+  .flow p{ margin-top:6px; font-size:24px; line-height:1.45; color:var(--muted); }
+  .flow .ops{ margin-top:10px; display:flex; gap:12px; }
+  .flow .ops span{ font-family:var(--mono); font-size:24px; letter-spacing:.01em; color:var(--signal-text); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">线索分级 / Lead scoring</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">每条线索，先分好等级。</h2>
+    <p class="secsub">访客一提交，即时计算资格分并归档为 A / B / C / D。销售只看值得跟的那一档，剩下的交给系统培育。</p>
+
+    <div class="scale" aria-label="资格分 0 到 80 的四档划分">
+      <div class="tier d">
+        <span class="gl">D</span>
+        <span class="gr num">0 – 19</span>
+        <span class="gm">信息太少，暂不跟进</span>
+      </div>
+      <div class="tier c">
+        <span class="gl">C</span>
+        <span class="gr num">20 – 39</span>
+        <span class="gm">有初步意向，待培育</span>
+      </div>
+      <div class="tier b">
+        <span class="gl">B</span>
+        <span class="gr num">40 – 59</span>
+        <span class="gm">值得销售跟进</span>
+      </div>
+      <div class="tier a">
+        <span class="gl">A</span>
+        <span class="gr num">60 +</span>
+        <span class="gm">信息完整，最热线索</span>
+      </div>
+    </div>
+
+    <div class="scale-note">
+      <span class="eg">例 <b>邮箱 + 电话 + 公司 = 60 分</b> → <span class="badge">A</span></span>
+      <span class="eg" style="color:var(--muted)">阈值与规则全部可改，不必照搬默认值。</span>
+    </div>
+
+    <div class="low">
+      <div>
+        <div class="bt">默认评分规则 / DEFAULT RULES</div>
+        <div class="rule">
+          <span class="rn">留下邮箱<em>email</em></span>
+          <span class="rdots" aria-hidden="true"><i></i><i></i></span>
+          <span class="rp num">20</span>
+        </div>
+        <div class="rule">
+          <span class="rn">留下电话<em>phone</em></span>
+          <span class="rdots" aria-hidden="true"><i></i><i></i></span>
+          <span class="rp num">20</span>
+        </div>
+        <div class="rule">
+          <span class="rn">填写公司<em>company</em></span>
+          <span class="rdots" aria-hidden="true"><i></i><i></i></span>
+          <span class="rp num">20</span>
+        </div>
+        <div class="rule">
+          <span class="rn">描述需求<em>message</em></span>
+          <span class="rdots" aria-hidden="true"><i></i></span>
+          <span class="rp num">10</span>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="bt">提交之后自动发生什么 / AUTOMATION</div>
+        <div style="margin-top:20px; display:flex; flex-direction:column; gap:18px;">
+          <div class="f">
+            <span class="mk teal" aria-hidden="true"></span>
+            <div>
+              <h4>够热的线索，自动建单</h4>
+              <p>等级达到设定档位（默认 A / B）时，直接生成一张高优先级跟进工单，不用人盯着看。</p>
+            </div>
+          </div>
+          <div class="f">
+            <span class="mk" aria-hidden="true"></span>
+            <div>
+              <h4>重复提交自动合并</h4>
+              <p>同一邮箱或电话再次提交，合并到同一条线索并重新计分，不会重复打扰销售。</p>
+            </div>
+          </div>
+          <div class="f">
+            <span class="mk" aria-hidden="true"></span>
+            <div>
+              <h4>规则按业务自己定</h4>
+              <p>匹配字段与算子完全开放，等级也可人工覆盖。</p>
+              <div class="ops"><span>contains</span><span>equals</span><span>not_empty</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>10 / 18</span><span>线索分级 / Lead scoring</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

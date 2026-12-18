@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 实时指标</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .masthead{
+    height:96px;
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--rule-strong);
+  }
+  .bandleft{ display:flex; align-items:center; gap:18px; }
+  h2{
+    font-size:44px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    color:var(--ink);
+  }
+  .scope{
+    display:flex; align-items:center;
+    font-family:var(--mono);
+    font-size:16px;
+    letter-spacing:.04em;
+    color:var(--muted);
+  }
+  .scope .sep{ width:1px; height:15px; background:var(--rule-strong); margin:0 16px; }
+
+  .body{
+    flex:1;
+    display:grid;
+    grid-template-columns:1.24fr .76fr;
+    gap:56px;
+    min-height:0;
+    padding:34px 0 0;
+  }
+
+  /* ── 主角：128 个会话点，一个点 = 一个会话 ── */
+  .story{ display:flex; flex-direction:column; justify-content:center; min-height:0; }
+  .storyhead{ display:flex; align-items:flex-end; gap:26px; margin-bottom:6px; }
+  .bignum{
+    font-size:132px;
+    font-weight:600;
+    line-height:.86;
+    letter-spacing:-.03em;
+    color:var(--ink);
+  }
+  .storylabel{ padding-bottom:8px; }
+  .storylabel .zh{ display:block; font-size:27px; font-weight:600; color:var(--ink); line-height:1.25; }
+  .storylabel .en{ display:block; font-family:var(--mono); font-size:16px; letter-spacing:.04em; color:var(--muted); margin-top:6px; }
+
+  .fieldwrap{ display:flex; align-items:center; justify-content:center; gap:34px; margin-top:2px; }
+  .dotfield{ display:block; flex:none; }
+  .fieldnote{
+    font-family:var(--mono);
+    font-size:16px;
+    line-height:1.7;
+    color:var(--muted);
+  }
+  .fieldnote .lit{ color:var(--signal-text); }
+  .fieldnote .gold{ color:var(--ink-soft); }
+  .fieldnote .key{ display:flex; align-items:center; gap:9px; }
+  .fieldnote .swatch{ width:10px; height:10px; border-radius:50%; flex:none; }
+  .fieldnote .key + .key{ margin-top:9px; }
+
+  /* ── 副图：环形 / 弧 / 点组，标注贴着图形 ── */
+  .figures{ display:flex; flex-direction:column; justify-content:center; border-left:1px solid var(--rule); padding-left:48px; }
+  .figure{ display:flex; align-items:center; gap:24px; padding:26px 0; border-bottom:1px solid var(--rule); }
+  .figure:last-child{ border-bottom:none; }
+  .viz{ flex:none; }
+  .viztext{ font-family:var(--mono); font-weight:600; }
+  .fmeta .flabel{ font-size:24px; font-weight:600; color:var(--ink); line-height:1.2; }
+  .fmeta .fen{ font-family:var(--mono); font-size:16px; letter-spacing:.03em; color:var(--muted); margin-top:4px; }
+  .fmeta .fdelta{ font-family:var(--mono); font-size:16px; color:var(--signal-text); margin-top:7px; }
+  .fmeta .fdelta.dim{ color:var(--muted); }
+
+  .footer{
+    flex:none;
+    height:52px;
+    display:flex;
+    align-items:center;
+    border-top:1px solid var(--rule-strong);
+    font-family:var(--mono);
+    font-size:16px;
+    letter-spacing:.04em;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="bandleft">
+      <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+        <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+        <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+        <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+      <h2>实时指标</h2>
+    </div>
+    <div class="scope">
+      <span>masion.work</span>
+      <i class="sep" aria-hidden="true"></i>
+      <span>近 7 天</span>
+      <i class="sep" aria-hidden="true"></i>
+      <span>sample data</span>
+      <i class="sep" aria-hidden="true"></i>
+      <span>演示数据</span>
+    </div>
+  </header>
+
+  <main class="body">
+
+    <!-- 主角 -->
+    <section class="story">
+      <div class="storyhead">
+        <span class="bignum num">128</span>
+        <span class="storylabel">
+          <span class="zh">个会话正在进行</span>
+          <span class="en">ACTIVE CONVERSATIONS</span>
+        </span>
+      </div>
+
+      <div class="fieldwrap">
+        <svg class="dotfield" viewBox="0 0 640 640" width="470" height="470" role="img" aria-label="128 个会话点，12 个正在被实时回答">
+          <circle class="dim" cx="320.0" cy="320.0" r="4.4"/><circle class="dim" cx="300.4" cy="338.0" r="4.4"/><circle class="dim" cx="323.3" cy="282.5" r="4.4"/><circle class="dim" cx="348.1" cy="356.6" r="4.4"/><circle class="dim" cx="267.6" cy="310.7" r="4.4"/><circle class="dim" cx="370.2" cy="288.1" r="4.4"/><circle class="dim" cx="303.1" cy="383.0" r="4.4"/><circle class="lit" cx="287.5" cy="257.5" r="6.4"/><circle class="dim" cx="390.7" cy="345.8" r="4.4"/><circle class="dim" cx="246.2" cy="350.5" r="4.4"/><circle class="dim" cx="355.7" cy="243.8" r="4.4"/><circle class="dim" cx="346.4" cy="404.2" r="4.4"/><circle class="dim" cx="240.2" cy="273.8" r="4.4"/><circle class="dim" cx="413.7" cy="299.4" r="4.4"/><circle class="dim" cx="262.7" cy="401.5" r="4.4"/><circle class="dim" cx="306.8" cy="217.8" r="4.4"/><circle class="dim" cx="401.4" cy="388.6" r="4.4"/><circle class="dim" cx="210.3" cy="324.5" r="4.4"/><circle class="dim" cx="400.1" cy="240.3" r="4.4"/><circle class="lit" cx="314.6" cy="435.9" r="6.4"/><circle class="dim" cx="243.7" cy="228.6" r="4.4"/><circle class="dim" cx="440.9" cy="336.3" r="4.4"/><circle class="dim" cx="217.5" cy="391.3" r="4.4"/><circle class="dim" cx="348.0" cy="195.4" r="4.4"/><circle class="dim" cx="384.8" cy="433.2" r="4.4"/><circle class="dim" cx="193.2" cy="279.5" r="4.4"/><circle class="lit" cx="443.2" cy="263.1" r="6.4"/><circle class="dim" cx="266.6" cy="447.6" r="4.4"/><circle class="dim" cx="272.3" cy="187.4" r="4.4"/><circle class="dim" cx="446.9" cy="386.7" r="4.4"/><circle class="dim" cx="179.0" cy="357.1" r="4.4"/><circle class="dim" cx="400.2" cy="195.3" r="4.4"/><circle class="dim" cx="345.5" cy="468.4" r="4.4"/><circle class="dim" cx="199.1" cy="226.3" r="4.4"/><circle class="dim" cx="474.7" cy="307.2" r="4.4"/><circle class="dim" cx="213.0" cy="435.6" r="4.4"/><circle class="dim" cx="320.8" cy="160.3" r="4.4"/><circle class="dim" cx="428.8" cy="439.9" r="4.4"/><circle class="lit" cx="156.6" cy="304.8" r="6.4"/><circle class="dim" cx="452.4" cy="219.5" r="4.4"/><circle class="gold" cx="289.8" cy="485.6" r="6.0"/><circle class="dim" cx="229.2" cy="175.7" r="4.4"/><circle class="dim" cx="486.4" cy="365.6" r="4.4"/><circle class="dim" cx="164.7" cy="399.7" r="4.4"/><circle class="dim" cx="381.4" cy="154.4" r="4.4"/><circle class="dim" cx="387.3" cy="485.4" r="4.4"/><circle class="dim" cx="156.9" cy="242.6" r="4.4"/><circle class="dim" cx="494.4" cy="266.3" r="4.4"/><circle class="dim" cx="226.7" cy="479.1" r="4.4"/><circle class="dim" cx="280.9" cy="137.8" r="4.4"/><circle class="dim" cx="473.4" cy="429.0" r="4.4"/><circle class="dim" cx="131.3" cy="343.5" r="4.4"/><circle class="lit" cx="444.5" cy="173.8" r="6.4"/><circle class="dim" cx="327.0" cy="513.7" r="4.4"/><circle class="dim" cx="182.7" cy="180.6" r="4.4"/><circle class="dim" cx="517.2" cy="330.1" r="4.4"/><circle class="dim" cx="166.4" cy="446.9" r="4.4"/><circle class="dim" cx="347.8" cy="121.0" r="4.4"/><circle class="dim" cx="434.9" cy="487.0" r="4.4"/><circle class="dim" cx="120.7" cy="274.1" r="4.4"/><circle class="dim" cx="499.4" cy="218.4" r="4.4"/><circle class="dim" cx="255.8" cy="517.8" r="4.4"/><circle class="dim" cx="233.1" cy="129.3" r="4.4"/><circle class="lit" cx="514.5" cy="402.6" r="6.4"/><circle class="dim" cx="119.2" cy="391.0" r="4.4"/><circle class="dim" cx="420.8" cy="130.5" r="4.4"/><circle class="dim" cx="374.0" cy="529.4" r="4.4"/><circle class="dim" cx="137.3" cy="201.2" r="4.4"/><circle class="dim" cx="536.5" cy="283.9" r="4.4"/><circle class="dim" cx="183.7" cy="494.1" r="4.4"/><circle class="dim" cx="302.8" cy="97.9" r="4.4"/><circle class="lit" cx="483.9" cy="473.2" r="6.4"/><circle class="dim" cx="94.1" cy="317.7" r="4.4"/><circle class="dim" cx="489.2" cy="168.1" r="4.4"/><circle class="dim" cx="297.7" cy="547.9" r="4.4"/><circle class="dim" cx="181.6" cy="135.6" r="4.4"/><circle class="dim" cx="548.1" cy="362.7" r="4.4"/><circle class="dim" cx="121.6" cy="443.4" r="4.4"/><circle class="dim" cx="383.3" cy="93.6" r="4.4"/><circle class="dim" cx="426.9" cy="531.1" r="4.4"/><circle class="dim" cx="97.2" cy="236.1" r="4.4"/><circle class="dim" cx="542.4" cy="230.8" r="4.4"/><circle class="dim" cx="215.6" cy="537.3" r="4.4"/><circle class="dim" cx="249.8" cy="87.9" r="4.4"/><circle class="lit" cx="529.8" cy="444.5" r="6.4"/><circle class="dim" cx="79.8" cy="370.3" r="4.4"/><circle class="dim" cx="464.0" cy="119.5" r="4.4"/><circle class="dim" cx="349.4" cy="566.6" r="4.4"/><circle class="dim" cx="130.7" cy="157.1" r="4.4"/><circle class="dim" cx="571.0" cy="312.2" r="4.4"/><circle class="gold" cx="139.2" cy="496.3" r="6.0"/><circle class="dim" cx="334.3" cy="66.5" r="4.4"/><circle class="dim" cx="481.6" cy="517.7" r="4.4"/><circle class="dim" cx="65.9" cy="283.2" r="4.4"/><circle class="dim" cx="533.3" cy="174.7" r="4.4"/><circle class="dim" cx="260.5" cy="572.5" r="4.4"/><circle class="lit" cx="192.6" cy="92.4" r="6.4"/><circle class="dim" cx="569.0" cy="402.2" r="4.4"/><circle class="dim" cx="79.7" cy="428.1" r="4.4"/><circle class="dim" cx="424.7" cy="76.7" r="4.4"/><circle class="dim" cx="407.5" cy="571.4" r="4.4"/><circle class="dim" cx="84.5" cy="193.1" r="4.4"/><circle class="dim" cx="580.7" cy="254.1" r="4.4"/><circle class="dim" cx="171.6" cy="545.7" r="4.4"/><circle class="lit" cx="276.7" cy="52.0" r="6.4"/><circle class="dim" cx="534.0" cy="489.2" r="4.4"/><circle class="dim" cx="46.6" cy="339.8" r="4.4"/><circle class="dim" cx="509.0" cy="119.8" r="4.4"/><circle class="dim" cx="315.8" cy="596.6" r="4.4"/><circle class="dim" cx="135.4" cy="112.3" r="4.4"/><circle class="dim" cx="597.7" cy="348.6" r="4.4"/><circle class="dim" cx="94.9" cy="487.3" r="4.4"/><circle class="dim" cx="373.3" cy="43.4" r="4.4"/><circle class="lit" cx="468.3" cy="561.0" r="6.4"/><circle class="dim" cx="46.7" cy="242.1" r="4.4"/><circle class="dim" cx="575.3" cy="192.3" r="4.4"/><circle class="dim" cx="217.6" cy="587.8" r="4.4"/><circle class="dim" cx="214.2" cy="52.2" r="4.4"/><circle class="dim" cx="580.0" cy="446.5" r="4.4"/><circle class="dim" cx="41.6" cy="402.7" r="4.4"/><circle class="dim" cx="470.0" cy="69.9" r="4.4"/><circle class="dim" cx="378.5" cy="606.9" r="4.4"/><circle class="lit" cx="82.0" cy="147.3" r="6.4"/><circle class="dim" cx="613.3" cy="286.5" r="4.4"/><circle class="dim" cx="125.6" cy="543.7" r="4.4"/><circle class="dim" cx="312.2" cy="22.5" r="4.4"/><circle class="dim" cx="527.5" cy="535.0" r="4.4"/><circle class="dim" cx="20.6" cy="301.6" r="4.4"/>
+        </svg>
+        <div class="fieldnote">
+          <div class="key"><span class="swatch" style="background:var(--dim)"></span>每一个点 = 一个进行中会话</div>
+          <div class="key"><span class="swatch" style="background:var(--signal)"></span><span class="lit">12 个正在被实时回答</span></div>
+          <div class="key"><span class="swatch" style="background:var(--gold)"></span><span class="gold">2 个刚刚解决</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 副图 -->
+    <aside class="figures">
+
+      <article class="figure">
+        <svg class="viz" width="116" height="116" viewBox="0 0 116 116" aria-hidden="true">
+          <circle cx="58" cy="58" r="46" fill="none" stroke="var(--rule)" stroke-width="9"/>
+          <circle cx="58" cy="58" r="46" fill="none" stroke="var(--signal)" stroke-width="9"
+                  stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="87"
+                  transform="rotate(-90 58 58)"/>
+          <text class="viztext" x="58" y="60" text-anchor="middle" font-size="30" fill="var(--ink)">42</text>
+          <text x="58" y="80" text-anchor="middle" font-family="var(--mono)" font-size="16" fill="var(--muted)">秒 / 60s</text>
+        </svg>
+        <div class="fmeta">
+          <div class="flabel">首次响应中位数</div>
+          <div class="fen">Median first response</div>
+          <div class="fdelta">↓ 较上期 −11%</div>
+        </div>
+      </article>
+
+      <article class="figure">
+        <svg class="viz" width="116" height="76" viewBox="0 0 116 76" aria-hidden="true">
+          <path d="M10 66 A48 48 0 0 1 106 66" fill="none" stroke="var(--rule)" stroke-width="9" stroke-linecap="round"/>
+          <path d="M10 66 A48 48 0 0 1 106 66" fill="none" stroke="var(--signal)" stroke-width="9" stroke-linecap="round"
+                stroke-dasharray="150.8" stroke-dashoffset="55.2"/>
+          <text class="viztext" x="58" y="62" text-anchor="middle" font-size="28" fill="var(--ink)">63.4%</text>
+        </svg>
+        <div class="fmeta">
+          <div class="flabel">自助解决率</div>
+          <div class="fen">Containment</div>
+          <div class="fdelta">↑ 较上期 +4.1pp</div>
+        </div>
+      </article>
+
+      <article class="figure">
+        <svg class="viz" width="150" height="30" viewBox="0 0 150 30" aria-hidden="true">
+          <defs><clipPath id="p72"><rect x="120" y="0" width="14.6" height="30"/></clipPath></defs>
+          <circle cx="14" cy="15" r="10" fill="var(--signal)"/>
+          <circle cx="44" cy="15" r="10" fill="var(--signal)"/>
+          <circle cx="74" cy="15" r="10" fill="var(--signal)"/>
+          <circle cx="104" cy="15" r="10" fill="var(--signal)"/>
+          <circle cx="134" cy="15" r="10" fill="none" stroke="var(--rule-strong)" stroke-width="2"/>
+          <circle cx="134" cy="15" r="10" fill="var(--signal)" clip-path="url(#p72)"/>
+        </svg>
+        <div class="fmeta">
+          <div class="flabel">满意度 4.72 / 5</div>
+          <div class="fen">CSAT / n=1,204</div>
+        </div>
+      </article>
+
+      <article class="figure">
+        <svg class="viz" width="114" height="30" viewBox="0 0 114 30" aria-hidden="true">
+          <circle cx="14" cy="15" r="10" fill="var(--signal)"/>
+          <circle cx="44" cy="15" r="10" fill="var(--signal)"/>
+          <circle cx="74" cy="15" r="10" fill="var(--signal)"/>
+          <circle cx="104" cy="15" r="8" fill="none" stroke="var(--rule-strong)" stroke-width="2"/>
+        </svg>
+        <div class="fmeta">
+          <div class="flabel">队列深度 3 等待中</div>
+          <div class="fen">Queue depth / 最长等待 1分40秒</div>
+        </div>
+      </article>
+
+      <article class="figure">
+        <svg class="viz" width="150" height="34" viewBox="0 0 150 34" aria-hidden="true">
+          <rect x="4" y="14" width="142" height="7" rx="3.5" fill="var(--rule)"/>
+          <rect x="4" y="14" width="88" height="7" rx="3.5" fill="var(--signal)"/>
+          <circle cx="92" cy="17.5" r="7" fill="none" stroke="var(--paper)" stroke-width="3"/>
+          <circle cx="92" cy="17.5" r="7" fill="var(--signal)"/>
+        </svg>
+        <div class="fmeta">
+          <div class="flabel">解决时长中位数 6分12秒</div>
+          <div class="fen">Median resolution</div>
+          <div class="fdelta">↓ 较上期 −8%</div>
+        </div>
+      </article>
+
+    </aside>
+  </main>
+
+  <footer class="footer">Fig. 02 — sample data · 演示数据</footer>
+
+</div>
+</body>
+</html>

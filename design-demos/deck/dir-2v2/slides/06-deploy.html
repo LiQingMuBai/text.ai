@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 单二进制部署</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  .grid{ margin-top:44px; display:grid; grid-template-columns:1fr .64fr; gap:60px; align-items:stretch; }
+
+  /* ── 左：通常 4 个服务 → 一个二进制 ── */
+  .cmp{ display:grid; grid-template-columns:1fr 84px 1fr; align-items:center; gap:0; }
+  .colcap{ font-family:var(--mono); font-size:16px; letter-spacing:.06em; color:var(--muted); margin-bottom:22px; }
+  .stack{ display:flex; flex-direction:column; gap:14px; }
+  .box{
+    border:1px solid var(--rule-strong);
+    padding:20px 22px;
+    font-size:24px;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .box .tick{ font-family:var(--mono); font-size:18px; color:var(--muted); }
+  .box.big{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:8px;
+    border:2px solid var(--ink);
+    background:#121211;
+    color:#f3f2ec;
+    padding:34px 26px;
+    min-height:212px;
+    justify-content:center;
+  }
+  .box.big .boxtitle{ font-family:var(--mono); font-size:40px; font-weight:600; color:#fff; letter-spacing:-.01em; }
+  .box.big .boxsub{ font-family:var(--mono); font-size:18px; line-height:1.6; color:#9a978e; }
+  .box.big .boxsub b{ color:#7aa8ff; font-weight:600; }
+  .vs{ display:flex; align-items:center; justify-content:center; font-size:34px; color:var(--rule-strong); }
+
+  /* ── 右：终端 ── */
+  .term{ background:#121211; padding:26px 28px; font-family:var(--mono); font-size:19px; line-height:1.85; color:#e8e6df; align-self:center; }
+  .term .tbar{ display:flex; gap:8px; padding-bottom:18px; margin-bottom:18px; border-bottom:1px solid #2b2a26; }
+  .term .dot{ width:11px; height:11px; border-radius:50%; background:#3a3833; }
+  .term .cmd{ color:#7aa8ff; }
+  .term .ok{ color:#e8e6df; }
+  .term .ok b{ color:#d4af37; font-weight:600; }
+  .term .prompt{ color:#6f6d66; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">部署 / Single binary</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">整个技术栈，就是一个文件。</h2>
+    <p class="secsub">整个技术栈就是一个 Go 二进制文件。放到服务器上、把域名指过来，即刻上线。</p>
+
+    <div class="grid">
+
+      <div class="cmp">
+        <div>
+          <div class="colcap">通常的做法</div>
+          <div class="stack">
+            <div class="box"><span class="tick">01</span>应用服务</div>
+            <div class="box"><span class="tick">02</span>数据库</div>
+            <div class="box"><span class="tick">03</span>前端构建</div>
+            <div class="box"><span class="tick">04</span>WebSocket 服务</div>
+          </div>
+        </div>
+
+        <div class="vs" aria-hidden="true">→</div>
+
+        <div>
+          <div class="colcap">TextAI</div>
+          <div class="stack">
+            <div class="box big">
+              <span class="boxtitle">textai</span>
+              <span class="boxsub">前端资源 / <b>sqlite</b> / 实时 hub<br>全部内嵌于一个文件</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="term" aria-label="启动日志">
+        <div class="tbar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div><span class="prompt">$</span> <span class="cmd">./textai</span></div>
+        <div class="ok">内嵌前端资源就绪</div>
+        <div class="ok">sqlite 就绪 / hub 就绪</div>
+        <div class="ok">正在监听 <b>https://your-domain</b></div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>06 / 18</span><span>部署 / Single binary</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

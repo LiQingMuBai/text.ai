@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 一行脚本</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  .code{
+    margin-top:46px;
+    background:#121211;
+    padding:42px 48px 46px;
+    font-family:var(--mono);
+    font-size:31px;
+    line-height:1.62;
+    color:#e8e6df;
+    letter-spacing:.01em;
+    overflow:hidden;
+  }
+  .code .ln{ display:block; white-space:pre; }
+  .code .t{ color:#9a978e; }
+  .code .a{ color:#7aa8ff; }
+  .code .s{ color:#e8e6df; }
+  .code .caret{ display:inline-block; width:14px; height:32px; background:#7aa8ff; vertical-align:-5px; margin-left:6px; }
+
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:48px;
+    margin-top:52px;
+    padding-top:38px;
+    border-top:1px solid var(--rule-strong);
+  }
+  .step .n{ font-family:var(--mono); font-size:16px; letter-spacing:.12em; color:var(--muted); }
+  .step h3{ margin-top:12px; font-size:28px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .step p{ margin-top:12px; font-size:24px; line-height:1.5; color:var(--ink-soft); }
+  .step code{
+    font-family:var(--mono);
+    font-size:21px;
+    color:var(--signal-text);
+    background:rgba(31,111,235,.07);
+    padding:2px 8px;
+  }
+
+  .vband{
+    margin-top:44px;
+    padding-top:32px;
+    border-top:1px solid var(--rule);
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px 44px;
+  }
+  .vband .vt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .vband .vi{ display:flex; align-items:center; gap:12px; font-size:24px; color:var(--ink-soft); }
+  .vband .vi .mk{ width:9px; height:9px; border-radius:50%; background:var(--signal); flex:none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">一行脚本 / One line</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">一行代码即可上线。</h2>
+    <p class="secsub">把它粘贴到 <code style="font-family:var(--mono);font-size:24px;color:var(--signal-text)">&lt;/body&gt;</code> 之前。TextAI 自行建立会话、升级为 WebSocket 并渲染组件——你无需接触任何 socket。</p>
+
+    <div class="code" aria-label="嵌入脚本示例">
+      <span class="ln"><span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://masion.work/widget.js"</span></span>
+      <span class="ln">        <span class="a">data-site</span>=<span class="s">"YOUR_SITE_KEY"</span></span>
+      <span class="ln">        <span class="a">data-locale</span>=<span class="s">"zh-CN"</span></span>
+      <span class="ln">        <span class="a">data-style</span>=<span class="s">"bar"</span><span class="t">&gt;&lt;/script&gt;</span><span class="caret" aria-hidden="true"></span></span>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="n">STEP 01</div>
+        <h3>添加脚本</h3>
+        <p>将 <code>data-site</code> 指向你的站点 key。</p>
+      </div>
+      <div class="step">
+        <div class="n">STEP 02</div>
+        <h3>加入域名白名单</h3>
+        <p>设置 <code>TEXTAI_ALLOWED_ORIGINS</code> 以允许该来源。</p>
+      </div>
+      <div class="step">
+        <div class="n">STEP 03</div>
+        <h3>在工作台回复</h3>
+        <p>客服登录 <code>/admin/</code> 即可实时回复。</p>
+      </div>
+    </div>
+
+    <div class="vband">
+      <span class="vt">访客端体验 / Visitor</span>
+      <span class="vi"><span class="mk" aria-hidden="true"></span>手机上输入不被软键盘遮挡</span>
+      <span class="vi"><span class="mk" aria-hidden="true"></span>iOS 打开输入框不自动放大</span>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>04 / 18</span><span>一行脚本 / One line</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

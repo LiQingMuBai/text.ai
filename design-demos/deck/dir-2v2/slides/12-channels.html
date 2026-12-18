@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 多渠道</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  /* ── 主角：后台的三个通道开关 ── */
+  .togglebar{
+    margin-top:46px;
+    border:1px solid var(--rule-strong);
+    border-top:2px solid var(--ink);
+    background:#fff;
+    height:82px; flex:none;
+    display:flex; align-items:center; gap:40px;
+    padding:0 30px;
+  }
+  .togglebar .path{ font-family:var(--mono); font-size:17px; color:var(--muted); }
+  .togglebar .path b{ color:var(--ink); font-weight:600; }
+  .togglebar .tg{ display:flex; align-items:center; gap:13px; font-size:23px; color:var(--ink); }
+  .togglebar .tg .sw{
+    width:56px; height:30px; border-radius:15px; background:var(--signal);
+    position:relative; flex:none;
+  }
+  .togglebar .tg .sw::after{ content:""; position:absolute; top:3px; right:3px; width:24px; height:24px; border-radius:50%; background:#fff; }
+  .togglebar .tg .sw.off{ background:var(--rule-strong); }
+  .togglebar .tg .sw.off::after{ left:3px; right:auto; }
+  .togglebar .tg .sw.off + span{ color:var(--muted); }
+  .togglebar .grow{ margin-left:auto; font-family:var(--mono); font-size:16px; color:var(--muted); }
+
+  /* ── 两条通道 ── */
+  .chans{ margin-top:40px; display:grid; grid-template-columns:1fr 1fr; gap:44px; }
+  .panel .bar{ height:66px; gap:16px; }
+  .panel .bar .ttl{ font-size:27px; }
+  .panel .bar .en{ font-family:var(--mono); font-size:16px; letter-spacing:.06em; color:var(--muted); }
+  .panel .bar .tag{ margin-left:auto; font-family:var(--mono); font-size:16px; color:var(--signal-text); }
+
+  .spec{ display:grid; grid-template-columns:132px 1fr; gap:22px; padding:14px 0; border-bottom:1px solid var(--rule); }
+  .spec:last-child{ border-bottom:none; }
+  .spec .sk{ font-family:var(--mono); font-size:16px; letter-spacing:.03em; color:var(--muted); padding-top:3px; }
+  .spec .sv{ font-size:24px; line-height:1.4; color:var(--ink); }
+  .spec .sv em{ font-style:normal; color:var(--muted); }
+  .spec .sv .mono{ font-family:var(--mono); font-size:18px; color:var(--signal-text); }
+
+  .foot2{ margin-top:34px; display:flex; align-items:center; gap:16px; font-family:var(--mono); font-size:17px; color:var(--muted); }
+  .foot2 small{ font-size:17px; }
+  .foot2 .lock{ color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">多渠道 / Email &amp; SMS</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">邮箱和短信，也能直接接进来。</h2>
+    <p class="secsub">在后台各开一个开关，TextAI 就用原生 SMTP / IMAP 与短信网关收发——不依赖任何第三方桥接服务。</p>
+
+    <div class="togglebar" aria-label="后台渠道开关">
+      <span class="path">后台 · 设置 · <b>渠道</b> / Channels</span>
+      <span class="tg"><span class="sw" aria-hidden="true"></span>邮件发信</span>
+      <span class="tg"><span class="sw" aria-hidden="true"></span>邮件收信</span>
+      <span class="tg"><span class="sw" aria-hidden="true"></span>短信</span>
+      <span class="grow">每个开关独立，随时可关</span>
+    </div>
+
+    <div class="chans">
+      <section class="panel">
+        <div class="bar"><span class="ttl">邮件</span><span class="en">Email</span><span class="tag">SMTP / IMAP</span></div>
+        <div class="bd">
+          <div class="spec">
+            <span class="sk">出站 / Out</span>
+            <span class="sv">SMTP 发送，支持 <span class="mono">plain 25</span> · <span class="mono">starttls 587</span> · <span class="mono">tls 465</span> 三种安全模式。</span>
+          </div>
+          <div class="spec">
+            <span class="sk">入站 / In</span>
+            <span class="sv">IMAP 轮询未读，每 60 秒一次，单次最多 20 封；纯文本优先，自动剥离 HTML。</span>
+          </div>
+          <div class="spec">
+            <span class="sk">去重 / Dedup</span>
+            <span class="sv">以邮箱的 <em>已读</em> 标记为唯一真相，同一封信不会被处理两次。</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="bar"><span class="ttl">短信</span><span class="en">SMS</span><span class="tag">Twilio / 阿里云</span></div>
+        <div class="bd">
+          <div class="spec">
+            <span class="sk">Twilio</span>
+            <span class="sv">Basic Auth 发送；收到的回复走 HMAC-SHA1 入站验签，杜绝伪造回调。</span>
+          </div>
+          <div class="spec">
+            <span class="sk">阿里云</span>
+            <span class="sv">RPC 签名发送，支持自定义签名与模板编码。<em>模板制，主要发固定模板通知。</em></span>
+          </div>
+          <div class="spec">
+            <span class="sk">凭据 / Secrets</span>
+            <span class="sv">密钥加密后落在租户自己的配置里，界面只显示「已配置」，永不回传明文。</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="foot2">
+      <span class="lock">SEALED</span>
+      <small>密钥以 AES 加密保存 · 命名空间 <b style="color:var(--signal-text)">channel_config:&lt;siteKey&gt;</b> · 每租户独立</small>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>12 / 18</span><span>多渠道 / Email &amp; SMS</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>
