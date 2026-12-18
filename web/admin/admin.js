@@ -45,6 +45,26 @@ const I18N = {
     'tk.created': '创建', 'tk.updated': '更新', 'tk.visitor': '访客', 'tk.creator': '创建人', 'tk.conversation': '来源对话', 'tk.resolved': '解决于',
     'tk.status.new': '新建', 'tk.status.open': '处理中', 'tk.status.pending': '待回复', 'tk.status.resolved': '已解决', 'tk.status.closed': '已关闭',
     'tk.priority.low': '低', 'tk.priority.normal': '普通', 'tk.priority.high': '高', 'tk.priority.urgent': '紧急',
+    'ld.title': '线索', 'ld.mine': '指派给我', 'ld.searchPh': '搜索线索',
+    'ld.selectOne': '选择左侧线索查看详情。', 'ld.empty': '暂无线索。', 'ld.noActivity': '暂无动态。', 'ld.delete': '删除',
+    'ld.status': '状态', 'ld.grade': '等级', 'ld.owner': '负责人', 'ld.unassigned': '未指派', 'ld.timeline': '动态',
+    'ld.score': '评分', 'ld.channel': '来源渠道', 'ld.email': '邮箱', 'ld.phone': '电话', 'ld.company': '公司',
+    'ld.message': '需求描述', 'ld.source': '来源归因', 'ld.fields': '其他信息', 'ld.created': '创建', 'ld.updated': '更新',
+    'ld.visitor': '访客', 'ld.conversation': '来源对话', 'ld.filterAll': '全部',
+    'ld.status.new': '新线索', 'ld.status.contacted': '已联系', 'ld.status.qualified': '已确认', 'ld.status.won': '已成交', 'ld.status.lost': '已流失',
+    'ld.grade.A': 'A 级', 'ld.grade.B': 'B 级', 'ld.grade.C': 'C 级', 'ld.grade.D': 'D 级',
+    'ld.event.captured': '已捕获', 'ld.event.merged': '重复合并', 'ld.event.status': '状态变更', 'ld.event.grade': '等级变更', 'ld.event.owner': '指派变更', 'ld.event.ticket': '已建工单',
+    'settings.sec.leads': '线索管理', 'settings.sec.leadsHint': '配置访客预聊表单与线索评分规则，保存后立即生效。',
+    'lead.captureTitle': '预聊天表单', 'lead.captureHint': '访客打开会话时先填写表单，留下的联系方式会自动成为线索。',
+    'lead.enabled': '启用线索捕获', 'lead.formTitle': '表单标题', 'lead.formIntro': '表单说明',
+    'lead.fieldsTitle': '表单字段', 'lead.fieldsAdd': '新增字段', 'lead.col.label': '标签', 'lead.col.key': '字段键', 'lead.col.type': '类型', 'lead.col.required': '必填', 'lead.col.enabled': '启用', 'lead.col.options': '选项（逗号分隔）',
+    'lead.type.text': '文本', 'lead.type.email': '邮箱', 'lead.type.phone': '电话', 'lead.type.company': '公司', 'lead.type.textarea': '多行文本', 'lead.type.select': '下拉选择',
+    'lead.rulesTitle': '评分规则', 'lead.rulesHint': '满足条件的规则累加分值，总分决定线索等级。', 'lead.rulesAdd': '新增规则',
+    'lead.col.ruleLabel': '规则名称', 'lead.col.field': '字段', 'lead.col.operator': '条件', 'lead.col.value': '匹配值', 'lead.col.points': '分值',
+    'lead.op.contains': '包含', 'lead.op.equals': '等于', 'lead.op.not_empty': '非空',
+    'lead.thresholdTitle': '等级阈值', 'lead.thresholdHint': '总分 ≥ 阈值即达到对应等级，需满足 A ≥ B ≥ C。', 'lead.thresholdA': 'A 级阈值', 'lead.thresholdB': 'B 级阈值', 'lead.thresholdC': 'C 级阈值',
+    'lead.autoTicketTitle': '自动开工单', 'lead.autoTicketEnable': '达到设定等级的线索自动创建工单', 'lead.autoTicketGrade': '触发等级', 'lead.autoTicketNone': '不启用',
+    'lead.save': '保存配置',
     'settings.title': '站点配置', 'settings.hint': '集中管理访客端快捷问答与后台导航，保存后立即生效。',
     'settings.navTitle': '配置分组',
     'settings.sec.visitor': '访客体验', 'settings.sec.visitorHint': '访客打开会话时看到与听到的一切：欢迎词、界面语言与快捷问答链路。',
@@ -160,6 +180,26 @@ const I18N = {
     'tk.created': '建立', 'tk.updated': '更新', 'tk.visitor': '訪客', 'tk.creator': '建立人', 'tk.conversation': '來源對話', 'tk.resolved': '解決於',
     'tk.status.new': '新增', 'tk.status.open': '處理中', 'tk.status.pending': '待回覆', 'tk.status.resolved': '已解決', 'tk.status.closed': '已關閉',
     'tk.priority.low': '低', 'tk.priority.normal': '一般', 'tk.priority.high': '高', 'tk.priority.urgent': '緊急',
+    'ld.title': '線索', 'ld.mine': '指派給我', 'ld.searchPh': '搜尋線索',
+    'ld.selectOne': '選擇左側線索查看詳情。', 'ld.empty': '暫無線索。', 'ld.noActivity': '暫無動態。', 'ld.delete': '刪除',
+    'ld.status': '狀態', 'ld.grade': '等級', 'ld.owner': '負責人', 'ld.unassigned': '未指派', 'ld.timeline': '動態',
+    'ld.score': '評分', 'ld.channel': '來源管道', 'ld.email': '信箱', 'ld.phone': '電話', 'ld.company': '公司',
+    'ld.message': '需求描述', 'ld.source': '來源歸因', 'ld.fields': '其他資訊', 'ld.created': '建立', 'ld.updated': '更新',
+    'ld.visitor': '訪客', 'ld.conversation': '來源對話', 'ld.filterAll': '全部',
+    'ld.status.new': '新線索', 'ld.status.contacted': '已聯繫', 'ld.status.qualified': '已確認', 'ld.status.won': '已成交', 'ld.status.lost': '已流失',
+    'ld.grade.A': 'A 級', 'ld.grade.B': 'B 級', 'ld.grade.C': 'C 級', 'ld.grade.D': 'D 級',
+    'ld.event.captured': '已捕獲', 'ld.event.merged': '重複合併', 'ld.event.status': '狀態變更', 'ld.event.grade': '等級變更', 'ld.event.owner': '指派變更', 'ld.event.ticket': '已建工單',
+    'settings.sec.leads': '線索管理', 'settings.sec.leadsHint': '設定訪客預聊表單與線索評分規則，儲存後立即生效。',
+    'lead.captureTitle': '預聊天表單', 'lead.captureHint': '訪客開啟會話時先填寫表單，留下的聯絡方式會自動成為線索。',
+    'lead.enabled': '啟用線索捕獲', 'lead.formTitle': '表單標題', 'lead.formIntro': '表單說明',
+    'lead.fieldsTitle': '表單欄位', 'lead.fieldsAdd': '新增欄位', 'lead.col.label': '標籤', 'lead.col.key': '欄位鍵', 'lead.col.type': '類型', 'lead.col.required': '必填', 'lead.col.enabled': '啟用', 'lead.col.options': '選項（逗號分隔）',
+    'lead.type.text': '文字', 'lead.type.email': '信箱', 'lead.type.phone': '電話', 'lead.type.company': '公司', 'lead.type.textarea': '多行文字', 'lead.type.select': '下拉選單',
+    'lead.rulesTitle': '評分規則', 'lead.rulesHint': '符合條件的規則累加分值，總分決定線索等級。', 'lead.rulesAdd': '新增規則',
+    'lead.col.ruleLabel': '規則名稱', 'lead.col.field': '欄位', 'lead.col.operator': '條件', 'lead.col.value': '匹配值', 'lead.col.points': '分值',
+    'lead.op.contains': '包含', 'lead.op.equals': '等於', 'lead.op.not_empty': '非空',
+    'lead.thresholdTitle': '等級門檻', 'lead.thresholdHint': '總分 ≥ 門檻即達到對應等級，需滿足 A ≥ B ≥ C。', 'lead.thresholdA': 'A 級門檻', 'lead.thresholdB': 'B 級門檻', 'lead.thresholdC': 'C 級門檻',
+    'lead.autoTicketTitle': '自動開工單', 'lead.autoTicketEnable': '達到設定等級的線索自動建立工單', 'lead.autoTicketGrade': '觸發等級', 'lead.autoTicketNone': '不啟用',
+    'lead.save': '儲存設定',
     'settings.title': '站點設定', 'settings.hint': '集中管理訪客端快捷問答與後台導覽，儲存後立即生效。',
     'settings.navTitle': '設定分組',
     'settings.sec.visitor': '訪客體驗', 'settings.sec.visitorHint': '訪客開啟會話時看到與聽到的一切：歡迎詞、介面語言與快捷問答流程。',
@@ -275,6 +315,26 @@ const I18N = {
     'tk.created': 'Created', 'tk.updated': 'Updated', 'tk.visitor': 'Visitor', 'tk.creator': 'Created by', 'tk.conversation': 'From chat', 'tk.resolved': 'Resolved',
     'tk.status.new': 'New', 'tk.status.open': 'Open', 'tk.status.pending': 'Pending', 'tk.status.resolved': 'Resolved', 'tk.status.closed': 'Closed',
     'tk.priority.low': 'Low', 'tk.priority.normal': 'Normal', 'tk.priority.high': 'High', 'tk.priority.urgent': 'Urgent',
+    'ld.title': 'Leads', 'ld.mine': 'Assigned to me', 'ld.searchPh': 'Search leads',
+    'ld.selectOne': 'Select a lead to see its details.', 'ld.empty': 'No leads yet.', 'ld.noActivity': 'No activity yet.', 'ld.delete': 'Delete',
+    'ld.status': 'Status', 'ld.grade': 'Grade', 'ld.owner': 'Owner', 'ld.unassigned': 'Unassigned', 'ld.timeline': 'Activity',
+    'ld.score': 'Score', 'ld.channel': 'Channel', 'ld.email': 'Email', 'ld.phone': 'Phone', 'ld.company': 'Company',
+    'ld.message': 'Need', 'ld.source': 'Attribution', 'ld.fields': 'Details', 'ld.created': 'Created', 'ld.updated': 'Updated',
+    'ld.visitor': 'Visitor', 'ld.conversation': 'From chat', 'ld.filterAll': 'All',
+    'ld.status.new': 'New', 'ld.status.contacted': 'Contacted', 'ld.status.qualified': 'Qualified', 'ld.status.won': 'Won', 'ld.status.lost': 'Lost',
+    'ld.grade.A': 'Grade A', 'ld.grade.B': 'Grade B', 'ld.grade.C': 'Grade C', 'ld.grade.D': 'Grade D',
+    'ld.event.captured': 'Captured', 'ld.event.merged': 'Merged', 'ld.event.status': 'Status changed', 'ld.event.grade': 'Grade changed', 'ld.event.owner': 'Owner changed', 'ld.event.ticket': 'Ticket opened',
+    'settings.sec.leads': 'Lead pipeline', 'settings.sec.leadsHint': 'Configure the visitor capture form and the qualification rules; changes apply immediately.',
+    'lead.captureTitle': 'Pre-chat form', 'lead.captureHint': 'Visitors fill in the form before chatting; the contact details they leave become a lead.',
+    'lead.enabled': 'Enable lead capture', 'lead.formTitle': 'Form title', 'lead.formIntro': 'Form intro',
+    'lead.fieldsTitle': 'Form fields', 'lead.fieldsAdd': 'Add field', 'lead.col.label': 'Label', 'lead.col.key': 'Key', 'lead.col.type': 'Type', 'lead.col.required': 'Required', 'lead.col.enabled': 'Enabled', 'lead.col.options': 'Options (comma separated)',
+    'lead.type.text': 'Text', 'lead.type.email': 'Email', 'lead.type.phone': 'Phone', 'lead.type.company': 'Company', 'lead.type.textarea': 'Textarea', 'lead.type.select': 'Select',
+    'lead.rulesTitle': 'Qualification rules', 'lead.rulesHint': 'Matching rules add up; the total decides the lead grade.', 'lead.rulesAdd': 'Add rule',
+    'lead.col.ruleLabel': 'Rule', 'lead.col.field': 'Field', 'lead.col.operator': 'Match', 'lead.col.value': 'Value', 'lead.col.points': 'Points',
+    'lead.op.contains': 'contains', 'lead.op.equals': 'equals', 'lead.op.not_empty': 'is set',
+    'lead.thresholdTitle': 'Grade thresholds', 'lead.thresholdHint': 'A total at or above a threshold earns that grade; keep A ≥ B ≥ C.', 'lead.thresholdA': 'Grade A threshold', 'lead.thresholdB': 'Grade B threshold', 'lead.thresholdC': 'Grade C threshold',
+    'lead.autoTicketTitle': 'Automatic ticket', 'lead.autoTicketEnable': 'Open a ticket when a lead reaches the configured grade', 'lead.autoTicketGrade': 'Trigger grade', 'lead.autoTicketNone': 'Disabled',
+    'lead.save': 'Save configuration',
     'settings.title': 'Site configuration', 'settings.hint': 'Manage visitor quick answers and the console navigation in one place.',
     'settings.navTitle': 'Groups',
     'settings.sec.visitor': 'Visitor experience', 'settings.sec.visitorHint': 'Everything a visitor sees and hears when a chat opens: greeting, interface language, and the quick-answer flow.',
@@ -389,6 +449,26 @@ const I18N = {
     'tk.created': '作成', 'tk.updated': '更新', 'tk.visitor': '訪問者', 'tk.creator': '作成者', 'tk.conversation': '元の会話', 'tk.resolved': '解決',
     'tk.status.new': '新規', 'tk.status.open': '対応中', 'tk.status.pending': '保留', 'tk.status.resolved': '解決済み', 'tk.status.closed': 'クローズ',
     'tk.priority.low': '低', 'tk.priority.normal': '通常', 'tk.priority.high': '高', 'tk.priority.urgent': '緊急',
+    'ld.title': 'リード', 'ld.mine': '自分に割り当て', 'ld.searchPh': 'リードを検索',
+    'ld.selectOne': '左側のリードを選択すると詳細が表示されます。', 'ld.empty': 'リードはまだありません。', 'ld.noActivity': 'まだ動きはありません。', 'ld.delete': '削除',
+    'ld.status': 'ステータス', 'ld.grade': 'ランク', 'ld.owner': '担当者', 'ld.unassigned': '未割り当て', 'ld.timeline': '動き',
+    'ld.score': 'スコア', 'ld.channel': '流入元', 'ld.email': 'メール', 'ld.phone': '電話', 'ld.company': '会社',
+    'ld.message': '要望', 'ld.source': 'アトリビューション', 'ld.fields': 'その他', 'ld.created': '作成', 'ld.updated': '更新',
+    'ld.visitor': '訪問者', 'ld.conversation': '元の会話', 'ld.filterAll': 'すべて',
+    'ld.status.new': '新規', 'ld.status.contacted': '連絡済み', 'ld.status.qualified': '有望', 'ld.status.won': '成約', 'ld.status.lost': '失注',
+    'ld.grade.A': 'A ランク', 'ld.grade.B': 'B ランク', 'ld.grade.C': 'C ランク', 'ld.grade.D': 'D ランク',
+    'ld.event.captured': '獲得', 'ld.event.merged': '重複統合', 'ld.event.status': 'ステータス変更', 'ld.event.grade': 'ランク変更', 'ld.event.owner': '担当変更', 'ld.event.ticket': 'チケット作成',
+    'settings.sec.leads': 'リード管理', 'settings.sec.leadsHint': '訪問者の事前入力フォームとリードの評価ルールを設定します。保存するとすぐに反映されます。',
+    'lead.captureTitle': '事前入力フォーム', 'lead.captureHint': '訪問者はチャット前にフォームへ記入します。入力された連絡先がリードになります。',
+    'lead.enabled': 'リード獲得を有効化', 'lead.formTitle': 'フォームのタイトル', 'lead.formIntro': 'フォームの説明',
+    'lead.fieldsTitle': 'フォーム項目', 'lead.fieldsAdd': '項目を追加', 'lead.col.label': 'ラベル', 'lead.col.key': 'キー', 'lead.col.type': '種類', 'lead.col.required': '必須', 'lead.col.enabled': '有効', 'lead.col.options': '選択肢（カンマ区切り）',
+    'lead.type.text': 'テキスト', 'lead.type.email': 'メール', 'lead.type.phone': '電話', 'lead.type.company': '会社', 'lead.type.textarea': '複数行', 'lead.type.select': 'プルダウン',
+    'lead.rulesTitle': '評価ルール', 'lead.rulesHint': '条件に一致したルールの得点を合計し、その合計でランクを決めます。', 'lead.rulesAdd': 'ルールを追加',
+    'lead.col.ruleLabel': 'ルール名', 'lead.col.field': '項目', 'lead.col.operator': '条件', 'lead.col.value': '値', 'lead.col.points': '得点',
+    'lead.op.contains': '含む', 'lead.op.equals': '等しい', 'lead.op.not_empty': '入力あり',
+    'lead.thresholdTitle': 'ランクのしきい値', 'lead.thresholdHint': '合計がしきい値以上でそのランクになります。A ≥ B ≥ C を保ってください。', 'lead.thresholdA': 'A ランクのしきい値', 'lead.thresholdB': 'B ランクのしきい値', 'lead.thresholdC': 'C ランクのしきい値',
+    'lead.autoTicketTitle': 'チケット自動発行', 'lead.autoTicketEnable': '設定したランクに達したリードでチケットを自動作成します', 'lead.autoTicketGrade': '発行ランク', 'lead.autoTicketNone': '無効',
+    'lead.save': '設定を保存',
     'settings.title': 'サイト設定', 'settings.hint': '訪問者向けのクイック回答とコンソールのナビゲーションをまとめて管理します。',
     'settings.navTitle': '設定グループ',
     'settings.sec.visitor': '訪問者体験', 'settings.sec.visitorHint': '訪問者がチャットを開いたときに見聞きするすべて：挨拶、表示言語、クイック回答の流れ。',
@@ -490,6 +570,26 @@ const I18N = {
     'tk.created': '생성', 'tk.updated': '업데이트', 'tk.visitor': '방문자', 'tk.creator': '생성자', 'tk.conversation': '원본 대화', 'tk.resolved': '해결됨',
     'tk.status.new': '신규', 'tk.status.open': '처리 중', 'tk.status.pending': '대기', 'tk.status.resolved': '해결됨', 'tk.status.closed': '종료됨',
     'tk.priority.low': '낮음', 'tk.priority.normal': '보통', 'tk.priority.high': '높음', 'tk.priority.urgent': '긴급',
+    'ld.title': '리드', 'ld.mine': '나에게 배정됨', 'ld.searchPh': '리드 검색',
+    'ld.selectOne': '왼쪽에서 리드를 선택하면 상세 정보가 표시됩니다.', 'ld.empty': '아직 리드가 없습니다.', 'ld.noActivity': '아직 활동이 없습니다.', 'ld.delete': '삭제',
+    'ld.status': '상태', 'ld.grade': '등급', 'ld.owner': '담당자', 'ld.unassigned': '미배정', 'ld.timeline': '활동',
+    'ld.score': '점수', 'ld.channel': '유입 채널', 'ld.email': '이메일', 'ld.phone': '전화', 'ld.company': '회사',
+    'ld.message': '요구사항', 'ld.source': '기여 분석', 'ld.fields': '추가 정보', 'ld.created': '생성', 'ld.updated': '업데이트',
+    'ld.visitor': '방문자', 'ld.conversation': '원본 대화', 'ld.filterAll': '전체',
+    'ld.status.new': '신규', 'ld.status.contacted': '연락됨', 'ld.status.qualified': '검증됨', 'ld.status.won': '성사', 'ld.status.lost': '실주',
+    'ld.grade.A': 'A 등급', 'ld.grade.B': 'B 등급', 'ld.grade.C': 'C 등급', 'ld.grade.D': 'D 등급',
+    'ld.event.captured': '획득', 'ld.event.merged': '중복 병합', 'ld.event.status': '상태 변경', 'ld.event.grade': '등급 변경', 'ld.event.owner': '담당 변경', 'ld.event.ticket': '티켓 생성',
+    'settings.sec.leads': '리드 관리', 'settings.sec.leadsHint': '방문자 사전 입력 폼과 리드 평가 규칙을 설정합니다. 저장하면 즉시 적용됩니다.',
+    'lead.captureTitle': '사전 입력 폼', 'lead.captureHint': '방문자는 상담 전에 폼을 작성하며, 남긴 연락처가 리드가 됩니다.',
+    'lead.enabled': '리드 수집 활성화', 'lead.formTitle': '폼 제목', 'lead.formIntro': '폼 설명',
+    'lead.fieldsTitle': '폼 항목', 'lead.fieldsAdd': '항목 추가', 'lead.col.label': '라벨', 'lead.col.key': '키', 'lead.col.type': '유형', 'lead.col.required': '필수', 'lead.col.enabled': '사용', 'lead.col.options': '선택지(쉼표 구분)',
+    'lead.type.text': '텍스트', 'lead.type.email': '이메일', 'lead.type.phone': '전화', 'lead.type.company': '회사', 'lead.type.textarea': '여러 줄', 'lead.type.select': '드롭다운',
+    'lead.rulesTitle': '평가 규칙', 'lead.rulesHint': '조건에 맞는 규칙의 점수를 합산해 리드 등급을 정합니다.', 'lead.rulesAdd': '규칙 추가',
+    'lead.col.ruleLabel': '규칙 이름', 'lead.col.field': '항목', 'lead.col.operator': '조건', 'lead.col.value': '값', 'lead.col.points': '점수',
+    'lead.op.contains': '포함', 'lead.op.equals': '같음', 'lead.op.not_empty': '입력됨',
+    'lead.thresholdTitle': '등급 기준', 'lead.thresholdHint': '합계가 기준 이상이면 해당 등급이 됩니다. A ≥ B ≥ C를 유지하세요.', 'lead.thresholdA': 'A 등급 기준', 'lead.thresholdB': 'B 등급 기준', 'lead.thresholdC': 'C 등급 기준',
+    'lead.autoTicketTitle': '티켓 자동 생성', 'lead.autoTicketEnable': '설정한 등급에 도달한 리드에 대해 티켓을 자동 생성합니다', 'lead.autoTicketGrade': '생성 등급', 'lead.autoTicketNone': '사용 안 함',
+    'lead.save': '설정 저장',
     'settings.title': '사이트 설정', 'settings.hint': '방문자 빠른 답변과 콘솔 내비게이션을 한곳에서 관리합니다.',
     'settings.navTitle': '설정 그룹',
     'settings.sec.visitor': '방문자 경험', 'settings.sec.visitorHint': '방문자가 채팅을 열 때 보고 듣는 모든 것: 인사말, 인터페이스 언어, 빠른 답변 흐름.',
@@ -591,6 +691,26 @@ const I18N = {
     'tk.created': 'Créé', 'tk.updated': 'Mis à jour', 'tk.visitor': 'Visiteur', 'tk.creator': 'Créé par', 'tk.conversation': 'Depuis le chat', 'tk.resolved': 'Résolu',
     'tk.status.new': 'Nouveau', 'tk.status.open': 'Ouvert', 'tk.status.pending': 'En attente', 'tk.status.resolved': 'Résolu', 'tk.status.closed': 'Fermé',
     'tk.priority.low': 'Basse', 'tk.priority.normal': 'Normale', 'tk.priority.high': 'Haute', 'tk.priority.urgent': 'Urgente',
+    'ld.title': 'Pistes', 'ld.mine': 'Qui me sont assignées', 'ld.searchPh': 'Rechercher une piste',
+    'ld.selectOne': 'Sélectionnez une piste pour voir son détail.', 'ld.empty': 'Aucune piste pour le moment.', 'ld.noActivity': 'Aucune activité pour le moment.', 'ld.delete': 'Supprimer',
+    'ld.status': 'Statut', 'ld.grade': 'Niveau', 'ld.owner': 'Responsable', 'ld.unassigned': 'Non assignée', 'ld.timeline': 'Activité',
+    'ld.score': 'Score', 'ld.channel': 'Canal', 'ld.email': 'E-mail', 'ld.phone': 'Téléphone', 'ld.company': 'Société',
+    'ld.message': 'Besoin', 'ld.source': 'Attribution', 'ld.fields': 'Détails', 'ld.created': 'Créée', 'ld.updated': 'Mise à jour',
+    'ld.visitor': 'Visiteur', 'ld.conversation': 'Depuis le chat', 'ld.filterAll': 'Toutes',
+    'ld.status.new': 'Nouvelle', 'ld.status.contacted': 'Contactée', 'ld.status.qualified': 'Qualifiée', 'ld.status.won': 'Gagnée', 'ld.status.lost': 'Perdue',
+    'ld.grade.A': 'Niveau A', 'ld.grade.B': 'Niveau B', 'ld.grade.C': 'Niveau C', 'ld.grade.D': 'Niveau D',
+    'ld.event.captured': 'Capturée', 'ld.event.merged': 'Fusionnée', 'ld.event.status': 'Statut modifié', 'ld.event.grade': 'Niveau modifié', 'ld.event.owner': 'Responsable modifié', 'ld.event.ticket': 'Ticket ouvert',
+    'settings.sec.leads': 'Pistes', 'settings.sec.leadsHint': 'Configurez le formulaire de capture et les règles de qualification ; les changements s’appliquent immédiatement.',
+    'lead.captureTitle': 'Formulaire de pré-chat', 'lead.captureHint': 'Les visiteurs remplissent le formulaire avant de discuter ; les coordonnées laissées deviennent une piste.',
+    'lead.enabled': 'Activer la capture', 'lead.formTitle': 'Titre du formulaire', 'lead.formIntro': 'Introduction',
+    'lead.fieldsTitle': 'Champs du formulaire', 'lead.fieldsAdd': 'Ajouter un champ', 'lead.col.label': 'Libellé', 'lead.col.key': 'Clé', 'lead.col.type': 'Type', 'lead.col.required': 'Requis', 'lead.col.enabled': 'Actif', 'lead.col.options': 'Options (séparées par des virgules)',
+    'lead.type.text': 'Texte', 'lead.type.email': 'E-mail', 'lead.type.phone': 'Téléphone', 'lead.type.company': 'Société', 'lead.type.textarea': 'Zone de texte', 'lead.type.select': 'Liste',
+    'lead.rulesTitle': 'Règles de qualification', 'lead.rulesHint': 'Les règles qui correspondent s’additionnent ; le total détermine le niveau.', 'lead.rulesAdd': 'Ajouter une règle',
+    'lead.col.ruleLabel': 'Règle', 'lead.col.field': 'Champ', 'lead.col.operator': 'Condition', 'lead.col.value': 'Valeur', 'lead.col.points': 'Points',
+    'lead.op.contains': 'contient', 'lead.op.equals': 'égal à', 'lead.op.not_empty': 'renseigné',
+    'lead.thresholdTitle': 'Seuils de niveau', 'lead.thresholdHint': 'Un total égal ou supérieur à un seuil donne ce niveau ; gardez A ≥ B ≥ C.', 'lead.thresholdA': 'Seuil niveau A', 'lead.thresholdB': 'Seuil niveau B', 'lead.thresholdC': 'Seuil niveau C',
+    'lead.autoTicketTitle': 'Ticket automatique', 'lead.autoTicketEnable': 'Ouvrir un ticket lorsqu’une piste atteint le niveau défini', 'lead.autoTicketGrade': 'Niveau déclencheur', 'lead.autoTicketNone': 'Désactivé',
+    'lead.save': 'Enregistrer la configuration',
     'settings.title': 'Configuration du site', 'settings.hint': 'Gérez les réponses rapides des visiteurs et la navigation du console au même endroit.',
     'settings.navTitle': 'Groupes',
     'settings.sec.visitor': 'Expérience visiteur', 'settings.sec.visitorHint': 'Tout ce qu\u2019un visiteur voit et entend à l\u2019ouverture d\u2019un chat : message d\u2019accueil, langue de l\u2019interface et parcours de réponses rapides.',
@@ -692,6 +812,26 @@ const I18N = {
     'tk.created': 'Creado', 'tk.updated': 'Actualizado', 'tk.visitor': 'Visitante', 'tk.creator': 'Creado por', 'tk.conversation': 'Desde el chat', 'tk.resolved': 'Resuelto',
     'tk.status.new': 'Nuevo', 'tk.status.open': 'Abierto', 'tk.status.pending': 'Pendiente', 'tk.status.resolved': 'Resuelto', 'tk.status.closed': 'Cerrado',
     'tk.priority.low': 'Baja', 'tk.priority.normal': 'Normal', 'tk.priority.high': 'Alta', 'tk.priority.urgent': 'Urgente',
+    'ld.title': 'Prospectos', 'ld.mine': 'Asignados a mí', 'ld.searchPh': 'Buscar prospectos',
+    'ld.selectOne': 'Selecciona un prospecto para ver su detalle.', 'ld.empty': 'Aún no hay prospectos.', 'ld.noActivity': 'Aún no hay actividad.', 'ld.delete': 'Eliminar',
+    'ld.status': 'Estado', 'ld.grade': 'Nivel', 'ld.owner': 'Responsable', 'ld.unassigned': 'Sin asignar', 'ld.timeline': 'Actividad',
+    'ld.score': 'Puntuación', 'ld.channel': 'Canal', 'ld.email': 'Correo', 'ld.phone': 'Teléfono', 'ld.company': 'Empresa',
+    'ld.message': 'Necesidad', 'ld.source': 'Atribución', 'ld.fields': 'Detalles', 'ld.created': 'Creado', 'ld.updated': 'Actualizado',
+    'ld.visitor': 'Visitante', 'ld.conversation': 'Desde el chat', 'ld.filterAll': 'Todos',
+    'ld.status.new': 'Nuevo', 'ld.status.contacted': 'Contactado', 'ld.status.qualified': 'Cualificado', 'ld.status.won': 'Ganado', 'ld.status.lost': 'Perdido',
+    'ld.grade.A': 'Nivel A', 'ld.grade.B': 'Nivel B', 'ld.grade.C': 'Nivel C', 'ld.grade.D': 'Nivel D',
+    'ld.event.captured': 'Capturado', 'ld.event.merged': 'Fusionado', 'ld.event.status': 'Estado cambiado', 'ld.event.grade': 'Nivel cambiado', 'ld.event.owner': 'Responsable cambiado', 'ld.event.ticket': 'Ticket creado',
+    'settings.sec.leads': 'Prospectos', 'settings.sec.leadsHint': 'Configura el formulario de captura y las reglas de cualificación; los cambios se aplican al guardar.',
+    'lead.captureTitle': 'Formulario previo al chat', 'lead.captureHint': 'Los visitantes rellenan el formulario antes de chatear; los datos de contacto se convierten en un prospecto.',
+    'lead.enabled': 'Activar captura', 'lead.formTitle': 'Título del formulario', 'lead.formIntro': 'Introducción',
+    'lead.fieldsTitle': 'Campos del formulario', 'lead.fieldsAdd': 'Añadir campo', 'lead.col.label': 'Etiqueta', 'lead.col.key': 'Clave', 'lead.col.type': 'Tipo', 'lead.col.required': 'Obligatorio', 'lead.col.enabled': 'Activo', 'lead.col.options': 'Opciones (separadas por comas)',
+    'lead.type.text': 'Texto', 'lead.type.email': 'Correo', 'lead.type.phone': 'Teléfono', 'lead.type.company': 'Empresa', 'lead.type.textarea': 'Área de texto', 'lead.type.select': 'Desplegable',
+    'lead.rulesTitle': 'Reglas de cualificación', 'lead.rulesHint': 'Las reglas que coinciden suman puntos; el total decide el nivel.', 'lead.rulesAdd': 'Añadir regla',
+    'lead.col.ruleLabel': 'Regla', 'lead.col.field': 'Campo', 'lead.col.operator': 'Condición', 'lead.col.value': 'Valor', 'lead.col.points': 'Puntos',
+    'lead.op.contains': 'contiene', 'lead.op.equals': 'igual a', 'lead.op.not_empty': 'con valor',
+    'lead.thresholdTitle': 'Umbrales de nivel', 'lead.thresholdHint': 'Un total igual o superior a un umbral otorga ese nivel; mantén A ≥ B ≥ C.', 'lead.thresholdA': 'Umbral nivel A', 'lead.thresholdB': 'Umbral nivel B', 'lead.thresholdC': 'Umbral nivel C',
+    'lead.autoTicketTitle': 'Ticket automático', 'lead.autoTicketEnable': 'Crear un ticket cuando un prospecto alcanza el nivel configurado', 'lead.autoTicketGrade': 'Nivel de activación', 'lead.autoTicketNone': 'Desactivado',
+    'lead.save': 'Guardar configuración',
     'settings.title': 'Configuración del sitio', 'settings.hint': 'Gestiona las respuestas rápidas y la navegación del panel en un solo lugar.',
     'settings.navTitle': 'Grupos',
     'settings.sec.visitor': 'Experiencia del visitante', 'settings.sec.visitorHint': 'Todo lo que un visitante ve y oye al abrir un chat: mensaje de bienvenida, idioma de la interfaz y el flujo de respuestas rápidas.',
@@ -755,7 +895,7 @@ const I18N = {
 const STORE_KEYS = { token: 'textai.token', theme: 'textai.theme', locale: 'textai.locale' };
 const MAX_FAQS = 24;
 const MAX_NAV = 8;
-const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit', 'searchview', 'tickets', 'database'];
+const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit', 'searchview', 'tickets', 'leads', 'database'];
 
 // Rows are identified by a client-side key while editing so a parent link
 // survives adding, removing and reordering rows. Ids are only assigned on save.
@@ -791,6 +931,7 @@ const ICONS = {
   knowledge: SVG_OPEN + '<path d="M4 4.5h6.5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z"/><path d="M20 4.5h-5.5a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2H20Z"/><path class="ic-line" d="M7 8.5h2.5M7 11.5h2.5"/></svg>',
   searchview: SVG_OPEN + '<circle cx="10.5" cy="10.5" r="6.5"/><path class="ic-line" d="M15.4 15.4 20.5 20.5" stroke-width="2.2"/></svg>',
   tickets: SVG_OPEN + '<path d="M4 5.5h16v13H4z"/><path class="ic-line" d="M8 5.5v13" stroke-width="2"/><path d="M11 9h6M11 12h6M11 15h3.5"/></svg>',
+  leads: SVG_OPEN + '<path d="M4 5.5h16v13H4z"/><circle class="ic-line" cx="9" cy="10.5" r="2.2"/><path d="M5.6 16.2c.9-1.7 2.1-2.6 3.4-2.6s2.5.9 3.4 2.6"/><path d="M15 9.5h4M15 12.5h4M15 15.5h2.5"/></svg>',
   database: SVG_OPEN + '<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path class="ic-line" d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3" stroke-width="2"/></svg>'
 };
 
@@ -806,6 +947,7 @@ function navIcon(target) {
   if (target === 'audit') return ICONS.audit;
   if (target === 'searchview') return ICONS.searchview;
   if (target === 'tickets') return ICONS.tickets;
+  if (target === 'leads') return ICONS.leads;
   if (target === 'database') return ICONS.database;
   return ICONS.link;
 }
@@ -846,6 +988,11 @@ const state = {
   ticketCounts: {},
   ticketFilter: { status: '', priority: '', mine: false, q: '' },
   ticketDetail: null,
+  leads: [],
+  leadGrades: {},
+  leadFilter: { grade: '', mine: false, q: '' },
+  leadDetail: null,
+  leadConfig: null,
   settingsSection: 'visitor'
 };
 
@@ -981,6 +1128,7 @@ function applyI18n() {
   if (state.view === 'audit') renderAudit();
   if (state.view === 'searchview') renderSearchResults();
   if (state.view === 'tickets') { renderTicketTabs(); renderTicketList(); renderTicketDetail(); }
+  if (state.view === 'leads') { renderLeadTabs(); renderLeadList(); renderLeadDetail(); }
   if (state.db) renderDBStatus();
 }
 
@@ -1090,6 +1238,16 @@ function cacheElements() {
     tkFacts: id('tk-facts'), tkThread: id('tk-thread'), tkThreadCount: id('tk-thread-count'),
     tkReply: id('tk-reply'), tkInternal: id('tk-internal'), tkSend: id('tk-send'),
     chatTicket: id('chat-ticket'),
+    leads: id('leads'), ldTabs: id('ld-tabs'), ldMine: id('ld-mine'),
+    ldSearch: id('ld-search'), ldList: id('ld-list'), ldEmpty: id('ld-empty'), ldBody: id('ld-body'),
+    ldTitle: id('ld-title'), ldSave: id('ld-save'), ldDelete: id('ld-delete'),
+    ldStatus: id('ld-status'), ldGrade: id('ld-grade'), ldOwner: id('ld-owner'),
+    ldFacts: id('ld-facts'), ldMessage: id('ld-message'), ldTimeline: id('ld-timeline'), ldTimelineCount: id('ld-timeline-count'),
+    leadCfgEnabled: id('lead-cfg-enabled'), leadCfgTitle: id('lead-cfg-title'), leadCfgIntro: id('lead-cfg-intro'),
+    leadFieldRows: id('lead-field-rows'), leadFieldAdd: id('lead-field-add'),
+    leadRuleRows: id('lead-rule-rows'), leadRuleAdd: id('lead-rule-add'),
+    leadThresholdA: id('lead-threshold-a'), leadThresholdB: id('lead-threshold-b'), leadThresholdC: id('lead-threshold-c'),
+    leadAutoTicket: id('lead-auto-ticket'), leadAutoGrade: id('lead-auto-grade'), leadCfgSave: id('lead-cfg-save'),
     seatsCard: id('seats-card'), seatRows: id('seat-rows'), seatForm: id('seat-form'),
     seatName: id('seat-name'), seatUsername: id('seat-username'), seatPassword: id('seat-password'),
     seatRole: id('seat-role'), seatMax: id('seat-max'), seatSubmit: id('seat-submit'),
@@ -1386,6 +1544,37 @@ function bindEvents() {
     if (event.key === 'Enter') { event.preventDefault(); saveTicket(); }
   });
   if (el.chatTicket) el.chatTicket.addEventListener('click', createTicketFromChat);
+
+  // Leads view: the grade tabs, the "mine" toggle and the search box all narrow
+  // the same pipeline; the detail pane edits one lead and shows its timeline.
+  if (el.ldTabs) el.ldTabs.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button || button.dataset.grade === undefined) return;
+    state.leadFilter.grade = button.dataset.grade;
+    loadLeads();
+  });
+  if (el.ldMine) el.ldMine.addEventListener('change', () => {
+    state.leadFilter.mine = el.ldMine.checked;
+    loadLeads();
+  });
+  if (el.ldSearch) el.ldSearch.addEventListener('input', debounce(() => {
+    state.leadFilter.q = el.ldSearch.value.trim();
+    loadLeads();
+  }, 250));
+  if (el.ldSave) el.ldSave.addEventListener('click', saveLead);
+  if (el.ldDelete) el.ldDelete.addEventListener('click', deleteCurrentLead);
+  if (el.leadFieldAdd) el.leadFieldAdd.addEventListener('click', () => el.leadFieldRows.appendChild(leadFieldRow({ type: 'text', enabled: true })));
+  if (el.leadRuleAdd) el.leadRuleAdd.addEventListener('click', () => el.leadRuleRows.appendChild(leadRuleRow({ operator: 'not_empty', points: 10 })));
+  if (el.leadRuleRows) el.leadRuleRows.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-lc-remove]');
+    if (button) button.closest('tr').remove();
+  });
+  if (el.leadFieldRows) el.leadFieldRows.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-lc-remove]');
+    if (button) button.closest('tr').remove();
+  });
+  if (el.leadFieldRows) el.leadFieldRows.addEventListener('change', refreshRuleFieldOptions);
+  if (el.leadCfgSave) el.leadCfgSave.addEventListener('click', saveLeadConfig);
   el.configSave.addEventListener('click', saveSiteConfig);
   if (el.configSaveAgents) el.configSaveAgents.addEventListener('click', saveSiteConfig);
   if (el.cfgNav) el.cfgNav.addEventListener('click', (event) => {
@@ -1433,6 +1622,7 @@ function navLabel(item) {
   if (item.target === 'audit') return t('nav.audit');
   if (item.target === 'searchview') return t('ms.nav');
   if (item.target === 'tickets') return t('tk.title');
+  if (item.target === 'leads') return t('ld.title');
   if (item.target === 'database') return t('db.title');
   return item.target;
 }
@@ -1452,11 +1642,11 @@ function renderTopnav() {
     // stored site configuration. The dedicated-database entry is always listed
     // too; when the platform keeps self-service off the page opens read-only
     // instead of disappearing.
-    ['tickets', 'dashboard', 'knowledge', 'reports', 'audit', 'marketplace', 'searchview', 'database'].forEach((target) => {
+    ['tickets', 'leads', 'dashboard', 'knowledge', 'reports', 'audit', 'marketplace', 'searchview', 'database'].forEach((target) => {
       if (!items.some((item) => item.target === target)) items.push({ target: target });
     });
   } else {
-    items = [{ target: 'inbox' }, { target: 'tickets' }, { target: 'searchview' }];
+    items = [{ target: 'inbox' }, { target: 'tickets' }, { target: 'leads' }, { target: 'searchview' }];
   }
 
   items.forEach((item) => {
@@ -1477,7 +1667,7 @@ function renderTopnav() {
 const VIEW_TITLE_KEYS = {
   inbox: 'nav.inbox', settings: 'nav.settings', marketplace: 'nav.marketplace',
   dashboard: 'nav.dashboard', knowledge: 'nav.knowledge', reports: 'nav.reports', audit: 'nav.audit',
-  searchview: 'ms.nav', tickets: 'tk.title', database: 'db.title'
+  searchview: 'ms.nav', tickets: 'tk.title', leads: 'ld.title', database: 'db.title'
 };
 
 function renderViewTitle() {
@@ -1504,6 +1694,7 @@ function setView(view) {
   if (el.audit) el.audit.hidden = view !== 'audit';
   if (el.searchview) el.searchview.hidden = view !== 'searchview';
   if (el.tickets) el.tickets.hidden = view !== 'tickets';
+  if (el.leads) el.leads.hidden = view !== 'leads';
   if (el.database) el.database.hidden = view !== 'database';
   // The topbar strip repeats the live figures the dashboard already lays out
   // as its masthead band, and its title repeats the masthead heading. Drop
@@ -1512,13 +1703,14 @@ function setView(view) {
   if (el.topbarTitle) el.topbarTitle.hidden = view === 'dashboard';
   renderViewTitle();
   renderTopnav();
-  if (view === 'settings') { loadSiteConfig(); loadCannedReplies(); renderCfgNav(); }
+  if (view === 'settings') { loadSiteConfig(); loadCannedReplies(); loadLeadConfig(); renderCfgNav(); }
   if (view === 'marketplace') renderMarketplace();
   if (view === 'dashboard') { renderDashboard(); refreshAll(); }
   if (view === 'knowledge') renderKnowledge();
   if (view === 'reports') initReports();
   if (view === 'audit') loadAudit();
   if (view === 'tickets') { renderTicketTabs(); if (!state.agents.length) loadAgents(); loadTickets(); }
+  if (view === 'leads') { renderLeadTabs(); if (!state.agents.length) loadAgents(); loadLeads(); }
   if (view === 'database') loadDBStatus();
   if (view === 'searchview') {
     // Labels come from the cached conversation list; make sure it is loaded so a
@@ -2545,7 +2737,7 @@ function saveSiteConfig() {
 // The settings view is split into focus groups: a hairline section list on the
 // left, one group's cards on the right. Switching sections only toggles
 // visibility; every save still writes the whole site config in one call.
-const CFG_SECTIONS = ['visitor', 'agents', 'team'];
+const CFG_SECTIONS = ['visitor', 'agents', 'leads', 'team'];
 
 function visibleCardCount(section) {
   let n = 0;
@@ -2950,6 +3142,395 @@ function createTicketFromChat() {
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
 }
 
+/* ------------------------------------------------------------------- leads */
+
+// The grade tabs at the top of the lead list, plus the leading "all" entry.
+// An empty id means "no filter".
+const LEAD_GRADES = ['', 'A', 'B', 'C', 'D'];
+
+// Lifecycle values a lead may move through, mirroring the server constants.
+const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'won', 'lost'];
+
+function leadStatusLabel(status) {
+  return t('ld.status.' + status);
+}
+
+function leadGradeLabel(grade) {
+  return t('ld.grade.' + grade);
+}
+
+// leadTitle is the human-readable name shown in the list and detail head; it
+// falls back through company, email, phone and finally the id tail so a record
+// with only some fields filled still reads as something.
+function leadTitle(lead) {
+  return lead.name || lead.company || lead.email || lead.phone || String(lead.id).slice(-6);
+}
+
+// renderLeadTabs paints the grade filter, tagging each tab with its count when
+// the last list response carried them.
+function renderLeadTabs() {
+  if (!el.ldTabs) return;
+  el.ldTabs.innerHTML = '';
+  LEAD_GRADES.forEach((grade) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.grade = grade;
+    button.setAttribute('data-active', state.leadFilter.grade === grade ? '1' : '0');
+    const count = grade ? (state.leadGrades[grade] || 0) : totalLeadCount();
+    button.textContent = (grade ? leadGradeLabel(grade) : t('ld.filterAll')) + (count ? ' ' + count : '');
+    el.ldTabs.appendChild(button);
+  });
+}
+
+function totalLeadCount() {
+  return Object.keys(state.leadGrades).reduce((sum, key) => sum + (state.leadGrades[key] || 0), 0);
+}
+
+// loadLeads fetches the list for the current filter and asks for the per-grade
+// counters so the tabs stay in step.
+function loadLeads() {
+  const f = state.leadFilter;
+  const params = new URLSearchParams();
+  if (f.grade) params.set('grade', f.grade);
+  if (f.mine) params.set('mine', 'true');
+  if (f.q) params.set('q', f.q);
+  params.set('counts', 'true');
+  return api('/api/v1/agent/leads?' + params.toString())
+    .then((data) => {
+      state.leads = data.leads || [];
+      if (data.grades) state.leadGrades = data.grades;
+      renderLeadTabs();
+      renderLeadList();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function renderLeadList() {
+  if (!el.ldList) return;
+  el.ldList.innerHTML = '';
+  const leads = state.leads || [];
+  if (!leads.length) {
+    const empty = document.createElement('p');
+    empty.className = 'pane-note ld-list-empty';
+    empty.textContent = t('ld.empty');
+    el.ldList.appendChild(empty);
+    return;
+  }
+  leads.forEach((lead) => el.ldList.appendChild(leadRow(lead)));
+}
+
+function leadRow(lead) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'ld-row';
+  row.dataset.id = lead.id;
+  const open = state.leadDetail && state.leadDetail.lead && state.leadDetail.lead.id === lead.id;
+  row.setAttribute('data-active', open ? '1' : '0');
+  const owner = lead.ownerName ? esc(lead.ownerName) : esc(t('ld.unassigned'));
+  row.innerHTML =
+    '<div class="ld-row-top">' +
+      '<span class="ld-row-name">' + esc(leadTitle(lead)) + '</span>' +
+      '<span class="ld-grade" data-grade="' + esc(lead.grade) + '">' + esc(lead.grade) + '</span>' +
+    '</div>' +
+    '<div class="ld-row-meta">' +
+      '<span class="ld-badge" data-status="' + esc(lead.status) + '">' + esc(leadStatusLabel(lead.status)) + '</span>' +
+      '<span class="ld-row-owner">' + owner + '</span>' +
+      '<span class="ld-row-time">' + esc(dateTimeText(lead.updatedAt)) + '</span>' +
+    '</div>';
+  row.addEventListener('click', () => openLead(lead.id));
+  return row;
+}
+
+function openLead(id) {
+  return api('/api/v1/agent/leads/' + id)
+    .then((detail) => {
+      state.leadDetail = detail;
+      renderLeadList();
+      renderLeadDetail();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function renderLeadDetail() {
+  if (!el.ldBody) return;
+  const detail = state.leadDetail;
+  if (!detail || !detail.lead) {
+    el.ldEmpty.hidden = false;
+    el.ldBody.hidden = true;
+    return;
+  }
+  el.ldEmpty.hidden = true;
+  el.ldBody.hidden = false;
+  const lead = detail.lead;
+
+  // Only status, grade and owner are editable; the captured contact details are
+  // read-only so an operator never rewrites what the visitor actually sent.
+  el.ldTitle.textContent = leadTitle(lead);
+  fillTicketSelect(el.ldStatus, LEAD_STATUSES.map((s) => ({ id: s, label: leadStatusLabel(s) })), lead.status);
+  fillTicketSelect(el.ldGrade, ['A', 'B', 'C', 'D'].map((g) => ({ id: g, label: leadGradeLabel(g) })), lead.grade);
+  fillTicketSelect(el.ldOwner,
+    [{ id: '', label: t('ld.unassigned') }].concat(state.agents.map((a) => ({ id: a.id, label: a.displayName || a.username }))),
+    lead.ownerId || '');
+  el.ldDelete.hidden = !(state.agent && state.agent.role === 'admin');
+
+  renderLeadFacts(lead);
+  renderLeadExtra(lead);
+  renderLeadTimeline(detail.events || []);
+}
+
+function renderLeadFacts(lead) {
+  const facts = [
+    [t('ld.score'), String(lead.score)],
+    [t('ld.grade'), leadGradeLabel(lead.grade)]
+  ];
+  if (lead.channel) facts.push([t('ld.channel'), lead.channel]);
+  if (lead.email) facts.push([t('ld.email'), lead.email]);
+  if (lead.phone) facts.push([t('ld.phone'), lead.phone]);
+  if (lead.company) facts.push([t('ld.company'), lead.company]);
+  if (lead.visitorId) facts.push([t('ld.visitor'), String(lead.visitorId).slice(-8)]);
+  if (lead.conversationId) facts.push([t('ld.conversation'), String(lead.conversationId).slice(-8)]);
+  facts.push([t('ld.created'), dateTimeText(lead.createdAt)]);
+  facts.push([t('ld.updated'), dateTimeText(lead.updatedAt)]);
+  el.ldFacts.innerHTML = facts.map((row) =>
+    '<div class="ld-fact"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>').join('');
+}
+
+// renderLeadExtra lays out the free-text need, any custom answers and the
+// attribution record underneath the fact grid.
+function renderLeadExtra(lead) {
+  if (!el.ldMessage) return;
+  const blocks = [];
+  if (lead.message) {
+    blocks.push('<div class="ld-block"><h4>' + esc(t('ld.message')) + '</h4><p>' +
+      esc(lead.message).replace(/\n/g, '<br />') + '</p></div>');
+  }
+  blocks.push(leadFactBlock(t('ld.fields'), lead.fields));
+  blocks.push(leadFactBlock(t('ld.source'), lead.source));
+  el.ldMessage.innerHTML = blocks.join('');
+}
+
+// leadFactBlock renders a key/value map as a labelled fact list, or nothing
+// when the map is empty.
+function leadFactBlock(label, values) {
+  const keys = Object.keys(values || {});
+  if (!keys.length) return '';
+  const rows = keys.map((k) =>
+    '<div class="ld-fact"><dt>' + esc(k) + '</dt><dd>' + esc(values[k]) + '</dd></div>').join('');
+  return '<div class="ld-block"><h4>' + esc(label) + '</h4><dl class="ld-facts mini">' + rows + '</dl></div>';
+}
+
+// renderLeadTimeline shows the lead's own lifecycle events in order.
+function renderLeadTimeline(events) {
+  if (!el.ldTimeline) return;
+  el.ldTimeline.innerHTML = '';
+  el.ldTimelineCount.textContent = String(events.length);
+  if (!events.length) {
+    const empty = document.createElement('p');
+    empty.className = 'pane-note';
+    empty.textContent = t('ld.noActivity');
+    el.ldTimeline.appendChild(empty);
+    return;
+  }
+  events.forEach((ev) => el.ldTimeline.appendChild(leadEntry(ev)));
+}
+
+function leadEntry(ev) {
+  const node = document.createElement('article');
+  node.className = 'ld-entry';
+  node.dataset.type = ev.type;
+  const meta = [ev.detail, ev.actorName].filter(Boolean).map(esc).join(' · ');
+  node.innerHTML =
+    '<div class="ld-entry-head">' +
+      '<span class="ld-entry-type">' + esc(t('ld.event.' + ev.type)) + '</span>' +
+      '<span class="ld-entry-time">' + esc(dateTimeText(ev.createdAt)) + '</span>' +
+    '</div>' +
+    (meta ? '<div class="ld-entry-body">' + meta + '</div>' : '');
+  return node;
+}
+
+function saveLead() {
+  const detail = state.leadDetail;
+  if (!detail || !detail.lead) return;
+  const body = {
+    status: el.ldStatus.value,
+    grade: el.ldGrade.value,
+    ownerId: el.ldOwner.value
+  };
+  api('/api/v1/agent/leads/' + detail.lead.id, { method: 'PATCH', body: JSON.stringify(body) })
+    .then(() => { toast(t('notice.saved')); return loadLeads(); })
+    .then(() => openLead(detail.lead.id))
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function deleteCurrentLead() {
+  const detail = state.leadDetail;
+  if (!detail || !detail.lead) return;
+  api('/api/v1/admin/leads/' + detail.lead.id, { method: 'DELETE' })
+    .then(() => {
+      toast(t('notice.saved'));
+      state.leadDetail = null;
+      renderLeadDetail();
+      return loadLeads();
+    })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+/* ----------------------------------------------------- lead configuration */
+
+const LEAD_FIELD_TYPES = ['text', 'email', 'phone', 'company', 'textarea', 'select'];
+const LEAD_OPERATORS = ['not_empty', 'contains', 'equals'];
+
+// leadFieldSources is the set of fields a qualification rule may target: the
+// built-in columns the scoring engine understands, plus every key the operator
+// defined in the capture form.
+function leadFieldSources() {
+  const keys = ['name', 'email', 'phone', 'company', 'message', 'channel'];
+  const rows = el.leadFieldRows ? el.leadFieldRows.querySelectorAll('tr') : [];
+  rows.forEach((row) => {
+    const key = row.querySelector('.lc-key').value.trim();
+    if (key && keys.indexOf(key) < 0) keys.push(key);
+  });
+  return keys;
+}
+
+function loadLeadConfig() {
+  if (!el.leadCfgTitle) return;
+  return api('/api/v1/agent/lead-config')
+    .then((cfg) => { state.leadConfig = cfg; fillLeadConfig(cfg); })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function fillLeadConfig(cfg) {
+  if (!el.leadCfgTitle) return;
+  const c = cfg || {};
+  el.leadCfgEnabled.checked = !!c.enabled;
+  el.leadCfgTitle.value = c.title || '';
+  el.leadCfgIntro.value = c.intro || '';
+  el.leadThresholdA.value = c.thresholdA == null ? 0 : c.thresholdA;
+  el.leadThresholdB.value = c.thresholdB == null ? 0 : c.thresholdB;
+  el.leadThresholdC.value = c.thresholdC == null ? 0 : c.thresholdC;
+  el.leadAutoTicket.checked = !!c.autoTicket;
+  fillTicketSelect(el.leadAutoGrade,
+    [{ id: '', label: t('lead.autoTicketNone') }].concat(['A', 'B', 'C', 'D'].map((g) => ({ id: g, label: leadGradeLabel(g) }))),
+    c.autoTicketGrade || '');
+  renderLeadFieldRows(c.fields || []);
+  renderLeadRuleRows(c.rules || []);
+}
+
+function renderLeadFieldRows(fields) {
+  if (!el.leadFieldRows) return;
+  el.leadFieldRows.innerHTML = '';
+  fields.forEach((f) => el.leadFieldRows.appendChild(leadFieldRow(f)));
+}
+
+// leadFieldRow builds one editable capture-field row. The type options and the
+// delete label are translated by the shared applyI18n pass.
+function leadFieldRow(field) {
+  const f = field || {};
+  const tr = document.createElement('tr');
+  const options = LEAD_FIELD_TYPES.map((tp) =>
+    '<option value="' + tp + '">' + esc(t('lead.type.' + tp)) + '</option>').join('');
+  tr.innerHTML =
+    '<td><input class="lc-label" maxlength="40" data-i18n-attr="placeholder:lead.col.label" /></td>' +
+    '<td><input class="lc-key" maxlength="40" data-i18n-attr="placeholder:lead.col.key" /></td>' +
+    '<td><select class="lc-type">' + options + '</select></td>' +
+    '<td class="col-chk"><input type="checkbox" class="lc-required" /></td>' +
+    '<td class="col-chk"><input type="checkbox" class="lc-enabled" /></td>' +
+    '<td><input class="lc-options" maxlength="200" data-i18n-attr="placeholder:lead.col.options" /></td>' +
+    '<td class="col-act"><button class="btn ghost" type="button" data-lc-remove data-i18n="ld.delete">Delete</button></td>';
+  tr.querySelector('.lc-label').value = f.label || '';
+  tr.querySelector('.lc-key').value = f.key || '';
+  tr.querySelector('.lc-type').value = f.type || 'text';
+  tr.querySelector('.lc-required').checked = !!f.required;
+  tr.querySelector('.lc-enabled').checked = f.enabled !== false;
+  tr.querySelector('.lc-options').value = (f.options || []).join(', ');
+  applyI18n(tr);
+  return tr;
+}
+
+function renderLeadRuleRows(rules) {
+  if (!el.leadRuleRows) return;
+  el.leadRuleRows.innerHTML = '';
+  rules.forEach((r) => el.leadRuleRows.appendChild(leadRuleRow(r)));
+}
+
+// leadRuleRow builds one qualification rule: label, target field, operator,
+// match value and points.
+function leadRuleRow(rule) {
+  const r = rule || {};
+  const tr = document.createElement('tr');
+  tr.dataset.id = r.id || '';
+  const fieldOptions = leadFieldSources().map((k) =>
+    '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+  const opOptions = LEAD_OPERATORS.map((op) =>
+    '<option value="' + op + '">' + esc(t('lead.op.' + op)) + '</option>').join('');
+  tr.innerHTML =
+    '<td><input class="lc-rule-label" maxlength="60" data-i18n-attr="placeholder:lead.col.ruleLabel" /></td>' +
+    '<td><select class="lc-rule-field">' + fieldOptions + '</select></td>' +
+    '<td><select class="lc-rule-op">' + opOptions + '</select></td>' +
+    '<td><input class="lc-rule-value" maxlength="120" data-i18n-attr="placeholder:lead.col.value" /></td>' +
+    '<td><input class="lc-rule-points" type="number" min="0" max="1000" /></td>' +
+    '<td class="col-act"><button class="btn ghost" type="button" data-lc-remove data-i18n="ld.delete">Delete</button></td>';
+  tr.querySelector('.lc-rule-label').value = r.label || '';
+  tr.querySelector('.lc-rule-field').value = r.field || 'email';
+  tr.querySelector('.lc-rule-op').value = r.operator || 'not_empty';
+  tr.querySelector('.lc-rule-value').value = r.value || '';
+  tr.querySelector('.lc-rule-points').value = r.points == null ? 10 : r.points;
+  applyI18n(tr);
+  return tr;
+}
+
+// refreshRuleFieldOptions rebuilds every rule's field dropdown after the
+// capture form changes, keeping the current selection when it still exists.
+function refreshRuleFieldOptions() {
+  if (!el.leadRuleRows) return;
+  const sources = leadFieldSources();
+  el.leadRuleRows.querySelectorAll('tr').forEach((row) => {
+    const select = row.querySelector('.lc-rule-field');
+    const current = select.value;
+    select.innerHTML = sources.map((k) =>
+      '<option value="' + esc(k) + '">' + esc(k) + '</option>').join('');
+    if (sources.indexOf(current) >= 0) select.value = current;
+  });
+}
+
+function collectLeadConfig() {
+  const fields = Array.from(el.leadFieldRows.querySelectorAll('tr')).map((row) => ({
+    key: row.querySelector('.lc-key').value.trim(),
+    label: row.querySelector('.lc-label').value.trim(),
+    type: row.querySelector('.lc-type').value,
+    required: row.querySelector('.lc-required').checked,
+    enabled: row.querySelector('.lc-enabled').checked,
+    options: row.querySelector('.lc-options').value.split(',').map((s) => s.trim()).filter(Boolean)
+  })).filter((f) => f.key);
+  const rules = Array.from(el.leadRuleRows.querySelectorAll('tr')).map((row) => ({
+    id: row.dataset.id || '',
+    label: row.querySelector('.lc-rule-label').value.trim(),
+    field: row.querySelector('.lc-rule-field').value,
+    operator: row.querySelector('.lc-rule-op').value,
+    value: row.querySelector('.lc-rule-value').value.trim(),
+    points: parseInt(row.querySelector('.lc-rule-points').value, 10) || 0
+  })).filter((r) => r.field);
+  return {
+    enabled: el.leadCfgEnabled.checked,
+    title: el.leadCfgTitle.value.trim(),
+    intro: el.leadCfgIntro.value.trim(),
+    fields,
+    rules,
+    thresholdA: parseInt(el.leadThresholdA.value, 10) || 0,
+    thresholdB: parseInt(el.leadThresholdB.value, 10) || 0,
+    thresholdC: parseInt(el.leadThresholdC.value, 10) || 0,
+    autoTicket: el.leadAutoTicket.checked,
+    autoTicketGrade: el.leadAutoGrade.value
+  };
+}
+
+function saveLeadConfig() {
+  api('/api/v1/admin/lead-config', { method: 'PUT', body: JSON.stringify(collectLeadConfig()) })
+    .then((cfg) => { state.leadConfig = cfg; fillLeadConfig(cfg); toast(t('notice.saved')); })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
 function debounce(fn, wait) {
   let timer = null;
   return function () {
@@ -3061,8 +3642,16 @@ function showApp() {
   refreshAll();
   if (state.agent.role === 'admin') loadSiteConfig();
   if (state.agent.role === 'admin') loadDBStatus();
+  if (state.agent.role === 'admin') loadLeadConfig();
   if (el.seatsCard) el.seatsCard.hidden = state.agent.role !== 'admin';
   if (el.cannedCard) el.cannedCard.hidden = state.agent.role !== 'admin';
+  // The lead pipeline lives on the admin API for edits, so drop the whole
+  // section for a regular agent rather than leaving a read-only husk.
+  if (el.settings) {
+    el.settings.querySelectorAll('.cfg-section[data-section="leads"] .config-card').forEach((card) => {
+      card.hidden = state.agent.role !== 'admin';
+    });
+  }
   renderCfgNav();
   clearInterval(state.pollTimer);
   state.pollTimer = setInterval(refreshAll, 15000);

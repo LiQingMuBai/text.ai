@@ -597,6 +597,40 @@ var coreSchema = []string{
     created_at  TEXT NOT NULL
 )`,
 	`CREATE INDEX IF NOT EXISTS idx_ticket_msg ON ticket_messages(ticket_id, created_at)`,
+	`CREATE TABLE IF NOT EXISTS leads (
+    id              TEXT PRIMARY KEY,
+    site_key        TEXT NOT NULL,
+    visitor_id      TEXT NOT NULL DEFAULT '',
+    conversation_id TEXT NOT NULL DEFAULT '',
+    channel         TEXT NOT NULL DEFAULT '',
+    name            TEXT NOT NULL DEFAULT '',
+    email           TEXT NOT NULL DEFAULT '',
+    phone           TEXT NOT NULL DEFAULT '',
+    company         TEXT NOT NULL DEFAULT '',
+    message         TEXT NOT NULL DEFAULT '',
+    fields          TEXT NOT NULL DEFAULT '{}',
+    score           INTEGER NOT NULL DEFAULT 0,
+    grade           TEXT NOT NULL DEFAULT 'D',
+    status          TEXT NOT NULL DEFAULT 'new',
+    owner_id        TEXT NOT NULL DEFAULT '',
+    source          TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+)`,
+	`CREATE INDEX IF NOT EXISTS idx_lead_grade   ON leads(grade, updated_at)`,
+	`CREATE INDEX IF NOT EXISTS idx_lead_status  ON leads(status, updated_at)`,
+	`CREATE INDEX IF NOT EXISTS idx_lead_owner   ON leads(owner_id, status)`,
+	`CREATE INDEX IF NOT EXISTS idx_lead_contact ON leads(site_key, email, phone)`,
+	`CREATE TABLE IF NOT EXISTS lead_events (
+    id         TEXT PRIMARY KEY,
+    lead_id    TEXT NOT NULL,
+    type       TEXT NOT NULL,
+    detail     TEXT NOT NULL DEFAULT '',
+    actor_id   TEXT NOT NULL DEFAULT '',
+    actor_name TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+)`,
+	`CREATE INDEX IF NOT EXISTS idx_lead_event ON lead_events(lead_id, created_at)`,
 }
 
 // mysqlCoreSchema is coreSchema ported to MySQL: primary keys become bounded
@@ -709,6 +743,40 @@ var mysqlCoreSchema = []string{
     internal    INT          NOT NULL DEFAULT 0,
     created_at  VARCHAR(40)  NOT NULL,
     INDEX idx_ticket_msg (ticket_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	`CREATE TABLE IF NOT EXISTS leads (
+    id              VARCHAR(64)  NOT NULL PRIMARY KEY,
+    site_key        VARCHAR(64)  NOT NULL,
+    visitor_id      VARCHAR(64)  NOT NULL DEFAULT '',
+    conversation_id VARCHAR(64)  NOT NULL DEFAULT '',
+    channel         VARCHAR(16)  NOT NULL DEFAULT '',
+    name            VARCHAR(191) NOT NULL DEFAULT '',
+    email           VARCHAR(191) NOT NULL DEFAULT '',
+    phone           VARCHAR(64)  NOT NULL DEFAULT '',
+    company         VARCHAR(191) NOT NULL DEFAULT '',
+    message         TEXT         NOT NULL,
+    fields          TEXT         NOT NULL,
+    score           INT          NOT NULL DEFAULT 0,
+    grade           VARCHAR(4)   NOT NULL DEFAULT 'D',
+    status          VARCHAR(16)  NOT NULL DEFAULT 'new',
+    owner_id        VARCHAR(64)  NOT NULL DEFAULT '',
+    source          TEXT         NOT NULL,
+    created_at      VARCHAR(40)  NOT NULL,
+    updated_at      VARCHAR(40)  NOT NULL,
+    INDEX idx_lead_grade (grade, updated_at),
+    INDEX idx_lead_status (status, updated_at),
+    INDEX idx_lead_owner (owner_id, status),
+    INDEX idx_lead_contact (site_key, email, phone)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+	`CREATE TABLE IF NOT EXISTS lead_events (
+    id         VARCHAR(64)  NOT NULL PRIMARY KEY,
+    lead_id    VARCHAR(64)  NOT NULL,
+    type       VARCHAR(32)  NOT NULL,
+    detail     TEXT         NOT NULL,
+    actor_id   VARCHAR(64)  NOT NULL DEFAULT '',
+    actor_name VARCHAR(191) NOT NULL DEFAULT '',
+    created_at VARCHAR(40)  NOT NULL,
+    INDEX idx_lead_event (lead_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 }
 

@@ -1515,4 +1515,209 @@
   .tk-list-pane { border-right: 0; border-bottom: 1px solid var(--line); }
 }
 
+/* ------------------------------------------------------------------- leads */
+
+/* Same two-column desk as tickets: the graded queue on the left, the open lead
+   on the right, so the console keeps one reading rhythm. */
+.leads {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
+/* ---- queue column ---- */
+
+.ld-list-pane {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.ld-list-head {
+  flex: none; padding: 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.ld-list-head h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+
+.ld-filters {
+  flex: none; padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.ld-mine { font-size: 12px; }
+
+#ld-search { width: calc(100% - 28px); margin: 12px 14px 0; flex: none; }
+
+.ld-list { overflow-y: auto; flex: 1; padding-top: 12px; }
+.ld-list-empty { padding: 0 14px; }
+
+.ld-row {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  padding: 11px 14px; font: inherit;
+  border: 0; border-bottom: 1px solid var(--line);
+  border-left: 2px solid transparent;
+  background: transparent; color: var(--fg);
+  transition: background .12s ease, border-color .12s ease;
+}
+.ld-row:hover { background: var(--surface-2); }
+.ld-row[data-active='1'] { background: var(--primary-soft); border-left-color: var(--primary); }
+
+.ld-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ld-row-name {
+  font-size: 13.5px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ld-row-meta {
+  display: flex; align-items: center; gap: 8px; margin-top: 5px;
+  font-size: 11px; color: var(--muted);
+}
+.ld-row-owner { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ld-row-time { margin-left: auto; flex: none; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Grade marker: a square chip rather than a pill, so it reads as a stamp on
+   the record. Only the two best grades borrow colour; C fades to amber and D
+   stays ink so a cold list never turns into a traffic light. */
+.ld-grade {
+  flex: none; width: 20px; height: 20px; border-radius: var(--radius-sm);
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  border: 1px solid var(--line); color: var(--muted);
+}
+.ld-grade[data-grade='A'] { color: var(--success); border-color: var(--success); background: var(--success-soft); }
+.ld-grade[data-grade='B'] { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+.ld-grade[data-grade='C'] { color: var(--warning); border-color: var(--warning); background: var(--warning-soft); }
+.ld-grade[data-grade='D'] { color: var(--muted); }
+
+/* Status chip. */
+.ld-badge {
+  padding: 1px 7px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 600;
+  border: 1px solid var(--line); color: var(--muted);
+}
+.ld-badge[data-status='new'] { color: var(--primary); border-color: var(--primary); }
+.ld-badge[data-status='contacted'] { color: var(--fg-soft); border-color: var(--line); }
+.ld-badge[data-status='qualified'] { color: var(--warning); border-color: var(--warning); }
+.ld-badge[data-status='won'] { color: var(--success); border-color: var(--success); }
+.ld-badge[data-status='lost'] { color: var(--muted); }
+
+/* ---- detail column ---- */
+
+.ld-detail { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--bg); }
+
+.ld-detail-empty {
+  flex: 1; display: grid; place-items: center;
+  font-size: 13px; color: var(--muted);
+}
+.ld-detail-empty[hidden], .ld-detail-body[hidden] { display: none; }
+
+.ld-detail-body {
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column;
+  padding: 20px 22px 24px;
+}
+
+.ld-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ld-head-title {
+  margin: 0; min-width: 0;
+  font-size: 19px; font-weight: 700; letter-spacing: -.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ld-detail-actions { display: flex; gap: 8px; flex: none; }
+
+.ld-meta {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 14px; margin: 16px 0 0;
+}
+.ld-field { display: flex; flex-direction: column; gap: 5px; }
+.ld-field > span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ld-field .select {
+  width: 100%; padding: 7px 10px; outline: none;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--fg);
+}
+.ld-field .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+.ld-facts {
+  margin: 16px 0 0; padding: 12px 14px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px 18px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.ld-facts.mini { margin: 0; padding: 0; background: transparent; border: 0; }
+.ld-fact { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ld-fact dt { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ld-fact dd { margin: 0; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+
+.ld-extra { margin: 16px 0 0; display: flex; flex-direction: column; gap: 12px; }
+.ld-block {
+  padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.ld-block h4 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.ld-block p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--fg-soft); word-break: break-word; }
+
+.ld-timeline-head {
+  flex: none; display: flex; align-items: baseline; gap: 8px;
+  margin: 20px 0 8px;
+}
+.ld-timeline-head h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.ld-timeline-count { font-size: 12px; color: var(--muted); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.ld-timeline { display: flex; flex-direction: column; gap: 10px; }
+
+.ld-entry {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 12px;
+}
+/* The moment the lead was captured anchors the timeline with a solid rule. */
+.ld-entry[data-type='captured'] { background: var(--surface-2); border-left: 2px solid var(--fg); }
+/* A deduplicated merge reads as an annotation, not a fresh record. */
+.ld-entry[data-type='merged'] { border-style: dashed; }
+/* A ticket opening is the one happy-path event, so it alone borrows green. */
+.ld-entry[data-type='ticket'] { border-left: 2px solid var(--success); }
+
+.ld-entry-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
+.ld-entry-type { font-size: 12.5px; font-weight: 600; }
+.ld-entry-time { margin-left: auto; flex: none; font-size: 11px; color: var(--muted); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.ld-entry-body { font-size: 13px; line-height: 1.55; color: var(--fg-soft); word-break: break-word; }
+
+@media (max-width: 880px) {
+  /* Stack the queue above the lead so the detail stays reachable on phones. */
+  .leads { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 40%) minmax(0, 60%); }
+  .ld-list-pane { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+
+/* ---- lead configuration ---- */
+
+/* Two-up form row for the capture title and intro. */
+.lead-form-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px; margin-top: 4px;
+}
+.lead-form-field { display: flex; flex-direction: column; gap: 6px; }
+.lead-form-field > span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+.lead-input {
+  width: 100%; padding: 8px 10px; outline: none; font: inherit;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--fg);
+}
+.lead-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+/* The capture table needs room for the options column. */
+.lead-table { min-width: 720px; }
+.lead-table .col-chk { width: 72px; text-align: center; }
+.lead-table .col-chk input { width: auto; }
+.lead-table .col-num { width: 88px; }
+.lead-table input[type='number'] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Grade thresholds sit as a row of three small number fields. */
+.lead-thresholds {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px 16px; margin-top: 14px;
+}
+.lead-threshold-note { grid-column: 1 / -1; margin: 0; }
+.lead-inline-field { max-width: 220px; }
+
 

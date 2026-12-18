@@ -26,7 +26,8 @@
       queued: '已进入排队，请稍候', newSession: '开始新会话', retry: '重连中…',
       quickTitle: '常见问题', talkToHuman: '转人工客服', restartFAQ: '重新开始', humanRequestMessage: '我想转人工客服。', recall: '撤回',
       attach: '发送图片', image: '[图片]', errImageType: '仅支持 PNG / JPG 图片', errImageSize: '图片需小于 10MB', errImageSend: '图片发送失败，请重试',
-      rateTitle: '本次服务满意吗？', rateHint: '您的评价能帮助我们做得更好', rateComment: '补充说明（选填）', rateSubmit: '提交评价', rateThanks: '感谢您的评价！'
+      rateTitle: '本次服务满意吗？', rateHint: '您的评价能帮助我们做得更好', rateComment: '补充说明（选填）', rateSubmit: '提交评价', rateThanks: '感谢您的评价！',
+      leadTitle: '开始咨询', leadIntro: '留下联系方式，顾问会尽快与您联系', leadSubmit: '提交并开始咨询', leadSkip: '跳过', leadRequired: '请填写必填项，并至少留下邮箱或手机号', leadError: '提交失败，请稍后重试'
     },
     'zh-TW': {
       title: '線上客服', subtitle: '通常幾分鐘內回覆',
@@ -41,7 +42,8 @@
       queued: '已進入排隊，請稍候', newSession: '開始新會話', retry: '重新連線中…',
       quickTitle: '常見問題', talkToHuman: '轉人工客服', restartFAQ: '重新開始', humanRequestMessage: '我想轉真人客服。', recall: '收回',
       attach: '傳送圖片', image: '[圖片]', errImageType: '僅支援 PNG / JPG 圖片', errImageSize: '圖片需小於 10MB', errImageSend: '圖片傳送失敗，請重試',
-      rateTitle: '本次服務滿意嗎？', rateHint: '您的評價能幫助我們做得更好', rateComment: '補充說明（選填）', rateSubmit: '提交評價', rateThanks: '感謝您的評價！'
+      rateTitle: '本次服務滿意嗎？', rateHint: '您的評價能幫助我們做得更好', rateComment: '補充說明（選填）', rateSubmit: '提交評價', rateThanks: '感謝您的評價！',
+      leadTitle: '開始諮詢', leadIntro: '留下聯絡方式，顧問會盡快與您聯繫', leadSubmit: '提交並開始諮詢', leadSkip: '略過', leadRequired: '請填寫必填欄位，並至少留下信箱或手機號碼', leadError: '提交失敗，請稍後重試'
     },
     en: {
       title: 'Live support', subtitle: 'Usually replies in a few minutes',
@@ -56,7 +58,8 @@
       queued: 'You are in the queue, please wait', newSession: 'Start a new conversation', retry: 'Reconnecting…',
       quickTitle: 'FAQ', talkToHuman: 'Talk to a human', restartFAQ: 'Start over', humanRequestMessage: 'I would like to talk to a human agent.', recall: 'Recall',
       attach: 'Send an image', image: '[Image]', errImageType: 'Only PNG / JPG images are supported', errImageSize: 'The image must be under 10MB', errImageSend: 'Could not send the image, please try again',
-      rateTitle: 'How was this conversation?', rateHint: 'Your feedback helps us improve', rateComment: 'Add a comment (optional)', rateSubmit: 'Submit', rateThanks: 'Thanks for your feedback!'
+      rateTitle: 'How was this conversation?', rateHint: 'Your feedback helps us improve', rateComment: 'Add a comment (optional)', rateSubmit: 'Submit', rateThanks: 'Thanks for your feedback!',
+      leadTitle: 'Get started', leadIntro: 'Leave your details and an advisor will reach out', leadSubmit: 'Submit and start', leadSkip: 'Skip', leadRequired: 'Please fill the required fields and leave an email or phone number', leadError: 'Submission failed, please try again later'
     },
     ja: {
       title: 'サポート', subtitle: '通常数分以内に返信します',
@@ -71,7 +74,8 @@
       queued: '順番待ちです', newSession: '新しいチャット', retry: '再接続中…',
       quickTitle: 'よくある質問', talkToHuman: '担当者につなぐ', restartFAQ: '最初から', humanRequestMessage: '担当者と話したいです。', recall: '取り消し',
       attach: '画像を送信', image: '[画像]', errImageType: 'PNG / JPG のみ対応しています', errImageSize: '画像は 10MB 未満にしてください', errImageSend: '画像の送信に失敗しました。もう一度お試しください',
-      rateTitle: '今回の対応はいかがでしたか？', rateHint: 'ご意見はサービス向上に役立ちます', rateComment: 'ご意見（任意）', rateSubmit: '送信', rateThanks: 'ご評価ありがとうございます！'
+      rateTitle: '今回の対応はいかがでしたか？', rateHint: 'ご意見はサービス向上に役立ちます', rateComment: 'ご意見（任意）', rateSubmit: '送信', rateThanks: 'ご評価ありがとうございます！',
+      leadTitle: 'ご相談を開始', leadIntro: 'ご連絡先をご記入いただければ、担当者よりご連絡します', leadSubmit: '送信して開始', leadSkip: 'スキップ', leadRequired: '必須項目とメールまたは電話番号をご記入ください', leadError: '送信に失敗しました。後でもう一度お試しください'
     },
     ko: {
       title: '고객 지원', subtitle: '보통 몇 분 안에 답변드립니다',
@@ -86,7 +90,8 @@
       queued: '대기 중입니다', newSession: '새 상담 시작', retry: '다시 연결 중…',
       quickTitle: '자주 묻는 질문', talkToHuman: '상담원 연결', restartFAQ: '처음부터', humanRequestMessage: '상담원과 직접 이야기하고 싶어요.', recall: '회수',
       attach: '이미지 보내기', image: '[이미지]', errImageType: 'PNG / JPG 이미지만 지원합니다', errImageSize: '이미지는 10MB 미만이어야 합니다', errImageSend: '이미지 전송에 실패했습니다. 다시 시도해 주세요',
-      rateTitle: '이번 상담은 어떠셨나요?', rateHint: '의견은 서비스 개선에 도움이 됩니다', rateComment: '의견 (선택)', rateSubmit: '제출', rateThanks: '평가해 주셔서 감사합니다!'
+      rateTitle: '이번 상담은 어떠셨나요?', rateHint: '의견은 서비스 개선에 도움이 됩니다', rateComment: '의견 (선택)', rateSubmit: '제출', rateThanks: '평가해 주셔서 감사합니다!',
+      leadTitle: '상담 시작', leadIntro: '연락처를 남겨주시면 담당자가 곧 연락드립니다', leadSubmit: '제출하고 시작', leadSkip: '건너뛰기', leadRequired: '필수 항목과 이메일 또는 전화번호를 입력해 주세요', leadError: '제출에 실패했습니다. 잠시 후 다시 시도해 주세요'
     },
     fr: {
       title: 'Assistance', subtitle: 'Nous répondons en quelques minutes',
@@ -101,7 +106,8 @@
       queued: 'Vous êtes dans la file', newSession: 'Nouvelle discussion', retry: 'Reconnexion…',
       quickTitle: 'Questions fréquentes', talkToHuman: 'Parler à un agent', restartFAQ: 'Recommencer', humanRequestMessage: 'Je souhaite parler à un agent humain.', recall: 'Retirer',
       attach: 'Envoyer une image', image: '[Image]', errImageType: 'Seules les images PNG / JPG sont acceptées', errImageSize: "L'image doit faire moins de 10 Mo", errImageSend: "L'envoi de l'image a échoué, veuillez réessayer",
-      rateTitle: 'Comment s\u2019est passé cet échange ?', rateHint: 'Votre avis nous aide à progresser', rateComment: 'Un commentaire (facultatif)', rateSubmit: 'Envoyer', rateThanks: 'Merci pour votre retour !'
+      rateTitle: 'Comment s\u2019est passé cet échange ?', rateHint: 'Votre avis nous aide à progresser', rateComment: 'Un commentaire (facultatif)', rateSubmit: 'Envoyer', rateThanks: 'Merci pour votre retour !',
+      leadTitle: 'Commençons', leadIntro: 'Laissez vos coordonnées et un conseiller vous recontactera', leadSubmit: 'Envoyer et démarrer', leadSkip: 'Ignorer', leadRequired: 'Veuillez remplir les champs obligatoires et laisser un e-mail ou un téléphone', leadError: "L'envoi a échoué, veuillez réessayer plus tard"
     },
     es: {
       title: 'Soporte', subtitle: 'Normalmente respondemos en minutos',
@@ -116,7 +122,8 @@
       queued: 'Estás en la cola', newSession: 'Nueva conversación', retry: 'Reconectando…',
       quickTitle: 'Preguntas frecuentes', talkToHuman: 'Hablar con una persona', restartFAQ: 'Empezar de nuevo', humanRequestMessage: 'Quiero hablar con un agente humano.', recall: 'Retirar',
       attach: 'Enviar una imagen', image: '[Imagen]', errImageType: 'Solo se admiten imágenes PNG / JPG', errImageSize: 'La imagen debe pesar menos de 10 MB', errImageSend: 'No se pudo enviar la imagen, inténtalo de nuevo',
-      rateTitle: '¿Cómo fue esta conversación?', rateHint: 'Tu opinión nos ayuda a mejorar', rateComment: 'Añade un comentario (opcional)', rateSubmit: 'Enviar', rateThanks: '¡Gracias por tu valoración!'
+      rateTitle: '¿Cómo fue esta conversación?', rateHint: 'Tu opinión nos ayuda a mejorar', rateComment: 'Añade un comentario (opcional)', rateSubmit: 'Enviar', rateThanks: '¡Gracias por tu valoración!',
+      leadTitle: 'Empecemos', leadIntro: 'Déjanos tus datos y un asesor te contactará', leadSubmit: 'Enviar y empezar', leadSkip: 'Omitir', leadRequired: 'Completa los campos obligatorios y deja un correo o teléfono', leadError: 'No se pudo enviar, inténtalo más tarde'
     }
   };
 
@@ -246,6 +253,41 @@
     .panel[data-view="welcome"] .typing,
     .panel[data-view="welcome"] .rating { display: none; }
     .panel[data-view="welcome"] .welcome-view { display: flex; }
+    /* ---- lead capture (pre-chat form) ---- */
+    .lead-view { display: none; }
+    .panel[data-view="lead"] { background: var(--paper); border-color: var(--ink); }
+    .panel[data-view="lead"] .body,
+    .panel[data-view="lead"] .typing,
+    .panel[data-view="lead"] .quick,
+    .panel[data-view="lead"] .rating,
+    .panel[data-view="lead"] .foot,
+    .panel[data-view="lead"] .welcome-view { display: none; }
+    .panel[data-view="lead"] .lead-view { display: flex; }
+    .lead-view {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      flex-direction: column; gap: 12px;
+      padding: 24px 22px; color: var(--ink); background: var(--paper);
+    }
+    .lead-title { font-family: var(--mono); font-size: 15px; letter-spacing: .04em; font-weight: 600; }
+    .lead-intro { font-size: 13px; color: var(--muted); }
+    .lead-fields { display: flex; flex-direction: column; gap: 10px; }
+    .lead-field { display: flex; flex-direction: column; gap: 4px; }
+    .lead-label { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .lead-req { color: var(--alert); margin-left: 3px; }
+    .lead-input {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--rule); border-radius: 3px;
+      background: var(--bg); color: var(--fg); font: inherit; outline: none;
+    }
+    .lead-input:focus { border-color: var(--ink); }
+    .lead-error { display: none; font-size: 12px; color: var(--alert); }
+    .lead-error[data-show="1"] { display: block; }
+    .lead-actions { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+    .lead-submit {
+      flex: 1 1 auto; height: 42px; border: none; border-radius: 3px;
+      background: var(--ink); color: var(--paper); font: inherit; cursor: pointer;
+    }
+    .lead-submit:disabled { opacity: .6; cursor: default; }
+    .lead-skip { background: none; border: none; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline; }
     .panel[data-view="welcome"] .welcome-head {
       display: flex; align-items: center; gap: 10px;
       min-height: 46px; padding: 0 14px;
@@ -1076,6 +1118,16 @@
       '    <div class="welcome-prompt"></div>',
       '    <button class="welcome-start" type="button"></button>',
       '  </div>',
+      '  <div class="lead-view">',
+      '    <div class="lead-title"></div>',
+      '    <div class="lead-intro"></div>',
+      '    <div class="lead-fields"></div>',
+      '    <div class="lead-error" data-show="0"></div>',
+      '    <div class="lead-actions">',
+      '      <button class="lead-submit" type="button"></button>',
+      '      <button class="lead-skip" type="button"></button>',
+      '    </div>',
+      '  </div>',
       '  <header class="head">',
       '    <span class="mk" aria-hidden="true"></span>',
       '    <div class="grow"><div class="title"></div><div class="sub"><span class="dot"></span><span class="status"></span></div></div>',
@@ -1126,6 +1178,13 @@
       welcomeTitle: root.querySelector('.welcome-title'),
       welcomePrompt: root.querySelector('.welcome-prompt'),
       welcomeStart: root.querySelector('.welcome-start'),
+      leadView: root.querySelector('.lead-view'),
+      leadTitle: root.querySelector('.lead-title'),
+      leadIntro: root.querySelector('.lead-intro'),
+      leadFields: root.querySelector('.lead-fields'),
+      leadError: root.querySelector('.lead-error'),
+      leadSubmit: root.querySelector('.lead-submit'),
+      leadSkip: root.querySelector('.lead-skip'),
       title: root.querySelector('.title'),
       sub: root.querySelector('.sub'),
       dot: root.querySelector('.dot'),
@@ -1168,6 +1227,8 @@
     this.el.close.addEventListener('click', function () { self.toggle(false); });
     this.shadow.querySelector('.welcome-close').addEventListener('click', function () { self.toggle(false); });
     this.el.welcomeStart.addEventListener('click', function () { self.startChat(); });
+    this.el.leadSubmit.addEventListener('click', function () { self.submitLeadForm(); });
+    this.el.leadSkip.addEventListener('click', function () { self.skipLeadForm(); });
     this.el.emojiToggle.addEventListener('click', function () { self.toggleEmojiPicker(); });
     this.el.emojiPicker.addEventListener('click', function (event) {
       var btn = event.target.closest('.emoji-item');
@@ -1324,7 +1385,7 @@
     var theme = this.options.theme || config.theme || 'time';
     this.applyTheme(theme);
     this.startThemeTimer(theme);
-    this.setView(this.state.started ? 'chat' : 'welcome');
+    this.setView(this.baseView());
     this.setComposerEnabled(true);
     this.setStatus(this.t.connecting, false);
     this.renderQuickReplies();
@@ -1437,7 +1498,7 @@
     this.state.open = open;
     this.el.root.setAttribute('data-open', open ? '1' : '0');
     this.el.panel.setAttribute('data-open', open ? '1' : '0');
-    this.setView(this.state.started ? 'chat' : 'welcome');
+    this.setView(this.baseView());
     if (!open) this.closeEmojiPicker();
     if (open) {
       this.state.unread = 0;
@@ -1451,6 +1512,16 @@
 
   Widget.prototype.setView = function (view) {
     this.el.panel.setAttribute('data-view', view);
+    if (view === 'lead') this.renderLeadForm();
+  };
+
+  // baseView decides what the panel shows when it opens: the live chat once the
+  // visitor has started, the pre-chat capture form while a lead has not been
+  // collected yet, and the welcome screen otherwise.
+  Widget.prototype.baseView = function () {
+    if (this.state.started) return 'chat';
+    if (this.shouldCollectLead()) return 'lead';
+    return 'welcome';
   };
 
   Widget.prototype.startChat = function () {
@@ -1459,6 +1530,168 @@
     this.renderQuickReplies();
     this.scrollToEnd();
     if (!this.el.input.disabled) this.el.input.focus();
+  };
+
+  // ------------------------------------------------------- lead capture
+  // The pre-chat form collects contact details before the conversation starts.
+  // Its fields come from the site's lead configuration; the form is shown once
+  // per browser (a submitted or skipped visit is remembered in localStorage so
+  // a returning visitor is never nagged).
+  Widget.prototype.leadKey = function () {
+    return 'textai.lead.' + (this.options.site || 'default');
+  };
+
+  Widget.prototype.leadDone = function () {
+    try { return localStorage.getItem(this.leadKey()) === '1'; } catch (err) { return false; }
+  };
+
+  Widget.prototype.markLeadDone = function () {
+    try { localStorage.setItem(this.leadKey(), '1'); } catch (err) { /* storage disabled */ }
+  };
+
+  Widget.prototype.shouldCollectLead = function () {
+    var lead = this.config && this.config.lead;
+    if (!lead || !lead.enabled) return false;
+    if (!lead.fields || !lead.fields.length) return false;
+    // A visitor whose resumed conversation already has history is mid-chat and
+    // must not be interrupted by the capture form.
+    var session = this.state.session;
+    if (session && session.history && session.history.length) return false;
+    return !this.leadDone();
+  };
+
+  // attribution assembles the marketing source recorded with the lead: where
+  // the visitor came from plus any UTM parameters on the landing URL.
+  Widget.prototype.attribution = function () {
+    var source = {
+      channel: 'web',
+      referrer: document.referrer || '',
+      landingPage: location.href
+    };
+    try {
+      var params = new URLSearchParams(location.search);
+      var mapping = { utm_source: 'utmSource', utm_medium: 'utmMedium', utm_campaign: 'utmCampaign', utm_term: 'utmTerm', utm_content: 'utmContent' };
+      Object.keys(mapping).forEach(function (key) {
+        var value = params.get(key);
+        if (value) source[mapping[key]] = value;
+      });
+    } catch (err) { /* URLSearchParams unavailable */ }
+    return source;
+  };
+
+  Widget.prototype.renderLeadForm = function () {
+    var lead = this.config && this.config.lead;
+    if (!lead) return;
+    this.el.leadTitle.textContent = lead.title || this.t.leadTitle || LOCALES.en.leadTitle;
+    this.el.leadIntro.textContent = lead.intro || this.t.leadIntro || LOCALES.en.leadIntro;
+    this.el.leadIntro.style.display = this.el.leadIntro.textContent ? '' : 'none';
+    this.el.leadSubmit.textContent = this.t.leadSubmit || LOCALES.en.leadSubmit;
+    this.el.leadSkip.textContent = this.t.leadSkip || LOCALES.en.leadSkip;
+    this.el.leadError.setAttribute('data-show', '0');
+
+    var container = this.el.leadFields;
+    container.innerHTML = '';
+    (lead.fields || []).forEach(function (field) {
+      var wrap = document.createElement('label');
+      wrap.className = 'lead-field';
+      var label = document.createElement('span');
+      label.className = 'lead-label';
+      label.textContent = field.label || field.key;
+      if (field.required) {
+        var req = document.createElement('b');
+        req.className = 'lead-req';
+        req.textContent = '*';
+        label.appendChild(req);
+      }
+      wrap.appendChild(label);
+
+      var input;
+      if (field.type === 'textarea') {
+        input = document.createElement('textarea');
+        input.rows = 3;
+      } else if (field.type === 'select') {
+        input = document.createElement('select');
+        (field.options || []).forEach(function (option) {
+          var opt = document.createElement('option');
+          opt.value = option;
+          opt.textContent = option;
+          input.appendChild(opt);
+        });
+      } else {
+        input = document.createElement('input');
+        input.type = field.type === 'email' ? 'email' : (field.type === 'phone' ? 'tel' : 'text');
+        input.placeholder = field.label || field.key;
+      }
+      input.className = 'lead-input';
+      input.setAttribute('data-key', field.key);
+      input.setAttribute('data-required', field.required ? '1' : '0');
+      wrap.appendChild(input);
+      container.appendChild(wrap);
+    });
+  };
+
+  Widget.prototype.submitLeadForm = function () {
+    var self = this;
+    var known = ['name', 'email', 'phone', 'company', 'message'];
+    var top = { name: '', email: '', phone: '', company: '', message: '' };
+    var extra = {};
+    var valid = true;
+
+    var inputs = this.el.leadFields.querySelectorAll('[data-key]');
+    Array.prototype.forEach.call(inputs, function (input) {
+      var key = input.getAttribute('data-key');
+      var value = (input.value || '').trim();
+      if (input.getAttribute('data-required') === '1' && !value) valid = false;
+      if (known.indexOf(key) >= 0) top[key] = value;
+      else if (value) extra[key] = value;
+    });
+
+    // The server needs at least one way to follow up; the form must supply an
+    // email or a phone number.
+    if (!top.email && !top.phone) valid = false;
+    this.el.leadError.textContent = this.t.leadRequired || LOCALES.en.leadRequired;
+    this.el.leadError.setAttribute('data-show', valid ? '0' : '1');
+    if (!valid) return;
+
+    this.el.leadSubmit.disabled = true;
+    var session = this.state.session || {};
+    var identity = this.identity || {};
+    var conversationId = session.conversation && session.conversation.id;
+    fetch(this.api('/api/v1/visitor/lead'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        siteKey: this.options.site,
+        token: identity.token || '',
+        visitorId: identity.visitorId || '',
+        conversationId: conversationId || '',
+        name: top.name,
+        email: top.email,
+        phone: top.phone,
+        company: top.company,
+        message: top.message,
+        fields: extra,
+        source: this.attribution()
+      })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('capture failed');
+        return res.json();
+      })
+      .then(function () {
+        self.markLeadDone();
+        self.startChat();
+      })
+      .catch(function () {
+        self.el.leadSubmit.disabled = false;
+        self.el.leadError.textContent = self.t.leadError || LOCALES.en.leadError;
+        self.el.leadError.setAttribute('data-show', '1');
+      });
+  };
+
+  Widget.prototype.skipLeadForm = function () {
+    this.markLeadDone();
+    this.startChat();
   };
 
   Widget.prototype.resizeInput = function () {

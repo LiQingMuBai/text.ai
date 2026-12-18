@@ -36,6 +36,8 @@ type API struct {
 	upgrader websocket.Upgrader
 	// loginLimiter throttles credential guessing on /auth/login per client IP.
 	loginLimiter *ratelimit.Limiter
+	// leadLimiter throttles public lead submissions per client IP.
+	leadLimiter *ratelimit.Limiter
 	// db is the tenant-scoped write channel into the platform registry that
 	// lets a company configure its own dedicated database. It is nil in a
 	// single-tenant deployment, where the feature does not apply.
@@ -55,6 +57,7 @@ func New(cfg *config.Config, svc *service.Service, tokens *auth.Manager, db DBCo
 		tokens:       tokens,
 		captchas:     captcha.NewStore(),
 		loginLimiter: ratelimit.New(10, time.Minute),
+		leadLimiter:  ratelimit.New(5, time.Minute),
 		db:           db,
 		health:       health,
 	}
@@ -122,6 +125,17 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/agent/tickets/{id}/messages", a.requireAgent(a.handleAddTicketMessage))
 	mux.HandleFunc("DELETE /api/v1/admin/tickets/{id}", a.requireAdmin(a.handleDeleteTicket))
 	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/ticket", a.requireAgent(a.handleCreateTicketFromConversation))
+
+	// Leads: capture is public (the visitor widget posts to it); the pipeline
+	// is a shared work queue any agent may read and update; deleting and
+	// reconfiguring are restricted to administrators.
+	mux.HandleFunc("POST /api/v1/visitor/lead", a.handleCaptureLead)
+	mux.HandleFunc("GET /api/v1/agent/leads", a.requireAgent(a.handleListLeads))
+	mux.HandleFunc("GET /api/v1/agent/leads/{id}", a.requireAgent(a.handleLeadDetail))
+	mux.HandleFunc("PATCH /api/v1/agent/leads/{id}", a.requireAgent(a.handleUpdateLead))
+	mux.HandleFunc("DELETE /api/v1/admin/leads/{id}", a.requireAdmin(a.handleDeleteLead))
+	mux.HandleFunc("GET /api/v1/agent/lead-config", a.requireAgent(a.handleGetLeadConfig))
+	mux.HandleFunc("PUT /api/v1/admin/lead-config", a.requireAdmin(a.handleSaveLeadConfig))
 
 	mux.HandleFunc("POST /api/v1/channels/{channel}/inbound", a.handleChannelInbound)
 
@@ -478,7 +492,7 @@ func (a *API) widgetConfigForSite(r *http.Request, siteKey string) WidgetConfig 
 
 func (a *API) handleWidgetConfig(w http.ResponseWriter, r *http.Request) {
 	cfg := a.widgetConfigForSite(r, r.URL.Query().Get("siteKey"))
-	writeJSON(w, http.StatusOK, cfg)
+	writeJSON(w, http.StatusOK, a.withLeadForm(r, cfg))
 }
 
 type siteConfigRequest struct {

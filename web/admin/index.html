@@ -7,7 +7,7 @@
   <title>TextAI Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261218b" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261218c" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -199,6 +199,7 @@
             <p class="cfg-nav-title" data-i18n="settings.navTitle">Groups</p>
             <button type="button" data-section="visitor" data-active="1"><span data-i18n="settings.sec.visitor">Visitor experience</span><span class="n"></span></button>
             <button type="button" data-section="agents"><span data-i18n="settings.sec.agents">Agent efficiency</span><span class="n"></span></button>
+            <button type="button" data-section="leads"><span data-i18n="settings.sec.leads">Lead pipeline</span><span class="n"></span></button>
             <button type="button" data-section="team"><span data-i18n="settings.sec.team">Team &amp; access</span><span class="n"></span></button>
           </nav>
 
@@ -318,6 +319,113 @@
 
               <div class="cfg-save">
                 <button class="btn primary" id="config-save-agents" type="button" data-i18n="faq.save">Save</button>
+              </div>
+            </section>
+
+            <section class="cfg-section" data-section="leads" hidden>
+              <header class="cfg-sec-head">
+                <h2 data-i18n="settings.sec.leads">Lead pipeline</h2>
+                <p data-i18n="settings.sec.leadsHint"></p>
+              </header>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="lead.captureTitle">Pre-chat form</h3>
+                  <label class="switch">
+                    <input type="checkbox" id="lead-cfg-enabled" />
+                    <span data-i18n="lead.enabled">Enable lead capture</span>
+                  </label>
+                </div>
+                <p class="pane-note" data-i18n="lead.captureHint"></p>
+                <div class="lead-form-grid">
+                  <label class="lead-form-field">
+                    <span data-i18n="lead.formTitle">Form title</span>
+                    <input class="lead-input" id="lead-cfg-title" maxlength="60" />
+                  </label>
+                  <label class="lead-form-field">
+                    <span data-i18n="lead.formIntro">Form intro</span>
+                    <input class="lead-input" id="lead-cfg-intro" maxlength="200" />
+                  </label>
+                </div>
+              </section>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="lead.fieldsTitle">Form fields</h3>
+                  <button class="btn ghost" id="lead-field-add" type="button" data-i18n="lead.fieldsAdd">Add field</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="config-table lead-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="lead.col.label">Label</th>
+                        <th data-i18n="lead.col.key">Key</th>
+                        <th data-i18n="lead.col.type">Type</th>
+                        <th class="col-chk" data-i18n="lead.col.required">Required</th>
+                        <th class="col-chk" data-i18n="lead.col.enabled">Enabled</th>
+                        <th data-i18n="lead.col.options">Options</th>
+                        <th class="col-act"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="lead-field-rows"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="lead.rulesTitle">Qualification rules</h3>
+                  <button class="btn ghost" id="lead-rule-add" type="button" data-i18n="lead.rulesAdd">Add rule</button>
+                </div>
+                <p class="pane-note" data-i18n="lead.rulesHint"></p>
+                <div class="table-wrap">
+                  <table class="config-table lead-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="lead.col.ruleLabel">Rule</th>
+                        <th data-i18n="lead.col.field">Field</th>
+                        <th data-i18n="lead.col.operator">Match</th>
+                        <th data-i18n="lead.col.value">Value</th>
+                        <th class="col-num" data-i18n="lead.col.points">Points</th>
+                        <th class="col-act"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="lead-rule-rows"></tbody>
+                  </table>
+                </div>
+                <div class="lead-thresholds">
+                  <label class="lead-form-field">
+                    <span data-i18n="lead.thresholdA">Grade A threshold</span>
+                    <input class="lead-input" id="lead-threshold-a" type="number" min="0" max="1000" />
+                  </label>
+                  <label class="lead-form-field">
+                    <span data-i18n="lead.thresholdB">Grade B threshold</span>
+                    <input class="lead-input" id="lead-threshold-b" type="number" min="0" max="1000" />
+                  </label>
+                  <label class="lead-form-field">
+                    <span data-i18n="lead.thresholdC">Grade C threshold</span>
+                    <input class="lead-input" id="lead-threshold-c" type="number" min="0" max="1000" />
+                  </label>
+                  <p class="pane-note lead-threshold-note" data-i18n="lead.thresholdHint"></p>
+                </div>
+              </section>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="lead.autoTicketTitle">Automatic ticket</h3>
+                  <label class="switch">
+                    <input type="checkbox" id="lead-auto-ticket" />
+                    <span data-i18n="lead.autoTicketEnable">Open a ticket at the configured grade</span>
+                  </label>
+                </div>
+                <label class="lead-form-field lead-inline-field">
+                  <span data-i18n="lead.autoTicketGrade">Trigger grade</span>
+                  <select class="select" id="lead-auto-grade"></select>
+                </label>
+              </section>
+
+              <div class="cfg-save">
+                <button class="btn primary" id="lead-cfg-save" type="button" data-i18n="lead.save">Save configuration</button>
               </div>
             </section>
 
@@ -653,6 +761,47 @@
         </section>
       </main>
 
+      <main class="leads" id="leads" hidden>
+        <aside class="ld-list-pane">
+          <header class="ld-list-head">
+            <h2 data-i18n="ld.title">Leads</h2>
+          </header>
+          <div class="ld-filters">
+            <div class="tabs" id="ld-tabs"></div>
+            <label class="switch ld-mine"><input type="checkbox" id="ld-mine" /><span data-i18n="ld.mine">Assigned to me</span></label>
+          </div>
+          <input class="search" id="ld-search" type="search" autocomplete="off" data-i18n-attr="placeholder:ld.searchPh" />
+          <div class="ld-list" id="ld-list"></div>
+        </aside>
+
+        <section class="ld-detail">
+          <div class="ld-detail-empty" id="ld-empty">
+            <p data-i18n="ld.selectOne">Select a lead to see its details.</p>
+          </div>
+          <div class="ld-detail-body" id="ld-body" hidden>
+            <header class="ld-detail-head">
+              <h2 class="ld-head-title" id="ld-title"></h2>
+              <div class="ld-detail-actions">
+                <button class="btn ghost" id="ld-save" type="button" data-i18n="canned.save">Save</button>
+                <button class="btn warn" id="ld-delete" type="button" data-i18n="ld.delete" hidden>Delete</button>
+              </div>
+            </header>
+            <div class="ld-meta">
+              <label class="ld-field"><span data-i18n="ld.status">Status</span><select class="select" id="ld-status"></select></label>
+              <label class="ld-field"><span data-i18n="ld.grade">Grade</span><select class="select" id="ld-grade"></select></label>
+              <label class="ld-field"><span data-i18n="ld.owner">Owner</span><select class="select" id="ld-owner"></select></label>
+            </div>
+            <dl class="ld-facts" id="ld-facts"></dl>
+            <div class="ld-extra" id="ld-message"></div>
+            <div class="ld-timeline-head">
+              <h3 data-i18n="ld.timeline">Activity</h3>
+              <span class="ld-timeline-count" id="ld-timeline-count"></span>
+            </div>
+            <div class="ld-timeline" id="ld-timeline"></div>
+          </div>
+        </section>
+      </main>
+
       <main class="settings" id="knowledge" hidden>
         <div class="kb-inner">
 
@@ -781,6 +930,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261218b" type="module"></script>
+  <script src="/admin/admin.js?v=20261218c" type="module"></script>
 </body>
 </html>

@@ -382,6 +382,144 @@ type TicketFilter struct {
 	Limit      int
 }
 
+// Lead lifecycle. A lead is a captured prospect: an anonymous visitor who
+// left enough contact information (through the widget's pre-chat form or an
+// offline message) to be followed up later. It stands on its own once created,
+// mirroring the ticket model.
+const (
+	LeadNew       = "new"
+	LeadContacted = "contacted"
+	LeadQualified = "qualified"
+	LeadWon       = "won"
+	LeadLost      = "lost"
+)
+
+// Lead grades, ordered from hottest (A) to coldest (D). The grade is derived
+// from the qualification score at capture time and may be overridden by hand.
+const (
+	LeadGradeA = "A"
+	LeadGradeB = "B"
+	LeadGradeC = "C"
+	LeadGradeD = "D"
+)
+
+// Lead capture field types. "text", "email", "phone" and "company" render as
+// single-line inputs; "textarea" is a multi-line box; "select" offers Options.
+const (
+	LeadFieldText     = "text"
+	LeadFieldEmail    = "email"
+	LeadFieldPhone    = "phone"
+	LeadFieldCompany  = "company"
+	LeadFieldTextarea = "textarea"
+	LeadFieldSelect   = "select"
+)
+
+// Lead qualification operators. A rule matches a lead field with one of these
+// comparisons; "not_empty" ignores Value entirely.
+const (
+	LeadOpContains = "contains"
+	LeadOpEquals   = "equals"
+	LeadOpNotEmpty = "not_empty"
+)
+
+// Lead is a captured prospect together with its qualification result. Fields
+// holds the operator-defined custom answers (a JSON object keyed by field id);
+// Source holds the attribution record (channel, referrer, landing page, UTM).
+type Lead struct {
+	ID             string            `json:"id"`
+	SiteKey        string            `json:"siteKey"`
+	VisitorID      string            `json:"visitorId,omitempty"`
+	ConversationID string            `json:"conversationId,omitempty"`
+	Channel        string            `json:"channel,omitempty"`
+	Name           string            `json:"name,omitempty"`
+	Email          string            `json:"email,omitempty"`
+	Phone          string            `json:"phone,omitempty"`
+	Company        string            `json:"company,omitempty"`
+	Message        string            `json:"message,omitempty"`
+	Fields         map[string]string `json:"fields,omitempty"`
+	Score          int               `json:"score"`
+	Grade          string            `json:"grade"`
+	Status         string            `json:"status"`
+	OwnerID        string            `json:"ownerId,omitempty"`
+	// OwnerName is resolved for display and never written back.
+	OwnerName string            `json:"ownerName,omitempty"`
+	Source    map[string]string `json:"source,omitempty"`
+	CreatedAt time.Time         `json:"createdAt"`
+	UpdatedAt time.Time         `json:"updatedAt"`
+}
+
+// LeadEvent records one step in a lead's life (captured, scored, status
+// change, ownership change) so the console can show a timeline.
+type LeadEvent struct {
+	ID        string    `json:"id"`
+	LeadID    string    `json:"leadId"`
+	Type      string    `json:"type"`
+	Detail    string    `json:"detail,omitempty"`
+	ActorID   string    `json:"actorId,omitempty"`
+	ActorName string    `json:"actorName,omitempty"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
+// LeadFilter narrows the back-office lead list.
+type LeadFilter struct {
+	Grade   string
+	Status  string
+	OwnerID string
+	Search  string
+	Limit   int
+}
+
+// LeadField describes one input of the pre-chat capture form. Enabled controls
+// whether the widget shows it; Required forces the visitor to fill it in.
+type LeadField struct {
+	Key      string   `json:"key"`
+	Label    string   `json:"label"`
+	Type     string   `json:"type"`
+	Required bool     `json:"required"`
+	Enabled  bool     `json:"enabled"`
+	Options  []string `json:"options,omitempty"`
+}
+
+// LeadRule is one qualification rule. When a lead's Field matches Operator
+// against Value the rule contributes Points to the score. Field may name a
+// built-in column (name/email/phone/company/message/channel) or a custom field
+// key; an unknown field simply never matches.
+type LeadRule struct {
+	ID       string `json:"id"`
+	Label    string `json:"label"`
+	Field    string `json:"field"`
+	Operator string `json:"operator"`
+	Value    string `json:"value"`
+	Points   int    `json:"points"`
+}
+
+// LeadConfig is the per-site capture and qualification configuration. It is
+// stored as JSON in the settings table, keyed by site, next to the widget
+// config so a malformed blob never disturbs the widget itself.
+type LeadConfig struct {
+	Enabled bool        `json:"enabled"`
+	Title   string      `json:"title"`
+	Intro   string      `json:"intro"`
+	Fields  []LeadField `json:"fields"`
+	Rules   []LeadRule  `json:"rules"`
+	// Thresholds map a score to a grade: >= A is A, >= B is B, >= C is C, and
+	// anything below C is D.
+	ThresholdA int `json:"thresholdA"`
+	ThresholdB int `json:"thresholdB"`
+	ThresholdC int `json:"thresholdC"`
+	// AutoTicket opens a follow-up ticket automatically when a captured lead's
+	// grade is at least AutoTicketGrade (A-D); empty disables the action.
+	AutoTicket      bool   `json:"autoTicket"`
+	AutoTicketGrade string `json:"autoTicketGrade"`
+}
+
+// LeadStats summarises the lead pipeline for the console counters.
+type LeadStats struct {
+	Total     int            `json:"total"`
+	ByGrade   map[string]int `json:"byGrade"`
+	ByStatus  map[string]int `json:"byStatus"`
+}
+
 // APIError is the uniform error body returned by the REST layer.
 type APIError struct {
 	Code    string `json:"code"`
