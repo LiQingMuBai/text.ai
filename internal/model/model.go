@@ -250,10 +250,105 @@ type QueueStats struct {
 const (
 	ChannelWeb      = "web"
 	ChannelEmail    = "email"
+	ChannelSMS      = "sms"
 	ChannelWhatsApp = "whatsapp"
 	ChannelWeChat   = "wechat"
 	ChannelApp      = "app"
 )
+
+// SMTP/IMAP transport security modes for the native email channel.
+const (
+	MailModePlain    = "plain"
+	MailModeStartTLS = "starttls"
+	MailModeTLS      = "tls"
+)
+
+// SMS providers the native SMS channel can deliver through.
+const (
+	SMSProviderTwilio = "twilio"
+	SMSProviderAliyun = "aliyun"
+)
+
+// EmailChannelConfig configures the native email channel (SMTP outbound and,
+// optionally, IMAP inbound). The password fields are write-only over the API:
+// the console sends a new value to set one, and the API never returns it,
+// only the accompanying Has* flag so the UI can show that one is on file.
+type EmailChannelConfig struct {
+	Enabled     bool   `json:"enabled"`
+	FromName    string `json:"fromName,omitempty"`
+	FromAddress string `json:"fromAddress,omitempty"`
+
+	SMTPHost     string `json:"smtpHost,omitempty"`
+	SMTPPort     int    `json:"smtpPort,omitempty"`
+	SMTPUser     string `json:"smtpUser,omitempty"`
+	SMTPPassword string `json:"smtpPassword,omitempty"`
+	SMTPMode     string `json:"smtpMode,omitempty"`
+	// HasSMTPPassword reports that a password is already stored. The value
+	// itself is never serialised to a client.
+	HasSMTPPassword bool `json:"hasSmtpPassword"`
+
+	// IMAP enables inbound polling: unread mail is turned into conversations.
+	IMAPEnabled  bool   `json:"imapEnabled"`
+	IMAPHost     string `json:"imapHost,omitempty"`
+	IMAPPort     int    `json:"imapPort,omitempty"`
+	IMAPUser     string `json:"imapUser,omitempty"`
+	IMAPPassword string `json:"imapPassword,omitempty"`
+	// HasIMAPPassword mirrors HasSMTPPassword for the mailbox password.
+	HasIMAPPassword bool `json:"hasImapPassword"`
+}
+
+// SMSChannelConfig configures the native SMS channel. Which credential fields
+// apply depends on Provider: Twilio uses AccountSID/AuthToken/FromNumber,
+// Aliyun uses AccessKeyID/AccessKeySecret/SignName/TemplateCode. Secret fields
+// are write-only, exactly like the email passwords.
+type SMSChannelConfig struct {
+	Enabled  bool   `json:"enabled"`
+	Provider string `json:"provider,omitempty"`
+
+	// Twilio.
+	AccountSID   string `json:"accountSid,omitempty"`
+	AuthToken    string `json:"authToken,omitempty"`
+	FromNumber   string `json:"fromNumber,omitempty"`
+	HasAuthToken bool   `json:"hasAuthToken"`
+
+	// Aliyun.
+	AccessKeyID        string `json:"accessKeyId,omitempty"`
+	AccessKeySecret    string `json:"accessKeySecret,omitempty"`
+	SignName           string `json:"signName,omitempty"`
+	TemplateCode       string `json:"templateCode,omitempty"`
+	HasAccessKeySecret bool   `json:"hasAccessKeySecret"`
+
+	// WebhookSecret optionally gates the provider's inbound callback in
+	// addition to the provider's own request signature.
+	WebhookSecret    string `json:"webhookSecret,omitempty"`
+	HasWebhookSecret bool   `json:"hasWebhookSecret"`
+}
+
+// ChannelConfig is the per-site native channel configuration, stored as JSON
+// in the settings table next to the widget and lead config.
+type ChannelConfig struct {
+	Email EmailChannelConfig `json:"email"`
+	SMS   SMSChannelConfig   `json:"sms"`
+}
+
+// ChannelConnState is the coarse health of one channel as last observed.
+const (
+	ChannelStateOff      = "off"      // disabled by the operator
+	ChannelStateUnset    = "unset"    // enabled but missing credentials
+	ChannelStateOK       = "ok"       // last operation succeeded
+	ChannelStateError    = "error"    // last operation failed
+)
+
+// ChannelStatus is the runtime snapshot the console shows next to each
+// channel. It is derived, never stored.
+type ChannelStatus struct {
+	EmailState   string     `json:"emailState"`
+	EmailDetail  string     `json:"emailDetail,omitempty"`
+	EmailChecked *time.Time `json:"emailChecked,omitempty"`
+	SMSState     string     `json:"smsState"`
+	SMSDetail    string     `json:"smsDetail,omitempty"`
+	SMSChecked   *time.Time `json:"smsChecked,omitempty"`
+}
 
 // Rating is a visitor's satisfaction score for a finished conversation. At most
 // one rating is stored per conversation.

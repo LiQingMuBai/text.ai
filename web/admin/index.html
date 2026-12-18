@@ -7,7 +7,7 @@
   <title>TextAI Console</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261218c" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261218d" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -200,6 +200,7 @@
             <button type="button" data-section="visitor" data-active="1"><span data-i18n="settings.sec.visitor">Visitor experience</span><span class="n"></span></button>
             <button type="button" data-section="agents"><span data-i18n="settings.sec.agents">Agent efficiency</span><span class="n"></span></button>
             <button type="button" data-section="leads"><span data-i18n="settings.sec.leads">Lead pipeline</span><span class="n"></span></button>
+            <button type="button" data-section="channels"><span data-i18n="settings.sec.channels">Channels</span><span class="n"></span></button>
             <button type="button" data-section="team"><span data-i18n="settings.sec.team">Team &amp; access</span><span class="n"></span></button>
           </nav>
 
@@ -426,6 +427,89 @@
 
               <div class="cfg-save">
                 <button class="btn primary" id="lead-cfg-save" type="button" data-i18n="lead.save">Save configuration</button>
+              </div>
+            </section>
+
+            <section class="cfg-section" data-section="channels" hidden>
+              <header class="cfg-sec-head">
+                <h2 data-i18n="settings.sec.channels">Channels</h2>
+                <p data-i18n="settings.sec.channelsHint"></p>
+              </header>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="ch.emailTitle">Email channel</h3>
+                  <div class="card-head-actions">
+                    <span class="ch-status" id="ch-email-status" data-state="off" data-i18n="ch.state.off">Off</span>
+                    <label class="switch">
+                      <input type="checkbox" id="ch-email-enabled" />
+                      <span data-i18n="ch.emailEnable">Enable email</span>
+                    </label>
+                  </div>
+                </div>
+                <p class="pane-note" data-i18n="ch.emailHint"></p>
+                <div class="ch-grid">
+                  <label class="lead-form-field"><span data-i18n="ch.fromName">Sender name</span><input class="lead-input" id="ch-email-from-name" maxlength="80" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.fromAddress">Sender address</span><input class="lead-input" id="ch-email-from-address" maxlength="160" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.smtpHost">SMTP host</span><input class="lead-input" id="ch-email-smtp-host" maxlength="160" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.smtpPort">SMTP port</span><input class="lead-input" id="ch-email-smtp-port" type="number" min="0" max="65535" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.smtpUser">SMTP user</span><input class="lead-input" id="ch-email-smtp-user" maxlength="160" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.smtpPassword">SMTP password</span><input class="lead-input" id="ch-email-smtp-pass" type="password" autocomplete="new-password" maxlength="200" data-i18n-attr="placeholder:ch.secretSaved" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.smtpMode">Encryption</span><select class="lead-input" id="ch-email-smtp-mode">
+                    <option value="starttls" data-i18n="ch.mode.starttls">STARTTLS</option>
+                    <option value="tls" data-i18n="ch.mode.tls">TLS</option>
+                    <option value="plain" data-i18n="ch.mode.plain">None</option>
+                  </select></label>
+                </div>
+                <label class="switch ch-inline-switch">
+                  <input type="checkbox" id="ch-email-imap-enabled" />
+                  <span data-i18n="ch.imapEnable">Receive visitor mail (IMAP polling)</span>
+                </label>
+                <div class="ch-grid">
+                  <label class="lead-form-field"><span data-i18n="ch.imapHost">IMAP host</span><input class="lead-input" id="ch-email-imap-host" maxlength="160" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.imapPort">IMAP port</span><input class="lead-input" id="ch-email-imap-port" type="number" min="0" max="65535" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.imapUser">IMAP user</span><input class="lead-input" id="ch-email-imap-user" maxlength="160" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.imapPassword">IMAP password</span><input class="lead-input" id="ch-email-imap-pass" type="password" autocomplete="new-password" maxlength="200" data-i18n-attr="placeholder:ch.secretSaved" /></label>
+                </div>
+                <p class="pane-note ch-status-note" id="ch-email-detail"></p>
+              </section>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="ch.smsTitle">SMS channel</h3>
+                  <div class="card-head-actions">
+                    <span class="ch-status" id="ch-sms-status" data-state="off" data-i18n="ch.state.off">Off</span>
+                    <label class="switch">
+                      <input type="checkbox" id="ch-sms-enabled" />
+                      <span data-i18n="ch.smsEnable">Enable SMS</span>
+                    </label>
+                  </div>
+                </div>
+                <p class="pane-note" data-i18n="ch.smsHint"></p>
+                <div class="ch-grid">
+                  <label class="lead-form-field"><span data-i18n="ch.provider">Provider</span><select class="lead-input" id="ch-sms-provider">
+                    <option value="twilio">Twilio</option>
+                    <option value="aliyun">Aliyun</option>
+                  </select></label>
+                  <label class="lead-form-field"><span data-i18n="ch.webhookSecret">Callback secret</span><input class="lead-input" id="ch-sms-webhook-secret" type="password" autocomplete="new-password" maxlength="200" data-i18n-attr="placeholder:ch.secretSaved" /></label>
+                </div>
+                <div class="ch-grid" id="ch-sms-twilio">
+                  <label class="lead-form-field"><span data-i18n="ch.accountSid">Account SID</span><input class="lead-input" id="ch-sms-account-sid" maxlength="120" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.authToken">Auth token</span><input class="lead-input" id="ch-sms-auth-token" type="password" autocomplete="new-password" maxlength="200" data-i18n-attr="placeholder:ch.secretSaved" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.fromNumber">From number</span><input class="lead-input" id="ch-sms-from-number" maxlength="40" /></label>
+                </div>
+                <div class="ch-grid" id="ch-sms-aliyun" hidden>
+                  <label class="lead-form-field"><span data-i18n="ch.accessKeyId">AccessKey ID</span><input class="lead-input" id="ch-sms-ak-id" maxlength="120" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.accessKeySecret">AccessKey secret</span><input class="lead-input" id="ch-sms-ak-secret" type="password" autocomplete="new-password" maxlength="200" data-i18n-attr="placeholder:ch.secretSaved" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.signName">Sign name</span><input class="lead-input" id="ch-sms-sign-name" maxlength="80" /></label>
+                  <label class="lead-form-field"><span data-i18n="ch.templateCode">Template code</span><input class="lead-input" id="ch-sms-template" maxlength="80" /></label>
+                </div>
+                <p class="pane-note" id="ch-sms-inbound"></p>
+                <p class="pane-note ch-status-note" id="ch-sms-detail"></p>
+              </section>
+
+              <div class="cfg-save">
+                <button class="btn primary" id="ch-save" type="button" data-i18n="ch.save">Save channel configuration</button>
               </div>
             </section>
 
@@ -930,6 +1014,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261218c" type="module"></script>
+  <script src="/admin/admin.js?v=20261218d" type="module"></script>
 </body>
 </html>

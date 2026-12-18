@@ -731,6 +731,9 @@ func (m *Manager) build(ctx context.Context, rec registryRecord, seed bool) (*In
 		// reported before the first request has to discover it.
 		go health.probeOnce(probeCtx)
 	}
+	// The native email channel polls the company's mailbox for new messages;
+	// it shares the probe context so retiring the instance stops it too.
+	go core.RunEmailPoller(probeCtx)
 
 	dbCfg := &dbConfigurator{mgr: m, label: rec.Label}
 	handler := api.New(&tcfg, core, tokens, dbCfg, health)

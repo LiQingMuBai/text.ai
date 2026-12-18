@@ -22,6 +22,7 @@ import (
 // through the inbound webhook.
 var ValidInboundChannels = map[string]bool{
 	model.ChannelEmail:    true,
+	model.ChannelSMS:      true,
 	model.ChannelWhatsApp: true,
 	model.ChannelWeChat:   true,
 	model.ChannelApp:      true,
@@ -127,10 +128,18 @@ func (s *Service) InboundChannelMessage(ctx context.Context, in InboundChannel) 
 }
 
 // notifyChannel forwards an agent reply on a non-web conversation to the
-// configured bridge so it can deliver the message to the end user. Delivery is
-// best effort and never blocks the chat.
+// configured bridge so it can deliver the message to the end user. When the
+// conversation's channel is served natively (email or SMS), that transport
+// takes over and the bridge is skipped. Delivery is best effort and never
+// blocks the chat.
 func (s *Service) notifyChannel(conv model.Conversation, msg model.Message) {
-	if conv.Channel == "" || conv.Channel == model.ChannelWeb || s.cfg.ChannelWebhookURL == "" {
+	if conv.Channel == "" || conv.Channel == model.ChannelWeb {
+		return
+	}
+	if s.deliverNative(conv, msg) {
+		return
+	}
+	if s.cfg.ChannelWebhookURL == "" {
 		return
 	}
 	payload := map[string]any{

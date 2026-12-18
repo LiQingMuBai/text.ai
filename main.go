@@ -127,6 +127,9 @@ func buildHandler(ctx context.Context, cfg *config.Config, assets fs.FS) (http.H
 	if cfg.QueueTimeout > 0 {
 		go sweepLoop(ctx, core.SweepQueued)
 	}
+	// The native email channel polls the mailbox for new messages until the
+	// process context is cancelled.
+	go core.RunEmailPoller(ctx)
 	handler := api.New(cfg, core, tokens, nil, nil)
 	return server.New(cfg, handler.Handler(), assets).Handler(), nil
 }

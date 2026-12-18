@@ -137,6 +137,14 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/agent/lead-config", a.requireAgent(a.handleGetLeadConfig))
 	mux.HandleFunc("PUT /api/v1/admin/lead-config", a.requireAdmin(a.handleSaveLeadConfig))
 
+	// Native channels: the console reads and edits a site's email/SMS
+	// configuration, and the SMS provider posts received texts to the
+	// provider-specific inbound route, which verifies the provider signature.
+	mux.HandleFunc("GET /api/v1/agent/channel-config", a.requireAgent(a.handleGetChannelConfig))
+	mux.HandleFunc("PUT /api/v1/admin/channel-config", a.requireAdmin(a.handleSaveChannelConfig))
+	mux.HandleFunc("GET /api/v1/agent/channel-status", a.requireAgent(a.handleGetChannelStatus))
+	mux.HandleFunc("POST /api/v1/channels/sms/inbound", a.handleSMSInbound)
+
 	mux.HandleFunc("POST /api/v1/channels/{channel}/inbound", a.handleChannelInbound)
 
 	mux.HandleFunc("GET /ws", a.handleWS)

@@ -70,6 +70,20 @@ const I18N = {
     'settings.sec.visitor': '访客体验', 'settings.sec.visitorHint': '访客打开会话时看到与听到的一切：欢迎词、界面语言与快捷问答链路。',
     'settings.sec.agents': '坐席效率', 'settings.sec.agentsHint': '坐席接待时会用到的效率工具：预设回复与后台导航入口。',
     'settings.sec.team': '团队与权限', 'settings.sec.teamHint': '为团队开通席位并分配角色。',
+    'settings.sec.channels': '渠道', 'settings.sec.channelsHint': '接入邮件与短信，让访客在更多渠道联系你。',
+    'ch.emailTitle': '邮件通道', 'ch.emailEnable': '启用邮件通道',
+    'ch.emailHint': '开启后，客服的回复会直接通过这里配置的邮箱发送给访客。',
+    'ch.fromName': '发件人名称', 'ch.fromAddress': '发件邮箱',
+    'ch.smtpHost': 'SMTP 服务器', 'ch.smtpPort': 'SMTP 端口', 'ch.smtpUser': 'SMTP 账号', 'ch.smtpPassword': 'SMTP 密码',
+    'ch.smtpMode': '加密方式', 'ch.mode.starttls': 'STARTTLS', 'ch.mode.tls': 'TLS', 'ch.mode.plain': '不加密',
+    'ch.imapEnable': '接收访客来信（IMAP 轮询）', 'ch.imapHost': 'IMAP 服务器', 'ch.imapPort': 'IMAP 端口', 'ch.imapUser': 'IMAP 账号', 'ch.imapPassword': 'IMAP 密码',
+    'ch.smsTitle': '短信通道', 'ch.smsEnable': '启用短信通道',
+    'ch.smsHint': '开启后，客服的回复会通过所选服务商以短信发送给访客。',
+    'ch.provider': '服务商', 'ch.webhookSecret': '回调校验密钥',
+    'ch.accountSid': 'Account SID', 'ch.authToken': 'Auth Token', 'ch.fromNumber': '发送号码',
+    'ch.accessKeyId': 'AccessKey ID', 'ch.accessKeySecret': 'AccessKey Secret', 'ch.signName': '短信签名', 'ch.templateCode': '模板 Code',
+    'ch.inboundUrl': '上行短信回调地址', 'ch.secretSaved': '已保存，留空表示不修改',
+    'ch.state.off': '已关闭', 'ch.state.unset': '待完善', 'ch.state.ok': '正常', 'ch.state.error': '异常', 'ch.save': '保存渠道配置',
     'db.title': '独立数据库', 'db.hint': '把本公司指向自有的 PostgreSQL 或 MySQL 数据库。未配置前使用内建 SQLite 文件。',
     'db.statusTitle': '连接状态', 'db.retest': '重新测试',
     'db.formTitle': '您的数据库', 'db.formHint': '平台只会连接白名单内的主机。密码加密存储，保存后不再回显。',
@@ -205,6 +219,20 @@ const I18N = {
     'settings.sec.visitor': '訪客體驗', 'settings.sec.visitorHint': '訪客開啟會話時看到與聽到的一切：歡迎詞、介面語言與快捷問答流程。',
     'settings.sec.agents': '坐席效率', 'settings.sec.agentsHint': '坐席接待時會用到的效率工具：預設回覆與後台導覽入口。',
     'settings.sec.team': '團隊與權限', 'settings.sec.teamHint': '為團隊開通席位並分配角色。',
+    'settings.sec.channels': '通路', 'settings.sec.channelsHint': '接入郵件與簡訊，讓訪客在更多通路聯繫你。',
+    'ch.emailTitle': '郵件通道', 'ch.emailEnable': '啟用郵件通道',
+    'ch.emailHint': '開啟後，客服的回覆會直接透過這裡設定的信箱寄送給訪客。',
+    'ch.fromName': '寄件人名稱', 'ch.fromAddress': '寄件信箱',
+    'ch.smtpHost': 'SMTP 伺服器', 'ch.smtpPort': 'SMTP 連接埠', 'ch.smtpUser': 'SMTP 帳號', 'ch.smtpPassword': 'SMTP 密碼',
+    'ch.smtpMode': '加密方式', 'ch.mode.starttls': 'STARTTLS', 'ch.mode.tls': 'TLS', 'ch.mode.plain': '不加密',
+    'ch.imapEnable': '接收訪客來信（IMAP 輪詢）', 'ch.imapHost': 'IMAP 伺服器', 'ch.imapPort': 'IMAP 連接埠', 'ch.imapUser': 'IMAP 帳號', 'ch.imapPassword': 'IMAP 密碼',
+    'ch.smsTitle': '簡訊通道', 'ch.smsEnable': '啟用簡訊通道',
+    'ch.smsHint': '開啟後，客服的回覆會透過所選服務商以簡訊發送給訪客。',
+    'ch.provider': '服務商', 'ch.webhookSecret': '回呼驗證密鑰',
+    'ch.accountSid': 'Account SID', 'ch.authToken': 'Auth Token', 'ch.fromNumber': '發送號碼',
+    'ch.accessKeyId': 'AccessKey ID', 'ch.accessKeySecret': 'AccessKey Secret', 'ch.signName': '簡訊簽名', 'ch.templateCode': '模板 Code',
+    'ch.inboundUrl': '上行簡訊回呼網址', 'ch.secretSaved': '已儲存，留空表示不修改',
+    'ch.state.off': '已關閉', 'ch.state.unset': '待完善', 'ch.state.ok': '正常', 'ch.state.error': '異常', 'ch.save': '儲存通路設定',
     'db.title': '獨立資料庫', 'db.hint': '將本公司指向自有的 PostgreSQL 或 MySQL 資料庫。未設定前使用內建 SQLite 檔案。',
     'db.statusTitle': '連線狀態', 'db.retest': '重新測試',
     'db.formTitle': '您的資料庫', 'db.formHint': '平台只會連線白名單內的主機。密碼加密儲存，儲存後不再回顯。',
@@ -340,6 +368,20 @@ const I18N = {
     'settings.sec.visitor': 'Visitor experience', 'settings.sec.visitorHint': 'Everything a visitor sees and hears when a chat opens: greeting, interface language, and the quick-answer flow.',
     'settings.sec.agents': 'Agent efficiency', 'settings.sec.agentsHint': 'The tools agents use while replying: canned replies and console navigation entries.',
     'settings.sec.team': 'Team & access', 'settings.sec.teamHint': 'Open seats for your team and assign their roles.',
+    'settings.sec.channels': 'Channels', 'settings.sec.channelsHint': 'Connect email and SMS so visitors can reach you on more channels.',
+    'ch.emailTitle': 'Email channel', 'ch.emailEnable': 'Enable email channel',
+    'ch.emailHint': 'When on, agent replies are sent to visitors straight from the mailbox configured here.',
+    'ch.fromName': 'Sender name', 'ch.fromAddress': 'From address',
+    'ch.smtpHost': 'SMTP host', 'ch.smtpPort': 'SMTP port', 'ch.smtpUser': 'SMTP user', 'ch.smtpPassword': 'SMTP password',
+    'ch.smtpMode': 'Encryption', 'ch.mode.starttls': 'STARTTLS', 'ch.mode.tls': 'TLS', 'ch.mode.plain': 'None',
+    'ch.imapEnable': 'Receive visitor mail (IMAP polling)', 'ch.imapHost': 'IMAP host', 'ch.imapPort': 'IMAP port', 'ch.imapUser': 'IMAP user', 'ch.imapPassword': 'IMAP password',
+    'ch.smsTitle': 'SMS channel', 'ch.smsEnable': 'Enable SMS channel',
+    'ch.smsHint': 'When on, agent replies are sent to visitors by SMS through the provider you pick.',
+    'ch.provider': 'Provider', 'ch.webhookSecret': 'Webhook secret',
+    'ch.accountSid': 'Account SID', 'ch.authToken': 'Auth token', 'ch.fromNumber': 'From number',
+    'ch.accessKeyId': 'AccessKey ID', 'ch.accessKeySecret': 'AccessKey secret', 'ch.signName': 'Sign name', 'ch.templateCode': 'Template code',
+    'ch.inboundUrl': 'Inbound SMS webhook URL', 'ch.secretSaved': 'Saved, leave blank to keep unchanged',
+    'ch.state.off': 'Off', 'ch.state.unset': 'Incomplete', 'ch.state.ok': 'Healthy', 'ch.state.error': 'Error', 'ch.save': 'Save channel settings',
     'db.title': 'Dedicated database', 'db.hint': 'Point this company at its own PostgreSQL or MySQL database. The built-in SQLite file is used until one is configured.',
     'db.statusTitle': 'Connection status', 'db.retest': 'Re-test',
     'db.formTitle': 'Your database', 'db.formHint': 'The platform only reaches hosts on its allowlist. Passwords are stored encrypted and never shown again.',
@@ -474,6 +516,20 @@ const I18N = {
     'settings.sec.visitor': '訪問者体験', 'settings.sec.visitorHint': '訪問者がチャットを開いたときに見聞きするすべて：挨拶、表示言語、クイック回答の流れ。',
     'settings.sec.agents': '担当者の効率化', 'settings.sec.agentsHint': '担当者が応対時に使うツール：定型文とコンソールのナビゲーション項目。',
     'settings.sec.team': 'チームと権限', 'settings.sec.teamHint': 'チームの席を追加し、役割を割り当てます。',
+    'settings.sec.channels': 'チャネル', 'settings.sec.channelsHint': 'メールと SMS を接続し、より多くのチャネルで訪問者からの連絡を受けられます。',
+    'ch.emailTitle': 'メールチャネル', 'ch.emailEnable': 'メールチャネルを有効化',
+    'ch.emailHint': 'オンにすると、オペレーターの返信はここで設定したメールボックスから直接訪問者へ送信されます。',
+    'ch.fromName': '差出人名', 'ch.fromAddress': '差出人アドレス',
+    'ch.smtpHost': 'SMTP ホスト', 'ch.smtpPort': 'SMTP ポート', 'ch.smtpUser': 'SMTP ユーザー', 'ch.smtpPassword': 'SMTP パスワード',
+    'ch.smtpMode': '暗号化', 'ch.mode.starttls': 'STARTTLS', 'ch.mode.tls': 'TLS', 'ch.mode.plain': 'なし',
+    'ch.imapEnable': '訪問者のメールを受信（IMAP ポーリング）', 'ch.imapHost': 'IMAP ホスト', 'ch.imapPort': 'IMAP ポート', 'ch.imapUser': 'IMAP ユーザー', 'ch.imapPassword': 'IMAP パスワード',
+    'ch.smsTitle': 'SMS チャネル', 'ch.smsEnable': 'SMS チャネルを有効化',
+    'ch.smsHint': 'オンにすると、オペレーターの返信は選択したプロバイダー経由で SMS として送信されます。',
+    'ch.provider': 'プロバイダー', 'ch.webhookSecret': 'Webhook シークレット',
+    'ch.accountSid': 'Account SID', 'ch.authToken': 'Auth Token', 'ch.fromNumber': '送信元番号',
+    'ch.accessKeyId': 'AccessKey ID', 'ch.accessKeySecret': 'AccessKey Secret', 'ch.signName': 'SMS 署名', 'ch.templateCode': 'テンプレートコード',
+    'ch.inboundUrl': '受信 SMS の Webhook URL', 'ch.secretSaved': '保存済み — 空欄は変更なし',
+    'ch.state.off': '停止中', 'ch.state.unset': '未設定', 'ch.state.ok': '正常', 'ch.state.error': 'エラー', 'ch.save': 'チャネル設定を保存',
     'greeting.title': '挨拶メッセージ', 'greeting.hint': '訪問者が初めてチャットを開いたとき、担当者から最初に送信されるメッセージです。空欄の場合は訪問者の言語の既定値を使用します。',
     'greeting.placeholder': '例：こんにちは。ご用件をお聞かせください。',
     'locale.title': 'ウィジェットの言語', 'locale.hint': '訪問者に表示される言語です。「自動」は各訪問者のブラウザ言語に従います。',
@@ -595,6 +651,20 @@ const I18N = {
     'settings.sec.visitor': '방문자 경험', 'settings.sec.visitorHint': '방문자가 채팅을 열 때 보고 듣는 모든 것: 인사말, 인터페이스 언어, 빠른 답변 흐름.',
     'settings.sec.agents': '상담원 효율', 'settings.sec.agentsHint': '상담원이 응대할 때 쓰는 도구: 자주 쓰는 답변과 콘솔 내비게이션 항목.',
     'settings.sec.team': '팀 및 권한', 'settings.sec.teamHint': '팀 좌석을 개설하고 역할을 지정합니다.',
+    'settings.sec.channels': '채널', 'settings.sec.channelsHint': '이메일과 SMS를 연결해 방문자가 더 많은 채널로 연락할 수 있게 합니다.',
+    'ch.emailTitle': '이메일 채널', 'ch.emailEnable': '이메일 채널 사용',
+    'ch.emailHint': '켜면 상담원의 답장이 여기 설정한 메일함에서 방문자에게 바로 발송됩니다.',
+    'ch.fromName': '보내는 사람 이름', 'ch.fromAddress': '보내는 주소',
+    'ch.smtpHost': 'SMTP 호스트', 'ch.smtpPort': 'SMTP 포트', 'ch.smtpUser': 'SMTP 사용자', 'ch.smtpPassword': 'SMTP 비밀번호',
+    'ch.smtpMode': '암호화', 'ch.mode.starttls': 'STARTTLS', 'ch.mode.tls': 'TLS', 'ch.mode.plain': '없음',
+    'ch.imapEnable': '방문자 메일 수신(IMAP 폴링)', 'ch.imapHost': 'IMAP 호스트', 'ch.imapPort': 'IMAP 포트', 'ch.imapUser': 'IMAP 사용자', 'ch.imapPassword': 'IMAP 비밀번호',
+    'ch.smsTitle': 'SMS 채널', 'ch.smsEnable': 'SMS 채널 사용',
+    'ch.smsHint': '켜면 상담원의 답장이 선택한 서비스 제공자를 통해 SMS로 발송됩니다.',
+    'ch.provider': '제공자', 'ch.webhookSecret': 'Webhook 비밀 키',
+    'ch.accountSid': 'Account SID', 'ch.authToken': 'Auth Token', 'ch.fromNumber': '발신 번호',
+    'ch.accessKeyId': 'AccessKey ID', 'ch.accessKeySecret': 'AccessKey Secret', 'ch.signName': 'SMS 서명', 'ch.templateCode': '템플릿 코드',
+    'ch.inboundUrl': '수신 SMS Webhook URL', 'ch.secretSaved': '저장됨 — 비워 두면 변경 없음',
+    'ch.state.off': '꺼짐', 'ch.state.unset': '미완성', 'ch.state.ok': '정상', 'ch.state.error': '오류', 'ch.save': '채널 설정 저장',
     'greeting.title': '환영 메시지', 'greeting.hint': '방문자가 처음 채팅을 열 때 상담원이 보내는 첫 메시지입니다. 비워 두면 방문자 언어의 기본값을 사용합니다.',
     'greeting.placeholder': '예: 안녕하세요! 무엇을 도와드릴까요?',
     'locale.title': '위젯 언어', 'locale.hint': '방문자에게 표시되는 언어입니다. "자동"은 각 방문자의 브라우저 언어를 따릅니다.',
@@ -716,6 +786,20 @@ const I18N = {
     'settings.sec.visitor': 'Expérience visiteur', 'settings.sec.visitorHint': 'Tout ce qu\u2019un visiteur voit et entend à l\u2019ouverture d\u2019un chat : message d\u2019accueil, langue de l\u2019interface et parcours de réponses rapides.',
     'settings.sec.agents': 'Efficacité conseiller', 'settings.sec.agentsHint': 'Les outils utilisés par les conseillers : réponses préenregistrées et entrées de navigation du console.',
     'settings.sec.team': 'Équipe et accès', 'settings.sec.teamHint': 'Ouvrez des postes pour votre équipe et attribuez leurs rôles.',
+    'settings.sec.channels': 'Canaux', 'settings.sec.channelsHint': 'Connectez l’e-mail et le SMS pour que les visiteurs vous joignent sur plus de canaux.',
+    'ch.emailTitle': 'Canal e-mail', 'ch.emailEnable': 'Activer le canal e-mail',
+    'ch.emailHint': 'Une fois activé, les réponses des agents partent directement de la boîte configurée ici.',
+    'ch.fromName': 'Nom de l’expéditeur', 'ch.fromAddress': 'Adresse d’envoi',
+    'ch.smtpHost': 'Hôte SMTP', 'ch.smtpPort': 'Port SMTP', 'ch.smtpUser': 'Utilisateur SMTP', 'ch.smtpPassword': 'Mot de passe SMTP',
+    'ch.smtpMode': 'Chiffrement', 'ch.mode.starttls': 'STARTTLS', 'ch.mode.tls': 'TLS', 'ch.mode.plain': 'Aucun',
+    'ch.imapEnable': 'Recevoir les e-mails des visiteurs (polling IMAP)', 'ch.imapHost': 'Hôte IMAP', 'ch.imapPort': 'Port IMAP', 'ch.imapUser': 'Utilisateur IMAP', 'ch.imapPassword': 'Mot de passe IMAP',
+    'ch.smsTitle': 'Canal SMS', 'ch.smsEnable': 'Activer le canal SMS',
+    'ch.smsHint': 'Une fois activé, les réponses des agents sont envoyées par SMS via le fournisseur choisi.',
+    'ch.provider': 'Fournisseur', 'ch.webhookSecret': 'Secret du webhook',
+    'ch.accountSid': 'Account SID', 'ch.authToken': 'Auth Token', 'ch.fromNumber': 'Numéro d’envoi',
+    'ch.accessKeyId': 'AccessKey ID', 'ch.accessKeySecret': 'AccessKey Secret', 'ch.signName': 'Signature SMS', 'ch.templateCode': 'Code du modèle',
+    'ch.inboundUrl': 'URL du webhook SMS entrant', 'ch.secretSaved': 'Enregistré, laisser vide pour ne pas modifier',
+    'ch.state.off': 'Désactivé', 'ch.state.unset': 'Incomplet', 'ch.state.ok': 'Normal', 'ch.state.error': 'Erreur', 'ch.save': 'Enregistrer les canaux',
     'greeting.title': 'Message d\u2019accueil', 'greeting.hint': 'Le premier message envoyé par un agent lorsqu\u2019un visiteur ouvre une nouvelle conversation. Laisser vide pour utiliser la valeur par défaut de la langue du visiteur.',
     'greeting.placeholder': 'ex. Bonjour ! Comment puis-je vous aider ?',
     'locale.title': 'Langue du widget', 'locale.hint': 'Langue affichée aux visiteurs. « Auto » suit la langue du navigateur de chaque visiteur.',
@@ -837,6 +921,20 @@ const I18N = {
     'settings.sec.visitor': 'Experiencia del visitante', 'settings.sec.visitorHint': 'Todo lo que un visitante ve y oye al abrir un chat: mensaje de bienvenida, idioma de la interfaz y el flujo de respuestas rápidas.',
     'settings.sec.agents': 'Eficiencia del agente', 'settings.sec.agentsHint': 'Las herramientas que usan los agentes al responder: respuestas predefinidas y entradas de navegación del panel.',
     'settings.sec.team': 'Equipo y acceso', 'settings.sec.teamHint': 'Abre puestos para tu equipo y asigna sus roles.',
+    'settings.sec.channels': 'Canales', 'settings.sec.channelsHint': 'Conecta el correo y el SMS para que los visitantes te contacten por más canales.',
+    'ch.emailTitle': 'Canal de correo', 'ch.emailEnable': 'Activar canal de correo',
+    'ch.emailHint': 'Al activarlo, las respuestas de los agentes se envían al visitante directamente desde el buzón configurado aquí.',
+    'ch.fromName': 'Nombre del remitente', 'ch.fromAddress': 'Dirección de envío',
+    'ch.smtpHost': 'Host SMTP', 'ch.smtpPort': 'Puerto SMTP', 'ch.smtpUser': 'Usuario SMTP', 'ch.smtpPassword': 'Contraseña SMTP',
+    'ch.smtpMode': 'Cifrado', 'ch.mode.starttls': 'STARTTLS', 'ch.mode.tls': 'TLS', 'ch.mode.plain': 'Ninguno',
+    'ch.imapEnable': 'Recibir correo de los visitantes (sondeo IMAP)', 'ch.imapHost': 'Host IMAP', 'ch.imapPort': 'Puerto IMAP', 'ch.imapUser': 'Usuario IMAP', 'ch.imapPassword': 'Contraseña IMAP',
+    'ch.smsTitle': 'Canal de SMS', 'ch.smsEnable': 'Activar canal de SMS',
+    'ch.smsHint': 'Al activarlo, las respuestas de los agentes se envían por SMS a través del proveedor elegido.',
+    'ch.provider': 'Proveedor', 'ch.webhookSecret': 'Secreto del webhook',
+    'ch.accountSid': 'Account SID', 'ch.authToken': 'Auth Token', 'ch.fromNumber': 'Número de envío',
+    'ch.accessKeyId': 'AccessKey ID', 'ch.accessKeySecret': 'AccessKey Secret', 'ch.signName': 'Firma del SMS', 'ch.templateCode': 'Código de plantilla',
+    'ch.inboundUrl': 'URL del webhook de SMS entrante', 'ch.secretSaved': 'Guardado, deja en blanco para no cambiar',
+    'ch.state.off': 'Desactivado', 'ch.state.unset': 'Incompleto', 'ch.state.ok': 'Correcto', 'ch.state.error': 'Error', 'ch.save': 'Guardar canales',
     'greeting.title': 'Mensaje de bienvenida', 'greeting.hint': 'El primer mensaje que envía un agente cuando un visitante abre un chat nuevo. Déjalo vacío para usar el valor predeterminado del idioma del visitante.',
     'greeting.placeholder': 'p. ej. ¡Hola! ¿En qué puedo ayudarte?',
     'locale.title': 'Idioma del widget', 'locale.hint': 'Idioma que ven los visitantes. «Auto» sigue el idioma del navegador de cada visitante.',
@@ -1150,6 +1248,9 @@ function setLocale(code) {
   renderList();
   renderAgents();
   renderChatHead();
+  // The channel health badges carry translated labels that applyI18n resets,
+  // so repaint them from the last known status.
+  if (state.channelStatus) fillChannelStatus(state.channelStatus);
 }
 
 function applyTheme() {
@@ -1248,6 +1349,17 @@ function cacheElements() {
     leadRuleRows: id('lead-rule-rows'), leadRuleAdd: id('lead-rule-add'),
     leadThresholdA: id('lead-threshold-a'), leadThresholdB: id('lead-threshold-b'), leadThresholdC: id('lead-threshold-c'),
     leadAutoTicket: id('lead-auto-ticket'), leadAutoGrade: id('lead-auto-grade'), leadCfgSave: id('lead-cfg-save'),
+    chEmailEnabled: id('ch-email-enabled'), chEmailFromName: id('ch-email-from-name'), chEmailFromAddress: id('ch-email-from-address'),
+    chEmailSmtpHost: id('ch-email-smtp-host'), chEmailSmtpPort: id('ch-email-smtp-port'), chEmailSmtpUser: id('ch-email-smtp-user'),
+    chEmailSmtpPass: id('ch-email-smtp-pass'), chEmailSmtpMode: id('ch-email-smtp-mode'),
+    chEmailImapEnabled: id('ch-email-imap-enabled'), chEmailImapHost: id('ch-email-imap-host'), chEmailImapPort: id('ch-email-imap-port'),
+    chEmailImapUser: id('ch-email-imap-user'), chEmailImapPass: id('ch-email-imap-pass'),
+    chEmailStatus: id('ch-email-status'), chEmailDetail: id('ch-email-detail'),
+    chSmsEnabled: id('ch-sms-enabled'), chSmsProvider: id('ch-sms-provider'), chSmsWebhookSecret: id('ch-sms-webhook-secret'),
+    chSmsAccountSid: id('ch-sms-account-sid'), chSmsAuthToken: id('ch-sms-auth-token'), chSmsFromNumber: id('ch-sms-from-number'),
+    chSmsAkId: id('ch-sms-ak-id'), chSmsAkSecret: id('ch-sms-ak-secret'), chSmsSignName: id('ch-sms-sign-name'), chSmsTemplate: id('ch-sms-template'),
+    chSmsTwilio: id('ch-sms-twilio'), chSmsAliyun: id('ch-sms-aliyun'),
+    chSmsStatus: id('ch-sms-status'), chSmsDetail: id('ch-sms-detail'), chSmsInbound: id('ch-sms-inbound'), chSave: id('ch-save'),
     seatsCard: id('seats-card'), seatRows: id('seat-rows'), seatForm: id('seat-form'),
     seatName: id('seat-name'), seatUsername: id('seat-username'), seatPassword: id('seat-password'),
     seatRole: id('seat-role'), seatMax: id('seat-max'), seatSubmit: id('seat-submit'),
@@ -1575,6 +1687,8 @@ function bindEvents() {
   });
   if (el.leadFieldRows) el.leadFieldRows.addEventListener('change', refreshRuleFieldOptions);
   if (el.leadCfgSave) el.leadCfgSave.addEventListener('click', saveLeadConfig);
+  if (el.chSave) el.chSave.addEventListener('click', saveChannelConfig);
+  if (el.chSmsProvider) el.chSmsProvider.addEventListener('change', applySMSProviderFields);
   el.configSave.addEventListener('click', saveSiteConfig);
   if (el.configSaveAgents) el.configSaveAgents.addEventListener('click', saveSiteConfig);
   if (el.cfgNav) el.cfgNav.addEventListener('click', (event) => {
@@ -2737,7 +2851,7 @@ function saveSiteConfig() {
 // The settings view is split into focus groups: a hairline section list on the
 // left, one group's cards on the right. Switching sections only toggles
 // visibility; every save still writes the whole site config in one call.
-const CFG_SECTIONS = ['visitor', 'agents', 'leads', 'team'];
+const CFG_SECTIONS = ['visitor', 'agents', 'leads', 'channels', 'team'];
 
 function visibleCardCount(section) {
   let n = 0;
@@ -3531,6 +3645,131 @@ function saveLeadConfig() {
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
 }
 
+/* ------------------------------------------------------ native channels */
+
+// loadChannelConfig fetches a site's email/SMS configuration and its current
+// health. The credentials never come back, so the password fields stay blank
+// and their placeholder says a value is already on file.
+function loadChannelConfig() {
+  if (!el.chEmailStatus) return;
+  loadChannelStatus();
+  if (el.chSmsInbound) {
+    el.chSmsInbound.textContent = t('ch.inboundUrl') + '：' + location.origin + '/api/v1/channels/sms/inbound?site=<siteKey>';
+  }
+  return api('/api/v1/agent/channel-config')
+    .then((cfg) => { state.channelConfig = cfg; fillChannelConfig(cfg); })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function fillChannelConfig(cfg) {
+  if (!el.chEmailStatus) return;
+  const c = cfg || {};
+  const e = c.email || {};
+  el.chEmailEnabled.checked = !!e.enabled;
+  el.chEmailFromName.value = e.fromName || '';
+  el.chEmailFromAddress.value = e.fromAddress || '';
+  el.chEmailSmtpHost.value = e.smtpHost || '';
+  el.chEmailSmtpPort.value = e.smtpPort || '';
+  el.chEmailSmtpUser.value = e.smtpUser || '';
+  el.chEmailSmtpPass.value = '';
+  el.chEmailSmtpPass.placeholder = e.hasSmtpPassword ? t('ch.secretSaved') : '';
+  el.chEmailSmtpMode.value = e.smtpMode || 'starttls';
+  el.chEmailImapEnabled.checked = !!e.imapEnabled;
+  el.chEmailImapHost.value = e.imapHost || '';
+  el.chEmailImapPort.value = e.imapPort || '';
+  el.chEmailImapUser.value = e.imapUser || '';
+  el.chEmailImapPass.value = '';
+  el.chEmailImapPass.placeholder = e.hasImapPassword ? t('ch.secretSaved') : '';
+
+  const s = c.sms || {};
+  el.chSmsEnabled.checked = !!s.enabled;
+  el.chSmsProvider.value = s.provider || 'twilio';
+  el.chSmsWebhookSecret.value = '';
+  el.chSmsWebhookSecret.placeholder = s.hasWebhookSecret ? t('ch.secretSaved') : '';
+  el.chSmsAccountSid.value = s.accountSid || '';
+  el.chSmsAuthToken.value = '';
+  el.chSmsAuthToken.placeholder = s.hasAuthToken ? t('ch.secretSaved') : '';
+  el.chSmsFromNumber.value = s.fromNumber || '';
+  el.chSmsAkId.value = s.accessKeyId || '';
+  el.chSmsAkSecret.value = '';
+  el.chSmsAkSecret.placeholder = s.hasAccessKeySecret ? t('ch.secretSaved') : '';
+  el.chSmsSignName.value = s.signName || '';
+  el.chSmsTemplate.value = s.templateCode || '';
+  applySMSProviderFields();
+}
+
+// applySMSProviderFields shows only the credential fields of the selected
+// provider, so the form never asks for a Twilio token when Aliyun is chosen.
+function applySMSProviderFields() {
+  if (!el.chSmsProvider) return;
+  const provider = el.chSmsProvider.value;
+  if (el.chSmsTwilio) el.chSmsTwilio.hidden = provider !== 'twilio';
+  if (el.chSmsAliyun) el.chSmsAliyun.hidden = provider !== 'aliyun';
+}
+
+function collectChannelConfig() {
+  const num = (node) => { const v = parseInt(node.value, 10); return isNaN(v) ? 0 : v; };
+  return {
+    email: {
+      enabled: el.chEmailEnabled.checked,
+      fromName: el.chEmailFromName.value.trim(),
+      fromAddress: el.chEmailFromAddress.value.trim(),
+      smtpHost: el.chEmailSmtpHost.value.trim(),
+      smtpPort: num(el.chEmailSmtpPort),
+      smtpUser: el.chEmailSmtpUser.value.trim(),
+      smtpPassword: el.chEmailSmtpPass.value,
+      smtpMode: el.chEmailSmtpMode.value,
+      imapEnabled: el.chEmailImapEnabled.checked,
+      imapHost: el.chEmailImapHost.value.trim(),
+      imapPort: num(el.chEmailImapPort),
+      imapUser: el.chEmailImapUser.value.trim(),
+      imapPassword: el.chEmailImapPass.value
+    },
+    sms: {
+      enabled: el.chSmsEnabled.checked,
+      provider: el.chSmsProvider.value,
+      accountSid: el.chSmsAccountSid.value.trim(),
+      authToken: el.chSmsAuthToken.value,
+      fromNumber: el.chSmsFromNumber.value.trim(),
+      accessKeyId: el.chSmsAkId.value.trim(),
+      accessKeySecret: el.chSmsAkSecret.value,
+      signName: el.chSmsSignName.value.trim(),
+      templateCode: el.chSmsTemplate.value.trim(),
+      webhookSecret: el.chSmsWebhookSecret.value
+    }
+  };
+}
+
+function saveChannelConfig() {
+  api('/api/v1/admin/channel-config', { method: 'PUT', body: JSON.stringify(collectChannelConfig()) })
+    .then((cfg) => { state.channelConfig = cfg; fillChannelConfig(cfg); loadChannelStatus(); toast(t('notice.saved')); })
+    .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+function loadChannelStatus() {
+  if (!el.chEmailStatus) return;
+  api('/api/v1/agent/channel-status')
+    .then(fillChannelStatus)
+    .catch(() => {});
+}
+
+function fillChannelStatus(status) {
+  const s = status || {};
+  state.channelStatus = s;
+  setChannelChip(el.chEmailStatus, s.emailState || 'off');
+  setChannelChip(el.chSmsStatus, s.smsState || 'off');
+  if (el.chEmailDetail) el.chEmailDetail.textContent = s.emailDetail || '';
+  if (el.chSmsDetail) el.chSmsDetail.textContent = s.smsDetail || '';
+}
+
+// setChannelChip paints a channel's health badge; the label comes from the
+// shared ch.state.* translations.
+function setChannelChip(node, stateKey) {
+  if (!node) return;
+  node.dataset.state = stateKey;
+  node.textContent = t('ch.state.' + stateKey);
+}
+
 function debounce(fn, wait) {
   let timer = null;
   return function () {
@@ -3643,12 +3882,17 @@ function showApp() {
   if (state.agent.role === 'admin') loadSiteConfig();
   if (state.agent.role === 'admin') loadDBStatus();
   if (state.agent.role === 'admin') loadLeadConfig();
+  if (state.agent.role === 'admin') loadChannelConfig();
   if (el.seatsCard) el.seatsCard.hidden = state.agent.role !== 'admin';
   if (el.cannedCard) el.cannedCard.hidden = state.agent.role !== 'admin';
   // The lead pipeline lives on the admin API for edits, so drop the whole
   // section for a regular agent rather than leaving a read-only husk.
   if (el.settings) {
     el.settings.querySelectorAll('.cfg-section[data-section="leads"] .config-card').forEach((card) => {
+      card.hidden = state.agent.role !== 'admin';
+    });
+    // Channel credentials are administrator-only as well.
+    el.settings.querySelectorAll('.cfg-section[data-section="channels"] .config-card').forEach((card) => {
       card.hidden = state.agent.role !== 'admin';
     });
   }

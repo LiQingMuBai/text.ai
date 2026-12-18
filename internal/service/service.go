@@ -56,6 +56,9 @@ type Service struct {
 	router *routing.Router
 	auth   *auth.Manager
 	policy TenantPolicy
+	// channelHealth remembers the last observed state of the native email and
+	// SMS channels so the console can show more than a static configuration.
+	channelHealth channelHealth
 }
 
 // New builds the service.
