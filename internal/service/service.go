@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/masion/textai/internal/auth"
@@ -59,11 +60,17 @@ type Service struct {
 	// channelHealth remembers the last observed state of the native email and
 	// SMS channels so the console can show more than a static configuration.
 	channelHealth channelHealth
+	// sessions maps an agent id to the session id of its current token. Single
+	// sign-on keeps only the newest entry, so signing in again overwrites it and
+	// every earlier token is refused from then on. A Service belongs to exactly
+	// one tenant, so the rule never crosses company boundaries.
+	sessionsMu sync.Mutex
+	sessions   map[string]string
 }
 
 // New builds the service.
 func New(cfg *config.Config, st *store.Store, h *hub.Hub, r *routing.Router, a *auth.Manager) *Service {
-	s := &Service{cfg: cfg, store: st, hub: h, router: r, auth: a}
+	s := &Service{cfg: cfg, store: st, hub: h, router: r, auth: a, sessions: map[string]string{}}
 	h.SetPresenceHandlers(s.onAgentOnline, s.onAgentOffline)
 	h.SetVisitorPresenceHandlers(s.onVisitorPresence, s.onVisitorPresence)
 	return s
@@ -212,11 +219,39 @@ func (s *Service) AgentLogin(ctx context.Context, username, password string) (mo
 	if s.policy != nil && s.policy.Expired() {
 		return model.Agent{}, "", time.Time{}, ErrExpired
 	}
-	token, expires, err := s.auth.Issue(agent.ID, model.RoleAgent)
+	// Single sign-on: every login gets a fresh session id, becomes the account's
+	// only active session, and evicts any console still holding the previous
+	// token.
+	sessionID := id.New("sess")
+	token, expires, err := s.auth.IssueSession(agent.ID, model.RoleAgent, sessionID)
 	if err != nil {
 		return model.Agent{}, "", time.Time{}, err
 	}
+	s.bindSession(agent.ID, sessionID)
+	s.hub.KickAgent(agent.ID)
 	return agent, token, expires, nil
+}
+
+// bindSession records sessionID as the agent's current login, replacing any
+// earlier one.
+func (s *Service) bindSession(agentID, sessionID string) {
+	s.sessionsMu.Lock()
+	s.sessions[agentID] = sessionID
+	s.sessionsMu.Unlock()
+}
+
+// SessionValid reports whether a token carrying sessionID is still the agent's
+// active login. A token without a session id, or an agent with no recorded
+// session (for instance right after a restart), is accepted, so the rule can
+// never lock an operator out of their own account.
+func (s *Service) SessionValid(agentID, sessionID string) bool {
+	s.sessionsMu.Lock()
+	current, ok := s.sessions[agentID]
+	s.sessionsMu.Unlock()
+	if !ok || current == "" {
+		return true
+	}
+	return current == sessionID
 }
 
 // ---------------------------------------------------------------------------

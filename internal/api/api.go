@@ -202,6 +202,12 @@ func (a *API) requireAgent(next agentHandler) http.HandlerFunc {
 			writeError(w, http.StatusUnauthorized, "unknown_agent", "agent no longer exists")
 			return
 		}
+		// Single sign-on: only the account's newest token is honoured, so a
+		// console that signed in elsewhere is refused here and returns to login.
+		if !a.svc.SessionValid(agent.ID, claims.ID) {
+			writeError(w, http.StatusUnauthorized, "session_superseded", "this account signed in somewhere else")
+			return
+		}
 		next(w, r, agent)
 	}
 }

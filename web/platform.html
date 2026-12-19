@@ -537,6 +537,7 @@
         'login.captchaRefresh': 'Click to refresh',
         'login.submit': 'Sign in',
         'login.error': 'Incorrect username or password',
+        'login.superseded': 'This account signed in somewhere else',
         'rail.brandTail': 'Platform',
         'rail.rootDomain': 'Root domain',
         'rail.fleet': 'Fleet view',
@@ -683,6 +684,7 @@
         'login.captchaRefresh': '点击刷新',
         'login.submit': '登录平台',
         'login.error': '账号或密码错误',
+        'login.superseded': '此账号已在其他地方登录',
         'rail.brandTail': '平台',
         'rail.rootDomain': '根域',
         'rail.fleet': '舰队视图',
@@ -870,7 +872,14 @@
       let body = null;
       try { body = await res.json(); } catch (_) {}
       if (res.status === 401 && path.indexOf('/login') < 0) {
+        // The token is no longer accepted: it expired, or — single sign-on — the
+        // account signed in elsewhere and this console was superseded. Drop it
+        // and return to the gate with a clear reason.
+        const superseded = body && body.code === 'session_superseded';
+        state.token = '';
+        localStorage.removeItem(TOKEN_KEY);
         showLogin();
+        if (superseded) $('login-err').textContent = t('login.superseded');
         throw new Error('unauthorized');
       }
       if (!res.ok) throw new Error((body && body.message) || ('HTTP ' + res.status));

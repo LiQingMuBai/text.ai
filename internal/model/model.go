@@ -92,8 +92,13 @@ const (
 	// down or recovers, so the console can raise (and later clear) its warning
 	// banner without waiting for the next failed request.
 	EventDBStatus = "system.db_status"
-	EventError    = "error"
-	EventPong     = "pong"
+	// EventSessionRevoked tells a console that its session has been superseded
+	// by a newer login of the same account. Single sign-on pushes it just
+	// before the connection is closed so the console returns to the login gate
+	// immediately instead of waiting for its next request to be refused.
+	EventSessionRevoked = "system.session_revoked"
+	EventError          = "error"
+	EventPong           = "pong"
 )
 
 // Agent is a back-office operator able to serve visitors.

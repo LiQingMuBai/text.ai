@@ -54,6 +54,12 @@ func (a *API) handleUpload(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "invalid_token", "a valid visitor or agent token is required")
 		return
 	}
+	// Single sign-on: an agent token that a newer login has superseded may no
+	// longer upload, mirroring the console endpoints.
+	if claims.Role == model.RoleAgent && !a.svc.SessionValid(claims.Subject, claims.ID) {
+		writeError(w, http.StatusUnauthorized, "session_superseded", "this account signed in somewhere else")
+		return
+	}
 
 	// Cap the request body a little above the file limit so the multipart
 	// envelope itself is not what trips the check.

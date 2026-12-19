@@ -3,7 +3,7 @@
 const I18N = {
   'zh-CN': {
     'login.subtitle': '实时客服工作台', 'login.company': '公司名', 'login.username': '账号', 'login.password': '密码', 'login.submit': '登录',
-    'login.captcha': '验证码', 'login.captchaPlaceholder': '计算结果', 'login.captchaRefresh': '点击刷新',
+    'login.captcha': '验证码', 'login.captchaPlaceholder': '计算结果', 'login.captchaRefresh': '点击刷新', 'login.superseded': '此账号已在其他地方登录',
     'actions.logout': '退出', 'actions.claim': '接入', 'actions.close': '结束', 'actions.send': '发送', 'actions.transfer': '转接', 'actions.assign': '分配', 'actions.recall': '撤回',
     'actions.attach': '发送图片', 'chat.image': '[图片]',
     'notice.imageType': '仅支持 PNG / JPG 图片', 'notice.imageSize': '图片需小于 10MB', 'notice.imageFailed': '图片发送失败，请重试',
@@ -152,7 +152,7 @@ const I18N = {
   },
   'zh-TW': {
     'login.subtitle': '即時客服工作台', 'login.company': '公司名', 'login.username': '帳號', 'login.password': '密碼', 'login.submit': '登入',
-    'login.captcha': '驗證碼', 'login.captchaPlaceholder': '計算結果', 'login.captchaRefresh': '點擊刷新',
+    'login.captcha': '驗證碼', 'login.captchaPlaceholder': '計算結果', 'login.captchaRefresh': '點擊刷新', 'login.superseded': '此帳號已在其他地方登入',
     'actions.logout': '登出', 'actions.claim': '接入', 'actions.close': '結束', 'actions.send': '傳送', 'actions.transfer': '轉接', 'actions.assign': '分配', 'actions.recall': '撤回',
     'actions.attach': '傳送圖片', 'chat.image': '[圖片]',
     'notice.imageType': '僅支援 PNG / JPG 圖片', 'notice.imageSize': '圖片需小於 10MB', 'notice.imageFailed': '圖片傳送失敗，請重試',
@@ -301,7 +301,7 @@ const I18N = {
   },
   en: {
     'login.subtitle': 'Realtime support console', 'login.company': 'Company name', 'login.username': 'Username', 'login.password': 'Password', 'login.submit': 'Sign in',
-    'login.captcha': 'Verification', 'login.captchaPlaceholder': 'Answer', 'login.captchaRefresh': 'Click to refresh',
+    'login.captcha': 'Verification', 'login.captchaPlaceholder': 'Answer', 'login.captchaRefresh': 'Click to refresh', 'login.superseded': 'This account signed in somewhere else',
     'actions.logout': 'Sign out', 'actions.claim': 'Claim', 'actions.close': 'Close', 'actions.send': 'Send', 'actions.transfer': 'Transfer', 'actions.assign': 'Assign', 'actions.recall': 'Recall',
     'actions.attach': 'Send image', 'chat.image': '[Image]',
     'notice.imageType': 'Only PNG / JPG images are supported', 'notice.imageSize': 'Image must be under 10 MB', 'notice.imageFailed': 'Image failed to send, please retry',
@@ -450,7 +450,7 @@ const I18N = {
   },
   ja: {
     'login.subtitle': 'リアルタイムサポートコンソール', 'login.company': '会社名', 'login.username': 'ユーザー名', 'login.password': 'パスワード', 'login.submit': 'ログイン',
-    'login.captcha': '認証コード', 'login.captchaPlaceholder': '解答', 'login.captchaRefresh': 'クリックで更新',
+    'login.captcha': '認証コード', 'login.captchaPlaceholder': '解答', 'login.captchaRefresh': 'クリックで更新', 'login.superseded': 'このアカウントは別の場所でログインしました',
     'actions.logout': 'ログアウト', 'actions.claim': '応答する', 'actions.close': '終了', 'actions.send': '送信', 'actions.transfer': '転送', 'actions.assign': '割り当て', 'actions.recall': '取り消し',
     'actions.attach': '画像を送信', 'chat.image': '[画像]',
     'notice.imageType': 'PNG / JPG のみ対応しています', 'notice.imageSize': '画像は 10MB 未満にしてください', 'notice.imageFailed': '画像の送信に失敗しました。もう一度お試しください',
@@ -585,7 +585,7 @@ const I18N = {
   },
   ko: {
     'login.subtitle': '실시간 상담 콘솔', 'login.company': '회사명', 'login.username': '아이디', 'login.password': '비밀번호', 'login.submit': '로그인',
-    'login.captcha': '인증번호', 'login.captchaPlaceholder': '정답', 'login.captchaRefresh': '클릭하여 새로고침',
+    'login.captcha': '인증번호', 'login.captchaPlaceholder': '정답', 'login.captchaRefresh': '클릭하여 새로고침', 'login.superseded': '이 계정은 다른 곳에서 로그인했습니다',
     'actions.logout': '로그아웃', 'actions.claim': '응대하기', 'actions.close': '종료', 'actions.send': '보내기', 'actions.transfer': '이관', 'actions.assign': '배정', 'actions.recall': '회수',
     'actions.attach': '이미지 보내기', 'chat.image': '[이미지]',
     'notice.imageType': 'PNG / JPG 이미지만 지원합니다', 'notice.imageSize': '이미지는 10MB 미만이어야 합니다', 'notice.imageFailed': '이미지 전송에 실패했습니다. 다시 시도해 주세요',
@@ -720,7 +720,7 @@ const I18N = {
   },
   fr: {
     'login.subtitle': 'Console de support en direct', 'login.company': "Nom de l'entreprise", 'login.username': "Nom d'utilisateur", 'login.password': 'Mot de passe', 'login.submit': 'Connexion',
-    'login.captcha': 'Vérification', 'login.captchaPlaceholder': 'Réponse', 'login.captchaRefresh': 'Cliquez pour actualiser',
+    'login.captcha': 'Vérification', 'login.captchaPlaceholder': 'Réponse', 'login.captchaRefresh': 'Cliquez pour actualiser', 'login.superseded': 'Ce compte s’est connecté ailleurs',
     'actions.logout': 'Déconnexion', 'actions.claim': 'Prendre', 'actions.close': 'Fermer', 'actions.send': 'Envoyer', 'actions.transfer': 'Transférer', 'actions.assign': 'Assigner', 'actions.recall': 'Retirer',
     'actions.attach': 'Envoyer une image', 'chat.image': '[Image]',
     'notice.imageType': 'Seules les images PNG / JPG sont acceptées', 'notice.imageSize': "L'image doit faire moins de 10 Mo", 'notice.imageFailed': "L'envoi de l'image a échoué, veuillez réessayer",
@@ -855,7 +855,7 @@ const I18N = {
   },
   es: {
     'login.subtitle': 'Consola de soporte en vivo', 'login.company': 'Nombre de la empresa', 'login.username': 'Usuario', 'login.password': 'Contraseña', 'login.submit': 'Entrar',
-    'login.captcha': 'Verificación', 'login.captchaPlaceholder': 'Respuesta', 'login.captchaRefresh': 'Clic para actualizar',
+    'login.captcha': 'Verificación', 'login.captchaPlaceholder': 'Respuesta', 'login.captchaRefresh': 'Clic para actualizar', 'login.superseded': 'Esta cuenta inició sesión en otro lugar',
     'actions.logout': 'Salir', 'actions.claim': 'Atender', 'actions.close': 'Cerrar', 'actions.send': 'Enviar', 'actions.transfer': 'Transferir', 'actions.assign': 'Asignar', 'actions.recall': 'Retirar',
     'actions.attach': 'Enviar una imagen', 'chat.image': '[Imagen]',
     'notice.imageType': 'Solo se admiten imágenes PNG / JPG', 'notice.imageSize': 'La imagen debe pesar menos de 10 MB', 'notice.imageFailed': 'No se pudo enviar la imagen, inténtalo de nuevo',
@@ -1185,9 +1185,31 @@ function api(path, options) {
   if (state.token) opts.headers.Authorization = 'Bearer ' + state.token;
   return fetch(path, opts).then(async (res) => {
     const body = await res.json().catch(() => ({}));
+    // A 401 means the token is no longer accepted: it expired, the account was
+    // disabled, or — single sign-on — it signed in somewhere else and this
+    // console was superseded. Drop the stale session and return to the gate.
+    if (res.status === 401 && state.token) {
+      endSession(body.code === 'session_superseded' ? t('login.superseded') : '');
+    }
     if (!res.ok) throw new Error(body.message || res.statusText);
     return body;
   });
+}
+
+// endSession tears the signed-in state down and returns to the login gate. It
+// is the shared exit for an explicit sign-out and for a token the server has
+// stopped accepting.
+function endSession(message) {
+  if (state.ws) { state.ws.close(); state.ws = null; }
+  clearInterval(state.pollTimer);
+  state.token = '';
+  state.agent = null;
+  localStorage.removeItem(STORE_KEYS.token);
+  showLogin();
+  if (message) {
+    el.loginError.textContent = message;
+    el.loginError.hidden = false;
+  }
 }
 
 function toast(message) {
@@ -1280,7 +1302,7 @@ function boot() {
   if (state.token) {
     api('/api/v1/auth/me')
       .then((body) => { state.agent = body.agent; state.companyName = body.companyName || ''; showApp(); })
-      .catch(() => { state.token = ''; localStorage.removeItem(STORE_KEYS.token); showLogin(); });
+      .catch(() => { if (state.token) endSession(''); });
   } else {
     showLogin();
   }
@@ -1459,13 +1481,7 @@ function bindEvents() {
 
   el.captchaImage.addEventListener('click', loadCaptcha);
 
-  el.logout.addEventListener('click', () => {
-    if (state.ws) state.ws.close();
-    state.token = '';
-    state.agent = null;
-    localStorage.removeItem(STORE_KEYS.token);
-    showLogin();
-  });
+  el.logout.addEventListener('click', () => endSession(''));
 
   el.themeToggle.addEventListener('click', () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -3999,6 +4015,11 @@ function handleFrame(frame) {
       break;
     case 'system.db_status':
       onDBStatus(frame.data || {});
+      break;
+    case 'system.session_revoked':
+      // A newer login of this account took over; this console is no longer the
+      // active session.
+      endSession(t('login.superseded'));
       break;
     default:
       break;

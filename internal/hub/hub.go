@@ -31,6 +31,14 @@ type Handler func(c *Client, raw []byte)
 // CloseHandler is invoked exactly once when a client disconnects.
 type CloseHandler func(c *Client)
 
+// outbound is one queued frame. closeAfter marks the last frame of a revoked
+// connection: the write pump closes the socket right after writing it, which
+// is how single sign-on evicts a superseded console without racing the pump.
+type outbound struct {
+	data       []byte
+	closeAfter bool
+}
+
 // Client is one websocket peer: either a visitor tab or an agent console.
 type Client struct {
 	ID      string
@@ -47,7 +55,7 @@ type Client struct {
 
 	hub       *Hub
 	conn      *websocket.Conn
-	send      chan []byte
+	send      chan outbound
 	pongWait  time.Duration
 	handler   Handler
 	onClose   CloseHandler
@@ -65,7 +73,7 @@ func NewClient(h *Hub, conn *websocket.Conn, role, siteKey, agentID string, idle
 		SiteKey:  siteKey,
 		hub:      h,
 		conn:     conn,
-		send:     make(chan []byte, sendBuffer),
+		send:     make(chan outbound, sendBuffer),
 		pongWait: idle,
 		handler:  onMessage,
 		onClose:  onClose,
@@ -85,7 +93,7 @@ func (c *Client) Send(env model.Envelope) {
 // a stalled browser tab can never back-pressure the hub.
 func (c *Client) SendRaw(data []byte) {
 	select {
-	case c.send <- data:
+	case c.send <- outbound{data: data}:
 	default:
 		_ = c.conn.Close()
 	}
@@ -93,6 +101,24 @@ func (c *Client) SendRaw(data []byte) {
 
 // Close terminates the underlying connection.
 func (c *Client) Close() { _ = c.conn.Close() }
+
+// Revoke queues a final notice and closes the connection as soon as that
+// notice has been written. Single sign-on uses it to evict a superseded
+// console: the peer learns why it was dropped before the socket closes instead
+// of waiting for its next request to be refused.
+func (c *Client) Revoke(notice model.Envelope) {
+	data, err := json.Marshal(notice)
+	if err != nil {
+		c.Close()
+		return
+	}
+	select {
+	case c.send <- outbound{data: data, closeAfter: true}:
+	case <-time.After(writeWait):
+		// The peer is not draining its queue; drop it rather than block login.
+		c.Close()
+	}
+}
 
 func (c *Client) readPump() {
 	defer func() {
@@ -132,12 +158,15 @@ func (c *Client) writePump() {
 	for {
 		select {
 		case msg, ok := <-c.send:
-			_ = c.conn.SetWriteDeadline(time.Now().Add(writeWait))
 			if !ok {
 				_ = c.conn.WriteMessage(websocket.CloseMessage, []byte{})
 				return
 			}
-			if err := c.conn.WriteMessage(websocket.TextMessage, msg); err != nil {
+			_ = c.conn.SetWriteDeadline(time.Now().Add(writeWait))
+			if err := c.conn.WriteMessage(websocket.TextMessage, msg.data); err != nil {
+				return
+			}
+			if msg.closeAfter {
 				return
 			}
 		case <-ticker.C:
@@ -386,6 +415,27 @@ func (h *Hub) SendAgent(agentID string, env model.Envelope) {
 
 	for _, c := range peers {
 		c.SendRaw(data)
+	}
+}
+
+// KickAgent evicts every live console connection of an agent. Single sign-on
+// calls it when the account signs in elsewhere: each superseded console is
+// told its session was revoked and then dropped, so only the newest login
+// stays connected.
+func (h *Hub) KickAgent(agentID string) {
+	if agentID == "" {
+		return
+	}
+	h.mu.RLock()
+	peers := make([]*Client, 0, len(h.byAgent[agentID]))
+	for _, c := range h.byAgent[agentID] {
+		peers = append(peers, c)
+	}
+	h.mu.RUnlock()
+
+	notice := model.Envelope{Type: model.EventSessionRevoked}
+	for _, c := range peers {
+		c.Revoke(notice)
 	}
 }
 

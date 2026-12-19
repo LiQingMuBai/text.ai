@@ -58,6 +58,7 @@ func (a *API) handleWS(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 
 	var convID, siteKey string
+	var agent model.Agent
 	switch role {
 	case model.RoleVisitor:
 		conv, err := a.svc.Store().ActiveConversationForVisitor(ctx, claims.Subject)
@@ -67,6 +68,24 @@ func (a *API) handleWS(w http.ResponseWriter, r *http.Request) {
 		}
 		convID = conv.ID
 		siteKey = conv.SiteKey
+	case model.RoleAgent:
+		// Resolve the account before upgrading so a stale token — or one
+		// superseded by a newer login (single sign-on) — is refused with a clean
+		// HTTP error instead of a half-open socket.
+		loaded, err := a.svc.Store().Agent(ctx, claims.Subject)
+		if err != nil {
+			if store.IsConnectionError(err) {
+				writeError(w, http.StatusServiceUnavailable, "DB_UNAVAILABLE", dbUnavailableMessage)
+				return
+			}
+			writeError(w, http.StatusUnauthorized, "unknown_agent", "agent no longer exists")
+			return
+		}
+		if !a.svc.SessionValid(loaded.ID, claims.ID) {
+			writeError(w, http.StatusUnauthorized, "session_superseded", "this account signed in somewhere else")
+			return
+		}
+		agent = loaded
 	}
 
 	conn, err := a.upgrader.Upgrade(w, r, nil)
@@ -76,12 +95,8 @@ func (a *API) handleWS(w http.ResponseWriter, r *http.Request) {
 	}
 
 	agentID := ""
-	var agent model.Agent
 	if role == model.RoleAgent {
-		agentID = claims.Subject
-		if loaded, err := a.svc.Store().Agent(ctx, agentID); err == nil {
-			agent = loaded
-		}
+		agentID = agent.ID
 	}
 
 	client := hub.NewClient(a.svc.Hub(), conn, role, siteKey, agentID, a.cfg.WSIdleTimeout, a.onFrame, nil)
@@ -95,10 +110,6 @@ func (a *API) handleWS(w http.ResponseWriter, r *http.Request) {
 	case model.RoleVisitor:
 		a.bootstrapVisitor(ctx, client)
 	case model.RoleAgent:
-		if agent.ID == "" {
-			client.Send(model.Envelope{Type: model.EventError, Data: model.APIError{Code: "unknown_agent", Message: "agent not found"}})
-			return
-		}
 		a.bootstrapAgent(ctx, client, agent)
 	}
 }

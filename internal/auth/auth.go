@@ -33,11 +33,26 @@ type Claims struct {
 
 // Issue returns a signed token for the given subject (agent id or visitor id).
 func (m *Manager) Issue(subject, role string) (string, time.Time, error) {
+	return m.issue(subject, role, "")
+}
+
+// IssueSession returns a signed token that also carries a session id, exposed
+// as the JWT's jti claim. Single sign-on issues operator tokens this way so a
+// later login can supersede an earlier one.
+func (m *Manager) IssueSession(subject, role, sessionID string) (string, time.Time, error) {
+	if sessionID == "" {
+		return "", time.Time{}, errors.New("auth: empty session id")
+	}
+	return m.issue(subject, role, sessionID)
+}
+
+func (m *Manager) issue(subject, role, sessionID string) (string, time.Time, error) {
 	now := time.Now().UTC()
 	expires := now.Add(m.ttl)
 	claims := Claims{
 		Role: role,
 		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        sessionID,
 			Subject:   subject,
 			Issuer:    "textai",
 			IssuedAt:  jwt.NewNumericDate(now),

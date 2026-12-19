@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/masion/textai/internal/captcha"
+	"github.com/masion/textai/internal/id"
 	"github.com/masion/textai/internal/ratelimit"
 )
 
@@ -113,8 +114,28 @@ func (m *Manager) requirePlatform(next http.HandlerFunc) http.HandlerFunc {
 			writeJSON(w, http.StatusUnauthorized, map[string]any{"code": "invalid_token", "message": "platform authentication required"})
 			return
 		}
+		// Single sign-on: only the operator's newest token is honoured, so a
+		// console that signed in elsewhere is refused here and returns to login.
+		if !m.sessionValid(claims.ID) {
+			writeJSON(w, http.StatusUnauthorized, map[string]any{"code": "session_superseded", "message": "this account signed in somewhere else"})
+			return
+		}
 		next(w, r)
 	}
+}
+
+// sessionValid reports whether a platform token carrying sessionID is still the
+// operator's active login. A token without a session id, or a manager with no
+// recorded session (for instance right after a restart), is accepted, so the
+// rule can never lock the operator out.
+func (m *Manager) sessionValid(sessionID string) bool {
+	m.sessionMu.Lock()
+	current := m.session
+	m.sessionMu.Unlock()
+	if current == "" {
+		return true
+	}
+	return current == sessionID
 }
 
 // handleMode lets the console detect it is talking to the platform host.
@@ -169,11 +190,18 @@ func (m *Manager) handlePlatformLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m.loginLimiter.Reset(ip)
-	token, expires, err := m.tokens.Issue(platformRole, platformRole)
+	// Single sign-on: every sign-in gets a fresh session id and becomes the
+	// operator's only active login, superseding any console still holding the
+	// previous token.
+	sessionID := id.New("sess")
+	token, expires, err := m.tokens.IssueSession(platformRole, platformRole, sessionID)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{"code": "login_failed", "message": "could not issue token"})
 		return
 	}
+	m.sessionMu.Lock()
+	m.session = sessionID
+	m.sessionMu.Unlock()
 	writeJSON(w, http.StatusOK, map[string]any{
 		"token":      token,
 		"expiresAt":  expires,

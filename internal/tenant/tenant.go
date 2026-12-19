@@ -244,6 +244,12 @@ type Manager struct {
 	// company, so the self-service surface cannot be used as a port scanner.
 	dbTestLimiter *ratelimit.Limiter
 
+	// sessionMu guards session, the session id carried by the platform
+	// operator's current token. Single sign-on keeps only the newest login, so
+	// a second sign-in supersedes the first.
+	sessionMu sync.Mutex
+	session   string
+
 	mu      sync.RWMutex
 	tenants map[string]*Instance
 	order   []string
