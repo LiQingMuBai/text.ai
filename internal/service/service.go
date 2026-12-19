@@ -110,8 +110,9 @@ type VisitorSession struct {
 
 // OpenVisitorSession restores or creates the conversation of a visitor. The
 // visitor id is derived from a browser fingerprint kept in localStorage, so a
-// page refresh silently resumes the same thread.
-func (s *Service) OpenVisitorSession(ctx context.Context, siteKey, visitorID, name string, meta map[string]string) (*VisitorSession, error) {
+// page refresh silently resumes the same thread. ip is the caller's resolved
+// network address; it is recorded on the visitor for the console.
+func (s *Service) OpenVisitorSession(ctx context.Context, siteKey, visitorID, name string, meta map[string]string, ip string) (*VisitorSession, error) {
 	if siteKey == "" {
 		siteKey = s.cfg.DefaultSiteKey
 	}
@@ -127,6 +128,7 @@ func (s *Service) OpenVisitorSession(ctx context.Context, siteKey, visitorID, na
 		ID:        visitorID,
 		SiteKey:   siteKey,
 		Name:      strings.TrimSpace(name),
+		IPAddress: strings.TrimSpace(ip),
 		Meta:      meta,
 		FirstSeen: now,
 		LastSeen:  now,

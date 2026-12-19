@@ -513,6 +513,7 @@ var coreSchema = []string{
     site_key   TEXT NOT NULL,
     name       TEXT NOT NULL DEFAULT '',
     channel    TEXT NOT NULL DEFAULT 'web',
+    ip_address TEXT NOT NULL DEFAULT '',
     meta       TEXT NOT NULL DEFAULT '{}',
     note           TEXT NOT NULL DEFAULT '',
     note_updated_by TEXT NOT NULL DEFAULT '',
@@ -660,6 +661,7 @@ var mysqlCoreSchema = []string{
     site_key        VARCHAR(64)  NOT NULL,
     name            VARCHAR(191) NOT NULL DEFAULT '',
     channel         VARCHAR(16)  NOT NULL DEFAULT 'web',
+    ip_address      VARCHAR(64)  NOT NULL DEFAULT '',
     meta            TEXT         NOT NULL,
     note            TEXT         NOT NULL,
     note_updated_by VARCHAR(191) NOT NULL DEFAULT '',
@@ -798,6 +800,7 @@ func schemaStatements(d dialect) []string {
 // defaults are handled without special cases.
 var columnsAddedLater = []struct{ table, definition string }{
 	{"visitors", `channel TEXT NOT NULL DEFAULT 'web'`},
+	{"visitors", `ip_address TEXT NOT NULL DEFAULT ''`},
 	{"visitors", `note TEXT NOT NULL DEFAULT ''`},
 	{"visitors", `note_updated_by TEXT NOT NULL DEFAULT ''`},
 	{"visitors", `note_updated_at TEXT`},
@@ -1083,20 +1086,22 @@ func (s *Store) UpsertVisitor(ctx context.Context, v model.Visitor) error {
 	}
 	d := s.db.dialect
 	query := fmt.Sprintf(`
-        INSERT INTO visitors (id, site_key, name, channel, meta, first_seen, last_seen)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO visitors (id, site_key, name, channel, ip_address, meta, first_seen, last_seen)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         %s
             name = CASE WHEN %s <> '' THEN %s ELSE %s END,
             channel = CASE WHEN %s <> '' THEN %s ELSE %s END,
+            ip_address = CASE WHEN %s <> '' THEN %s ELSE %s END,
             meta = %s,
             last_seen = %s`,
 		upsertUpdateHead(d, "id"),
 		upsertNew(d, "name"), upsertNew(d, "name"), upsertOld(d, "visitors", "name"),
 		upsertNew(d, "channel"), upsertNew(d, "channel"), upsertOld(d, "visitors", "channel"),
+		upsertNew(d, "ip_address"), upsertNew(d, "ip_address"), upsertOld(d, "visitors", "ip_address"),
 		upsertNew(d, "meta"),
 		upsertNew(d, "last_seen"))
 	_, err = s.db.ExecContext(ctx, query,
-		v.ID, v.SiteKey, v.Name, channel, string(meta), fmtTime(v.FirstSeen), fmtTime(v.LastSeen))
+		v.ID, v.SiteKey, v.Name, channel, v.IPAddress, string(meta), fmtTime(v.FirstSeen), fmtTime(v.LastSeen))
 	if err != nil {
 		return fmt.Errorf("upsert visitor: %w", err)
 	}
@@ -1114,9 +1119,9 @@ func (s *Store) Visitor(ctx context.Context, id string) (model.Visitor, error) {
 		noteAt    sql.NullString
 	)
 	err := s.db.QueryRowContext(ctx, `
-        SELECT id, site_key, name, channel, meta, first_seen, last_seen, note, note_updated_by, note_updated_at
+        SELECT id, site_key, name, channel, ip_address, meta, first_seen, last_seen, note, note_updated_by, note_updated_at
         FROM visitors WHERE id = ?`, id).
-		Scan(&v.ID, &v.SiteKey, &v.Name, &channel, &meta, &first, &last, &v.Note, &v.NoteUpdatedBy, &noteAt)
+		Scan(&v.ID, &v.SiteKey, &v.Name, &channel, &v.IPAddress, &meta, &first, &last, &v.Note, &v.NoteUpdatedBy, &noteAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return v, ErrNotFound
 	}
@@ -1178,7 +1183,7 @@ func (s *Store) CreateConversation(ctx context.Context, c model.Conversation) er
 const conversationSelect = `
 SELECT c.id, c.site_key, c.visitor_id, c.agent_id, c.channel, c.status, c.unread_agent, c.unread_visitor,
        c.created_at, c.updated_at, c.last_message_at,
-       COALESCE(v.name, ''), COALESCE(v.note, ''), COALESCE(a.display_name, ''),
+       COALESCE(v.name, ''), COALESCE(v.note, ''), COALESCE(v.ip_address, ''), COALESCE(a.display_name, ''),
        c.last_message_preview, c.last_message_type
 FROM conversations c
 LEFT JOIN visitors v ON v.id = c.visitor_id
@@ -1194,7 +1199,7 @@ func (s *Store) scanConversation(row scanner) (model.Conversation, error) {
 		lastType string
 	)
 	err := row.Scan(&c.ID, &c.SiteKey, &c.VisitorID, &c.AgentID, &c.Channel, &c.Status, &c.UnreadAgent, &c.UnreadVisitor,
-		&created, &updated, &lastMsg, &c.VisitorName, &c.VisitorNote, &c.AgentName, &lastBody, &lastType)
+		&created, &updated, &lastMsg, &c.VisitorName, &c.VisitorNote, &c.VisitorIP, &c.AgentName, &lastBody, &lastType)
 	if errors.Is(err, sql.ErrNoRows) {
 		return c, ErrNotFound
 	}
@@ -1864,7 +1869,7 @@ var copyTables = []struct {
 }{
 	{"agents", []string{"id", "username", "password_hash", "display_name", "role", "status", "max_concurrent", "created_at"}},
 	{"sites", []string{"key", "name", "config", "created_at"}},
-	{"visitors", []string{"id", "site_key", "name", "channel", "meta", "note", "note_updated_by", "note_updated_at", "first_seen", "last_seen"}},
+	{"visitors", []string{"id", "site_key", "name", "channel", "ip_address", "meta", "note", "note_updated_by", "note_updated_at", "first_seen", "last_seen"}},
 	{"conversations", []string{"id", "site_key", "visitor_id", "agent_id", "channel", "status", "unread_agent", "unread_visitor", "created_at", "updated_at", "last_message_at", "last_message_preview", "last_message_type"}},
 	{"messages", []string{"id", "conversation_id", "sender_type", "sender_id", "sender_name", "content_type", "content", "status", "client_msg_id", "created_at"}},
 	{"ratings", []string{"id", "conversation_id", "score", "comment", "created_at"}},

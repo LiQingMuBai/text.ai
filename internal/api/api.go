@@ -308,6 +308,10 @@ type WidgetConfig struct {
 	WebsocketURL    string    `json:"websocketUrl"`
 	HistoryPageSize int       `json:"historyPageSize"`
 	AutoReplyEnabled bool     `json:"autoReplyEnabled"`
+	// ShowVisitorIP gates whether the console may reveal a visitor's network
+	// address. Operators turn it off for privacy-sensitive deployments; it
+	// defaults to on so the feature works out of the box.
+	ShowVisitorIP    bool     `json:"showVisitorIp"`
 }
 
 // defaultGreeting is the welcome message shipped to Chinese sites that have not
@@ -344,6 +348,7 @@ func defaultWidgetConfig(siteKey string) WidgetConfig {
 		FAQs:            []FAQItem{},
 		Navigation:      defaultNavigation(),
 		HistoryPageSize: 50,
+		ShowVisitorIP:   true,
 	}
 }
 
@@ -503,6 +508,14 @@ func (a *API) handleWidgetConfig(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, a.withLeadForm(r, cfg))
 }
 
+// showVisitorIP reports whether the console is allowed to reveal a visitor's
+// network address. The flag rides along the per-site widget config so an
+// operator can switch the feature off tenant-wide; the default site applies
+// when the caller does not name one.
+func (a *API) showVisitorIP(r *http.Request) bool {
+	return a.widgetConfigForSite(r, "").ShowVisitorIP
+}
+
 type siteConfigRequest struct {
 	SiteKey         string    `json:"siteKey"`
 	Greeting        string    `json:"greeting"`
@@ -510,6 +523,7 @@ type siteConfigRequest struct {
 	FAQs            []FAQItem `json:"faqs"`
 	Navigation      []NavItem `json:"navigation"`
 	AutoReplyEnabled bool     `json:"autoReplyEnabled"`
+	ShowVisitorIP    bool     `json:"showVisitorIp"`
 }
 
 func (a *API) handleGetSiteConfig(w http.ResponseWriter, r *http.Request, _ model.Agent) {
@@ -538,6 +552,7 @@ func (a *API) handleSaveSiteConfig(w http.ResponseWriter, r *http.Request, _ mod
 	cfg.FAQs = normalizeFAQs(req.FAQs)
 	cfg.Navigation = normalizeNav(req.Navigation)
 	cfg.AutoReplyEnabled = req.AutoReplyEnabled
+	cfg.ShowVisitorIP = req.ShowVisitorIP
 
 	raw, err := json.Marshal(cfg)
 	if err != nil {
@@ -575,7 +590,7 @@ func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
 			visitorID = claims.Subject
 		}
 	}
-	session, err := a.svc.OpenVisitorSession(r.Context(), req.SiteKey, visitorID, req.Name, req.Meta)
+	session, err := a.svc.OpenVisitorSession(r.Context(), req.SiteKey, visitorID, req.Name, req.Meta, ratelimit.ClientIP(r))
 	if err != nil {
 		slog.Error("open visitor session", "error", err)
 		writeError(w, http.StatusInternalServerError, "session_failed", "could not open the session")
@@ -717,6 +732,13 @@ func (a *API) handleConversations(w http.ResponseWriter, r *http.Request, agent 
 	// stamped on the way out instead of being read from the database.
 	for i := range convs {
 		convs[i].VisitorOnline = a.svc.Hub().IsVisitorOnline(convs[i].ID)
+	}
+	// The visitor's address is hidden from the console unless the operator has
+	// left the feature on, so a disabled switch never leaks it over the wire.
+	if !a.showVisitorIP(r) {
+		for i := range convs {
+			convs[i].VisitorIP = ""
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"conversations": convs})
 }

@@ -16,7 +16,7 @@ const I18N = {
     'nav.agents': '客服', 'nav.queue': '排队', 'search.placeholder': '搜索访客',
     'tabs.mine': '我的', 'tabs.active': '进行中', 'tabs.queued': '排队', 'tabs.closed': '已结束',
     'conv.open': '进行中', 'conv.queued': '排队中', 'conv.closed': '已结束',
-    'detail.visitorId': '访客 ID', 'detail.status': '状态', 'detail.agent': '接待客服', 'detail.opened': '开始时间', 'detail.lastActive': '最近活动', 'detail.visitorStatus': '访客状态',
+    'detail.visitorId': '访客 ID', 'detail.status': '状态', 'detail.agent': '接待客服', 'detail.opened': '开始时间', 'detail.lastActive': '最近活动', 'detail.visitorStatus': '访客状态', 'detail.ip': 'IP 地址', 'visitorIp.title': '访客 IP', 'visitorIp.toggle': '显示 IP', 'visitorIp.hint': '关闭后，后台的会话详情与访客档案将不再显示访客的 IP 地址。',
     'status.online': '在线', 'status.busy': '忙碌', 'status.offline': '离线',
     'stats.queued': '排队', 'stats.open': '进行中', 'stats.online': '在线客服', 'stats.busy': '忙碌',
     'stats.offline': '离线', 'stats.visitors': '在线访客',
@@ -165,7 +165,7 @@ const I18N = {
     'nav.agents': '客服', 'nav.queue': '排隊', 'search.placeholder': '搜尋訪客',
     'tabs.mine': '我的', 'tabs.active': '進行中', 'tabs.queued': '排隊', 'tabs.closed': '已結束',
     'conv.open': '進行中', 'conv.queued': '排隊中', 'conv.closed': '已結束',
-    'detail.visitorId': '訪客 ID', 'detail.status': '狀態', 'detail.agent': '接待客服', 'detail.opened': '開始時間', 'detail.lastActive': '最近活動', 'detail.visitorStatus': '訪客狀態',
+    'detail.visitorId': '訪客 ID', 'detail.status': '狀態', 'detail.agent': '接待客服', 'detail.opened': '開始時間', 'detail.lastActive': '最近活動', 'detail.visitorStatus': '訪客狀態', 'detail.ip': 'IP 位址', 'visitorIp.title': '訪客 IP', 'visitorIp.toggle': '顯示 IP', 'visitorIp.hint': '關閉後，後台的會話詳情與訪客檔案將不再顯示訪客的 IP 位址。',
     'status.online': '在線', 'status.busy': '忙碌', 'status.offline': '離線',
     'stats.queued': '排隊', 'stats.open': '進行中', 'stats.online': '在線客服', 'stats.busy': '忙碌',
     'stats.offline': '離線', 'stats.visitors': '在線訪客',
@@ -314,7 +314,7 @@ const I18N = {
     'nav.agents': 'Agents', 'nav.queue': 'Queue', 'search.placeholder': 'Search visitors',
     'tabs.mine': 'Mine', 'tabs.active': 'Active', 'tabs.queued': 'Queued', 'tabs.closed': 'Closed',
     'conv.open': 'Open', 'conv.queued': 'Queued', 'conv.closed': 'Closed',
-    'detail.visitorId': 'Visitor ID', 'detail.status': 'Status', 'detail.agent': 'Agent', 'detail.opened': 'Opened', 'detail.lastActive': 'Last active', 'detail.visitorStatus': 'Visitor status',
+    'detail.visitorId': 'Visitor ID', 'detail.status': 'Status', 'detail.agent': 'Agent', 'detail.opened': 'Opened', 'detail.lastActive': 'Last active', 'detail.visitorStatus': 'Visitor status', 'detail.ip': 'IP address', 'visitorIp.title': 'Visitor IP', 'visitorIp.toggle': 'Show IP', 'visitorIp.hint': 'When off, the console hides the visitor IP in conversation details and profiles.',
     'status.online': 'Online', 'status.busy': 'Busy', 'status.offline': 'Offline',
     'stats.queued': 'Queued', 'stats.open': 'Active', 'stats.online': 'Online', 'stats.busy': 'Busy',
     'stats.offline': 'Offline', 'stats.visitors': 'Visitors',
@@ -463,7 +463,7 @@ const I18N = {
     'nav.agents': '担当者', 'nav.queue': '待機', 'search.placeholder': '訪問者を検索',
     'tabs.mine': '自分', 'tabs.active': '対応中', 'tabs.queued': '待機中', 'tabs.closed': '終了',
     'conv.open': '対応中', 'conv.queued': '待機中', 'conv.closed': '終了',
-    'detail.visitorId': '訪問者 ID', 'detail.status': 'ステータス', 'detail.agent': '担当者', 'detail.opened': '開始', 'detail.lastActive': '最終活動', 'detail.visitorStatus': '訪問者ステータス',
+    'detail.visitorId': '訪問者 ID', 'detail.status': 'ステータス', 'detail.agent': '担当者', 'detail.opened': '開始', 'detail.lastActive': '最終活動', 'detail.visitorStatus': '訪問者ステータス', 'detail.ip': 'IP アドレス', 'visitorIp.title': '訪問者 IP', 'visitorIp.toggle': 'IP を表示', 'visitorIp.hint': 'オフにすると、管理画面の会話詳細と訪問者プロフィールに IP アドレスを表示しません。',
     'status.online': 'オンライン', 'status.busy': '対応中', 'status.offline': 'オフライン',
     'stats.queued': '待機', 'stats.open': '対応中', 'stats.online': 'オンライン', 'stats.busy': '多忙',
     'stats.offline': 'オフライン', 'stats.visitors': '訪問者',
@@ -598,7 +598,7 @@ const I18N = {
     'nav.agents': '상담원', 'nav.queue': '대기열', 'search.placeholder': '방문자 검색',
     'tabs.mine': '내 상담', 'tabs.active': '진행 중', 'tabs.queued': '대기', 'tabs.closed': '종료',
     'conv.open': '진행 중', 'conv.queued': '대기', 'conv.closed': '종료',
-    'detail.visitorId': '방문자 ID', 'detail.status': '상태', 'detail.agent': '상담원', 'detail.opened': '시작', 'detail.lastActive': '최근 활동', 'detail.visitorStatus': '방문자 상태',
+    'detail.visitorId': '방문자 ID', 'detail.status': '상태', 'detail.agent': '상담원', 'detail.opened': '시작', 'detail.lastActive': '최근 활동', 'detail.visitorStatus': '방문자 상태', 'detail.ip': 'IP 주소', 'visitorIp.title': '방문자 IP', 'visitorIp.toggle': 'IP 표시', 'visitorIp.hint': '끄면 관리자 콘솔의 대화 상세와 방문자 프로필에 IP 주소를 표시하지 않습니다.',
     'status.online': '온라인', 'status.busy': '통화 중', 'status.offline': '오프라인',
     'stats.queued': '대기', 'stats.open': '진행', 'stats.online': '온라인', 'stats.busy': '통화 중',
     'stats.offline': '오프라인', 'stats.visitors': '방문자',
@@ -733,7 +733,7 @@ const I18N = {
     'nav.agents': 'Agents', 'nav.queue': 'File', 'search.placeholder': 'Rechercher un visiteur',
     'tabs.mine': 'Mes', 'tabs.active': 'Actives', 'tabs.queued': 'En file', 'tabs.closed': 'Terminées',
     'conv.open': 'Ouverte', 'conv.queued': 'En file', 'conv.closed': 'Fermée',
-    'detail.visitorId': 'ID visiteur', 'detail.status': 'Statut', 'detail.agent': 'Agent', 'detail.opened': 'Ouvert', 'detail.lastActive': 'Dernière activité', 'detail.visitorStatus': 'Statut du visiteur',
+    'detail.visitorId': 'ID visiteur', 'detail.status': 'Statut', 'detail.agent': 'Agent', 'detail.opened': 'Ouvert', 'detail.lastActive': 'Dernière activité', 'detail.visitorStatus': 'Statut du visiteur', 'detail.ip': 'Adresse IP', 'visitorIp.title': 'IP du visiteur', 'visitorIp.toggle': 'Afficher l’IP', 'visitorIp.hint': 'Désactivé, la console masque l’adresse IP dans les détails de conversation et les profils.',
     'status.online': 'En ligne', 'status.busy': 'Occupé', 'status.offline': 'Hors ligne',
     'stats.queued': 'File', 'stats.open': 'Actives', 'stats.online': 'En ligne', 'stats.busy': 'Occupés',
     'stats.offline': 'Hors ligne', 'stats.visitors': 'Visiteurs',
@@ -868,7 +868,7 @@ const I18N = {
     'nav.agents': 'Agentes', 'nav.queue': 'Cola', 'search.placeholder': 'Buscar visitantes',
     'tabs.mine': 'Mías', 'tabs.active': 'Activas', 'tabs.queued': 'En cola', 'tabs.closed': 'Cerradas',
     'conv.open': 'Abierta', 'conv.queued': 'En cola', 'conv.closed': 'Cerrada',
-    'detail.visitorId': 'ID visitante', 'detail.status': 'Estado', 'detail.agent': 'Agente', 'detail.opened': 'Abierta', 'detail.lastActive': 'Última actividad', 'detail.visitorStatus': 'Estado del visitante',
+    'detail.visitorId': 'ID visitante', 'detail.status': 'Estado', 'detail.agent': 'Agente', 'detail.opened': 'Abierta', 'detail.lastActive': 'Última actividad', 'detail.visitorStatus': 'Estado del visitante', 'detail.ip': 'Dirección IP', 'visitorIp.title': 'IP del visitante', 'visitorIp.toggle': 'Mostrar IP', 'visitorIp.hint': 'Si se desactiva, la consola oculta la IP en los detalles de conversación y los perfiles.',
     'status.online': 'En línea', 'status.busy': 'Ocupado', 'status.offline': 'Desconectado',
     'stats.queued': 'Cola', 'stats.open': 'Activas', 'stats.online': 'En línea', 'stats.busy': 'Ocupados',
     'stats.offline': 'Desconectados', 'stats.visitors': 'Visitantes',
@@ -1332,6 +1332,7 @@ function cacheElements() {
     configSave: id('config-save'), configSaveAgents: id('config-save-agents'), cfgNav: id('cfg-nav'),
     cannedCard: id('canned-card'), cannedRows: id('canned-rows'), cannedAdd: id('canned-add'),
     cannedAutoReply: id('canned-autoreply'),
+    showVisitorIp: id('show-visitor-ip'),
     tickets: id('tickets'), tkNew: id('tk-new'), tkTabs: id('tk-tabs'), tkMine: id('tk-mine'),
     tkSearch: id('tk-search'), tkList: id('tk-list'), tkEmpty: id('tk-empty'), tkBody: id('tk-body'),
     tkSubject: id('tk-subject'), tkSave: id('tk-save'), tkDelete: id('tk-delete'),
@@ -2827,15 +2828,17 @@ function loadSiteConfig() {
       fillConfigTables(cfg);
       renderTopnav();
       if (el.cannedAutoReply) el.cannedAutoReply.checked = !!cfg.autoReplyEnabled;
+      if (el.showVisitorIp) el.showVisitorIp.checked = cfg.showVisitorIp !== false;
     })
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
 }
 
 function saveSiteConfig() {
   const autoReplyEnabled = el.cannedAutoReply ? el.cannedAutoReply.checked : false;
+  const showVisitorIp = el.showVisitorIp ? el.showVisitorIp.checked : true;
   api('/api/v1/admin/site-config', {
     method: 'POST',
-    body: JSON.stringify({ greeting: el.greetingInput.value.trim(), locale: el.widgetLocale.value, faqs: collectFAQs(), navigation: collectNav(), autoReplyEnabled })
+    body: JSON.stringify({ greeting: el.greetingInput.value.trim(), locale: el.widgetLocale.value, faqs: collectFAQs(), navigation: collectNav(), autoReplyEnabled, showVisitorIp })
   })
     .then((cfg) => {
       state.siteConfig = cfg;
@@ -4711,6 +4714,7 @@ function renderDetail() {
     [t('detail.visitorId'), conv.visitorId],
     [t('detail.status'), t('conv.' + conv.status)],
     [t('detail.visitorStatus'), conv.visitorOnline ? t('status.online') : t('status.offline')],
+    ...(conv.visitorIp ? [[t('detail.ip'), conv.visitorIp]] : []),
     [t('detail.agent'), conv.agentName || t('chat.unassigned')],
     [t('detail.opened'), dateTimeText(conv.createdAt)],
     [t('detail.lastActive'), dateTimeText(conv.lastMessageAt || conv.updatedAt)]
@@ -4811,6 +4815,7 @@ function renderProfile(profile) {
 
   const rows = [
     [t('profile.channel'), t('channel.' + (visitor.channel || 'web'))],
+    ...(visitor.ipAddress ? [[t('detail.ip'), visitor.ipAddress]] : []),
     [t('profile.firstSeen'), dateTimeText(visitor.firstSeen)],
     [t('profile.lastSeen'), dateTimeText(visitor.lastSeen)],
     [t('profile.convs'), String(profile.conversationCount || 0)],

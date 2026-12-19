@@ -76,6 +76,11 @@ func (a *API) handleVisitorProfile(w http.ResponseWriter, r *http.Request, _ mod
 		writeError(w, http.StatusNotFound, "not_found", "visitor not found")
 		return
 	}
+	// Honour the operator's switch: when the address is not meant to be shown,
+	// drop it before the profile leaves the server.
+	if !a.showVisitorIP(r) {
+		profile.Visitor.IPAddress = ""
+	}
 	writeJSON(w, http.StatusOK, profile)
 }
 

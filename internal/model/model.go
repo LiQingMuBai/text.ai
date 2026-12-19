@@ -114,6 +114,9 @@ type Visitor struct {
 	SiteKey   string            `json:"siteKey"`
 	Name      string            `json:"name"`
 	Channel   string            `json:"channel,omitempty"`
+	// IPAddress is the visitor's last known network address, captured when a web
+	// session opens. Agent-facing only: shown in the console, never to the widget.
+	IPAddress string            `json:"ipAddress,omitempty"`
 	Meta      map[string]string `json:"meta,omitempty"`
 	FirstSeen time.Time         `json:"firstSeen"`
 	LastSeen  time.Time         `json:"lastSeen"`
@@ -136,6 +139,9 @@ type Conversation struct {
 	// VisitorNote mirrors the agent's private remark so the console can append
 	// a short tag to the visitor name without a second lookup. Agent-facing only.
 	VisitorNote   string     `json:"visitorNote,omitempty"`
+	// VisitorIP mirrors the visitor's last known address so the console can show
+	// it without a second lookup. Agent-facing only.
+	VisitorIP     string     `json:"visitorIp,omitempty"`
 	AgentID       string     `json:"agentId,omitempty"`
 	AgentName     string     `json:"agentName,omitempty"`
 	Channel       string     `json:"channel,omitempty"`
