@@ -152,11 +152,38 @@ func (s *Server) isAPI(r *http.Request) bool {
 }
 
 func (s *Server) serveAsset(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path == "/widget.js" {
+	switch r.URL.Path {
+	case "/widget.js":
 		s.serveWidget(w, r)
+		return
+	case "/admin/manifest.webmanifest":
+		// The web-app manifest drives "install to home screen". It is served
+		// with the JSON MIME type browsers require and is never cached so a
+		// deploy updates the installed app on the next load.
+		s.serveEmbedded(w, r, "admin/manifest.webmanifest", "application/manifest+json; charset=utf-8")
+		return
+	case "/admin/sw.js":
+		// The service worker makes the console installable. It must come from
+		// the console's own path (scope) and never be cached, otherwise a stale
+		// worker would outlive a deploy.
+		s.serveEmbedded(w, r, "admin/sw.js", "application/javascript; charset=utf-8")
 		return
 	}
 	s.files.ServeHTTP(w, r)
+}
+
+// serveEmbedded writes an embedded asset with an explicit content type and
+// cache-control, for files the generic file server would otherwise mislabel or
+// allow a CDN to cache.
+func (s *Server) serveEmbedded(w http.ResponseWriter, r *http.Request, name, contentType string) {
+	data, err := fs.ReadFile(s.assets, name)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(data)
 }
 
 // serveWidget returns the visitor SDK. It is served with permissive CORS and is

@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <title>TextAI Console</title>
+  <!-- Installable web app: the console can be added to the home screen and
+       opened fullscreen, so agents reply to visitors without a browser frame. -->
+  <meta name="theme-color" content="#0b0b0c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TextAI" />
+  <link rel="manifest" href="/admin/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/admin/icons/apple-touch-icon-180.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
   <link rel="stylesheet" href="/admin/admin.css?v=20261218d" />
@@ -68,6 +77,7 @@
           <select id="status-select" class="select" aria-label="status"></select>
           <select id="locale-select" class="select" aria-label="language"></select>
           <button class="btn ghost icon-only" id="theme-toggle" type="button" aria-label="theme" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 5.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor" stroke="none"/></svg></button>
+          <button class="btn ghost icon-only" id="install-app" type="button" hidden aria-label="install" data-i18n-attr="title:install.action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10.5"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg></button>
           <button class="btn ghost" id="logout" type="button" data-i18n="actions.logout">Sign out</button>
         </div>
       </header>
@@ -1048,6 +1058,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261219d" type="module"></script>
+  <script src="/admin/admin.js?v=20261219f" type="module"></script>
 </body>
 </html>

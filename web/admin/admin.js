@@ -5,6 +5,7 @@ const I18N = {
     'login.subtitle': '实时客服工作台', 'login.company': '公司名', 'login.username': '账号', 'login.password': '密码', 'login.submit': '登录',
     'login.captcha': '验证码', 'login.captchaPlaceholder': '计算结果', 'login.captchaRefresh': '点击刷新', 'login.superseded': '此账号已在其他地方登录',
     'actions.logout': '退出', 'actions.claim': '接入', 'actions.close': '结束', 'actions.send': '发送', 'actions.transfer': '转接', 'actions.assign': '分配', 'actions.recall': '撤回',
+    'install.action': '安装到桌面', 'install.hintIos': '点底部「分享」→「添加到主屏幕」',
     'actions.attach': '发送图片', 'chat.image': '[图片]',
     'notice.imageType': '仅支持 PNG / JPG 图片', 'notice.imageSize': '图片需小于 10MB', 'notice.imageFailed': '图片发送失败，请重试',
     'chat.empty': '请选择会话', 'chat.placeholder': '输入消息…', 'chat.unassigned': '等待分配',
@@ -157,6 +158,7 @@ const I18N = {
     'login.subtitle': '即時客服工作台', 'login.company': '公司名', 'login.username': '帳號', 'login.password': '密碼', 'login.submit': '登入',
     'login.captcha': '驗證碼', 'login.captchaPlaceholder': '計算結果', 'login.captchaRefresh': '點擊刷新', 'login.superseded': '此帳號已在其他地方登入',
     'actions.logout': '登出', 'actions.claim': '接入', 'actions.close': '結束', 'actions.send': '傳送', 'actions.transfer': '轉接', 'actions.assign': '分配', 'actions.recall': '撤回',
+    'install.action': '安裝到桌面', 'install.hintIos': '點底部「分享」→「加入主畫面」',
     'actions.attach': '傳送圖片', 'chat.image': '[圖片]',
     'notice.imageType': '僅支援 PNG / JPG 圖片', 'notice.imageSize': '圖片需小於 10MB', 'notice.imageFailed': '圖片傳送失敗，請重試',
     'chat.empty': '請選擇會話', 'chat.placeholder': '輸入訊息…', 'chat.unassigned': '等待分配',
@@ -309,6 +311,7 @@ const I18N = {
     'login.subtitle': 'Realtime support console', 'login.company': 'Company name', 'login.username': 'Username', 'login.password': 'Password', 'login.submit': 'Sign in',
     'login.captcha': 'Verification', 'login.captchaPlaceholder': 'Answer', 'login.captchaRefresh': 'Click to refresh', 'login.superseded': 'This account signed in somewhere else',
     'actions.logout': 'Sign out', 'actions.claim': 'Claim', 'actions.close': 'Close', 'actions.send': 'Send', 'actions.transfer': 'Transfer', 'actions.assign': 'Assign', 'actions.recall': 'Recall',
+    'install.action': 'Install app', 'install.hintIos': 'Tap Share, then “Add to Home Screen”.',
     'actions.attach': 'Send image', 'chat.image': '[Image]',
     'notice.imageType': 'Only PNG / JPG images are supported', 'notice.imageSize': 'Image must be under 10 MB', 'notice.imageFailed': 'Image failed to send, please retry',
     'chat.empty': 'Select a conversation', 'chat.placeholder': 'Write a message…', 'chat.unassigned': 'Waiting for an agent',
@@ -461,6 +464,7 @@ const I18N = {
     'login.subtitle': 'リアルタイムサポートコンソール', 'login.company': '会社名', 'login.username': 'ユーザー名', 'login.password': 'パスワード', 'login.submit': 'ログイン',
     'login.captcha': '認証コード', 'login.captchaPlaceholder': '解答', 'login.captchaRefresh': 'クリックで更新', 'login.superseded': 'このアカウントは別の場所でログインしました',
     'actions.logout': 'ログアウト', 'actions.claim': '応答する', 'actions.close': '終了', 'actions.send': '送信', 'actions.transfer': '転送', 'actions.assign': '割り当て', 'actions.recall': '取り消し',
+    'install.action': 'アプリをインストール', 'install.hintIos': '共有 →「ホーム画面に追加」を選びます。',
     'actions.attach': '画像を送信', 'chat.image': '[画像]',
     'notice.imageType': 'PNG / JPG のみ対応しています', 'notice.imageSize': '画像は 10MB 未満にしてください', 'notice.imageFailed': '画像の送信に失敗しました。もう一度お試しください',
     'chat.empty': '会話を選択してください', 'chat.placeholder': 'メッセージを入力…', 'chat.unassigned': '担当者待ち',
@@ -599,6 +603,7 @@ const I18N = {
     'login.subtitle': '실시간 상담 콘솔', 'login.company': '회사명', 'login.username': '아이디', 'login.password': '비밀번호', 'login.submit': '로그인',
     'login.captcha': '인증번호', 'login.captchaPlaceholder': '정답', 'login.captchaRefresh': '클릭하여 새로고침', 'login.superseded': '이 계정은 다른 곳에서 로그인했습니다',
     'actions.logout': '로그아웃', 'actions.claim': '응대하기', 'actions.close': '종료', 'actions.send': '보내기', 'actions.transfer': '이관', 'actions.assign': '배정', 'actions.recall': '회수',
+    'install.action': '앱 설치', 'install.hintIos': '공유 → “홈 화면에 추가”를 선택하세요.',
     'actions.attach': '이미지 보내기', 'chat.image': '[이미지]',
     'notice.imageType': 'PNG / JPG 이미지만 지원합니다', 'notice.imageSize': '이미지는 10MB 미만이어야 합니다', 'notice.imageFailed': '이미지 전송에 실패했습니다. 다시 시도해 주세요',
     'chat.empty': '상담을 선택하세요', 'chat.placeholder': '메시지를 입력하세요…', 'chat.unassigned': '상담원 대기 중',
@@ -737,6 +742,7 @@ const I18N = {
     'login.subtitle': 'Console de support en direct', 'login.company': "Nom de l'entreprise", 'login.username': "Nom d'utilisateur", 'login.password': 'Mot de passe', 'login.submit': 'Connexion',
     'login.captcha': 'Vérification', 'login.captchaPlaceholder': 'Réponse', 'login.captchaRefresh': 'Cliquez pour actualiser', 'login.superseded': 'Ce compte s’est connecté ailleurs',
     'actions.logout': 'Déconnexion', 'actions.claim': 'Prendre', 'actions.close': 'Fermer', 'actions.send': 'Envoyer', 'actions.transfer': 'Transférer', 'actions.assign': 'Assigner', 'actions.recall': 'Retirer',
+    'install.action': 'Installer l’application', 'install.hintIos': 'Touchez Partager, puis « Sur l’écran d’accueil ».',
     'actions.attach': 'Envoyer une image', 'chat.image': '[Image]',
     'notice.imageType': 'Seules les images PNG / JPG sont acceptées', 'notice.imageSize': "L'image doit faire moins de 10 Mo", 'notice.imageFailed': "L'envoi de l'image a échoué, veuillez réessayer",
     'chat.empty': 'Sélectionnez une conversation', 'chat.placeholder': 'Écrivez un message…', 'chat.unassigned': 'En attente d’un agent',
@@ -875,6 +881,7 @@ const I18N = {
     'login.subtitle': 'Consola de soporte en vivo', 'login.company': 'Nombre de la empresa', 'login.username': 'Usuario', 'login.password': 'Contraseña', 'login.submit': 'Entrar',
     'login.captcha': 'Verificación', 'login.captchaPlaceholder': 'Respuesta', 'login.captchaRefresh': 'Clic para actualizar', 'login.superseded': 'Esta cuenta inició sesión en otro lugar',
     'actions.logout': 'Salir', 'actions.claim': 'Atender', 'actions.close': 'Cerrar', 'actions.send': 'Enviar', 'actions.transfer': 'Transferir', 'actions.assign': 'Asignar', 'actions.recall': 'Retirar',
+    'install.action': 'Instalar la app', 'install.hintIos': 'Toca Compartir y luego «Añadir a pantalla de inicio».',
     'actions.attach': 'Enviar una imagen', 'chat.image': '[Imagen]',
     'notice.imageType': 'Solo se admiten imágenes PNG / JPG', 'notice.imageSize': 'La imagen debe pesar menos de 10 MB', 'notice.imageFailed': 'No se pudo enviar la imagen, inténtalo de nuevo',
     'chat.empty': 'Selecciona una conversación', 'chat.placeholder': 'Escribe un mensaje…', 'chat.unassigned': 'Esperando agente',
@@ -1323,6 +1330,8 @@ function boot() {
   el.localeSelect.value = state.locale;
   applyI18n();
   bindEvents();
+  registerServiceWorker();
+  updateInstallButton();
 
   if (state.token) {
     api('/api/v1/auth/me')
@@ -1344,6 +1353,7 @@ function cacheElements() {
     companyTag: id('company-tag'),
     viewTitle: id('view-title'), stats: id('stats'), topnav: id('topnav'),
     statusSelect: id('status-select'), localeSelect: id('locale-select'),
+    installApp: id('install-app'),
     themeToggle: id('theme-toggle'), logout: id('logout'),
     layout: id('layout'), settings: id('settings'), marketplace: id('marketplace'),
     marketTabs: id('market-tabs'), marketGrid: id('market-grid'),
@@ -1507,6 +1517,8 @@ function bindEvents() {
   el.captchaImage.addEventListener('click', loadCaptcha);
 
   el.logout.addEventListener('click', () => endSession(''));
+
+  if (el.installApp) el.installApp.addEventListener('click', promptInstall);
 
   el.themeToggle.addEventListener('click', () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -5512,5 +5524,58 @@ function playChime() {
     });
   } catch (err) { /* audio unavailable */ }
 }
+
+/* --------------------------------------------------------- install as app */
+
+// deferredInstallPrompt holds Chrome/Edge's install event until the operator
+// taps the install button. iOS Safari never fires it and needs a manual hint.
+let deferredInstallPrompt = null;
+
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function isIosSafari() {
+  return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+}
+
+// updateInstallButton reveals the install affordance only when the console is
+// not already installed and a way to install it exists: Chrome/Edge expose a
+// native prompt, while iOS Safari relies on the share sheet.
+function updateInstallButton() {
+  if (!el.installApp) return;
+  el.installApp.hidden = isStandalone() || (!deferredInstallPrompt && !isIosSafari());
+}
+
+async function promptInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (err) { /* dismissed */ }
+    deferredInstallPrompt = null;
+    updateInstallButton();
+    return;
+  }
+  // iOS Safari offers no programmatic prompt, so point the operator at the
+  // share sheet instead.
+  toast(t('install.hintIos'));
+}
+
+// registerServiceWorker installs the worker that makes the console installable
+// as an app. Failures are ignored: the console works fine without it.
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('/admin/sw.js').catch(() => {});
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  updateInstallButton();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  updateInstallButton();
+});
 
 boot();
