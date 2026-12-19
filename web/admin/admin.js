@@ -17,6 +17,9 @@ const I18N = {
     'tabs.mine': '我的', 'tabs.active': '进行中', 'tabs.queued': '排队', 'tabs.closed': '已结束',
     'conv.open': '进行中', 'conv.queued': '排队中', 'conv.closed': '已结束',
     'detail.visitorId': '访客 ID', 'detail.status': '状态', 'detail.agent': '接待客服', 'detail.opened': '开始时间', 'detail.lastActive': '最近活动', 'detail.visitorStatus': '访客状态', 'detail.ip': 'IP 地址', 'visitorIp.title': '访客 IP', 'visitorIp.toggle': '显示 IP', 'visitorIp.hint': '关闭后，后台的会话详情与访客档案将不再显示访客的 IP 地址。',
+    'settings.sec.tickets': '工单系统', 'settings.sec.ticketsHint': '控制工单模块是否在后台开启，默认关闭。',
+    'ticket.moduleTitle': '客服工单', 'ticket.toggle': '启用工单系统',
+    'ticket.hint': '关闭后，后台隐藏「工单」入口，聊天页也不再提供「建工单」操作。',
     'status.online': '在线', 'status.busy': '忙碌', 'status.offline': '离线',
     'stats.queued': '排队', 'stats.open': '进行中', 'stats.online': '在线客服', 'stats.busy': '忙碌',
     'stats.offline': '离线', 'stats.visitors': '在线访客',
@@ -166,6 +169,9 @@ const I18N = {
     'tabs.mine': '我的', 'tabs.active': '進行中', 'tabs.queued': '排隊', 'tabs.closed': '已結束',
     'conv.open': '進行中', 'conv.queued': '排隊中', 'conv.closed': '已結束',
     'detail.visitorId': '訪客 ID', 'detail.status': '狀態', 'detail.agent': '接待客服', 'detail.opened': '開始時間', 'detail.lastActive': '最近活動', 'detail.visitorStatus': '訪客狀態', 'detail.ip': 'IP 位址', 'visitorIp.title': '訪客 IP', 'visitorIp.toggle': '顯示 IP', 'visitorIp.hint': '關閉後，後台的會話詳情與訪客檔案將不再顯示訪客的 IP 位址。',
+    'settings.sec.tickets': '工單系統', 'settings.sec.ticketsHint': '控制工單模組是否在後台開啟，預設關閉。',
+    'ticket.moduleTitle': '客服工單', 'ticket.toggle': '啟用工單系統',
+    'ticket.hint': '關閉後，後台隱藏「工單」入口，聊天頁也不再提供「建工單」操作。',
     'status.online': '在線', 'status.busy': '忙碌', 'status.offline': '離線',
     'stats.queued': '排隊', 'stats.open': '進行中', 'stats.online': '在線客服', 'stats.busy': '忙碌',
     'stats.offline': '離線', 'stats.visitors': '在線訪客',
@@ -315,6 +321,9 @@ const I18N = {
     'tabs.mine': 'Mine', 'tabs.active': 'Active', 'tabs.queued': 'Queued', 'tabs.closed': 'Closed',
     'conv.open': 'Open', 'conv.queued': 'Queued', 'conv.closed': 'Closed',
     'detail.visitorId': 'Visitor ID', 'detail.status': 'Status', 'detail.agent': 'Agent', 'detail.opened': 'Opened', 'detail.lastActive': 'Last active', 'detail.visitorStatus': 'Visitor status', 'detail.ip': 'IP address', 'visitorIp.title': 'Visitor IP', 'visitorIp.toggle': 'Show IP', 'visitorIp.hint': 'When off, the console hides the visitor IP in conversation details and profiles.',
+    'settings.sec.tickets': 'Ticket system', 'settings.sec.ticketsHint': 'Control whether the ticket module is switched on for this site. Off by default.',
+    'ticket.moduleTitle': 'Helpdesk tickets', 'ticket.toggle': 'Enable tickets',
+    'ticket.hint': 'When off, the console hides the Tickets entry and the chat page no longer offers “Create ticket”.',
     'status.online': 'Online', 'status.busy': 'Busy', 'status.offline': 'Offline',
     'stats.queued': 'Queued', 'stats.open': 'Active', 'stats.online': 'Online', 'stats.busy': 'Busy',
     'stats.offline': 'Offline', 'stats.visitors': 'Visitors',
@@ -464,6 +473,9 @@ const I18N = {
     'tabs.mine': '自分', 'tabs.active': '対応中', 'tabs.queued': '待機中', 'tabs.closed': '終了',
     'conv.open': '対応中', 'conv.queued': '待機中', 'conv.closed': '終了',
     'detail.visitorId': '訪問者 ID', 'detail.status': 'ステータス', 'detail.agent': '担当者', 'detail.opened': '開始', 'detail.lastActive': '最終活動', 'detail.visitorStatus': '訪問者ステータス', 'detail.ip': 'IP アドレス', 'visitorIp.title': '訪問者 IP', 'visitorIp.toggle': 'IP を表示', 'visitorIp.hint': 'オフにすると、管理画面の会話詳細と訪問者プロフィールに IP アドレスを表示しません。',
+    'settings.sec.tickets': 'チケットシステム', 'settings.sec.ticketsHint': 'このサイトでチケットモジュールを有効にするかを設定します。既定はオフです。',
+    'ticket.moduleTitle': 'サポートチケット', 'ticket.toggle': 'チケットを有効化',
+    'ticket.hint': 'オフにすると、管理画面の「チケット」入口とチャットの「チケット作成」を非表示にします。',
     'status.online': 'オンライン', 'status.busy': '対応中', 'status.offline': 'オフライン',
     'stats.queued': '待機', 'stats.open': '対応中', 'stats.online': 'オンライン', 'stats.busy': '多忙',
     'stats.offline': 'オフライン', 'stats.visitors': '訪問者',
@@ -599,6 +611,9 @@ const I18N = {
     'tabs.mine': '내 상담', 'tabs.active': '진행 중', 'tabs.queued': '대기', 'tabs.closed': '종료',
     'conv.open': '진행 중', 'conv.queued': '대기', 'conv.closed': '종료',
     'detail.visitorId': '방문자 ID', 'detail.status': '상태', 'detail.agent': '상담원', 'detail.opened': '시작', 'detail.lastActive': '최근 활동', 'detail.visitorStatus': '방문자 상태', 'detail.ip': 'IP 주소', 'visitorIp.title': '방문자 IP', 'visitorIp.toggle': 'IP 표시', 'visitorIp.hint': '끄면 관리자 콘솔의 대화 상세와 방문자 프로필에 IP 주소를 표시하지 않습니다.',
+    'settings.sec.tickets': '티켓 시스템', 'settings.sec.ticketsHint': '이 사이트에서 티켓 모듈을 켤지 설정합니다. 기본값은 꺼짐입니다.',
+    'ticket.moduleTitle': '지원 티켓', 'ticket.toggle': '티켓 사용',
+    'ticket.hint': '끄면 콘솔에서 「티켓」 입구와 채팅의 「티켓 생성」을 숨깁니다.',
     'status.online': '온라인', 'status.busy': '통화 중', 'status.offline': '오프라인',
     'stats.queued': '대기', 'stats.open': '진행', 'stats.online': '온라인', 'stats.busy': '통화 중',
     'stats.offline': '오프라인', 'stats.visitors': '방문자',
@@ -734,6 +749,9 @@ const I18N = {
     'tabs.mine': 'Mes', 'tabs.active': 'Actives', 'tabs.queued': 'En file', 'tabs.closed': 'Terminées',
     'conv.open': 'Ouverte', 'conv.queued': 'En file', 'conv.closed': 'Fermée',
     'detail.visitorId': 'ID visiteur', 'detail.status': 'Statut', 'detail.agent': 'Agent', 'detail.opened': 'Ouvert', 'detail.lastActive': 'Dernière activité', 'detail.visitorStatus': 'Statut du visiteur', 'detail.ip': 'Adresse IP', 'visitorIp.title': 'IP du visiteur', 'visitorIp.toggle': 'Afficher l’IP', 'visitorIp.hint': 'Désactivé, la console masque l’adresse IP dans les détails de conversation et les profils.',
+    'settings.sec.tickets': 'Système de tickets', 'settings.sec.ticketsHint': 'Détermine si le module de tickets est activé pour ce site. Désactivé par défaut.',
+    'ticket.moduleTitle': 'Tickets d’assistance', 'ticket.toggle': 'Activer les tickets',
+    'ticket.hint': 'Désactivé, la console masque l’entrée « Tickets » et le bouton « Créer un ticket » du chat.',
     'status.online': 'En ligne', 'status.busy': 'Occupé', 'status.offline': 'Hors ligne',
     'stats.queued': 'File', 'stats.open': 'Actives', 'stats.online': 'En ligne', 'stats.busy': 'Occupés',
     'stats.offline': 'Hors ligne', 'stats.visitors': 'Visiteurs',
@@ -869,6 +887,9 @@ const I18N = {
     'tabs.mine': 'Mías', 'tabs.active': 'Activas', 'tabs.queued': 'En cola', 'tabs.closed': 'Cerradas',
     'conv.open': 'Abierta', 'conv.queued': 'En cola', 'conv.closed': 'Cerrada',
     'detail.visitorId': 'ID visitante', 'detail.status': 'Estado', 'detail.agent': 'Agente', 'detail.opened': 'Abierta', 'detail.lastActive': 'Última actividad', 'detail.visitorStatus': 'Estado del visitante', 'detail.ip': 'Dirección IP', 'visitorIp.title': 'IP del visitante', 'visitorIp.toggle': 'Mostrar IP', 'visitorIp.hint': 'Si se desactiva, la consola oculta la IP en los detalles de conversación y los perfiles.',
+    'settings.sec.tickets': 'Sistema de tickets', 'settings.sec.ticketsHint': 'Controla si el módulo de tickets está activado en este sitio. Desactivado por defecto.',
+    'ticket.moduleTitle': 'Tickets de soporte', 'ticket.toggle': 'Activar tickets',
+    'ticket.hint': 'Si se desactiva, la consola oculta la entrada «Tickets» y el botón «Crear ticket» del chat.',
     'status.online': 'En línea', 'status.busy': 'Ocupado', 'status.offline': 'Desconectado',
     'stats.queued': 'Cola', 'stats.open': 'Activas', 'stats.online': 'En línea', 'stats.busy': 'Ocupados',
     'stats.offline': 'Desconectados', 'stats.visitors': 'Visitantes',
@@ -1063,6 +1084,10 @@ const state = {
   queue: [],
   stats: {},
   siteConfig: null,
+  // Feature switches read from the public widget config, so both admins and
+  // regular agents can hide a module's entry points when an operator turns it
+  // off. Unknown until the first fetch, which reads as "off".
+  features: null,
   current: null,
   messages: [],
   // Threads already opened in this session, keyed by conversation id, so
@@ -1355,10 +1380,10 @@ function cacheElements() {
     detailAvatar: id('detail-avatar'), detailName: id('detail-name'), detailSub: id('detail-sub'), detailFields: id('detail-fields'),
     faqRows: id('faq-rows'), navRows: id('nav-rows'), faqAdd: id('faq-add'), navAdd: id('nav-add'),
     faqFlow: id('faq-flow'), greetingInput: id('greeting-input'), widgetLocale: id('widget-locale'),
-    configSave: id('config-save'), configSaveAgents: id('config-save-agents'), cfgNav: id('cfg-nav'),
+    configSave: id('config-save'), configSaveAgents: id('config-save-agents'), configSaveTickets: id('config-save-tickets'), cfgNav: id('cfg-nav'),
     cannedCard: id('canned-card'), cannedRows: id('canned-rows'), cannedAdd: id('canned-add'),
     cannedAutoReply: id('canned-autoreply'),
-    showVisitorIp: id('show-visitor-ip'),
+    showVisitorIp: id('show-visitor-ip'), ticketEnabled: id('ticket-enabled'),
     tickets: id('tickets'), tkNew: id('tk-new'), tkTabs: id('tk-tabs'), tkMine: id('tk-mine'),
     tkSearch: id('tk-search'), tkList: id('tk-list'), tkEmpty: id('tk-empty'), tkBody: id('tk-body'),
     tkSubject: id('tk-subject'), tkSave: id('tk-save'), tkDelete: id('tk-delete'),
@@ -1712,6 +1737,7 @@ function bindEvents() {
   if (el.chSmsProvider) el.chSmsProvider.addEventListener('change', applySMSProviderFields);
   el.configSave.addEventListener('click', saveSiteConfig);
   if (el.configSaveAgents) el.configSaveAgents.addEventListener('click', saveSiteConfig);
+  if (el.configSaveTickets) el.configSaveTickets.addEventListener('click', saveSiteConfig);
   if (el.cfgNav) el.cfgNav.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-section]');
     if (btn) setSettingsSection(btn.getAttribute('data-section'));
@@ -1783,6 +1809,11 @@ function renderTopnav() {
   } else {
     items = [{ target: 'inbox' }, { target: 'tickets' }, { target: 'leads' }, { target: 'searchview' }];
   }
+
+  // The ticket module the operator switched off drops out of the rail
+  // entirely, whether it came from the stored navigation or the built-in list
+  // above.
+  if (!ticketsEnabled()) items = items.filter((item) => item.target !== 'tickets');
 
   items.forEach((item) => {
     const builtin = BUILTIN_VIEWS.indexOf(item.target) >= 0;
@@ -2848,22 +2879,42 @@ function loadSiteConfig() {
       fillConfigTables(cfg);
       renderTopnav();
       if (el.cannedAutoReply) el.cannedAutoReply.checked = !!cfg.autoReplyEnabled;
-      if (el.showVisitorIp) el.showVisitorIp.checked = cfg.showVisitorIp !== false;
+      if (el.showVisitorIp) el.showVisitorIp.checked = !!cfg.showVisitorIp;
+      if (el.ticketEnabled) el.ticketEnabled.checked = !!cfg.ticketEnabled;
     })
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
 }
 
+// loadFeatureFlags reads the module switches from the public widget config, so
+// the console can hide whole entry points for admins and regular agents alike.
+// An unfetched flag reads as "off".
+function loadFeatureFlags() {
+  return fetch('/api/v1/widget/config')
+    .then((res) => res.json())
+    .then((cfg) => {
+      state.features = { tickets: !!cfg.ticketEnabled };
+      renderTopnav();
+    })
+    .catch(() => {});
+}
+
+function ticketsEnabled() {
+  return !!(state.features && state.features.tickets);
+}
+
 function saveSiteConfig() {
   const autoReplyEnabled = el.cannedAutoReply ? el.cannedAutoReply.checked : false;
-  const showVisitorIp = el.showVisitorIp ? el.showVisitorIp.checked : true;
+  const showVisitorIp = el.showVisitorIp ? el.showVisitorIp.checked : false;
+  const ticketEnabled = el.ticketEnabled ? el.ticketEnabled.checked : false;
   api('/api/v1/admin/site-config', {
     method: 'POST',
-    body: JSON.stringify({ greeting: el.greetingInput.value.trim(), locale: el.widgetLocale.value, faqs: collectFAQs(), navigation: collectNav(), autoReplyEnabled, showVisitorIp })
+    body: JSON.stringify({ greeting: el.greetingInput.value.trim(), locale: el.widgetLocale.value, faqs: collectFAQs(), navigation: collectNav(), autoReplyEnabled, showVisitorIp, ticketEnabled })
   })
     .then((cfg) => {
       state.siteConfig = cfg;
       fillConfigTables(cfg);
       renderTopnav();
+      loadFeatureFlags();
       toast(t('notice.saved'));
     })
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
@@ -2874,7 +2925,7 @@ function saveSiteConfig() {
 // The settings view is split into focus groups: a hairline section list on the
 // left, one group's cards on the right. Switching sections only toggles
 // visibility; every save still writes the whole site config in one call.
-const CFG_SECTIONS = ['visitor', 'agents', 'leads', 'channels', 'team'];
+const CFG_SECTIONS = ['visitor', 'agents', 'leads', 'tickets', 'channels', 'team'];
 
 function visibleCardCount(section) {
   let n = 0;
@@ -3898,6 +3949,7 @@ function showApp() {
   setPresence(el.statusSelect.value);
   renderViewTitle();
   renderTopnav();
+  loadFeatureFlags();
   if (window.innerWidth <= 900) showListPane();
   requestNotificationPermission();
   connect();
@@ -3916,6 +3968,10 @@ function showApp() {
     });
     // Channel credentials are administrator-only as well.
     el.settings.querySelectorAll('.cfg-section[data-section="channels"] .config-card').forEach((card) => {
+      card.hidden = state.agent.role !== 'admin';
+    });
+    // The ticket switch writes the site config through the admin API too.
+    el.settings.querySelectorAll('.cfg-section[data-section="tickets"] .config-card').forEach((card) => {
       card.hidden = state.agent.role !== 'admin';
     });
   }
@@ -4713,8 +4769,8 @@ function renderChatHead() {
   el.uploadToggle.disabled = false;
   if (!conv.agentId) el.claim.hidden = false;
   el.close.hidden = false;
-  el.transferSelect.hidden = false;
-  if (el.chatTicket) el.chatTicket.hidden = false;
+  if (el.transferSelect) el.transferSelect.hidden = false;
+  if (el.chatTicket) el.chatTicket.hidden = !ticketsEnabled();
 }
 
 // The right column summarises who is on the other end of the thread and the

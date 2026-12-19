@@ -117,14 +117,16 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/v1/admin/canned-replies/{id}", a.requireAdmin(a.handleDeleteCannedReply))
 
 	// Tickets: a shared work queue any agent may read and update; only admins
-	// may delete one.
-	mux.HandleFunc("GET /api/v1/agent/tickets", a.requireAgent(a.handleListTickets))
-	mux.HandleFunc("POST /api/v1/agent/tickets", a.requireAgent(a.handleCreateTicket))
-	mux.HandleFunc("GET /api/v1/agent/tickets/{id}", a.requireAgent(a.handleTicketDetail))
-	mux.HandleFunc("PATCH /api/v1/agent/tickets/{id}", a.requireAgent(a.handleUpdateTicket))
-	mux.HandleFunc("POST /api/v1/agent/tickets/{id}/messages", a.requireAgent(a.handleAddTicketMessage))
-	mux.HandleFunc("DELETE /api/v1/admin/tickets/{id}", a.requireAdmin(a.handleDeleteTicket))
-	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/ticket", a.requireAgent(a.handleCreateTicketFromConversation))
+	// may delete one. Every route is refused while the site's ticket module is
+	// switched off, so the API follows the console switch instead of trusting
+	// the client to stay away.
+	mux.HandleFunc("GET /api/v1/agent/tickets", a.requireAgent(a.requireTicketEnabled(a.handleListTickets)))
+	mux.HandleFunc("POST /api/v1/agent/tickets", a.requireAgent(a.requireTicketEnabled(a.handleCreateTicket)))
+	mux.HandleFunc("GET /api/v1/agent/tickets/{id}", a.requireAgent(a.requireTicketEnabled(a.handleTicketDetail)))
+	mux.HandleFunc("PATCH /api/v1/agent/tickets/{id}", a.requireAgent(a.requireTicketEnabled(a.handleUpdateTicket)))
+	mux.HandleFunc("POST /api/v1/agent/tickets/{id}/messages", a.requireAgent(a.requireTicketEnabled(a.handleAddTicketMessage)))
+	mux.HandleFunc("DELETE /api/v1/admin/tickets/{id}", a.requireAdmin(a.requireTicketEnabled(a.handleDeleteTicket)))
+	mux.HandleFunc("POST /api/v1/agent/conversations/{id}/ticket", a.requireAgent(a.requireTicketEnabled(a.handleCreateTicketFromConversation)))
 
 	// Leads: capture is public (the visitor widget posts to it); the pipeline
 	// is a shared work queue any agent may read and update; deleting and
@@ -295,29 +297,32 @@ func normalizeLocale(value string) string {
 }
 
 type WidgetConfig struct {
-	Site            string    `json:"site"`
-	CompanyName     string    `json:"companyName"`
-	Title           string    `json:"title"`
-	Subtitle        string    `json:"subtitle"`
-	Greeting        string    `json:"greeting"`
-	Placeholder     string    `json:"placeholder"`
-	PrimaryColor    string    `json:"primaryColor"`
-	Position        string    `json:"position"`
-	Theme           string    `json:"theme"`
-	Locale          string    `json:"locale"`
-	OfflineMessage  string    `json:"offlineMessage"`
-	PoweredBy       string    `json:"poweredBy"`
-	ShowBranding    bool      `json:"showBranding"`
-	FAQs            []FAQItem `json:"faqs"`
-	Navigation      []NavItem `json:"navigation"`
-	WidgetURL       string    `json:"widgetUrl"`
-	WebsocketURL    string    `json:"websocketUrl"`
-	HistoryPageSize int       `json:"historyPageSize"`
-	AutoReplyEnabled bool     `json:"autoReplyEnabled"`
+	Site             string    `json:"site"`
+	CompanyName      string    `json:"companyName"`
+	Title            string    `json:"title"`
+	Subtitle         string    `json:"subtitle"`
+	Greeting         string    `json:"greeting"`
+	Placeholder      string    `json:"placeholder"`
+	PrimaryColor     string    `json:"primaryColor"`
+	Position         string    `json:"position"`
+	Theme            string    `json:"theme"`
+	Locale           string    `json:"locale"`
+	OfflineMessage   string    `json:"offlineMessage"`
+	PoweredBy        string    `json:"poweredBy"`
+	ShowBranding     bool      `json:"showBranding"`
+	FAQs             []FAQItem `json:"faqs"`
+	Navigation       []NavItem `json:"navigation"`
+	WidgetURL        string    `json:"widgetUrl"`
+	WebsocketURL     string    `json:"websocketUrl"`
+	HistoryPageSize  int       `json:"historyPageSize"`
+	AutoReplyEnabled bool      `json:"autoReplyEnabled"`
 	// ShowVisitorIP gates whether the console may reveal a visitor's network
-	// address. Operators turn it off for privacy-sensitive deployments; it
-	// defaults to on so the feature works out of the box.
-	ShowVisitorIP    bool     `json:"showVisitorIp"`
+	// address. Operators turn it on deliberately for privacy-sensitive
+	// deployments; it is off by default so a fresh site reveals nothing.
+	ShowVisitorIP bool `json:"showVisitorIp"`
+	// TicketEnabled gates the ticket module. It is off by default so a new
+	// site only exposes the tools an operator has switched on.
+	TicketEnabled bool `json:"ticketEnabled"`
 }
 
 // defaultGreeting is the welcome message shipped to Chinese sites that have not
@@ -354,7 +359,10 @@ func defaultWidgetConfig(siteKey string) WidgetConfig {
 		FAQs:            []FAQItem{},
 		Navigation:      defaultNavigation(),
 		HistoryPageSize: 50,
-		ShowVisitorIP:   true,
+		// Feature switches ship off: a fresh site exposes only the inbox until
+		// an operator turns a module on from the console settings.
+		ShowVisitorIP: false,
+		TicketEnabled: false,
 	}
 }
 
@@ -522,14 +530,34 @@ func (a *API) showVisitorIP(r *http.Request) bool {
 	return a.widgetConfigForSite(r, "").ShowVisitorIP
 }
 
+// ticketEnabled reports whether the ticket module is switched on for the site,
+// reading the same per-site flag the console writes.
+func (a *API) ticketEnabled(r *http.Request) bool {
+	return a.widgetConfigForSite(r, "").TicketEnabled
+}
+
+// requireTicketEnabled refuses the ticket routes while an operator has the
+// module switched off, so the API honours the console switch rather than
+// relying on the client to hide its entry points.
+func (a *API) requireTicketEnabled(next agentHandler) agentHandler {
+	return func(w http.ResponseWriter, r *http.Request, agent model.Agent) {
+		if !a.ticketEnabled(r) {
+			writeError(w, http.StatusForbidden, "module_disabled", "the ticket system is switched off for this site")
+			return
+		}
+		next(w, r, agent)
+	}
+}
+
 type siteConfigRequest struct {
-	SiteKey         string    `json:"siteKey"`
-	Greeting        string    `json:"greeting"`
-	Locale          string    `json:"locale"`
-	FAQs            []FAQItem `json:"faqs"`
-	Navigation      []NavItem `json:"navigation"`
-	AutoReplyEnabled bool     `json:"autoReplyEnabled"`
-	ShowVisitorIP    bool     `json:"showVisitorIp"`
+	SiteKey          string    `json:"siteKey"`
+	Greeting         string    `json:"greeting"`
+	Locale           string    `json:"locale"`
+	FAQs             []FAQItem `json:"faqs"`
+	Navigation       []NavItem `json:"navigation"`
+	AutoReplyEnabled bool      `json:"autoReplyEnabled"`
+	ShowVisitorIP    bool      `json:"showVisitorIp"`
+	TicketEnabled    bool      `json:"ticketEnabled"`
 }
 
 func (a *API) handleGetSiteConfig(w http.ResponseWriter, r *http.Request, _ model.Agent) {
@@ -559,6 +587,7 @@ func (a *API) handleSaveSiteConfig(w http.ResponseWriter, r *http.Request, _ mod
 	cfg.Navigation = normalizeNav(req.Navigation)
 	cfg.AutoReplyEnabled = req.AutoReplyEnabled
 	cfg.ShowVisitorIP = req.ShowVisitorIP
+	cfg.TicketEnabled = req.TicketEnabled
 
 	raw, err := json.Marshal(cfg)
 	if err != nil {

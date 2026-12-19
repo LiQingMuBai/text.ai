@@ -50,6 +50,13 @@ func (a *API) handleCaptureLead(w http.ResponseWriter, r *http.Request) {
 	if siteKey == "" {
 		siteKey = a.cfg.DefaultSiteKey
 	}
+	// Capture honours the site switch: the widget hides the form when it is
+	// off, and the server refuses the submission too so nothing slips past a
+	// hand-written request.
+	if !a.svc.LeadConfig(r.Context(), siteKey).Enabled {
+		writeError(w, http.StatusForbidden, "lead_capture_disabled", "lead capture is switched off for this site")
+		return
+	}
 	visitorID := strings.TrimSpace(req.VisitorID)
 	if raw := strings.TrimSpace(req.Token); raw != "" {
 		if claims, err := a.tokens.Parse(raw); err == nil && claims.Role == model.RoleVisitor {

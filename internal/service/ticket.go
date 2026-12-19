@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -41,6 +42,27 @@ type TicketPatch struct {
 	Category    *string
 	AssigneeID  *string
 	VisitorID   *string
+}
+
+// TicketModuleEnabled reports whether the ticket module is switched on for a
+// site. It reads the same per-site flag the console writes, so work the
+// service starts on its own (such as a lead-driven auto-ticket) can honour the
+// switch just like the HTTP layer does.
+func (s *Service) TicketModuleEnabled(ctx context.Context, siteKey string) bool {
+	if siteKey == "" {
+		siteKey = s.cfg.DefaultSiteKey
+	}
+	raw, ok, err := s.store.SiteConfig(ctx, siteKey)
+	if err != nil || !ok || raw == "" {
+		return false
+	}
+	var cfg struct {
+		TicketEnabled bool `json:"ticketEnabled"`
+	}
+	if err := json.Unmarshal([]byte(raw), &cfg); err != nil {
+		return false
+	}
+	return cfg.TicketEnabled
 }
 
 // CreateTicket opens a new ticket. The creator is the acting agent; the

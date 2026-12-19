@@ -87,10 +87,11 @@ func leadConfigKey(siteKey string) string { return "lead_config:" + siteKey }
 
 // DefaultLeadConfig is the capture and qualification configuration a site
 // starts with: a short pre-chat form and a handful of positive signals tuned so
-// that filling everything in yields grade A.
+// that filling everything in yields grade A. Capture ships off so a fresh site
+// collects nothing until an operator turns it on.
 func DefaultLeadConfig() model.LeadConfig {
 	return model.LeadConfig{
-		Enabled: true,
+		Enabled: false,
 		Title:   "请留下联系方式",
 		Intro:   "方便我们更快为您安排专属顾问，请留下联系方式。",
 		Fields: []model.LeadField{
@@ -355,6 +356,11 @@ func gradeForScore(cfg model.LeadConfig, score int) string {
 // caller path and never fails the capture itself.
 func (s *Service) maybeAutoTicket(ctx context.Context, cfg model.LeadConfig, l model.Lead) {
 	if !cfg.AutoTicket || cfg.AutoTicketGrade == "" {
+		return
+	}
+	// A site with the ticket module switched off gets no auto-ticket, even
+	// when the lead rules ask for one.
+	if !s.TicketModuleEnabled(ctx, l.SiteKey) {
 		return
 	}
 	if leadGradeRank[l.Grade] > leadGradeRank[cfg.AutoTicketGrade] {

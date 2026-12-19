@@ -200,6 +200,7 @@
             <button type="button" data-section="visitor" data-active="1"><span data-i18n="settings.sec.visitor">Visitor experience</span><span class="n"></span></button>
             <button type="button" data-section="agents"><span data-i18n="settings.sec.agents">Agent efficiency</span><span class="n"></span></button>
             <button type="button" data-section="leads"><span data-i18n="settings.sec.leads">Lead pipeline</span><span class="n"></span></button>
+            <button type="button" data-section="tickets"><span data-i18n="settings.sec.tickets">Ticket system</span><span class="n"></span></button>
             <button type="button" data-section="channels"><span data-i18n="settings.sec.channels">Channels</span><span class="n"></span></button>
             <button type="button" data-section="team"><span data-i18n="settings.sec.team">Team &amp; access</span><span class="n"></span></button>
           </nav>
@@ -438,6 +439,28 @@
 
               <div class="cfg-save">
                 <button class="btn primary" id="lead-cfg-save" type="button" data-i18n="lead.save">Save configuration</button>
+              </div>
+            </section>
+
+            <section class="cfg-section" data-section="tickets" hidden>
+              <header class="cfg-sec-head">
+                <h2 data-i18n="settings.sec.tickets">Ticket system</h2>
+                <p data-i18n="settings.sec.ticketsHint"></p>
+              </header>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="ticket.moduleTitle">Helpdesk tickets</h3>
+                  <label class="switch">
+                    <input type="checkbox" id="ticket-enabled" />
+                    <span data-i18n="ticket.toggle">Enable tickets</span>
+                  </label>
+                </div>
+                <p class="pane-note" data-i18n="ticket.hint"></p>
+              </section>
+
+              <div class="cfg-save">
+                <button class="btn primary" id="config-save-tickets" type="button" data-i18n="faq.save">Save</button>
               </div>
             </section>
 
