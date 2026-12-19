@@ -309,6 +309,15 @@
       .foot span{white-space:nowrap}
     }
   </style>
+  <!-- Installable web app: the platform console can be added to the home
+       screen and opened fullscreen, like a native operations app. -->
+  <meta name="theme-color" content="#0b0b0c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TextAI" />
+  <link rel="manifest" href="/admin/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/admin/icons/apple-touch-icon-180.png" />
 </head>
 <body>
 
@@ -384,6 +393,7 @@
           <span class="crumb" data-i18n="top.crumb">Fleet / All tenants</span>
           <div class="spacer"></div>
           <button class="langbtn" type="button" data-lang-switch>中文</button>
+          <button class="ghost" type="button" id="install-app" hidden data-i18n="install.action">Install app</button>
           <button class="ghost" type="button" id="logout" data-i18n="top.logout">Sign out</button>
         </div>
 
@@ -555,6 +565,8 @@
         'top.updated': 'Updated',
         'top.sourcePrefix': ' · source',
         'top.logout': 'Sign out',
+        'install.action': 'Install app',
+        'install.hintIos': 'Tap Share, then “Add to Home Screen”.',
         'panel.expiryDist': 'Expiry distribution',
         'panel.expiryNote': 'Buckets by days left (tenants)',
         'panel.seatRank': 'Seat usage ranking',
@@ -702,6 +714,8 @@
         'top.updated': '数据截至',
         'top.sourcePrefix': ' · 源',
         'top.logout': '退出',
+        'install.action': '安装到桌面',
+        'install.hintIos': '点底部「分享」→「添加到主屏幕」',
         'panel.expiryDist': '到期分布',
         'panel.expiryNote': '按剩余天数分桶（家）',
         'panel.seatRank': '坐席占用排行',
@@ -1581,8 +1595,46 @@
       catch (err) { toast(err.message, 'error'); }
     }
 
+    /* --------------------------------------------------- install as app */
+    let deferredInstallPrompt = null;
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+    function isIosSafari() {
+      return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    }
+    function updateInstallButton() {
+      const btn = $('install-app');
+      if (!btn) return;
+      btn.hidden = isStandalone() || (!deferredInstallPrompt && !isIosSafari());
+    }
+    async function promptInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (_) { /* dismissed */ }
+        deferredInstallPrompt = null;
+        updateInstallButton();
+        return;
+      }
+      toast(t('install.hintIos'));
+    }
+    $('install-app').addEventListener('click', promptInstall);
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButton();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallButton();
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/admin/sw.js').catch(() => {});
+    }
+
     locale = detectLocale();
     applyI18n();
+    updateInstallButton();
     if (state.token) enterConsole();
     else showLogin();
   </script>

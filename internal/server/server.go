@@ -114,8 +114,13 @@ func isStaticAsset(p string) bool {
 	if strings.HasPrefix(p, "/assets/") {
 		return true
 	}
+	// The installable-app resources live under /admin on every host, so the
+	// platform console can be installed from the bare domain too.
+	if strings.HasPrefix(p, "/admin/icons/") {
+		return true
+	}
 	switch p {
-	case "/demo.html", "/widget.js":
+	case "/demo.html", "/widget.js", "/admin/manifest.webmanifest", "/admin/sw.js":
 		return true
 	}
 	return false
