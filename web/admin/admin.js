@@ -1065,6 +1065,10 @@ const state = {
   siteConfig: null,
   current: null,
   messages: [],
+  // Threads already opened in this session, keyed by conversation id, so
+  // switching back to a conversation repaints from memory instead of waiting
+  // on another round trip.
+  threads: {},
   ws: null,
   reconnect: 0,
   unreadTotal: 0,
@@ -4251,6 +4255,7 @@ function renderList() {
   state.conversations.forEach((conv) => {
     const item = document.createElement('div');
     item.className = 'conv';
+    item.dataset.convId = conv.id;
     item.setAttribute('data-active', state.current && state.current.id === conv.id ? '1' : '0');
 
     const avatar = document.createElement('div');
@@ -5058,19 +5063,63 @@ function resetChatSearch() {
 /* ---------------------------------------------------------------- actions */
 
 function selectConversation(id) {
+  if (state.current && state.current.id === id) {
+    if (window.innerWidth <= 900) showChatPane();
+    return;
+  }
+  const conv = state.conversations.find((c) => c.id === id) || { id, status: 'open', visitorId: id };
+  // Switch the view at once — highlight, header and, when the thread was opened
+  // before, its cached history — so a click never waits on the network to look
+  // like it did anything. The fresh history replaces it when it arrives.
+  state.current = conv;
+  setActiveConv(id);
+  resetChatSearch();
+  if (state.threads[id]) {
+    state.messages = state.threads[id];
+    renderMessages();
+  } else {
+    showThreadLoading();
+  }
+  renderChatHead();
+  markRead();
+  if (window.innerWidth <= 900) showChatPane();
+
   api('/api/v1/agent/conversations/' + id + '/messages?limit=80')
     .then((body) => {
-      state.current = state.conversations.find((c) => c.id === id) || { id, status: 'open', visitorId: id };
-      state.messages = body.messages || [];
-      resetChatSearch();
+      const messages = body.messages || [];
+      cacheThread(id, messages);
+      if (!state.current || state.current.id !== id) return;
+      state.messages = messages;
       renderMessages();
-      renderChatHead();
-      markRead();
-      if (window.innerWidth <= 900) {
-        showChatPane();
-      }
     })
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
+}
+
+// Move the active highlight by flipping the flag on the existing rows rather
+// than rebuilding the whole list, which keeps switching conversations snappy.
+function setActiveConv(id) {
+  el.list.querySelectorAll('.conv').forEach((item) => {
+    item.setAttribute('data-active', item.dataset.convId === id ? '1' : '0');
+  });
+}
+
+// Remember an opened thread so the next switch to it can paint immediately.
+// The cache is capped so a long shift cannot grow it without bound.
+function cacheThread(id, messages) {
+  if (!id) return;
+  state.threads[id] = messages;
+  const keys = Object.keys(state.threads);
+  if (keys.length > 50) delete state.threads[keys[0]];
+}
+
+// A neutral placeholder shown while a never-opened thread loads, so the pane
+// does not flash the "no messages yet" empty state on every first click.
+function showThreadLoading() {
+  el.messages.innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'empty';
+  box.textContent = '···';
+  el.messages.appendChild(box);
 }
 
 function markRead() {
@@ -5078,7 +5127,10 @@ function markRead() {
   api('/api/v1/agent/conversations/' + state.current.id + '/read', { method: 'POST' }).catch(() => {});
   if (state.current.unreadAgent) {
     state.current.unreadAgent = 0;
-    renderList();
+    // Clear just this row's badge instead of re-rendering the whole list.
+    const item = el.list.querySelector('.conv[data-conv-id="' + state.current.id + '"]');
+    const badge = item && item.querySelector('.unread');
+    if (badge) badge.remove();
     loadStats();
   }
 }
@@ -5275,6 +5327,7 @@ function recallMessage(row) {
 function removeMessage(data) {
   if (!data || !data.messageId) return;
   state.messages = state.messages.filter((m) => m.id !== data.messageId);
+  if (state.current) cacheThread(state.current.id, state.messages);
   const row = findRow(data.messageId);
   if (row) row.remove();
   scheduleRefresh();
@@ -5303,6 +5356,7 @@ function onIncoming(message) {
       return;
     }
     state.messages.push(message);
+    cacheThread(state.current.id, state.messages);
     appendMessage(message, true);
     if (!document.hidden) markRead();
   } else if (message.senderType === 'visitor') {
