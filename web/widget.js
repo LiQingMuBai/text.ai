@@ -420,7 +420,6 @@
       font-variant-numeric: tabular-nums;
     }
     .row[data-who="visitor"] .meta { justify-content: flex-end; }
-    .meta .tick[data-status="read"] { color: var(--gold); }
     /* The recall control floats just outside the bubble, on its inner edge, and
        stays hidden until the row is hovered or the control is focused so the
        thread keeps its calm, uncluttered feel. */
@@ -1888,9 +1887,6 @@
       case 'message.ack':
         this.confirmMessage(frame.data);
         break;
-      case 'message.read':
-        this.applyReadReceipt(frame.data);
-        break;
       case 'message.recalled':
         this.removeMessage(frame.data);
         break;
@@ -2239,10 +2235,13 @@
     var existing = meta.querySelector('.tick');
     if (existing) existing.remove();
     if (!status) return;
+    // The visitor never sees a delivered/read double-check. Those states collapse
+    // to the plain "sent" mark, so the receipt stops once the message is sent.
+    var shown = (status === 'delivered' || status === 'read') ? 'sent' : status;
     var tick = document.createElement('span');
     tick.className = 'tick';
-    tick.setAttribute('data-status', status);
-    tick.textContent = status === 'sending' ? '⏱' : status === 'sent' ? '✓' : status === 'delivered' ? '✓✓' : '✓✓';
+    tick.setAttribute('data-status', shown);
+    tick.textContent = shown === 'sending' ? '⏱' : '✓';
     meta.appendChild(tick);
   };
 
@@ -2271,21 +2270,6 @@
     this.state.messages = this.state.messages.filter(function (m) { return m.id !== id; });
     var row = this.findRow(id);
     if (row && row.parentNode) row.parentNode.removeChild(row);
-  };
-
-  Widget.prototype.applyReadReceipt = function (receipt) {
-    if (receipt.by !== 'agent') return;
-    var rows = this.el.body.querySelectorAll('.row[data-who="visitor"]');
-    Array.prototype.forEach.call(rows, function (row) {
-      var meta = row.querySelector('.meta');
-      if (meta) {
-        var tick = meta.querySelector('.tick');
-        if (tick) {
-          tick.setAttribute('data-status', 'read');
-          tick.textContent = '✓✓';
-        }
-      }
-    });
   };
 
   Widget.prototype.scrollToEnd = function () {
