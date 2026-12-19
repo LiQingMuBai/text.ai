@@ -25,7 +25,7 @@ import (
 // widgetVersion is appended to the widget.js URL as a cache-busting query
 // parameter. Bump it whenever the visitor SDK changes so third-party sites
 // always fetch the latest build instead of a stale browser-cached copy.
-const widgetVersion = "20261215e"
+const widgetVersion = "20261219a"
 
 // API wires the HTTP layer to the service core.
 type API struct {

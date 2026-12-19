@@ -2,7 +2,7 @@
  * TextAI visitor SDK - a dependency-free embeddable live-chat widget.
  *
  * Usage (one line on any website):
- *   <script src="https://YOUR_HOST/widget.js?v=20261119" data-site="demo-site" async></script>
+ *   <script src="https://YOUR_HOST/widget.js?v=20261219a" data-site="demo-site" async></script>
  *
  * The widget renders inside a Shadow DOM so the host page styles can never
  * leak in or out. Everything (markup, styles, translations) ships in this file.
@@ -19,7 +19,7 @@
       greeting: '你好，有什么可以帮您？',
       launcher: '在线客服', send: '发送', placeholder: '请输入消息…', connecting: '连接中…',
       online: '客服在线', offline: '客服离线', you: '我', agent: '客服',
-      queue: '正在为你接入客服，前方还有 {n} 人', queueWait: '正在为你接入客服…',
+      queue: '正在为你接入客服，前方还有 {n} 人',
       joined: '{name} 已接入会话', transferred: '{name} 为你服务',
       closed: '会话已结束', agentOffline: '客服已离线，我们会尽快回复你',
       queueTimeout: '排队超时，本次会话已自动结束',
@@ -35,7 +35,7 @@
       greeting: '你好，有什麼可以幫您？',
       launcher: '線上客服', send: '傳送', placeholder: '請輸入訊息…', connecting: '連線中…',
       online: '客服在線', offline: '客服離線', you: '我', agent: '客服',
-      queue: '正在為你接入客服，前方還有 {n} 人', queueWait: '正在為你接入客服…',
+      queue: '正在為你接入客服，前方還有 {n} 人',
       joined: '{name} 已接入會話', transferred: '由 {name} 為你服務',
       closed: '會話已結束', agentOffline: '客服已離線，我們會盡快回覆你',
       queueTimeout: '排隊逾時，本次會話已自動結束',
@@ -51,7 +51,7 @@
       greeting: 'Hi! How can we help you?',
       launcher: 'Live chat', send: 'Send', placeholder: 'Type a message…', connecting: 'Connecting…',
       online: 'Agent online', offline: 'Agent offline', you: 'You', agent: 'Agent',
-      queue: 'Connecting you to an agent — {n} ahead', queueWait: 'Connecting you to an agent…',
+      queue: 'Connecting you to an agent — {n} ahead',
       joined: '{name} joined the conversation', transferred: '{name} is helping you',
       closed: 'Conversation ended', agentOffline: 'The agent went offline — we will reply soon',
       queueTimeout: 'This conversation ended automatically after a long wait',
@@ -67,7 +67,7 @@
       greeting: 'こんにちは。ご用件をお聞かせください。',
       launcher: 'チャット', send: '送信', placeholder: 'メッセージを入力…', connecting: '接続中…',
       online: '担当者オンライン', offline: '担当者オフライン', you: 'あなた', agent: '担当',
-      queue: '担当者に接続しています（先に {n} 名）', queueWait: '担当者に接続しています…',
+      queue: '担当者に接続しています（先に {n} 名）',
       joined: '{name} が参加しました', transferred: '{name} が対応します',
       closed: 'このチャットは終了しました', agentOffline: '担当者がオフラインです。後ほど返信します',
       queueTimeout: '待機が長すぎたため、このチャットは自動的に終了しました',
@@ -83,7 +83,7 @@
       greeting: '안녕하세요! 무엇을 도와드릴까요?',
       launcher: '상담 채팅', send: '보내기', placeholder: '메시지를 입력하세요…', connecting: '연결 중…',
       online: '상담원 온라인', offline: '상담원 오프라인', you: '나', agent: '상담원',
-      queue: '상담원 연결 중 (앞에 {n}명)', queueWait: '상담원에게 연결 중…',
+      queue: '상담원 연결 중 (앞에 {n}명)',
       joined: '{name} 님이 참여했습니다', transferred: '{name} 님이 응대합니다',
       closed: '상담이 종료되었습니다', agentOffline: '상담원이 오프라인입니다. 곧 답변드립니다',
       queueTimeout: '대기 시간이 길어 이 상담이 자동으로 종료되었습니다',
@@ -99,7 +99,7 @@
       greeting: 'Bonjour ! Comment puis-je vous aider ?',
       launcher: 'Chat', send: 'Envoyer', placeholder: 'Écrivez un message…', connecting: 'Connexion…',
       online: 'Agent en ligne', offline: 'Agent hors ligne', you: 'Vous', agent: 'Agent',
-      queue: 'Mise en relation — {n} devant vous', queueWait: 'Mise en relation avec un agent…',
+      queue: 'Mise en relation — {n} devant vous',
       joined: '{name} a rejoint la discussion', transferred: '{name} vous répond',
       closed: 'Cette conversation est terminée', agentOffline: "L'agent est hors ligne, nous répondrons bientôt",
       queueTimeout: "Cette conversation s'est terminée automatiquement après une attente trop longue",
@@ -115,7 +115,7 @@
       greeting: '¡Hola! ¿En qué puedo ayudarte?',
       launcher: 'Chat', send: 'Enviar', placeholder: 'Escribe un mensaje…', connecting: 'Conectando…',
       online: 'Agente en línea', offline: 'Agente desconectado', you: 'Tú', agent: 'Agente',
-      queue: 'Conectándote con un agente — {n} delante', queueWait: 'Conectándote con un agente…',
+      queue: 'Conectándote con un agente — {n} delante',
       joined: '{name} se ha unido al chat', transferred: '{name} te atiende ahora',
       closed: 'Esta conversación ha finalizado', agentOffline: 'El agente se desconectó, responderemos pronto',
       queueTimeout: 'Esta conversación finalizó automáticamente tras esperar demasiado',
@@ -1030,19 +1030,6 @@
       attrs.style = script.getAttribute('data-style') || '';
       attrs.skin = script.getAttribute('data-skin') || '';
       attrs.auto = script.getAttribute('data-auto');
-      attrs.demoQueueStart = script.getAttribute('data-demo-queue') || '';
-      attrs.demoQueueMin = script.getAttribute('data-demo-queue-min') || '';
-      attrs.demoQueueMax = script.getAttribute('data-demo-queue-max') || '';
-      attrs.demoQueueStep = script.getAttribute('data-demo-queue-step') || '';
-      attrs.demoQueueInterval = script.getAttribute('data-demo-queue-interval') || '';
-      attrs.demoQueueMinWait = script.getAttribute('data-demo-queue-min-wait') || '';
-      attrs.demoQueueMaxWait = script.getAttribute('data-demo-queue-max-wait') || '';
-      // The staged queue countdown is an opt-in showcase: it runs only when the
-      // embed carries a data-demo-queue* attribute, so a real site connects the
-      // visitor to a human without any artificial wait.
-      attrs.demoQueue = Array.prototype.some.call(script.attributes, function (attr) {
-        return attr.name.indexOf('data-demo-queue') === 0;
-      });
     }
     if (!attrs.api) {
       if (window.TEXTAI_API_BASE) attrs.api = window.TEXTAI_API_BASE;
@@ -1065,10 +1052,6 @@
       agentOnline: false,
       agentName: '',
       queueAhead: 0,
-      demoQueueActive: false,
-      demoQueueAhead: 0,
-      demoQueueDone: false,
-      demoQueueWaitTimer: null,
       attempts: 0,
       faqPath: [],
       started: false,
@@ -1458,7 +1441,7 @@
     var faqs = this.config && this.config.faqs || [];
     // The questions are the visitor's self-service entry point, so they show up
     // as soon as the panel opens instead of waiting for an agent to be online.
-    var canShow = !this.state.closed && !this.state.demoQueueActive && faqs.length > 0;
+    var canShow = !this.state.closed && faqs.length > 0;
     this.el.quick.setAttribute('data-show', canShow ? '1' : '0');
     this.el.quickTitle.textContent = this.t.quickTitle || LOCALES.en.quickTitle;
     this.el.quickList.innerHTML = '';
@@ -1749,72 +1732,6 @@
       });
   };
 
-  // Queue simulation for the demo sites. It is started by "talk to human",
-  // never on open: the visitor browses the questions first, and only a transfer
-  // request makes the widget sit through a random wait and then report a queue
-  // of a hundred-odd people that counts down until an agent picks it up.
-  Widget.prototype.startDemoQueue = function () {
-    var self = this;
-    if (this.state.demoQueueDone || this.state.demoQueueActive) return;
-
-    var minQueue = parseInt(this.options.demoQueueMin, 10);
-    var maxQueue = parseInt(this.options.demoQueueMax, 10);
-    if (!(minQueue > 100)) minQueue = 120;
-    if (!(maxQueue >= minQueue)) maxQueue = Math.max(minQueue, 199);
-    var start = parseInt(this.options.demoQueueStart, 10);
-    if (!(start > 100)) {
-      start = Math.floor(Math.random() * (maxQueue - minQueue + 1)) + minQueue;
-    }
-
-    var interval = parseInt(this.options.demoQueueInterval, 10);
-    if (!(interval > 0)) interval = 1000;
-    var minWait = parseInt(this.options.demoQueueMinWait, 10);
-    if (!(minWait > 0)) minWait = 3000;
-    var maxWait = parseInt(this.options.demoQueueMaxWait, 10);
-    if (!(maxWait > minWait)) maxWait = 9000;
-    var totalWait = Math.floor(Math.random() * (maxWait - minWait + 1)) + minWait;
-    if (totalWait >= 10000) totalWait = 9999;
-    var ticks = Math.max(1, Math.ceil(totalWait / interval));
-    var step = parseInt(this.options.demoQueueStep, 10);
-    if (!(step > 0)) step = Math.ceil(start / ticks);
-
-    this.state.demoQueueActive = true;
-    // Before the queue is known the panel stays in the "connecting" state, so
-    // demoQueueAhead is deliberately left at zero for this first phase.
-    this.state.demoQueueAhead = 0;
-    this.state.agentOnline = false;
-    this.state.agentName = '';
-    this.state.closed = false;
-    this.setComposerEnabled(false);
-    this.refreshStatus();
-    this.renderQuickReplies();
-
-    clearTimeout(this.state.demoQueueWaitTimer);
-    this.state.demoQueueWaitTimer = setTimeout(function () {
-      self.state.demoQueueWaitTimer = null;
-      self.state.demoQueueAhead = start;
-      self.refreshStatus();
-
-      clearInterval(self.state.demoQueueTimer);
-      self.state.demoQueueTimer = setInterval(function () {
-        self.state.demoQueueAhead = Math.max(0, self.state.demoQueueAhead - step);
-        if (self.state.demoQueueAhead === 0) {
-          clearInterval(self.state.demoQueueTimer);
-          self.state.demoQueueTimer = null;
-          self.state.demoQueueActive = false;
-          self.state.demoQueueDone = true;
-          self.state.queueAhead = 0;
-          self.state.agentOnline = true;
-          self.setComposerEnabled(true);
-          self.refreshStatus();
-          self.renderQuickReplies();
-          return;
-        }
-        self.refreshStatus();
-      }, interval);
-    }, totalWait);
-  };
-
   Widget.prototype.api = function (path) {
     return (this.options.api || '').replace(/\/$/, '') + path;
   };
@@ -1824,21 +1741,26 @@
     return base + '/ws?role=visitor';
   };
 
-  // The visitor identity (token included) lives in sessionStorage, not
-  // localStorage, so every browser tab is a visitor of its own. A shared token
-  // would let two tabs resume the same conversation and mirror each other's
-  // messages. A reload inside one tab still resumes the thread, because
-  // sessionStorage survives reloads within that tab.
+  // The visitor identity (token included) is remembered per site and per
+  // calendar day in localStorage: a visitor who comes back within the same day
+  // resumes the same conversation, while a new day starts a fresh thread. The
+  // date is part of the key, so yesterday's record is never read as today's.
+  Widget.prototype.identityKey = function () {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return this.storageKey + '.' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  };
+
   Widget.prototype.syncIdentity = function () {
     var stored = null;
-    try { stored = JSON.parse(sessionStorage.getItem(this.storageKey) || 'null'); } catch (err) { stored = null; }
+    try { stored = JSON.parse(localStorage.getItem(this.identityKey()) || 'null'); } catch (err) { stored = null; }
     if (!stored) stored = {};
     this.identity = stored;
     this.persistIdentity();
   };
 
   Widget.prototype.persistIdentity = function () {
-    try { sessionStorage.setItem(this.storageKey, JSON.stringify(this.identity)); } catch (err) { /* storage disabled */ }
+    try { localStorage.setItem(this.identityKey(), JSON.stringify(this.identity)); } catch (err) { /* storage disabled */ }
   };
 
   // greetingText returns the operator-configured welcome message, falling back
@@ -1956,7 +1878,6 @@
         this.refreshStatus();
         break;
       case 'presence':
-        if (this.state.demoQueueActive) break;
         this.state.agentOnline = !!frame.data.agentOnline;
         this.state.queueAhead = frame.data.queuedAhead || 0;
         this.refreshStatus();
@@ -1977,13 +1898,11 @@
         this.showTyping(frame.data);
         break;
       case 'conversation.assigned':
-        if (this.state.demoQueueActive) break;
         this.state.agentName = (frame.data.agent && frame.data.agent.name) || '';
         this.state.agentOnline = true;
         this.refreshStatus();
         break;
       case 'conversation.queued':
-        if (this.state.demoQueueActive) break;
         this.state.closed = false;
         this.refreshStatus();
         break;
@@ -2003,14 +1922,6 @@
   Widget.prototype.refreshStatus = function () {
     if (this.state.closed) {
       this.setStatus(this.t.closed, false);
-      return;
-    }
-    if (this.state.demoQueueActive) {
-      // Zero ahead means the random wait is still running and the queue size is
-      // not known yet, so the visitor sees the transfer notice instead of "0".
-      this.setStatus(this.state.demoQueueAhead > 0
-        ? interpolate(this.t.queue, { n: this.state.demoQueueAhead })
-        : (this.t.queueWait || LOCALES.en.queueWait), false);
       return;
     }
     if (!this.state.agentOnline) {
@@ -2163,7 +2074,6 @@
   Widget.prototype.requestHuman = function () {
     this.startChat();
     this.sendText(this.t.humanRequestMessage || LOCALES.en.humanRequestMessage);
-    if (this.options.demoQueue) this.startDemoQueue();
     this.renderQuickReplies();
   };
 
@@ -2415,8 +2325,6 @@
   Widget.prototype.destroy = function () {
     this.stopHeartbeat();
     this.state.closed = true;
-    clearTimeout(this.state.demoQueueWaitTimer);
-    clearInterval(this.state.demoQueueTimer);
     if (this.themeTimer) clearInterval(this.themeTimer);
     if (this.onViewport) {
       window.removeEventListener('resize', this.onViewport);
