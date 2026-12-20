@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 访客洞察</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  .hero{ margin-top:40px; display:grid; grid-template-columns:.56fr .44fr; gap:66px; align-items:stretch; }
+
+  /* 主角：按真实结构重绘的「访客档案」面板 */
+  .panel .bd{ padding:0; }
+  .panel .bar .tag{ font-family:var(--mono); font-size:16px; letter-spacing:.06em; color:var(--muted); }
+  .vrow{
+    display:grid; grid-template-columns:214px 1fr auto;
+    align-items:center; gap:22px;
+    padding:17px 24px;
+    border-bottom:1px solid var(--rule);
+  }
+  .vrow:last-child{ border-bottom:0; }
+  .vrow .k{ font-family:var(--mono); font-size:16px; letter-spacing:.06em; color:var(--muted); }
+  .vrow .v{ font-size:24px; line-height:1.25; color:var(--ink); }
+  .vrow .v.mono{ font-family:var(--mono); font-variant-numeric:tabular-nums; }
+  .vrow .tag{ font-family:var(--mono); font-size:16px; color:var(--muted); }
+  .vrow.ip .v{ color:var(--signal-text); }
+  .vrow .dot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--signal); vertical-align:middle; margin-right:10px; }
+
+  .side{ display:flex; flex-direction:column; gap:38px; padding-top:8px; }
+  .side .feats{ display:flex; flex-direction:column; gap:26px; margin-top:auto; }
+
+  .row3{
+    margin-top:40px; padding-top:38px; border-top:1px solid var(--rule-strong);
+    display:grid; grid-template-columns:repeat(3,1fr); gap:52px;
+  }
+  .row3 .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .row3 h3{ margin-top:14px; font-size:26px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .row3 p{ margin-top:12px; font-size:24px; line-height:1.5; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">访客洞察 / Visitor insights</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">同一个访客，认得出。</h2>
+    <p class="secsub">换页、刷新、隔天回访——坐席看到的仍是同一个人，带着完整的上下文与来源。</p>
+
+    <div class="hero">
+      <div class="panel">
+        <div class="bar">
+          <span class="ttl">访客档案</span>
+          <span class="grow"></span>
+          <span class="tag">sample data · 演示数据</span>
+        </div>
+        <div class="bd">
+          <div class="vrow ip"><span class="k">IP</span><span class="v mono">203.0.113.42</span><span class="tag">可关闭</span></div>
+          <div class="vrow"><span class="k">DEVICE</span><span class="v">macOS / Safari</span><span class="tag">桌面</span></div>
+          <div class="vrow"><span class="k">SOURCE</span><span class="v">google.com / 定价页</span><span class="tag">自然搜索</span></div>
+          <div class="vrow"><span class="k">FIRST SEEN</span><span class="v">今天 09:14</span><span class="tag">当天</span></div>
+          <div class="vrow"><span class="k">SESSIONS</span><span class="v">3 次 / 同一身份</span><span class="tag">已归并</span></div>
+          <div class="vrow"><span class="k">NOW</span><span class="v"><span class="dot"></span>在「定价」页 / 活跃</span><span class="tag">实时</span></div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="stat">
+          <span class="v num">1<small>位</small></span>
+          <span class="l">同日归并为一个访客</span>
+          <span class="e">ONE VISITOR PER DAY</span>
+        </div>
+        <div class="feats">
+          <div class="feat"><span class="mk"></span><div><h4>身份连续</h4><p>换页、刷新、隔天回访，都算同一个人。</p></div></div>
+          <div class="feat"><span class="mk hollow"></span><div><h4>来源归因</h4><p>从哪个页面、哪个渠道进来，看得见。</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row3">
+      <div>
+        <div class="bt">PRIVACY</div>
+        <h3>IP 可一键关闭</h3>
+        <p>后台开关一关，接口即刻不再返回访客 IP。</p>
+      </div>
+      <div>
+        <div class="bt">CONTEXT</div>
+        <h3>带着上下文接手</h3>
+        <p>历史会话、标签与备注，坐席一屏看全。</p>
+      </div>
+      <div>
+        <div class="bt">SAME-DAY</div>
+        <h3>记录只留当天</h3>
+        <p>访客记录按天保留，减少长期留存风险。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>16 / 21</span><span>访客洞察 / Visitor insights</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

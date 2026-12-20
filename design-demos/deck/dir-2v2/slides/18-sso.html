@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 单点登录</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  /* ── 主角：一次新登录，把旧会话顶上线下 ── */
+  .handoff{ margin-top:52px; display:grid; grid-template-columns:1fr 220px 1fr; align-items:stretch; }
+  .dev{ border:1px solid var(--rule-strong); display:flex; flex-direction:column; }
+  .dev .devhd{ display:flex; align-items:baseline; gap:16px; padding:24px 28px 20px; border-bottom:1px solid var(--rule); }
+  .dev .devhd .dt{ font-size:26px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .dev .devhd .dd{ font-family:var(--mono); font-size:16px; letter-spacing:.04em; color:var(--muted); }
+  .dev .devbd{ padding:24px 28px 30px; display:flex; flex-direction:column; gap:14px; }
+  .dev .devbd .line{ display:flex; align-items:baseline; gap:14px; font-size:24px; line-height:1.3; color:var(--ink-soft); }
+  .dev .devbd .line .lk{ font-family:var(--mono); font-size:16px; letter-spacing:.06em; color:var(--muted); }
+  .dev .devbd .line .mono{ font-family:var(--mono); font-size:18px; letter-spacing:.03em; }
+  .dev .devft{ margin-top:auto; padding:17px 28px; border-top:1px solid var(--rule); font-family:var(--mono); font-size:16px; letter-spacing:.06em; }
+  .dev.old{ border-top:2px solid var(--rule-strong); background:#f4f3ee; }
+  .dev.old .dt, .dev.old .devbd .line{ color:var(--muted); }
+  .dev.old .devft{ color:var(--muted); }
+  .dev.new{ border-top:2px solid var(--signal); }
+  .dev.new .devft{ color:var(--signal-text); }
+  .dev .devft .dot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--signal); vertical-align:middle; margin-right:10px; }
+
+  .mid{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; }
+  .mid .arw{ font-family:var(--mono); font-size:34px; line-height:1; color:var(--signal); }
+  .mid .mt{ font-size:20px; font-weight:600; color:var(--ink); }
+  .mid .md{ font-family:var(--mono); font-size:15px; letter-spacing:.04em; color:var(--muted); }
+
+  .row3{
+    margin-top:46px; padding-top:38px; border-top:1px solid var(--rule-strong);
+    display:grid; grid-template-columns:repeat(3,1fr); gap:52px;
+  }
+  .row3 .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .row3 h3{ margin-top:14px; font-size:26px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .row3 p{ margin-top:12px; font-size:24px; line-height:1.5; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">单点登录 / Single sign-on</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">一个账号，只在一处在线。</h2>
+    <p class="secsub">新登录即时顶掉旧会话；被顶掉的令牌在接口、长连接与上传链路上统统失效，杜绝账号共享。</p>
+
+    <div class="handoff">
+      <div class="dev old">
+        <div class="devhd"><span class="dt">设备 A</span><span class="dd">旧会话</span></div>
+        <div class="devbd">
+          <div class="line"><span class="lk">坐席</span><span>张明</span></div>
+          <div class="line"><span class="lk">session</span><span class="mono">…a91f</span></div>
+        </div>
+        <div class="devft">已下线 / REVOKED</div>
+      </div>
+
+      <div class="mid" aria-hidden="true">
+        <span class="arw">→</span>
+        <span class="mt">新登录</span>
+        <span class="md">通知旧连接</span>
+      </div>
+
+      <div class="dev new">
+        <div class="devhd"><span class="dt">设备 B</span><span class="dd">新会话</span></div>
+        <div class="devbd">
+          <div class="line"><span class="lk">坐席</span><span>张明</span></div>
+          <div class="line"><span class="lk">session</span><span class="mono">…7c4e</span></div>
+        </div>
+        <div class="devft"><span class="dot"></span>在线 / ACTIVE</div>
+      </div>
+    </div>
+
+    <div class="row3">
+      <div>
+        <div class="bt">SCOPE</div>
+        <h3>两类账号都管</h3>
+        <p>公司后台坐席账号与平台控制台账号，同一套规则。</p>
+      </div>
+      <div>
+        <div class="bt">NOTIFY</div>
+        <h3>即时感知</h3>
+        <p>被顶号的一端立即收到通知并退回登录页。</p>
+      </div>
+      <div>
+        <div class="bt">TOKENS</div>
+        <h3>旧令牌全失效</h3>
+        <p>接口、WebSocket 与上传链路一律拒绝旧会话。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>18 / 21</span><span>单点登录 / Single sign-on</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

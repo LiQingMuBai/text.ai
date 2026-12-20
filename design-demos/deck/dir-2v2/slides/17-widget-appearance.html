@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 组件外观</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  /* ── 主角：四款皮肤，各画一枚真实组件 ── */
+  .skins{ margin-top:44px; display:grid; grid-template-columns:repeat(4,1fr); gap:26px; }
+  .skin{ border:1px solid var(--rule-strong); display:flex; flex-direction:column; }
+  .skin .demo{ height:212px; position:relative; display:grid; place-items:center; border-bottom:1px solid var(--rule); }
+  .skin .meta{ padding:22px 22px 26px; }
+  .skin .sn{ font-size:25px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .skin .st{ margin-top:7px; font-family:var(--mono); font-size:16px; letter-spacing:.04em; color:var(--muted); }
+  .skin .sd{ margin-top:14px; font-size:18px; line-height:1.5; color:var(--ink-soft); }
+
+  /* mini widget：一块面板 + 一枚入口圆钮 */
+  .mini{ position:relative; width:168px; height:156px; }
+  .mini .p{ position:absolute; left:0; top:0; width:168px; height:112px; border-radius:11px; box-shadow:0 12px 26px rgba(28,24,16,.18); }
+  .mini .lh{ position:absolute; height:6px; border-radius:3px; }
+  .mini .disc{ position:absolute; right:0; bottom:0; width:46px; height:46px; border-radius:50%; box-shadow:0 9px 20px rgba(28,24,16,.24); }
+
+  /* thought · 安静的记录纸 */
+  .s-thought .demo{ background:#f4f3ee; }
+  .s-thought .p{ background:#fff; border:1px solid #e6e4dd; }
+  .s-thought .p::before{ content:""; position:absolute; left:18px; right:18px; top:38px; height:1px; background:#e6e4dd; }
+  .s-thought .lh{ background:#d9d6cc; }
+  .s-thought .disc{ background:#141414; border:3px solid #d4af37; }
+
+  /* warm · 暖意客服 */
+  .s-warm .demo{ background:#efe6d3; }
+  .s-warm .p{ background:#fbf6ea; border:1px solid #ddcaa4; }
+  .s-warm .lh{ background:#dcc9a4; }
+  .s-warm .disc{ background:#d4af37; }
+
+  /* offset · 墨黑错位 */
+  .s-offset .demo{ background:#0e0d0b; }
+  .s-offset .p{ background:#14120f; border:1px solid #2a2620; }
+  .s-offset .lh{ background:repeating-linear-gradient(90deg,#d4af37 0 9px,#f4eee0 9px 14px,#14120f 14px 23px); }
+  .s-offset .disc{ background:#14120f; border:3px solid #d4af37; }
+
+  /* azure · 蔚蓝信号 */
+  .s-azure .demo{ background:#eef3fb; }
+  .s-azure .p{ background:#fff; border:1px solid #dbe6f7; }
+  .s-azure .lh{ background:#dbe6f7; }
+  .s-azure .disc{ background:#1f6feb; }
+
+  /* ── 形态与组合 ── */
+  .lower{ margin-top:44px; padding-top:38px; border-top:1px solid var(--rule-strong); display:grid; grid-template-columns:1.05fr .95fr; gap:70px; }
+  .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .shapes{ margin-top:26px; display:flex; align-items:center; gap:52px; }
+  .sh{ display:flex; align-items:center; gap:18px; }
+  .sh .bub{ width:46px; height:46px; border-radius:50%; background:var(--ink); }
+  .sh .barx{ width:224px; height:46px; border-radius:23px; background:var(--rule); display:flex; align-items:center; padding:0 6px; }
+  .sh .barx i{ flex:1; height:7px; border-radius:4px; background:var(--dim); margin-right:12px; }
+  .sh .barx em{ width:34px; height:34px; border-radius:50%; background:var(--ink); }
+  .sh .cap{ font-size:20px; color:var(--ink); }
+  .sh .cap b{ font-family:var(--mono); font-size:18px; font-weight:600; letter-spacing:.03em; }
+  .cmp{ margin-top:26px; font-size:24px; line-height:1.55; color:var(--ink-soft); max-width:720px; }
+  .cmp b{ color:var(--ink); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">组件外观 / Widget appearance</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">同一枚组件，四种语气。</h2>
+    <p class="secsub">皮肤随 SDK 一同分发，只改外观、不动行为；再加两种形态，与浅色深色自由组合。</p>
+
+    <div class="skins">
+      <div class="skin s-thought">
+        <div class="demo">
+          <div class="mini">
+            <div class="p"></div>
+            <span class="lh" style="left:18px;top:24px;width:100px"></span>
+            <span class="lh" style="left:18px;top:52px;width:66px"></span>
+            <span class="disc"></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="sn">安静的记录纸</div>
+          <div class="st">thought</div>
+          <div class="sd">实体圆钮入口，消息以发丝线分隔成一行行记录。</div>
+        </div>
+      </div>
+
+      <div class="skin s-warm">
+        <div class="demo">
+          <div class="mini">
+            <div class="p"></div>
+            <span class="lh" style="left:18px;top:24px;width:100px"></span>
+            <span class="lh" style="left:18px;top:52px;width:66px"></span>
+            <span class="disc"></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="sn">暖意客服</div>
+          <div class="st">warm</div>
+          <div class="sd">暖纸底与衬线语气，一笔金色活结锚定欢迎页。</div>
+        </div>
+      </div>
+
+      <div class="skin s-offset">
+        <div class="demo">
+          <div class="mini">
+            <div class="p"></div>
+            <span class="lh" style="left:18px;top:24px;width:100px"></span>
+            <span class="lh" style="left:18px;top:52px;width:66px"></span>
+            <span class="disc"></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="sn">墨黑错位</div>
+          <div class="st">offset</div>
+          <div class="sd">深墨面板配没对准的墨金条纹，浓烈、像套印。</div>
+        </div>
+      </div>
+
+      <div class="skin s-azure">
+        <div class="demo">
+          <div class="mini">
+            <div class="p"></div>
+            <span class="lh" style="left:18px;top:24px;width:100px"></span>
+            <span class="lh" style="left:18px;top:52px;width:66px"></span>
+            <span class="disc"></span>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="sn">蔚蓝信号</div>
+          <div class="st">azure</div>
+          <div class="sd">干净浅色面板，一枚冷静的蓝色圆钮入口。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lower">
+      <div>
+        <div class="bt">形态 / FORM</div>
+        <div class="shapes">
+          <div class="sh">
+            <span class="bub" aria-hidden="true"></span>
+            <span class="cap"><b>bubble</b> / 仅圆形气泡</span>
+          </div>
+          <div class="sh">
+            <span class="barx" aria-hidden="true"><i></i><em></em></span>
+            <span class="cap"><b>bar</b> / 输入条 + 圆钮</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="bt">组合 / COMPOSE</div>
+        <p class="cmp"><b>4 款皮肤</b> × <b>2 种形态</b> × 浅色 / 深色，三轴彼此正交，随取随换。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>17 / 21</span><span>组件外观 / Widget appearance</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>
