@@ -22,6 +22,12 @@
     .note code { padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: var(--fg); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
     .note pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--surface-2); overflow-x: auto; }
     .note pre code { display: block; padding: 0; background: none; white-space: pre; }
+    .note-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .lang-switch { display: flex; gap: 6px; flex: none; }
+    .lang-switch button { font: inherit; font-size: 12px; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+    .lang-switch button.active { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+    .lang { display: none; }
+    .lang.active { display: block; }
   </style>
 </head>
 <body>
@@ -39,8 +45,14 @@
     <p>This page behaves like any third-party website. The live-chat widget lives in the bottom-right corner and is injected with a single script tag.</p>
   </section>
 
-  <div class="note">
-    <h2>本页所用嵌入代码 / Embed snippet used by this page</h2>
+  <div class="note" id="embed-note">
+    <div class="note-head">
+      <h2>本页所用嵌入代码 / Embed snippet used by this page</h2>
+      <div class="lang-switch">
+        <button type="button" data-lang="zh" class="active">中文</button>
+        <button type="button" data-lang="en">English</button>
+      </div>
+    </div>
     <pre><code>&lt;script src="/widget.js?v=20261219c"
   data-site="demo-site"
   data-api="https://demo.masion.work"
@@ -49,47 +61,95 @@
   data-style="bubble"
   async&gt;&lt;/script&gt;</code></pre>
 
-    <h3>中文接入说明 · 引入 widget.js，并带入第三方用户名</h3>
-    <p>
-      把下面这一行脚本放在页面的 <code>&lt;/body&gt;</code> 之前，即可引入客服组件。<code>src</code> 指向你的
-      TextAI 主机，<code>data-site</code> 填你的站点 key（必填，用来确定租户）。组件默认会自动挂载；只有当你想
-      自己挑时机初始化时，才加 <code>data-auto="false"</code> 并调用 <code>TextAI.init()</code>。
-      <code>data-locale</code> / <code>data-style</code> / <code>data-skin</code> / <code>data-theme</code> 都是可选项。
-    </p>
-    <pre><code>&lt;script src="https://YOUR_HOST/widget.js?v=20261219c"
+    <div class="lang lang-zh active" data-lang="zh">
+      <h3>中文接入说明 · 引入 widget.js，并带入第三方用户名</h3>
+      <p>
+        把下面这一行脚本放在页面的 <code>&lt;/body&gt;</code> 之前，即可引入客服组件。<code>src</code> 指向你的
+        TextAI 主机，<code>data-site</code> 填你的站点 key（必填，用来确定租户）。组件默认会自动挂载；只有当你想
+        自己挑时机初始化时，才加 <code>data-auto="false"</code> 并调用 <code>TextAI.init()</code>。
+        <code>data-locale</code> / <code>data-style</code> / <code>data-skin</code> / <code>data-theme</code> 都是可选项。
+      </p>
+      <pre><code>&lt;script src="https://YOUR_HOST/widget.js?v=20261219c"
   data-site="你的站点KEY"
   async&gt;&lt;/script&gt;</code></pre>
 
-    <p>
-      <strong>带入第三方用户名：</strong>如果第三方系统已经知道当前登录用户是谁，可以把名字一并带进来，坐席端
-      就会直接显示真实姓名，而不是匿名的访客 id。两种方式任选其一：
-    </p>
-    <p>
-      ① 静态：把名字写进 <code>data-name</code> 属性，不需要写任何 JS（超过 64 个字符会被自动截断）：
-    </p>
-    <pre><code>&lt;script src="https://YOUR_HOST/widget.js?v=20261219c"
+      <p>
+        <strong>带入第三方用户名：</strong>如果第三方系统已经知道当前登录用户是谁，可以把名字一并带进来，坐席端
+        就会直接显示真实姓名，而不是匿名的访客 id。两种方式任选其一：
+      </p>
+      <p>
+        ① 静态：把名字写进 <code>data-name</code> 属性，不需要写任何 JS（超过 64 个字符会被自动截断）：
+      </p>
+      <pre><code>&lt;script src="https://YOUR_HOST/widget.js?v=20261219c"
   data-site="你的站点KEY"
   data-name="张三"
   async&gt;&lt;/script&gt;</code></pre>
-    <p>
-      ② 动态：如果名字要等用户登录后才知道，用 JS 接口 <code>TextAI.identify({ name })</code> 传入。它优先于
-      <code>data-name</code>；若会话已在进行，会自动重连，让坐席端立即看到新名字：
-    </p>
-    <pre><code>TextAI.identify({ name: '张三' });  // 加载前、加载后调用都可以</code></pre>
-    <p>
-      本 demo 采用的是第 ② 种：在 <code>textai:ready</code> 时随机生成一个英文名，通过
-      <code>TextAI.identify({ name })</code> 传入，再调用 <code>TextAI.init()</code> 启动。注意：带入的名字只是
-      给坐席端看的展示名，不作为身份凭证，也不参与鉴权。
-    </p>
-    <p>
-      另外，本 demo 页部署在平台根域、本身没有租户 API，所以在上面片段里额外用 <code>data-api</code> 指向了租户
-      主机；你自己的站点一般不需要这一项。
-    </p>
+      <p>
+        ② 动态：如果名字要等用户登录后才知道，用 JS 接口 <code>TextAI.identify({ name })</code> 传入。它优先于
+        <code>data-name</code>；若会话已在进行，会自动重连，让坐席端立即看到新名字：
+      </p>
+      <pre><code>TextAI.identify({ name: '张三' });  // 加载前、加载后调用都可以</code></pre>
+      <p>
+        本 demo 采用的是第 ② 种：在 <code>textai:ready</code> 时随机生成一个英文名，通过
+        <code>TextAI.identify({ name })</code> 传入，再调用 <code>TextAI.init()</code> 启动。注意：带入的名字只是
+        给坐席端看的展示名，不作为身份凭证，也不参与鉴权。
+      </p>
+      <p>
+        另外，本 demo 页部署在平台根域、本身没有租户 API，所以在上面片段里额外用 <code>data-api</code> 指向了租户
+        主机；你自己的站点一般不需要这一项。
+      </p>
+      <h3>试一试</h3>
+      <p>
+        在另一个窗口打开 <a href="/admin/">/admin/</a>，登录后即可回复本页发出的消息。
+      </p>
+    </div>
 
-    <h3>试一试 / Try it</h3>
-    <p>
-      在另一个窗口打开 <a href="/admin/">/admin/</a>，登录后即可回复本页发出的消息。
-    </p>
+    <div class="lang lang-en" data-lang="en">
+      <h3>Embed guide · Load widget.js and pass a third-party user name</h3>
+      <p>
+        Place the script line below just before <code>&lt;/body&gt;</code> to load the chat widget. <code>src</code>
+        points to your TextAI host, and <code>data-site</code> is your site key (required — it identifies the tenant).
+        The widget auto-mounts by default; add <code>data-auto="false"</code> only when you want to choose the timing
+        yourself and call <code>TextAI.init()</code>. <code>data-locale</code> / <code>data-style</code> /
+        <code>data-skin</code> / <code>data-theme</code> are all optional.
+      </p>
+      <pre><code>&lt;script src="https://YOUR_HOST/widget.js?v=20261219c"
+  data-site="YOUR_SITE_KEY"
+  async&gt;&lt;/script&gt;</code></pre>
+
+      <p>
+        <strong>Pass a third-party user name:</strong> if your system already knows who the signed-in user is, pass the
+        name along and the operator console will show the real name instead of an anonymous visitor id. Pick either
+        approach:
+      </p>
+      <p>
+        ① Static — put the name in the <code>data-name</code> attribute; no JS needed (names longer than 64 characters
+        are truncated):
+      </p>
+      <pre><code>&lt;script src="https://YOUR_HOST/widget.js?v=20261219c"
+  data-site="YOUR_SITE_KEY"
+  data-name="Jane Doe"
+  async&gt;&lt;/script&gt;</code></pre>
+      <p>
+        ② Dynamic — if the name is only known after the user logs in, pass it with the JS API
+        <code>TextAI.identify({ name })</code>. It takes precedence over <code>data-name</code>; if a session is
+        already active the widget reconnects so the operator sees the new name right away:
+      </p>
+      <pre><code>TextAI.identify({ name: 'Jane Doe' });  // call it before or after load</code></pre>
+      <p>
+        This demo uses approach ②: on <code>textai:ready</code> it generates a random name, passes it via
+        <code>TextAI.identify({ name })</code>, then calls <code>TextAI.init()</code>. Note: the name is only a
+        display label for the operator — it is not an identity credential and is not used for authentication.
+      </p>
+      <p>
+        Also, this demo page is served from the platform root domain and has no tenant API of its own, so the snippet
+        above adds <code>data-api</code> to point at a tenant host. Your own site normally does not need it.
+      </p>
+      <h3>Try it</h3>
+      <p>
+        Open <a href="/admin/">/admin/</a> in another window, sign in, and you can reply to messages sent from this page.
+      </p>
+    </div>
   </div>
 
   <!-- ==== the entire integration: one line + an identify() call ==== -->
@@ -112,6 +172,27 @@
       }
       if (window.TextAI && window.TextAI.__ready) mount();
       else document.addEventListener('textai:ready', mount);
+    })();
+  </script>
+  <script>
+    // Language switch for the embed guide (中文 / English).
+    (function () {
+      var note = document.getElementById('embed-note');
+      if (!note) return;
+      var buttons = note.querySelectorAll('.lang-switch button');
+      var blocks = note.querySelectorAll('.lang');
+      function setLang(lang) {
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].classList.toggle('active', buttons[i].getAttribute('data-lang') === lang);
+        }
+        for (var j = 0; j < blocks.length; j++) {
+          blocks[j].classList.toggle('active', blocks[j].getAttribute('data-lang') === lang);
+        }
+      }
+      for (var k = 0; k < buttons.length; k++) {
+        buttons[k].addEventListener('click', function () { setLang(this.getAttribute('data-lang')); });
+      }
+      setLang(navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
     })();
   </script>
 </body>
