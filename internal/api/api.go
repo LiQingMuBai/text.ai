@@ -25,7 +25,7 @@ import (
 // widgetVersion is appended to the widget.js URL as a cache-busting query
 // parameter. Bump it whenever the visitor SDK changes so third-party sites
 // always fetch the latest build instead of a stale browser-cached copy.
-const widgetVersion = "20261219b"
+const widgetVersion = "20261219c"
 
 // API wires the HTTP layer to the service core.
 type API struct {
@@ -271,6 +271,11 @@ const maxNavItems = 8
 // The welcome message is a single line of visitor-facing copy, so it is capped
 // to keep it readable inside the widget bubble.
 const maxGreetingRunes = 300
+
+// maxVisitorNameRunes caps a host-supplied visitor name. The name is a display
+// label claimed by the embedding page, so it is kept short to protect the
+// console layout and to bound what a hostile page can inject.
+const maxVisitorNameRunes = 64
 
 // widgetLocales are the locales a site may pin for the visitor widget. "auto"
 // follows each visitor's browser language instead of forcing one language on
@@ -625,7 +630,11 @@ func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
 			visitorID = claims.Subject
 		}
 	}
-	session, err := a.svc.OpenVisitorSession(r.Context(), req.SiteKey, visitorID, req.Name, req.Meta, ratelimit.ClientIP(r))
+	// The name is a display label claimed by the embedding page, never a proof
+	// of identity: it is trimmed and length-capped before it is stored so a
+	// hostile host cannot flood the console with an oversized label.
+	name := truncateRunes(strings.TrimSpace(req.Name), maxVisitorNameRunes)
+	session, err := a.svc.OpenVisitorSession(r.Context(), req.SiteKey, visitorID, name, req.Meta, ratelimit.ClientIP(r))
 	if err != nil {
 		slog.Error("open visitor session", "error", err)
 		writeError(w, http.StatusInternalServerError, "session_failed", "could not open the session")

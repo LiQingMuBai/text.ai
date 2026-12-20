@@ -1018,6 +1018,19 @@
     return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
 
+  // MAX_NAME_CHARS caps a host-supplied visitor name. The name is only a
+  // display label claimed by the embedding page; it is never used for identity
+  // or authorisation, so it is just trimmed, stripped of control characters
+  // and length-capped.
+  var MAX_NAME_CHARS = 64;
+
+  function sanitizeName(value) {
+    if (typeof value !== 'string') return '';
+    var clean = value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+    var chars = Array.from(clean);
+    return chars.length > MAX_NAME_CHARS ? chars.slice(0, MAX_NAME_CHARS).join('') : clean;
+  }
+
   function loadScriptConfig() {
     var script = document.currentScript || document.querySelector('script[src*="widget.js"]');
     var attrs = {};
@@ -1029,6 +1042,9 @@
       attrs.style = script.getAttribute('data-style') || '';
       attrs.skin = script.getAttribute('data-skin') || '';
       attrs.auto = script.getAttribute('data-auto');
+      // data-name lets a server-rendered page hand over the logged-in user's
+      // display name without any script; it is a claim, not a proof.
+      attrs.name = script.getAttribute('data-name') || '';
     }
     if (!attrs.api) {
       if (window.TEXTAI_API_BASE) attrs.api = window.TEXTAI_API_BASE;
@@ -1754,12 +1770,34 @@
     var stored = null;
     try { stored = JSON.parse(localStorage.getItem(this.identityKey()) || 'null'); } catch (err) { stored = null; }
     if (!stored) stored = {};
+    // A name set via identify() (or data-name) before the first session opens
+    // must survive the reload of the stored identity.
+    if (this.identity && this.identity.name) stored.name = this.identity.name;
     this.identity = stored;
     this.persistIdentity();
   };
 
   Widget.prototype.persistIdentity = function () {
     try { localStorage.setItem(this.identityKey(), JSON.stringify(this.identity)); } catch (err) { /* storage disabled */ }
+  };
+
+  // identify records the display name an embedding site wants the operator to
+  // see. It is a claim, not a proof: the name is never used for identity or
+  // authorisation. The value is remembered with the rest of the visitor
+  // identity so a reload keeps showing the same name; when a session is
+  // already open the session is re-opened so the console picks up the change
+  // (login, rename, logout).
+  Widget.prototype.identify = function (payload) {
+    if (!payload) return;
+    var name = sanitizeName(payload.name);
+    var current = (this.identity && this.identity.name) || '';
+    if (name === current) return;
+    this.identity = this.identity || {};
+    this.identity.name = name;
+    // Before boot() there is nothing stored yet; syncIdentity() folds the name
+    // in and persists it when the session opens.
+    if (this.identity.token || this.identity.visitorId) this.persistIdentity();
+    if (this.state.session) this.openSession();
   };
 
   // greetingText returns the operator-configured welcome message, falling back
@@ -2327,15 +2365,30 @@
   var api = {
     __ready: true,
     instance: null,
+    _pendingIdentify: null,
     init: function (options) {
       var scriptConfig = loadScriptConfig();
       var merged = Object.assign({}, scriptConfig, options || {});
       if (!merged.api) merged.api = window.location.origin;
       if (!merged.site) merged.site = 'demo-site';
       var widget = new Widget(merged);
+      // Apply the display name before the session opens. An explicit
+      // identify() call wins over the data-name attribute.
+      var pending = api._pendingIdentify;
+      var name = (pending && pending.name) || merged.name || '';
+      if (name) widget.identify({ name: name });
       widget.boot();
+      api._pendingIdentify = null;
       api.instance = widget;
       return widget;
+    },
+    // identify hands over the embedding site's display name for the visitor.
+    // It is a claim, not a proof of identity, so it is never trusted beyond a
+    // console label. Calls made before init() are buffered until the widget
+    // mounts.
+    identify: function (payload) {
+      if (api.instance) { api.instance.identify(payload); return; }
+      api._pendingIdentify = payload || {};
     },
     open: function () { if (api.instance) api.instance.toggle(true); },
     close: function () { if (api.instance) api.instance.toggle(false); },

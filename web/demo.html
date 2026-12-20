@@ -35,13 +35,38 @@
 
   <div class="note">
     Embed snippet used by this page:<br />
-    <code>&lt;script src="/widget.js?v=20261219a" data-site="demo-site" data-api="https://demo.masion.work" data-style="bubble" async&gt;&lt;/script&gt;</code>
+    <code>&lt;script src="/widget.js?v=20261219c" data-site="demo-site" data-api="https://demo.masion.work" data-auto="false" data-style="bubble" async&gt;&lt;/script&gt;</code>
+    <br /><br />
+    This demo behaves like a third-party site that already knows who the visitor is: on
+    <code>textai:ready</code> it hands over a random English name via
+    <code>TextAI.identify({ name })</code> and then calls <code>TextAI.init()</code>, so the operator
+    console shows a friendly label instead of the anonymous id suffix.
     <br /><br />
     The <code>data-api</code> attribute points at a tenant host because this demo page is served from the platform root domain, which has no tenant API of its own.
     Open <a href="/admin/">/admin/</a> in another window, sign in, and reply to messages sent from here.
   </div>
 
-  <!-- ==== the entire integration: one line ==== -->
-  <script src="/widget.js?v=20261219a" data-site="demo-site" data-api="https://demo.masion.work" data-locale="en" data-style="bubble" async></script>
+  <!-- ==== the entire integration: one line + an identify() call ==== -->
+  <script src="/widget.js?v=20261219c" data-site="demo-site" data-api="https://demo.masion.work" data-locale="en" data-auto="false" data-style="bubble" async></script>
+  <script>
+    // Pretend this page knows the signed-in user. Here we just pick a random
+    // English name so the operator console shows a friendly label.
+    (function () {
+      var FIRST = ['James', 'Mary', 'Robert', 'Patricia', 'John', 'Jennifer', 'Michael', 'Linda',
+        'David', 'Elizabeth', 'William', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica',
+        'Thomas', 'Sarah', 'Charles', 'Karen'];
+      var LAST = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis',
+        'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Wilson', 'Anderson', 'Taylor', 'Moore',
+        'Jackson', 'Martin', 'Lee', 'Clark'];
+      function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+      function mount() {
+        var name = pick(FIRST) + ' ' + pick(LAST);
+        window.TextAI.identify({ name: name });
+        window.TextAI.init();
+      }
+      if (window.TextAI && window.TextAI.__ready) mount();
+      else document.addEventListener('textai:ready', mount);
+    })();
+  </script>
 </body>
 </html>

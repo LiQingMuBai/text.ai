@@ -125,19 +125,24 @@ widget.openSession()  ──POST /api/v1/visitor/session {siteKey, token, name, 
 
 ---
 
-## 7. 一个需拍板的策略：名字是否覆盖
+## 7. 名字是否覆盖（已核实：策略二为原生行为）
 
-服务端现状是「仅当访客名为空才采纳」（[service.go#L143-L147](../internal/service/service.go#L143-L147)），意味着：
+核查结论：**服务端当前已经是「宿主页传了名字就覆盖」**，无需新增分支：
 
-- **策略一（保守，现状）**：只有**新访客**（当天首次）能命名；同一访客当天再传不同名字不更新。
-  - 优点：零服务端改动，与现状一致。
-  - 缺点：第三方改了昵称/换了登录用户，坐席看到的还是旧名。
-- **策略二（宿主页权威，推荐）**：**只要宿主页传了名字就覆盖** `visitors.name`。
-  - 优点：坐席始终看到宿主页当前的权威名字。
-  - 注意：只覆盖 `name`，**不得触碰坐席私有 `visitor.note`**（[note 独立字段](../internal/model/model.go#L131)）。
-  - 代价：`OpenVisitorSession` 需加一个小分支（`if name != "" { visitor.Name = name }`）。
+- [OpenVisitorSession](../internal/service/service.go#L134-L150) 用传入的 `name` 构造 visitor，仅在**新名为空**时才回落到旧名（`if visitor.Name == "" { visitor.Name = existing.Name }`）。
+- [UpsertVisitor](../internal/store/store.go#L1088-L1102) 的冲突更新用 `name = CASE WHEN <新名> <> '' THEN <新名> ELSE <旧名> END`。
 
-> 建议采用**策略二**：既然名字来自可信度更低的宿主页、且仅用于展示，让宿主页保持权威反而更简单可预期。
+两者叠加的结果就是：
+
+- **策略二（宿主页权威）＝现状**：只要传了非空名字就覆盖 `visitors.name`；传空名则保留旧名。
+- 不存在「只有新访客能命名」的限制——同一访客再传不同名字会实时更新。
+
+约定与边界：
+
+- 只覆盖 `name`，**不得触碰坐席私有 `visitor.note`**（[独立字段](../internal/model/model.go#L131)）。
+- 因此 A 方案**服务端零逻辑改动**，只补一层清洗/长度上限（§6）。
+
+> 结论：方案 A 遵循策略二。第三方改昵称、换登录用户时，坐席端会跟着变，符合直觉。
 
 ---
 
@@ -172,9 +177,11 @@ widget.openSession()  ──POST /api/v1/visitor/session {siteKey, token, name, 
 
 | 阶段 | 内容 |
 | --- | --- |
-| **P0（本期）** | 前端 `TextAI.identify({name})` + `data-name`；服务端清洗 + 长度上限；采纳策略按 §7 选定 |
+| **P0（本期 · 已实现）** | 前端 `TextAI.identify({name})` + `data-name`；服务端清洗 + 64 runes 长度上限；采纳策略遵循 §7（策略二，原生行为） |
 | **P1** | 坐席端「未验证」标记 + `meta.nameSource`；接入示例代码（HTML / SPA） |
 | **未来（方案 B）** | 若第三方要求防伪造或跨设备稳定身份，升级为签名断言：`identify(assertion)` + `ext:<siteKey>:<sub>` 稳定映射 + 接入密钥 |
+
+> P0 落地明细：`web/widget.js` 新增 `identify()` / `sanitizeName()` / `data-name` 解析与缓冲；`internal/api/api.go` 新增 `maxVisitorNameRunes = 64` 并对 `req.Name` 做 `truncateRunes(strings.TrimSpace(...))`；`widgetVersion` bump 至 `20261219c`；新增集成测试 `TestVisitorNameIsSanitized`。服务端无需改动覆盖逻辑（§7）。
 
 ---
 
@@ -235,12 +242,17 @@ window.TextAI.identify({ name: '' });
 
 ---
 
-## 13. 待确认问题（方案 A）
+## 13. 决策记录与待确认问题（方案 A）
 
-1. **采纳策略**：采用 §7 的策略一（仅新建）还是策略二（宿主页权威覆盖）？
-2. **名字长度上限**：64 runes 是否合适（中文名 vs 昵称）？
-3. **是否同期做坐席「未验证」标识**，还是 P1 再说？
-4. **是否需要 `avatar` / `email`**：本期只做 `name`，还是预留 `avatar`（不做验签，仅展示）？
+**已决（P0 落地）**：
+
+1. **采纳策略** → **策略二（宿主页权威覆盖）**，且经核查为服务端原生行为，无需改动（§7）。
+2. **名字长度上限** → **64 runes**（`maxVisitorNameRunes`），前端 `MAX_NAME_CHARS` 同期对齐。
+
+**待确认（P1 及以后）**：
+
+3. **是否做坐席「未验证」标识**（`meta.nameSource`），还是纯 UI 约定？
+4. **是否需要 `avatar` / `email`**：本期只做 `name`，是否预留（不做验签，仅展示）？
 
 ---
 

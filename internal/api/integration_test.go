@@ -671,3 +671,25 @@ func TestImageUploadAndMessage(t *testing.T) {
 	}
 }
 
+// A host-supplied visitor name is a display label, not a proof of identity: it
+// is trimmed and length-capped before it reaches the console.
+func TestVisitorNameIsSanitized(t *testing.T) {
+	srv, _, _, _ := newStack(t)
+
+	var session service.VisitorSession
+	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{
+		"siteKey":   "demo-site",
+		"visitorId": "vis_name",
+		"name":      "  " + strings.Repeat("张", 100) + "  ",
+	}, &session, nil); code != http.StatusOK {
+		t.Fatalf("session status = %d", code)
+	}
+
+	got := session.Visitor.Name
+	if runes := len([]rune(got)); runes != 64 {
+		t.Fatalf("visitor name runes = %d, want 64 (%q)", runes, got)
+	}
+	if got != strings.TrimSpace(got) {
+		t.Fatalf("visitor name = %q, want trimmed", got)
+	}
+}
