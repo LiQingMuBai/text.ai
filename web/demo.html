@@ -15,7 +15,13 @@
     .hero h1 { font-size: 32px; margin: 0 0 12px; }
     .hero p { color: var(--muted); font-size: 16px; }
     .hero code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
-    .note { margin: 24px 28px; padding: 16px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); font-size: 13px; }
+    .note { margin: 24px 28px; padding: 22px 24px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); font-size: 13px; line-height: 1.7; max-width: 860px; }
+    .note h2 { margin: 0; font-size: 14px; color: var(--fg); }
+    .note h3 { margin: 22px 0 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg); }
+    .note p { margin: 8px 0 0; }
+    .note code { padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: var(--fg); font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+    .note pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--surface-2); overflow-x: auto; }
+    .note pre code { display: block; padding: 0; background: none; white-space: pre; }
   </style>
 </head>
 <body>
@@ -34,16 +40,56 @@
   </section>
 
   <div class="note">
-    Embed snippet used by this page:<br />
-    <code>&lt;script src="/widget.js?v=20261219c" data-site="demo-site" data-api="https://demo.masion.work" data-auto="false" data-style="bubble" async&gt;&lt;/script&gt;</code>
-    <br /><br />
-    This demo behaves like a third-party site that already knows who the visitor is: on
-    <code>textai:ready</code> it hands over a random English name via
-    <code>TextAI.identify({ name })</code> and then calls <code>TextAI.init()</code>, so the operator
-    console shows a friendly label instead of the anonymous id suffix.
-    <br /><br />
-    The <code>data-api</code> attribute points at a tenant host because this demo page is served from the platform root domain, which has no tenant API of its own.
-    Open <a href="/admin/">/admin/</a> in another window, sign in, and reply to messages sent from here.
+    <h2>本页所用嵌入代码 / Embed snippet used by this page</h2>
+    <pre><code>&lt;script src="/widget.js?v=20261219c"
+  data-site="demo-site"
+  data-api="https://demo.masion.work"
+  data-locale="en"
+  data-auto="false"
+  data-style="bubble"
+  async&gt;&lt;/script&gt;</code></pre>
+
+    <h3>中文接入说明 · 引入 widget.js，并带入第三方用户名</h3>
+    <p>
+      把下面这一行脚本放在页面的 <code>&lt;/body&gt;</code> 之前，即可引入客服组件。<code>src</code> 指向你的
+      TextAI 主机，<code>data-site</code> 填你的站点 key（必填，用来确定租户）。组件默认会自动挂载；只有当你想
+      自己挑时机初始化时，才加 <code>data-auto="false"</code> 并调用 <code>TextAI.init()</code>。
+      <code>data-locale</code> / <code>data-style</code> / <code>data-skin</code> / <code>data-theme</code> 都是可选项。
+    </p>
+    <pre><code>&lt;script src="https://YOUR_HOST/widget.js?v=20261219c"
+  data-site="你的站点KEY"
+  async&gt;&lt;/script&gt;</code></pre>
+
+    <p>
+      <strong>带入第三方用户名：</strong>如果第三方系统已经知道当前登录用户是谁，可以把名字一并带进来，坐席端
+      就会直接显示真实姓名，而不是匿名的访客 id。两种方式任选其一：
+    </p>
+    <p>
+      ① 静态：把名字写进 <code>data-name</code> 属性，不需要写任何 JS（超过 64 个字符会被自动截断）：
+    </p>
+    <pre><code>&lt;script src="https://YOUR_HOST/widget.js?v=20261219c"
+  data-site="你的站点KEY"
+  data-name="张三"
+  async&gt;&lt;/script&gt;</code></pre>
+    <p>
+      ② 动态：如果名字要等用户登录后才知道，用 JS 接口 <code>TextAI.identify({ name })</code> 传入。它优先于
+      <code>data-name</code>；若会话已在进行，会自动重连，让坐席端立即看到新名字：
+    </p>
+    <pre><code>TextAI.identify({ name: '张三' });  // 加载前、加载后调用都可以</code></pre>
+    <p>
+      本 demo 采用的是第 ② 种：在 <code>textai:ready</code> 时随机生成一个英文名，通过
+      <code>TextAI.identify({ name })</code> 传入，再调用 <code>TextAI.init()</code> 启动。注意：带入的名字只是
+      给坐席端看的展示名，不作为身份凭证，也不参与鉴权。
+    </p>
+    <p>
+      另外，本 demo 页部署在平台根域、本身没有租户 API，所以在上面片段里额外用 <code>data-api</code> 指向了租户
+      主机；你自己的站点一般不需要这一项。
+    </p>
+
+    <h3>试一试 / Try it</h3>
+    <p>
+      在另一个窗口打开 <a href="/admin/">/admin/</a>，登录后即可回复本页发出的消息。
+    </p>
   </div>
 
   <!-- ==== the entire integration: one line + an identify() call ==== -->

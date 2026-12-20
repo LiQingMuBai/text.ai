@@ -174,3 +174,37 @@
 这一轮改了什么：
 - 无新增改动。第 1 轮的 stretch 调整使右栏与面板等高，原「最伤第 1 处」在复测的原尺寸截图里已平衡。
 
+
+## 全量校对 · 21 页 · 2026-12-20
+
+范围：对照当前线上实现逐页核对事实，修正过时/错误表述；交付 HTML deck + 矢量 PDF（`TextAI-deck-21p.pdf`，21 页 1920×1080，文字保留矢量、可搜索）。
+
+核对来源：`web/widget.js`（方案 A：`data-name` / `identify()`、名称 64 字符上限、4 皮肤 thought/warm/offset/azure、bubble/bar 两形态、7 语言）、`web/admin/admin.js`（导航 `BUILTIN_VIEWS` 与 i18n 标签、实时大盘 6 个实时数字 + 近 30 天汇总、工单状态与优先级标签、线索分级）、`internal/service/canned.go`（自动回复：仅排队会话、站点开关、不分大小写子串匹配、命中多者优先、同分取最近更新）、`internal/service/ticket.go` + `lead.go`（新建→处理中自动流转；线索达设定等级自动建「高」优先级工单；删除仅管理员）、`internal/api/api.go`（`primaryColor`、7 语言、FAQ 24 条/10 层）、`internal/model/model.go`（Visitor 无按天字段）、`internal/channel`（SMTP plain/starttls/tls、Twilio/阿里云）。
+
+修正 3 页：
+- **05-console.html**：左栏导航由臆造「总览/收件箱/会话/客服/知识库/报表/设置」改为真实控制台标签「会话/实时大盘/工单/线索/知识库/报表分析/审计日志/应用市场/站点配置」（高亮项随之移到「实时大盘」）；主区 3 个臆造指标（首次响应中位数/自助解决率）改为真实「实时大盘」的 6 个实时数字（进行中/排队中/在线/忙碌/离线/在线访客），让正文「六个实时数字」名副其实；图表标题改「每日会话量 / 近 30 天」；右栏删除非后台功能的「SLA 监控」（SLA 仅存在于营销站 `site.js` mock），替换为真实「近 30 天汇总」（会话总数/平均满意度/平均首响）；副标题「分析师」改「客服团队」。
+- **16-visitor-insights.html**：删除代码中不存在的「按天保留 / 同日归并 / ONE VISITOR PER DAY / 记录只留当天」。访客按 visitorID 持久保存（`Visitor.FirstSeen/LastSeen` 跨会话延续），无按天清理。改为：FIRST SEEN 标注「首次到访」、SESSIONS 标注「跨会话延续」、大数说明「跨会话、跨天，仍是同一个人 / ONE IDENTITY OVER TIME」、底部第三栏改为已上线能力「第三方身份可带入（一行参数或 identify()）」。
+- **11-tickets.html**：状态「待跟进」改为与控制台一致的「待回复」（pending）；优先级说明「线索够热时自动升为『高』」改为准确的「线索达到设定等级时自动建『高』优先级工单，其余默认『普通』」（实现为按配置等级自动建高优先工单，非升级既有工单）。
+
+复核为正确、未改：01/02/03/04/06/07/08/09/10/12/13/14/15/17/18/19/20/21（7 语言、4 皮肤×2 形态、定价 30/160/300 + 免费 3 席位、KB 24 条/10 层、线索阈值与规则、邮件三模式 + IMAP、SMS Twilio/阿里云、SSO 会话撤销覆盖 API/WS/上传、自动回复规则、`go:embed` 单二进制、主色可配）。
+
+体检：`design_lint.py check slides/*.html` 无红灯（仅既有的字体与中点提示，为全 deck 基线）。
+
+
+## 16-visitor-insights.html · 第 3 轮 · 2026-12-20
+
+需求：deck 未体现「访客名称自定义 / 绑定第三方用户名」，需在访客洞察页做成可见能力。
+
+最伤的三处（写到哪一屏、哪个元素）：
+1. 原页仅底部第三栏一行小字提到「第三方身份可带入」，读不出「可绑定第三方用户名、坐席看到真名」这层意思。
+2. 访客档案面板 6 行（IP/DEVICE/SOURCE/FIRST SEEN/SESSIONS/NOW）里没有名字，缺「第三方已知的用户名」。整页有 47px 垂直余量（内容底 977 − 页脚顶 1024）。
+3. 加行后若不动间距会溢出：单行 `.vrow` 高 64px，+1 行即顶穿页脚。
+
+这一轮改了什么：
+- 面板首行新增 `NAME · 张三 · 第三方带入`（`.vrow.visitor`：姓名加粗、标签取信号蓝 `--signal-text`，做成该能力的视觉锚点）。
+- 底部第三栏 `IDENTITY` 由「第三方身份可带入」改为「访客名称可自定义 / data-name 或 identify() 带上第三方用户名，坐席看到真名而非匿名 id。」，把实现路径写实。
+- 为容纳新行：`.vrow` 内边距 17→15px、`.row3` 上间距 40→34px、上内边距 38→34px。加行后 7 行面板 485px，内容底 1008 < 页脚顶 1024，仍 1 屏。
+- 事实依据：`web/widget.js` `loadScriptConfig()` 读取 `script[data-name]`；`Widget.prototype.identify()`/`api.identify()` 的 display name 优先于 `data-name`，仅作坐席端展示、非身份凭证；名称上限 64 字符（`MAX_NAME_CHARS`）。
+- 体检：该页 `design_lint.py check` 无红灯（仅既有的中点/字体基线提示）。已重新导出 `TextAI-deck-21p.pdf`（21 页 1920×1080，文字矢量）。
+
+

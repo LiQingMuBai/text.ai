@@ -16,12 +16,14 @@
   .vrow{
     display:grid; grid-template-columns:214px 1fr auto;
     align-items:center; gap:22px;
-    padding:17px 24px;
+    padding:15px 24px;
     border-bottom:1px solid var(--rule);
   }
   .vrow:last-child{ border-bottom:0; }
   .vrow .k{ font-family:var(--mono); font-size:16px; letter-spacing:.06em; color:var(--muted); }
   .vrow .v{ font-size:24px; line-height:1.25; color:var(--ink); }
+  .vrow.visitor .v{ font-weight:700; }
+  .vrow.visitor .tag{ color:var(--signal-text); }
   .vrow .v.mono{ font-family:var(--mono); font-variant-numeric:tabular-nums; }
   .vrow .tag{ font-family:var(--mono); font-size:16px; color:var(--muted); }
   .vrow.ip .v{ color:var(--signal-text); }
@@ -31,7 +33,7 @@
   .side .feats{ display:flex; flex-direction:column; gap:26px; margin-top:auto; }
 
   .row3{
-    margin-top:40px; padding-top:38px; border-top:1px solid var(--rule-strong);
+    margin-top:34px; padding-top:34px; border-top:1px solid var(--rule-strong);
     display:grid; grid-template-columns:repeat(3,1fr); gap:52px;
   }
   .row3 .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
@@ -68,11 +70,12 @@
           <span class="tag">sample data · 演示数据</span>
         </div>
         <div class="bd">
+          <div class="vrow visitor"><span class="k">NAME</span><span class="v">张三</span><span class="tag">第三方带入</span></div>
           <div class="vrow ip"><span class="k">IP</span><span class="v mono">203.0.113.42</span><span class="tag">可关闭</span></div>
           <div class="vrow"><span class="k">DEVICE</span><span class="v">macOS / Safari</span><span class="tag">桌面</span></div>
           <div class="vrow"><span class="k">SOURCE</span><span class="v">google.com / 定价页</span><span class="tag">自然搜索</span></div>
-          <div class="vrow"><span class="k">FIRST SEEN</span><span class="v">今天 09:14</span><span class="tag">当天</span></div>
-          <div class="vrow"><span class="k">SESSIONS</span><span class="v">3 次 / 同一身份</span><span class="tag">已归并</span></div>
+          <div class="vrow"><span class="k">FIRST SEEN</span><span class="v">12-17 · 09:14</span><span class="tag">首次到访</span></div>
+          <div class="vrow"><span class="k">SESSIONS</span><span class="v">3 次 / 同一访客</span><span class="tag">跨会话延续</span></div>
           <div class="vrow"><span class="k">NOW</span><span class="v"><span class="dot"></span>在「定价」页 / 活跃</span><span class="tag">实时</span></div>
         </div>
       </div>
@@ -80,8 +83,8 @@
       <div class="side">
         <div class="stat">
           <span class="v num">1<small>位</small></span>
-          <span class="l">同日归并为一个访客</span>
-          <span class="e">ONE VISITOR PER DAY</span>
+          <span class="l">跨会话、跨天，仍是同一个人</span>
+          <span class="e">ONE IDENTITY OVER TIME</span>
         </div>
         <div class="feats">
           <div class="feat"><span class="mk"></span><div><h4>身份连续</h4><p>换页、刷新、隔天回访，都算同一个人。</p></div></div>
@@ -102,9 +105,9 @@
         <p>历史会话、标签与备注，坐席一屏看全。</p>
       </div>
       <div>
-        <div class="bt">SAME-DAY</div>
-        <h3>记录只留当天</h3>
-        <p>访客记录按天保留，减少长期留存风险。</p>
+        <div class="bt">IDENTITY</div>
+        <h3>访客名称可自定义</h3>
+        <p>data-name 或 identify() 带上第三方用户名，坐席看到真名而非匿名 id。</p>
       </div>
     </div>
   </main>
