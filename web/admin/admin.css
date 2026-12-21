@@ -149,7 +149,9 @@
   background: var(--brand-ink); color: var(--brand-gold);
   display: grid; place-items: center; font-weight: 700; font-size: 13px;
   font-family: var(--mono); font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
+.rail-avatar:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 2px; }
 [data-theme='dark'] .rail-avatar { background: var(--brand-gold); color: var(--brand-ink); }
 
 /* ---- workspace ---- */
@@ -196,6 +198,17 @@
 .stat span { font-size: 11px; color: var(--muted); white-space: nowrap; margin-top: 4px; }
 
 .topbar-actions { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+
+/* The intake-paused badge rides in the top bar so every operator sees, at a
+   glance, that the desk has stopped accepting new conversations. */
+.desk-paused-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  color: var(--warning-ink); background: var(--warning-soft);
+  border: 1px solid var(--warning);
+}
+.desk-paused-badge[hidden] { display: none; }
 
 /* ---- three column body ---- */
 
@@ -923,6 +936,19 @@
 .seat-btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
 .seat-btn.danger:hover { color: var(--accent-strong); border-color: var(--accent-strong); }
 
+/* Authenticator (TOTP) affordances: a compact state tag in the seat row and the
+   QR panel the binding dialog shows. */
+.totp-tag {
+  display: inline-flex; align-items: center; padding: 4px 8px; font-size: 11px;
+  border: 1px solid var(--brand-gold); border-radius: var(--radius-sm);
+  color: var(--fg-soft); white-space: nowrap;
+}
+.totp-qr { display: flex; justify-content: center; padding: 6px 0; }
+.totp-qr img {
+  width: 200px; height: 200px; padding: 8px; background: #fff;
+  border: 2px solid var(--fg); border-radius: var(--radius);
+}
+
 .seat-inline {
   width: 100%; min-width: 60px; padding: 5px 7px; font: inherit; font-size: 13px;
   border: 1px solid var(--line); border-radius: var(--radius-sm);
@@ -1033,9 +1059,10 @@
 
 /* The shared palette carries fill colours (--primary, --success, --warning).
    Text that sits on a tinted chip uses a darker ink so it still clears 4.5:1
-   on paper; on dark the ink lightens instead. */
-:root { --primary-ink: #1a63d8; --success-ink: #0a6b62; --warning-ink: #8a5200; }
-[data-theme='dark'] { --primary-ink: #8ab8ff; --success-ink: #2dd4a7; --warning-ink: #e0a94e; }
+   on paper; on dark the ink lightens instead. --primary-ink lives in theme.css
+   with its two gold steps. */
+:root { --success-ink: #0a6b62; --warning-ink: #8a5200; }
+[data-theme='dark'] { --success-ink: #2dd4a7; --warning-ink: #e0a94e; }
 
 .btn.outline { background: var(--surface); border-color: var(--rule-strong); color: var(--fg); }
 .btn.outline:hover { border-color: var(--fg); filter: none; }
@@ -1704,6 +1731,14 @@
   background: var(--bg); color: var(--fg);
 }
 .lead-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+/* Console allowlist: a monospaced one-address-per-line box, since the stored
+   values are IPs and CIDR blocks that want column-aligned editing. */
+.acl-field { margin-top: 12px; }
+.acl-list {
+  min-height: 132px; resize: vertical;
+  font-family: var(--mono); font-size: 13px; line-height: 1.6;
+}
 
 /* The capture table needs room for the options column. */
 .lead-table { min-width: 720px; }

@@ -226,7 +226,7 @@ func quoteReservedMySQL(query string) string {
 			i = j
 			continue
 		}
-		if (i == 0 || !isIdentChar(query[i-1])) {
+		if i == 0 || !isIdentChar(query[i-1]) {
 			if replaced, n := matchReserved(query[i:]); n > 0 {
 				b.WriteString("`" + replaced + "`")
 				i += n
@@ -500,6 +500,7 @@ var coreSchema = []string{
     role           TEXT NOT NULL DEFAULT 'agent',
     status         TEXT NOT NULL DEFAULT 'offline',
     max_concurrent INTEGER NOT NULL DEFAULT 100,
+    totp_secret    TEXT NOT NULL DEFAULT '',
     created_at     TEXT NOT NULL
 )`,
 	`CREATE TABLE IF NOT EXISTS sites (
@@ -648,6 +649,7 @@ var mysqlCoreSchema = []string{
     role           VARCHAR(16)  NOT NULL DEFAULT 'agent',
     status         VARCHAR(16)  NOT NULL DEFAULT 'offline',
     max_concurrent INT          NOT NULL DEFAULT 100,
+    totp_secret    VARCHAR(191) NOT NULL DEFAULT '',
     created_at     VARCHAR(40)  NOT NULL,
     INDEX idx_agent_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
@@ -808,6 +810,7 @@ var columnsAddedLater = []struct{ table, definition string }{
 	{"conversations", `last_message_preview TEXT NOT NULL DEFAULT ''`},
 	{"conversations", `last_message_type TEXT NOT NULL DEFAULT 'text'`},
 	{"canned_replies", `keywords TEXT NOT NULL DEFAULT ''`},
+	{"agents", `totp_secret TEXT NOT NULL DEFAULT ''`},
 }
 
 func (s *Store) migrate(ctx context.Context) error {
@@ -953,7 +956,7 @@ func (s *Store) AgentCount(ctx context.Context) (int, error) {
 // AgentByUsername loads an agent and its password hash.
 func (s *Store) AgentByUsername(ctx context.Context, username string) (model.Agent, string, error) {
 	row := s.db.QueryRowContext(ctx, `
-        SELECT id, username, password_hash, display_name, role, status, max_concurrent, created_at
+        SELECT id, username, password_hash, display_name, role, status, max_concurrent, totp_secret, created_at
         FROM agents WHERE username = ?`, username)
 	return scanAgentWithHash(row)
 }
@@ -961,7 +964,7 @@ func (s *Store) AgentByUsername(ctx context.Context, username string) (model.Age
 // Agent loads a single agent by id.
 func (s *Store) Agent(ctx context.Context, agentID string) (model.Agent, error) {
 	row := s.db.QueryRowContext(ctx, `
-        SELECT id, username, '', display_name, role, status, max_concurrent, created_at
+        SELECT id, username, '', display_name, role, status, max_concurrent, totp_secret, created_at
         FROM agents WHERE id = ?`, agentID)
 	a, _, err := scanAgentWithHash(row)
 	return a, err
@@ -970,7 +973,7 @@ func (s *Store) Agent(ctx context.Context, agentID string) (model.Agent, error) 
 // Agents lists every agent ordered by creation time.
 func (s *Store) Agents(ctx context.Context) ([]model.Agent, error) {
 	rows, err := s.db.QueryContext(ctx, `
-        SELECT id, username, '', display_name, role, status, max_concurrent, created_at
+        SELECT id, username, '', display_name, role, status, max_concurrent, totp_secret, created_at
         FROM agents ORDER BY created_at`)
 	if err != nil {
 		return nil, fmt.Errorf("list agents: %w", err)
@@ -1013,17 +1016,21 @@ type scanner interface {
 
 func scanAgentWithHash(row scanner) (model.Agent, string, error) {
 	var (
-		a    model.Agent
-		hash string
-		ts   string
+		a      model.Agent
+		hash   string
+		secret string
+		ts     string
 	)
-	err := row.Scan(&a.ID, &a.Username, &hash, &a.DisplayName, &a.Role, &a.Status, &a.MaxConcurrent, &ts)
+	err := row.Scan(&a.ID, &a.Username, &hash, &a.DisplayName, &a.Role, &a.Status, &a.MaxConcurrent, &secret, &ts)
 	if errors.Is(err, sql.ErrNoRows) {
 		return a, "", ErrNotFound
 	}
 	if err != nil {
 		return a, "", fmt.Errorf("scan agent: %w", err)
 	}
+	// The console only needs to know whether a secret exists; the secret itself
+	// is loaded on demand so it never travels in a list response.
+	a.TOTPEnabled = secret != ""
 	a.CreatedAt = parseTime(ts)
 	return a, hash, nil
 }
@@ -1111,12 +1118,12 @@ func (s *Store) UpsertVisitor(ctx context.Context, v model.Visitor) error {
 // Visitor loads a visitor by id.
 func (s *Store) Visitor(ctx context.Context, id string) (model.Visitor, error) {
 	var (
-		v         model.Visitor
-		meta      string
-		channel   string
-		first     string
-		last      string
-		noteAt    sql.NullString
+		v       model.Visitor
+		meta    string
+		channel string
+		first   string
+		last    string
+		noteAt  sql.NullString
 	)
 	err := s.db.QueryRowContext(ctx, `
         SELECT id, site_key, name, channel, ip_address, meta, first_seen, last_seen, note, note_updated_by, note_updated_at
@@ -1277,6 +1284,32 @@ func (s *Store) Conversations(ctx context.Context, f ConversationFilter) ([]mode
 	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list conversations: %w", err)
+	}
+	defer rows.Close()
+
+	var out []model.Conversation
+	for rows.Next() {
+		c, err := s.scanConversation(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
+// ActiveConversations lists every conversation that is still live — waiting in
+// the queue or being handled — newest first. It backs the administrator's
+// emergency stop, which ends the whole desk at once.
+func (s *Store) ActiveConversations(ctx context.Context, limit int) ([]model.Conversation, error) {
+	if limit <= 0 || limit > 5000 {
+		limit = 5000
+	}
+	rows, err := s.db.QueryContext(ctx,
+		conversationSelect+` WHERE c.status <> ? ORDER BY COALESCE(c.last_message_at, c.created_at) DESC LIMIT ?`,
+		model.ConvClosed, limit)
+	if err != nil {
+		return nil, fmt.Errorf("list active conversations: %w", err)
 	}
 	defer rows.Close()
 
@@ -1867,7 +1900,7 @@ var copyTables = []struct {
 	name string
 	cols []string
 }{
-	{"agents", []string{"id", "username", "password_hash", "display_name", "role", "status", "max_concurrent", "created_at"}},
+	{"agents", []string{"id", "username", "password_hash", "display_name", "role", "status", "max_concurrent", "totp_secret", "created_at"}},
 	{"sites", []string{"key", "name", "config", "created_at"}},
 	{"visitors", []string{"id", "site_key", "name", "channel", "ip_address", "meta", "note", "note_updated_by", "note_updated_at", "first_seen", "last_seen"}},
 	{"conversations", []string{"id", "site_key", "visitor_id", "agent_id", "channel", "status", "unread_agent", "unread_visitor", "created_at", "updated_at", "last_message_at", "last_message_preview", "last_message_type"}},

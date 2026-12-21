@@ -15,6 +15,10 @@ import (
 type HostRoute struct {
 	API      http.Handler
 	Platform bool
+	// ConsoleGate, when set, decides whether a caller may reach a company
+	// console's own page and assets. A nil gate — the platform host and any
+	// install without an allowlist — leaves the console open.
+	ConsoleGate func(*http.Request) bool
 }
 
 // HostResolver matches a request host to a route. Returning false yields a 404.
@@ -27,6 +31,9 @@ type Server struct {
 	assets  fs.FS // rooted at the `web` directory
 	files   http.Handler
 	resolve HostResolver // non-nil enables host-based multi-tenancy
+	// consoleGate guards the console page in a single-tenant install, where
+	// there is no per-host route to carry one. It is nil until set.
+	consoleGate func(*http.Request) bool
 }
 
 // New builds the server. `api` serves every `/api/` call and the websocket
@@ -57,6 +64,11 @@ func (s *Server) Handler() http.Handler {
 	return s.withSecurityHeaders(http.HandlerFunc(s.route))
 }
 
+// SetConsoleGate installs the console address gate for a single-tenant
+// install, where no per-host route exists to carry one. A nil gate leaves the
+// console open, which is the default.
+func (s *Server) SetConsoleGate(gate func(*http.Request) bool) { s.consoleGate = gate }
+
 // route dispatches API calls to the backend and everything else to the asset
 // bundle.
 func (s *Server) route(w http.ResponseWriter, r *http.Request) {
@@ -66,6 +78,10 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.isAPI(r) {
 		s.api.ServeHTTP(w, r)
+		return
+	}
+	if isConsolePagePath(r.URL.Path) && !consoleAllows(s.consoleGate, r) {
+		s.serveConsoleBlocked(w, r)
 		return
 	}
 	s.serveAsset(w, r)
@@ -78,6 +94,12 @@ func (s *Server) routeHost(w http.ResponseWriter, r *http.Request) {
 		s.serveUnknownHost(w, r)
 		return
 	}
+	// A company's console page is subject to that company's address allowlist;
+	// the platform console and the public site are not.
+	if !route.Platform && isConsolePagePath(r.URL.Path) && !consoleAllows(route.ConsoleGate, r) {
+		s.serveConsoleBlocked(w, r)
+		return
+	}
 	if s.isAPI(r) {
 		route.API.ServeHTTP(w, r)
 		return
@@ -87,6 +109,33 @@ func (s *Server) routeHost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.serveAsset(w, r)
+}
+
+// isConsolePagePath reports whether p names a company console's own page or
+// assets. Only these answer to the console address gate; the visitor SDK and
+// the shared bundle stay reachable from anywhere.
+func isConsolePagePath(p string) bool {
+	return p == "/admin" || strings.HasPrefix(p, "/admin/")
+}
+
+// consoleAllows consults a console gate, treating a missing one as open, which
+// is how an install without an allowlist behaves.
+func consoleAllows(gate func(*http.Request) bool, r *http.Request) bool {
+	return gate == nil || gate(r)
+}
+
+// serveConsoleBlocked answers a console request from an address the site's
+// allowlist does not cover, so a blocked operator gets an explanation instead
+// of a console that silently fails to load.
+func (s *Server) serveConsoleBlocked(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusForbidden)
+	_, _ = w.Write([]byte("<!doctype html><meta charset=\"utf-8\"><title>Access denied</title>" +
+		"<body style=\"font-family:system-ui;padding:6vh 8vw;color:#0d0d0e\">" +
+		"<h1 style=\"font-size:20px\">你的网络地址不在访问白名单内</h1>" +
+		"<p style=\"color:#666\">This network address is not allowed to reach the console. " +
+		"Ask an administrator to add it to the allowlist.</p></body>"))
 }
 
 // servePlatform serves the root domain: the marketing site owns "/" and the
@@ -150,7 +199,6 @@ func (s *Server) serveUnknownHost(w http.ResponseWriter, r *http.Request) {
 		"<h1 style=\"font-size:20px\">该域名未绑定任何站点</h1>" +
 		"<p style=\"color:#666\">This host is not assigned to a workspace.</p></body>"))
 }
-
 
 func (s *Server) isAPI(r *http.Request) bool {
 	return strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/ws"

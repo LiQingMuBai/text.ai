@@ -107,7 +107,7 @@ func buildHandler(ctx context.Context, cfg *config.Config, assets fs.FS) (http.H
 			if !ok {
 				return server.HostRoute{}, false
 			}
-			return server.HostRoute{API: target.API, Platform: target.Kind == tenant.KindPlatform}, true
+			return server.HostRoute{API: target.API, Platform: target.Kind == tenant.KindPlatform, ConsoleGate: target.Gate}, true
 		}
 		return server.NewHost(cfg, resolve, assets).Handler(), nil
 	}
@@ -131,7 +131,11 @@ func buildHandler(ctx context.Context, cfg *config.Config, assets fs.FS) (http.H
 	// process context is cancelled.
 	go core.RunEmailPoller(ctx)
 	handler := api.New(cfg, core, tokens, nil, nil)
-	return server.New(cfg, handler.Handler(), assets).Handler(), nil
+	srv := server.New(cfg, handler.Handler(), assets)
+	// A single-tenant install carries its console allowlist gate here, since
+	// there is no per-host route to hold one.
+	srv.SetConsoleGate(handler.ConsoleAllowed)
+	return srv.Handler(), nil
 }
 
 // sweepLoop runs the queued-conversation timeout sweep once a minute until the

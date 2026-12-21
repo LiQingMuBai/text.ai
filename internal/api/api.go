@@ -25,7 +25,7 @@ import (
 // widgetVersion is appended to the widget.js URL as a cache-busting query
 // parameter. Bump it whenever the visitor SDK changes so third-party sites
 // always fetch the latest build instead of a stale browser-cached copy.
-const widgetVersion = "20261219c"
+const widgetVersion = "20261220a"
 
 // API wires the HTTP layer to the service core.
 type API struct {
@@ -38,6 +38,12 @@ type API struct {
 	loginLimiter *ratelimit.Limiter
 	// leadLimiter throttles public lead submissions per client IP.
 	leadLimiter *ratelimit.Limiter
+	// visitorLimiter throttles new visitor sessions per client IP so a caller
+	// cannot farm tokens (or flood the console with empty conversations).
+	visitorLimiter *ratelimit.Limiter
+	// uploadLimiter throttles image uploads per client IP so a public caller
+	// cannot fill the attachment directory and exhaust disk.
+	uploadLimiter *ratelimit.Limiter
 	// db is the tenant-scoped write channel into the platform registry that
 	// lets a company configure its own dedicated database. It is nil in a
 	// single-tenant deployment, where the feature does not apply.
@@ -52,14 +58,16 @@ type API struct {
 // deployment, which disables the dedicated-database self-service surface.
 func New(cfg *config.Config, svc *service.Service, tokens *auth.Manager, db DBConfigurator, health DBHealth) *API {
 	a := &API{
-		cfg:          cfg,
-		svc:          svc,
-		tokens:       tokens,
-		captchas:     captcha.NewStore(),
-		loginLimiter: ratelimit.New(10, time.Minute),
-		leadLimiter:  ratelimit.New(5, time.Minute),
-		db:           db,
-		health:       health,
+		cfg:            cfg,
+		svc:            svc,
+		tokens:         tokens,
+		captchas:       captcha.NewStore(),
+		loginLimiter:   ratelimit.New(10, time.Minute),
+		leadLimiter:    ratelimit.New(5, time.Minute),
+		visitorLimiter: ratelimit.New(30, time.Minute),
+		uploadLimiter:  ratelimit.New(20, time.Minute),
+		db:             db,
+		health:         health,
 	}
 	a.upgrader = a.newUpgrader()
 	return a
@@ -97,6 +105,13 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/agent/reports.csv", a.requireAgent(a.handleReportsCSV))
 	mux.HandleFunc("POST /api/v1/agent/status", a.requireAgent(a.handleSetStatus))
 
+	// Authenticator (TOTP) enrolment: an operator binds a device from their own
+	// account, and an administrator may clear it when a device is lost.
+	mux.HandleFunc("POST /api/v1/agent/totp/begin", a.requireAgent(a.handleTOTPBegin))
+	mux.HandleFunc("POST /api/v1/agent/totp/enable", a.requireAgent(a.handleTOTPEnable))
+	mux.HandleFunc("POST /api/v1/agent/totp/disable", a.requireAgent(a.handleTOTPDisable))
+	mux.HandleFunc("POST /api/v1/admin/agents/{id}/totp/reset", a.requireAdmin(a.handleResetAgentTOTP))
+
 	mux.HandleFunc("GET /api/v1/admin/agents", a.requireAdmin(a.handleListAgents))
 	mux.HandleFunc("POST /api/v1/admin/agents", a.requireAdmin(a.handleCreateAgent))
 	mux.HandleFunc("PATCH /api/v1/admin/agents/{id}", a.requireAdmin(a.handleUpdateAgent))
@@ -105,6 +120,12 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/admin/audit", a.requireAdmin(a.handleAuditLog))
 	mux.HandleFunc("GET /api/v1/admin/site-config", a.requireAdmin(a.handleGetSiteConfig))
 	mux.HandleFunc("POST /api/v1/admin/site-config", a.requireAdmin(a.handleSaveSiteConfig))
+	// Emergency desk controls: the administrator's one-click "end everything"
+	// pauses intake and ends every live conversation, and its counterpart
+	// resumes intake once the desk has caught up. Both honour the site's
+	// emergency-control switch.
+	mux.HandleFunc("POST /api/v1/admin/desk-stop", a.requireAdmin(a.requireEmergencyStopEnabled(a.handleDeskStop)))
+	mux.HandleFunc("POST /api/v1/admin/desk-resume", a.requireAdmin(a.requireEmergencyStopEnabled(a.handleDeskResume)))
 	mux.HandleFunc("GET /api/v1/admin/database", a.requireAdmin(a.handleDBStatus))
 	mux.HandleFunc("POST /api/v1/admin/database/test", a.requireAdmin(a.handleDBTest))
 	mux.HandleFunc("PUT /api/v1/admin/database", a.requireAdmin(a.handleDBApply))
@@ -151,7 +172,7 @@ func (a *API) Handler() http.Handler {
 
 	mux.HandleFunc("GET /ws", a.handleWS)
 
-	return a.cors(a.dbGuard(mux))
+	return a.cors(a.consoleGuard(a.dbGuard(mux)))
 }
 
 // ---------------------------------------------------------------------------
@@ -325,9 +346,35 @@ type WidgetConfig struct {
 	// address. Operators turn it on deliberately for privacy-sensitive
 	// deployments; it is off by default so a fresh site reveals nothing.
 	ShowVisitorIP bool `json:"showVisitorIp"`
+	// UploadEnabled gates the widget's image attachment. It ships on, so every
+	// site keeps accepting pictures until an operator switches it off. While it
+	// is off the upload endpoint refuses the file; the widget still shows its
+	// attach button, and the refusal is how the visitor learns uploads are
+	// unavailable.
+	UploadEnabled bool `json:"uploadEnabled"`
 	// TicketEnabled gates the ticket module. It is off by default so a new
 	// site only exposes the tools an operator has switched on.
 	TicketEnabled bool `json:"ticketEnabled"`
+	// IntakePaused stops the widget from opening new conversations. An
+	// administrator flips it on with the emergency "end all conversations"
+	// action when the desk is overwhelmed, so arrivals see an unavailable
+	// notice and wait instead of joining a queue nobody can serve.
+	IntakePaused bool `json:"intakePaused"`
+	// EmergencyStopEnabled gates the administrator's one-click "end all
+	// conversations and pause intake" control. Unlike the other module
+	// switches it ships on: every desk starts with the brake available, and an
+	// operator may switch it off for a site that must never clear the board in
+	// bulk.
+	EmergencyStopEnabled bool `json:"emergencyStopEnabled"`
+	// ConsoleIPRestricted gates the company console by caller address. It
+	// ships off, so a fresh site is reachable from anywhere; switching it on
+	// limits the login, the agent/admin APIs and the console page itself to
+	// the addresses in ConsoleIPAllowlist. The visitor widget is never
+	// affected, so a customer chatting from any network keeps working.
+	ConsoleIPRestricted bool `json:"consoleIpRestricted"`
+	// ConsoleIPAllowlist holds the permitted addresses, each an IP or a CIDR
+	// block. It is only consulted while ConsoleIPRestricted is on.
+	ConsoleIPAllowlist []string `json:"consoleIpAllowlist"`
 }
 
 // defaultGreeting is the welcome message shipped to Chinese sites that have not
@@ -368,6 +415,16 @@ func defaultWidgetConfig(siteKey string) WidgetConfig {
 		// an operator turns a module on from the console settings.
 		ShowVisitorIP: false,
 		TicketEnabled: false,
+		// Image attachments ship on: they are part of the base chat experience,
+		// so a fresh site accepts pictures until an operator opts out.
+		UploadEnabled: true,
+		// The emergency desk control is the exception: it ships on so the brake
+		// is always at hand when a desk is overwhelmed.
+		EmergencyStopEnabled: true,
+		// The console is open from every address until an operator opts into
+		// the allowlist, so a default install can never lock itself out.
+		ConsoleIPRestricted: false,
+		ConsoleIPAllowlist:  []string{},
 	}
 }
 
@@ -512,6 +569,7 @@ func (a *API) widgetConfigForSite(r *http.Request, siteKey string) WidgetConfig 
 	}
 	cfg.FAQs = normalizeFAQs(cfg.FAQs)
 	cfg.Navigation = normalizeNav(cfg.Navigation)
+	cfg.ConsoleIPAllowlist = normalizeConsoleIPs(cfg.ConsoleIPAllowlist)
 	cfg.Site = siteKey
 	// The widget shows the operator's company name in its popup header. It is
 	// read live from the tenant policy so a rename on the platform console
@@ -524,6 +582,11 @@ func (a *API) widgetConfigForSite(r *http.Request, siteKey string) WidgetConfig 
 
 func (a *API) handleWidgetConfig(w http.ResponseWriter, r *http.Request) {
 	cfg := a.widgetConfigForSite(r, r.URL.Query().Get("siteKey"))
+	// The console allowlist is an operator concern and never part of the
+	// visitor payload: publishing it would hand out the addresses the console
+	// trusts, so it is stripped before the config leaves the building.
+	cfg.ConsoleIPRestricted = false
+	cfg.ConsoleIPAllowlist = nil
 	writeJSON(w, http.StatusOK, a.withLeadForm(r, cfg))
 }
 
@@ -533,6 +596,19 @@ func (a *API) handleWidgetConfig(w http.ResponseWriter, r *http.Request) {
 // when the caller does not name one.
 func (a *API) showVisitorIP(r *http.Request) bool {
 	return a.widgetConfigForSite(r, "").ShowVisitorIP
+}
+
+// uploadEnabled reports whether the site allows the widget's image attachment.
+// The token carries no site, so a visitor's site is read from their record; an
+// agent has no site of its own and falls back to the default site.
+func (a *API) uploadEnabled(r *http.Request, role, subject string) bool {
+	siteKey := ""
+	if role == model.RoleVisitor && subject != "" {
+		if v, err := a.svc.Store().Visitor(r.Context(), subject); err == nil {
+			siteKey = v.SiteKey
+		}
+	}
+	return a.widgetConfigForSite(r, siteKey).UploadEnabled
 }
 
 // ticketEnabled reports whether the ticket module is switched on for the site,
@@ -554,15 +630,39 @@ func (a *API) requireTicketEnabled(next agentHandler) agentHandler {
 	}
 }
 
+// emergencyStopEnabled reports whether the site exposes the administrator's
+// one-click "end all conversations" control. It reads the same per-site flag
+// the console writes, and ships on by default.
+func (a *API) emergencyStopEnabled(r *http.Request) bool {
+	return a.widgetConfigForSite(r, "").EmergencyStopEnabled
+}
+
+// requireEmergencyStopEnabled refuses the emergency desk routes while an
+// operator has the capability switched off, so the API honours the console
+// switch rather than relying on the client to hide the button.
+func (a *API) requireEmergencyStopEnabled(next agentHandler) agentHandler {
+	return func(w http.ResponseWriter, r *http.Request, agent model.Agent) {
+		if !a.emergencyStopEnabled(r) {
+			writeError(w, http.StatusForbidden, "module_disabled", "the emergency desk control is switched off for this site")
+			return
+		}
+		next(w, r, agent)
+	}
+}
+
 type siteConfigRequest struct {
-	SiteKey          string    `json:"siteKey"`
-	Greeting         string    `json:"greeting"`
-	Locale           string    `json:"locale"`
-	FAQs             []FAQItem `json:"faqs"`
-	Navigation       []NavItem `json:"navigation"`
-	AutoReplyEnabled bool      `json:"autoReplyEnabled"`
-	ShowVisitorIP    bool      `json:"showVisitorIp"`
-	TicketEnabled    bool      `json:"ticketEnabled"`
+	SiteKey              string    `json:"siteKey"`
+	Greeting             string    `json:"greeting"`
+	Locale               string    `json:"locale"`
+	FAQs                 []FAQItem `json:"faqs"`
+	Navigation           []NavItem `json:"navigation"`
+	AutoReplyEnabled     bool      `json:"autoReplyEnabled"`
+	ShowVisitorIP        bool      `json:"showVisitorIp"`
+	UploadEnabled        bool      `json:"uploadEnabled"`
+	TicketEnabled        bool      `json:"ticketEnabled"`
+	EmergencyStopEnabled bool      `json:"emergencyStopEnabled"`
+	ConsoleIPRestricted  bool      `json:"consoleIpRestricted"`
+	ConsoleIPAllowlist   []string  `json:"consoleIpAllowlist"`
 }
 
 func (a *API) handleGetSiteConfig(w http.ResponseWriter, r *http.Request, _ model.Agent) {
@@ -592,7 +692,22 @@ func (a *API) handleSaveSiteConfig(w http.ResponseWriter, r *http.Request, _ mod
 	cfg.Navigation = normalizeNav(req.Navigation)
 	cfg.AutoReplyEnabled = req.AutoReplyEnabled
 	cfg.ShowVisitorIP = req.ShowVisitorIP
+	cfg.UploadEnabled = req.UploadEnabled
 	cfg.TicketEnabled = req.TicketEnabled
+	cfg.EmergencyStopEnabled = req.EmergencyStopEnabled
+	// Switching the emergency control off must never strand the desk in a
+	// paused state it can no longer leave, so resume intake as well.
+	if !cfg.EmergencyStopEnabled {
+		cfg.IntakePaused = false
+	}
+	cfg.ConsoleIPRestricted = req.ConsoleIPRestricted
+	cfg.ConsoleIPAllowlist = normalizeConsoleIPs(req.ConsoleIPAllowlist)
+	// An allowlist switched on but holding no usable address would lock every
+	// caller out at once, so refuse the save instead of stranding the desk.
+	if cfg.ConsoleIPRestricted && len(cfg.ConsoleIPAllowlist) == 0 {
+		writeError(w, http.StatusBadRequest, "allowlist_empty", "add at least one address before switching the console allowlist on")
+		return
+	}
 
 	raw, err := json.Marshal(cfg)
 	if err != nil {
@@ -607,6 +722,54 @@ func (a *API) handleSaveSiteConfig(w http.ResponseWriter, r *http.Request, _ mod
 	writeJSON(w, http.StatusOK, cfg)
 }
 
+// setIntakePaused flips the site's "accept new conversations" switch and
+// stores it, so the widget and the console observe the change on their next
+// request. The rest of the site config is preserved: the loaded config is
+// rewritten with only this flag changed.
+func (a *API) setIntakePaused(r *http.Request, paused bool) (WidgetConfig, error) {
+	siteKey := a.cfg.DefaultSiteKey
+	if err := a.svc.Store().EnsureSite(r.Context(), siteKey, a.cfg.DefaultSite); err != nil {
+		return WidgetConfig{}, err
+	}
+	cfg := a.widgetConfigForSite(r, siteKey)
+	cfg.IntakePaused = paused
+	raw, err := json.Marshal(cfg)
+	if err != nil {
+		return WidgetConfig{}, err
+	}
+	if err := a.svc.Store().SetSiteConfig(r.Context(), siteKey, string(raw)); err != nil {
+		return WidgetConfig{}, err
+	}
+	return a.widgetConfigForSite(r, siteKey), nil
+}
+
+// handleDeskStop is the administrator's emergency stop: it pauses intake first
+// so no new conversation slips in mid-sweep, then ends every live conversation
+// and reports how many were closed.
+func (a *API) handleDeskStop(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	cfg, err := a.setIntakePaused(r, true)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "save_failed", err.Error())
+		return
+	}
+	closed, err := a.svc.CloseAllConversations(r.Context())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "close_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"paused": cfg.IntakePaused, "closedCount": closed})
+}
+
+// handleDeskResume reopens the desk to new conversations.
+func (a *API) handleDeskResume(w http.ResponseWriter, r *http.Request, _ model.Agent) {
+	cfg, err := a.setIntakePaused(r, false)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "save_failed", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"paused": cfg.IntakePaused})
+}
+
 type sessionRequest struct {
 	SiteKey string            `json:"siteKey"`
 	Token   string            `json:"token"`
@@ -615,6 +778,13 @@ type sessionRequest struct {
 }
 
 func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
+	// Throttle new visitor sessions per client IP: the endpoint is publicly
+	// reachable and hands out tokens, so a caller could otherwise mint an
+	// unlimited number of them and flood the console with empty conversations.
+	if !a.visitorLimiter.Allow(ratelimit.ClientIP(r)) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many sessions, please try again later")
+		return
+	}
 	var req sessionRequest
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10)).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid JSON body")
@@ -634,7 +804,8 @@ func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
 	// of identity: it is trimmed and length-capped before it is stored so a
 	// hostile host cannot flood the console with an oversized label.
 	name := truncateRunes(strings.TrimSpace(req.Name), maxVisitorNameRunes)
-	session, err := a.svc.OpenVisitorSession(r.Context(), req.SiteKey, visitorID, name, req.Meta, ratelimit.ClientIP(r))
+	paused := a.widgetConfigForSite(r, req.SiteKey).IntakePaused
+	session, err := a.svc.OpenVisitorSession(r.Context(), req.SiteKey, visitorID, name, req.Meta, ratelimit.ClientIP(r), paused)
 	if err != nil {
 		slog.Error("open visitor session", "error", err)
 		writeError(w, http.StatusInternalServerError, "session_failed", "could not open the session")
@@ -649,6 +820,9 @@ type loginRequest struct {
 	Company       string `json:"company"`
 	CaptchaID     string `json:"captchaId"`
 	CaptchaAnswer string `json:"captchaAnswer"`
+	// TOTPCode carries the authenticator app's rolling code for accounts that
+	// have bound one; it is ignored for everyone else.
+	TOTPCode string `json:"totpCode"`
 }
 
 // handleCaptcha hands out a fresh arithmetic challenge rendered as an SVG. The
@@ -656,22 +830,36 @@ type loginRequest struct {
 // submits the login form. It also reports whether the console must ask for the
 // company name, and what that name is, so a multi-tenant host can reveal the
 // field already filled in (the operator may still overwrite it).
-func (a *API) handleCaptcha(w http.ResponseWriter, _ *http.Request) {
+//
+// When the request names an account that has bound an authenticator app, the
+// arithmetic challenge is replaced by a rolling-code prompt: the response
+// carries method "totp" and no image.
+func (a *API) handleCaptcha(w http.ResponseWriter, r *http.Request) {
 	name := a.companyName()
-	companyRequired := name != ""
+	out := map[string]any{"companyRequired": name != "", "companyName": name}
+
+	if username := strings.TrimSpace(r.URL.Query().Get("username")); username != "" && a.svc != nil {
+		if enabled, err := a.svc.TOTPState(r.Context(), username); err == nil && enabled {
+			out["enabled"] = true
+			out["method"] = "totp"
+			writeJSON(w, http.StatusOK, out)
+			return
+		}
+	}
+
 	if !a.cfg.CaptchaEnabled {
-		writeJSON(w, http.StatusOK, map[string]any{"enabled": false, "companyRequired": companyRequired, "companyName": name})
+		out["enabled"] = false
+		out["method"] = "none"
+		writeJSON(w, http.StatusOK, out)
 		return
 	}
 	captchaID, svg := a.captchas.Issue()
-	writeJSON(w, http.StatusOK, map[string]any{
-		"enabled":         true,
-		"id":              captchaID,
-		"image":           svg,
-		"expiresIn":       int(captcha.TTL.Seconds()),
-		"companyRequired": companyRequired,
-		"companyName":     name,
-	})
+	out["enabled"] = true
+	out["method"] = "arithmetic"
+	out["id"] = captchaID
+	out["image"] = svg
+	out["expiresIn"] = int(captcha.TTL.Seconds())
+	writeJSON(w, http.StatusOK, out)
 }
 
 // companyName is the display name a console login must match. A multi-tenant
@@ -707,7 +895,16 @@ func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many login attempts, please try again later")
 		return
 	}
-	if a.cfg.CaptchaEnabled && !a.captchas.Verify(req.CaptchaID, req.CaptchaAnswer) {
+	username := strings.TrimSpace(req.Username)
+	// An account that has bound an authenticator app presents a rolling code
+	// instead of the arithmetic challenge, so the captcha step is skipped for
+	// it; the code is verified together with the password below.
+	totpEnabled, err := a.svc.TOTPState(r.Context(), username)
+	if err != nil && store.IsConnectionError(err) {
+		writeError(w, http.StatusServiceUnavailable, "DB_UNAVAILABLE", dbUnavailableMessage)
+		return
+	}
+	if a.cfg.CaptchaEnabled && !totpEnabled && !a.captchas.Verify(req.CaptchaID, req.CaptchaAnswer) {
 		writeError(w, http.StatusBadRequest, "invalid_captcha", "verification code is invalid or expired")
 		return
 	}
@@ -716,10 +913,14 @@ func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "company_mismatch", "公司名不正确")
 		return
 	}
-	agent, token, expires, err := a.svc.AgentLogin(r.Context(), strings.TrimSpace(req.Username), req.Password)
+	agent, token, expires, err := a.svc.AgentLogin(r.Context(), username, req.Password, req.TOTPCode)
 	if err != nil {
 		if errors.Is(err, service.ErrExpired) {
 			writeError(w, http.StatusForbidden, "subscription_expired", "公司号已到期，请联系服务商续期")
+			return
+		}
+		if errors.Is(err, service.ErrTOTP) {
+			writeError(w, http.StatusUnauthorized, "invalid_totp", "verification code is invalid or expired")
 			return
 		}
 		// A dropped database must read as an outage, not as wrong credentials,

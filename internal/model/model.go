@@ -109,7 +109,11 @@ type Agent struct {
 	Role          string    `json:"role"`
 	Status        string    `json:"status"`
 	MaxConcurrent int       `json:"maxConcurrent"`
-	CreatedAt     time.Time `json:"createdAt"`
+	// TOTPEnabled reports whether the account has bound an authenticator app.
+	// The secret itself never leaves the server; this flag only tells the
+	// console whether the login form should ask for a rolling code.
+	TOTPEnabled bool      `json:"totpEnabled"`
+	CreatedAt   time.Time `json:"createdAt"`
 }
 
 // Visitor is an anonymous end user identified by a browser fingerprint stored

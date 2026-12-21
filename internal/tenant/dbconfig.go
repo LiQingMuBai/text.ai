@@ -278,39 +278,94 @@ func (m *Manager) validateCandidate(cand api.DBConfig) error {
 // metadata endpoint. When the platform has configured an allowlist the host
 // must additionally appear in it; the allowlist is optional, and a matching
 // entry is the only way to permit a private address on purpose.
+//
+// The host is resolved to concrete addresses before the check: a name that
+// looks public must not be able to hide a private or metadata address behind
+// DNS (an attacker can point an A record at 127.0.0.1 or 169.254.169.254).
 func (m *Manager) checkAllowedHost(host string) error {
 	host = strings.TrimSpace(host)
 	if host == "" {
 		return errors.New("数据库主机不能为空")
 	}
-	ip := net.ParseIP(host)
+	// An allowlist entry naming the host outright is the operator's deliberate
+	// exception, so honour it before any address checks.
 	for _, entry := range m.cfg.DBHostAllowlist {
-		entry = strings.TrimSpace(entry)
-		if entry == "" {
+		if entry = strings.TrimSpace(entry); entry != "" && strings.EqualFold(entry, host) {
+			return nil
+		}
+	}
+
+	ips, err := m.resolveHost(host)
+	if err != nil {
+		return errors.New("无法解析数据库主机，请检查主机名")
+	}
+	for _, ip := range ips {
+		if m.cidrAllows(ip) {
 			continue
 		}
-		if strings.EqualFold(entry, host) {
-			return nil
+		if isBlockedIP(ip) {
+			return errors.New("该地址属于内网或保留网段，不在平台白名单内")
 		}
-		if _, cidr, err := net.ParseCIDR(entry); err == nil && ip != nil && cidr.Contains(ip) {
-			return nil
+		if len(m.cfg.DBHostAllowlist) > 0 {
+			return errors.New("目标主机不在平台白名单内")
 		}
-	}
-	if ip != nil && isBlockedIP(ip) {
-		return errors.New("该地址属于内网或保留网段，不在平台白名单内")
-	}
-	if len(m.cfg.DBHostAllowlist) > 0 {
-		return errors.New("目标主机不在平台白名单内")
 	}
 	return nil
 }
 
-// isBlockedIP reports whether ip is a loopback, link-local, private or
-// unspecified address that a self-service connection must never reach unless it
-// is explicitly whitelisted.
+// resolveHost turns a host into the concrete addresses it will dial. A literal
+// IP resolves to itself; any other value is looked up so the address checks
+// below never operate on an unresolved name.
+func (m *Manager) resolveHost(host string) ([]net.IP, error) {
+	if ip := net.ParseIP(strings.Trim(host, "[]")); ip != nil {
+		return []net.IP{ip}, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	addrs, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+	if err != nil {
+		return nil, err
+	}
+	if len(addrs) == 0 {
+		return nil, errors.New("no addresses for host")
+	}
+	ips := make([]net.IP, 0, len(addrs))
+	for _, a := range addrs {
+		ips = append(ips, a.IP)
+	}
+	return ips, nil
+}
+
+// cidrAllows reports whether an allowlist CIDR entry covers ip.
+func (m *Manager) cidrAllows(ip net.IP) bool {
+	for _, entry := range m.cfg.DBHostAllowlist {
+		if _, cidr, err := net.ParseCIDR(strings.TrimSpace(entry)); err == nil && cidr.Contains(ip) {
+			return true
+		}
+	}
+	return false
+}
+
+// isBlockedIP reports whether ip is an address a self-service connection must
+// never reach unless it is explicitly whitelisted: loopback, link-local,
+// private, carrier-grade NAT, multicast, broadcast and unspecified ranges.
 func isBlockedIP(ip net.IP) bool {
-	return ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() ||
-		ip.IsPrivate() || ip.IsUnspecified()
+	if ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() ||
+		ip.IsPrivate() || ip.IsUnspecified() || ip.IsMulticast() {
+		return true
+	}
+	// 100.64.0.0/10 (carrier-grade NAT) is not covered by IsPrivate but is just
+	// as unreachable-and-sensitive as an RFC1918 range. 255.255.255.255 is the
+	// limited broadcast address.
+	if v4 := ip.To4(); v4 != nil {
+		if v4[0] == 100 && v4[1] >= 64 && v4[1] <= 127 {
+			return true
+		}
+		if v4[0] == 255 && v4[1] == 255 && v4[2] == 255 && v4[3] == 255 {
+			return true
+		}
+	}
+	return false
 }
 
 // validDatabaseName keeps the database name to a conservative character set so

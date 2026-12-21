@@ -11,6 +11,7 @@ import (
 
 	"github.com/masion/textai/internal/id"
 	"github.com/masion/textai/internal/model"
+	"github.com/masion/textai/internal/ratelimit"
 )
 
 // uploadPathPrefix is the public path under which attachments are served.
@@ -49,6 +50,14 @@ func isOwnedImageURL(content string) bool {
 // stores it on disk. The visitor token and the agent JWT are both accepted
 // because either side of a chat may send a picture.
 func (a *API) handleUpload(w http.ResponseWriter, r *http.Request) {
+	// Throttle uploads per client IP. The endpoint is reachable by any visitor
+	// token (visitor sessions are free to open) and every accepted file is
+	// written to disk and kept forever, so without a limit a caller could fill
+	// the attachment directory and exhaust the disk.
+	if !a.uploadLimiter.Allow(ratelimit.ClientIP(r)) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "too many uploads, please try again later")
+		return
+	}
 	claims, err := a.tokens.Parse(bearerToken(r))
 	if err != nil || (claims.Role != model.RoleVisitor && claims.Role != model.RoleAgent) {
 		writeError(w, http.StatusUnauthorized, "invalid_token", "a valid visitor or agent token is required")
@@ -58,6 +67,13 @@ func (a *API) handleUpload(w http.ResponseWriter, r *http.Request) {
 	// longer upload, mirroring the console endpoints.
 	if claims.Role == model.RoleAgent && !a.svc.SessionValid(claims.Subject, claims.ID) {
 		writeError(w, http.StatusUnauthorized, "session_superseded", "this account signed in somewhere else")
+		return
+	}
+	// Attachments are a per-site switch. The widget keeps its attach button
+	// either way; while an operator has the feature off this refusal is how the
+	// visitor learns uploads are unavailable.
+	if !a.uploadEnabled(r, claims.Role, claims.Subject) {
+		writeError(w, http.StatusForbidden, "upload_disabled", "file uploads are switched off for this site")
 		return
 	}
 

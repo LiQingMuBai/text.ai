@@ -4,6 +4,7 @@ const I18N = {
   'zh-CN': {
     'login.subtitle': '实时客服工作台', 'login.company': '公司名', 'login.username': '账号', 'login.password': '密码', 'login.submit': '登录',
     'login.captcha': '验证码', 'login.captchaPlaceholder': '计算结果', 'login.captchaRefresh': '点击刷新', 'login.superseded': '此账号已在其他地方登录',
+    'login.totp': 'Google 验证码', 'login.totpPlaceholder': '6 位动态码',
     'actions.logout': '退出', 'actions.claim': '接入', 'actions.close': '结束', 'actions.send': '发送', 'actions.transfer': '转接', 'actions.assign': '分配', 'actions.recall': '撤回',
     'install.action': '安装到桌面', 'install.hintIos': '点底部「分享」→「添加到主屏幕」',
     'actions.attach': '发送图片', 'chat.image': '[图片]',
@@ -18,8 +19,18 @@ const I18N = {
     'tabs.mine': '我的', 'tabs.active': '进行中', 'tabs.queued': '排队', 'tabs.closed': '已结束',
     'conv.open': '进行中', 'conv.queued': '排队中', 'conv.closed': '已结束',
     'detail.visitorId': '访客 ID', 'detail.status': '状态', 'detail.agent': '接待客服', 'detail.opened': '开始时间', 'detail.lastActive': '最近活动', 'detail.visitorStatus': '访客状态', 'detail.ip': 'IP 地址', 'visitorIp.title': '访客 IP', 'visitorIp.toggle': '显示 IP', 'visitorIp.hint': '关闭后，后台的会话详情与访客档案将不再显示访客的 IP 地址。',
+    'upload.title': '文件上传', 'upload.toggle': '允许上传图片', 'upload.hint': '关闭后，访客在对话中将无法发送图片：服务端会拒绝上传，而前台仍保留上传入口。',
     'settings.sec.tickets': '工单系统', 'settings.sec.ticketsHint': '控制工单模块是否在后台开启，默认关闭。',
     'ticket.moduleTitle': '客服工单', 'ticket.toggle': '启用工单系统',
+    'settings.sec.emergency': '接待应急', 'settings.sec.emergencyHint': '客服工作台的应急接待控制。',
+    'settings.sec.access': '访问控制', 'settings.sec.accessHint': '限制哪些网络地址可以打开公司控制台。',
+    'acl.title': '控制台 IP 白名单', 'acl.toggle': '按 IP 限制控制台访问',
+    'acl.hint': '开启后，仅下方列出的地址可以访问公司控制台（登录、坐席与管理接口、控制台页面）；访客聊天不受影响。',
+    'acl.listLabel': '允许的地址', 'acl.listPh': '每行一条，支持单个 IP 或网段，如 203.0.113.7 或 203.0.113.0/24',
+    'acl.loopbackNote': '本机回环地址（127.0.0.1 / ::1）始终放行，便于在服务器上登录恢复。',
+    'acl.errEmpty': '请先填写至少一个允许的地址',
+    'emerg.moduleTitle': '一键结束所有访客沟通 + 暂停接待', 'emerg.toggle': '启用该功能',
+    'emerg.hint': '开启后，顶栏状态区旁会出现「一键结束全部会话」按钮：一键结束所有进行中与排队中的会话，并暂停接待新访客。关闭后按钮隐藏；若当前处于暂停接待状态，关闭时会自动恢复接待。',
     'ticket.hint': '关闭后，后台隐藏「工单」入口，聊天页也不再提供「建工单」操作。',
     'status.online': '在线', 'status.busy': '忙碌', 'status.offline': '离线',
     'stats.queued': '排队', 'stats.open': '进行中', 'stats.online': '在线客服', 'stats.busy': '忙碌',
@@ -150,13 +161,25 @@ const I18N = {
     'seats.edit': '编辑', 'seats.changepw': '重置密码', 'seats.delete': '删除', 'seats.save': '保存', 'seats.cancel': '取消',
     'seats.updated': '席位已更新', 'seats.deleted': '席位已删除', 'seats.pwUpdated': '密码已重置',
     'seats.confirmDelete': '确定删除该客服？', 'seats.newPassword': '输入新密码（至少 8 位）',
+    'sec.kicker': '账号安全', 'sec.open': '账号安全', 'sec.title': '绑定 Google 验证码',
+    'sec.scanHint': '用 Google Authenticator 等验证器 App 扫描下方二维码，再输入 App 显示的 6 位动态码完成绑定。',
+    'sec.secret': '密钥', 'sec.code': '动态码', 'sec.enable': '确认绑定', 'sec.errCode': '请输入 6 位动态码',
+    'sec.enabled': '已绑定 Google 验证码，下次登录将校验动态码', 'sec.disableTitle': '解绑 Google 验证码',
+    'sec.disableHint': '解绑后将恢复使用算术验证码登录。请输入当前密码确认。', 'sec.disable': '解绑',
+    'sec.disabled': '已解绑 Google 验证码', 'sec.bound': '已绑定', 'sec.boundHint': '该账号已绑定 Google 验证码',
+    'sec.reset': '重置验证码', 'sec.resetTitle': '重置 Google 验证码',
+    'sec.resetHint': '重置后该客服将恢复使用算术验证码登录，其验证器绑定会被清除。', 'sec.resetDone': '已重置该账号的 Google 验证码',
     'seats.delTitle': '删除席位', 'seats.removeAfter': '删除后', 'seats.removeNoLogin': '该客服将无法登录', 'seats.removeKeep': '历史会话与消息保留',
+    'stop.button': '一键结束全部会话', 'stop.resume': '恢复接待', 'stop.pausedBadge': '已暂停接待',
+    'stop.confirmTitle': '一键结束全部会话', 'stop.confirmBody': '将立即结束所有进行中与排队中的会话，并暂停接待新访客，访客端会看到会话已结束。此操作不可撤销。', 'stop.confirmOk': '确认结束',
+    'stop.done': '已暂停接待，并结束 {n} 个会话', 'stop.resumed': '已恢复接待', 'stop.failed': '操作失败：{msg}',
     'dlg.close': '关闭', 'dlg.cancel': '取消',
     'action.up': '上移', 'action.down': '下移', 'action.remove': '删除'
   },
   'zh-TW': {
     'login.subtitle': '即時客服工作台', 'login.company': '公司名', 'login.username': '帳號', 'login.password': '密碼', 'login.submit': '登入',
     'login.captcha': '驗證碼', 'login.captchaPlaceholder': '計算結果', 'login.captchaRefresh': '點擊刷新', 'login.superseded': '此帳號已在其他地方登入',
+    'login.totp': 'Google 驗證碼', 'login.totpPlaceholder': '6 位動態碼',
     'actions.logout': '登出', 'actions.claim': '接入', 'actions.close': '結束', 'actions.send': '傳送', 'actions.transfer': '轉接', 'actions.assign': '分配', 'actions.recall': '撤回',
     'install.action': '安裝到桌面', 'install.hintIos': '點底部「分享」→「加入主畫面」',
     'actions.attach': '傳送圖片', 'chat.image': '[圖片]',
@@ -171,8 +194,18 @@ const I18N = {
     'tabs.mine': '我的', 'tabs.active': '進行中', 'tabs.queued': '排隊', 'tabs.closed': '已結束',
     'conv.open': '進行中', 'conv.queued': '排隊中', 'conv.closed': '已結束',
     'detail.visitorId': '訪客 ID', 'detail.status': '狀態', 'detail.agent': '接待客服', 'detail.opened': '開始時間', 'detail.lastActive': '最近活動', 'detail.visitorStatus': '訪客狀態', 'detail.ip': 'IP 位址', 'visitorIp.title': '訪客 IP', 'visitorIp.toggle': '顯示 IP', 'visitorIp.hint': '關閉後，後台的會話詳情與訪客檔案將不再顯示訪客的 IP 位址。',
+    'upload.title': '檔案上傳', 'upload.toggle': '允許上傳圖片', 'upload.hint': '關閉後，訪客在對話中將無法傳送圖片：伺服器會拒絕上傳，而前台仍保留上傳入口。',
     'settings.sec.tickets': '工單系統', 'settings.sec.ticketsHint': '控制工單模組是否在後台開啟，預設關閉。',
     'ticket.moduleTitle': '客服工單', 'ticket.toggle': '啟用工單系統',
+    'settings.sec.emergency': '接待應急', 'settings.sec.emergencyHint': '客服工作台的應急接待控制。',
+    'settings.sec.access': '訪問控制', 'settings.sec.accessHint': '限制哪些網路位址可以開啟公司控制台。',
+    'acl.title': '控制台 IP 白名單', 'acl.toggle': '依 IP 限制控制台存取',
+    'acl.hint': '開啟後，僅下方列出的位址可以存取公司控制台（登入、座席與管理介面、主控台頁面）；訪客聊天不受影響。',
+    'acl.listLabel': '允許的位址', 'acl.listPh': '每行一條，支援單一 IP 或網段，例如 203.0.113.7 或 203.0.113.0/24',
+    'acl.loopbackNote': '本機回環位址（127.0.0.1 / ::1）一律放行，方便在伺服器上登入恢復。',
+    'acl.errEmpty': '請先填寫至少一個允許的位址',
+    'emerg.moduleTitle': '一鍵結束所有訪客溝通 + 暫停接待', 'emerg.toggle': '啟用該功能',
+    'emerg.hint': '開啟後，頂欄狀態區旁會出現「一鍵結束全部會話」按鈕：一鍵結束所有進行中與排隊中的會話，並暫停接待新訪客。關閉後按鈕隱藏；若目前處於暫停接待狀態，關閉時會自動恢復接待。',
     'ticket.hint': '關閉後，後台隱藏「工單」入口，聊天頁也不再提供「建工單」操作。',
     'status.online': '在線', 'status.busy': '忙碌', 'status.offline': '離線',
     'stats.queued': '排隊', 'stats.open': '進行中', 'stats.online': '在線客服', 'stats.busy': '忙碌',
@@ -303,13 +336,25 @@ const I18N = {
     'seats.edit': '編輯', 'seats.changepw': '重設密碼', 'seats.delete': '刪除', 'seats.save': '儲存', 'seats.cancel': '取消',
     'seats.updated': '席位已更新', 'seats.deleted': '席位已刪除', 'seats.pwUpdated': '密碼已重設',
     'seats.confirmDelete': '確定刪除此客服？', 'seats.newPassword': '輸入新密碼（至少 8 位）',
+    'sec.kicker': '帳號安全', 'sec.open': '帳號安全', 'sec.title': '綁定 Google 驗證碼',
+    'sec.scanHint': '用 Google Authenticator 等驗證器 App 掃描下方二維碼，再輸入 App 顯示的 6 位動態碼完成綁定。',
+    'sec.secret': '密鑰', 'sec.code': '動態碼', 'sec.enable': '確認綁定', 'sec.errCode': '請輸入 6 位動態碼',
+    'sec.enabled': '已綁定 Google 驗證碼，下次登入將校驗動態碼', 'sec.disableTitle': '解綁 Google 驗證碼',
+    'sec.disableHint': '解綁後將恢復使用算術驗證碼登入。請輸入目前密碼確認。', 'sec.disable': '解綁',
+    'sec.disabled': '已解綁 Google 驗證碼', 'sec.bound': '已綁定', 'sec.boundHint': '此帳號已綁定 Google 驗證碼',
+    'sec.reset': '重設驗證碼', 'sec.resetTitle': '重設 Google 驗證碼',
+    'sec.resetHint': '重設後該客服將恢復使用算術驗證碼登入，其驗證器綁定會被清除。', 'sec.resetDone': '已重設此帳號的 Google 驗證碼',
     'seats.delTitle': '刪除席位', 'seats.removeAfter': '刪除後', 'seats.removeNoLogin': '該客服將無法登入', 'seats.removeKeep': '歷史會話與訊息保留',
+    'stop.button': '一鍵結束全部會話', 'stop.resume': '恢復接待', 'stop.pausedBadge': '已暫停接待',
+    'stop.confirmTitle': '一鍵結束全部會話', 'stop.confirmBody': '將立即結束所有進行中與排隊中的會話，並暫停接待新訪客，訪客端會看到會話已結束。此操作不可撤銷。', 'stop.confirmOk': '確認結束',
+    'stop.done': '已暫停接待，並結束 {n} 個會話', 'stop.resumed': '已恢復接待', 'stop.failed': '操作失敗：{msg}',
     'dlg.close': '關閉', 'dlg.cancel': '取消',
     'action.up': '上移', 'action.down': '下移', 'action.remove': '刪除'
   },
   en: {
     'login.subtitle': 'Realtime support console', 'login.company': 'Company name', 'login.username': 'Username', 'login.password': 'Password', 'login.submit': 'Sign in',
     'login.captcha': 'Verification', 'login.captchaPlaceholder': 'Answer', 'login.captchaRefresh': 'Click to refresh', 'login.superseded': 'This account signed in somewhere else',
+    'login.totp': 'Google Authenticator', 'login.totpPlaceholder': '6-digit code',
     'actions.logout': 'Sign out', 'actions.claim': 'Claim', 'actions.close': 'Close', 'actions.send': 'Send', 'actions.transfer': 'Transfer', 'actions.assign': 'Assign', 'actions.recall': 'Recall',
     'install.action': 'Install app', 'install.hintIos': 'Tap Share, then “Add to Home Screen”.',
     'actions.attach': 'Send image', 'chat.image': '[Image]',
@@ -324,7 +369,17 @@ const I18N = {
     'tabs.mine': 'Mine', 'tabs.active': 'Active', 'tabs.queued': 'Queued', 'tabs.closed': 'Closed',
     'conv.open': 'Open', 'conv.queued': 'Queued', 'conv.closed': 'Closed',
     'detail.visitorId': 'Visitor ID', 'detail.status': 'Status', 'detail.agent': 'Agent', 'detail.opened': 'Opened', 'detail.lastActive': 'Last active', 'detail.visitorStatus': 'Visitor status', 'detail.ip': 'IP address', 'visitorIp.title': 'Visitor IP', 'visitorIp.toggle': 'Show IP', 'visitorIp.hint': 'When off, the console hides the visitor IP in conversation details and profiles.',
+    'upload.title': 'File uploads', 'upload.toggle': 'Allow uploads', 'upload.hint': 'When off, visitors cannot send pictures: the server refuses the upload while the widget keeps showing its attach button.',
     'settings.sec.tickets': 'Ticket system', 'settings.sec.ticketsHint': 'Control whether the ticket module is switched on for this site. Off by default.',
+    'settings.sec.emergency': 'Desk emergency', 'settings.sec.emergencyHint': 'Emergency intake controls for the agent desk.',
+    'settings.sec.access': 'Access control', 'settings.sec.accessHint': 'Restrict which networks can open the company console.',
+    'acl.title': 'Console IP allowlist', 'acl.toggle': 'Restrict the console by IP',
+    'acl.hint': 'When on, only the addresses below may reach the company console — the login, the agent and admin APIs and the console page. Visitor chats are never affected.',
+    'acl.listLabel': 'Allowed addresses', 'acl.listPh': 'One per line: an IP or a network block such as 203.0.113.7 or 203.0.113.0/24',
+    'acl.loopbackNote': 'Loopback (127.0.0.1 / ::1) is always allowed, so an operator can sign in from the server to recover.',
+    'acl.errEmpty': 'Add at least one allowed address',
+    'emerg.moduleTitle': 'One-click end all chats + pause intake', 'emerg.toggle': 'Enable this feature',
+    'emerg.hint': 'When on, a “End all chats” button appears next to the top-bar status: one click ends every active and queued conversation and pauses new visitors from starting a chat. When off, the button is hidden; if intake is currently paused, switching it off also resumes intake automatically.',
     'ticket.moduleTitle': 'Helpdesk tickets', 'ticket.toggle': 'Enable tickets',
     'ticket.hint': 'When off, the console hides the Tickets entry and the chat page no longer offers “Create ticket”.',
     'status.online': 'Online', 'status.busy': 'Busy', 'status.offline': 'Offline',
@@ -456,13 +511,25 @@ const I18N = {
     'seats.edit': 'Edit', 'seats.changepw': 'Reset password', 'seats.delete': 'Delete', 'seats.save': 'Save', 'seats.cancel': 'Cancel',
     'seats.updated': 'Seat updated', 'seats.deleted': 'Seat deleted', 'seats.pwUpdated': 'Password reset',
     'seats.confirmDelete': 'Delete this agent?', 'seats.newPassword': 'New password (min 8 characters)',
+    'sec.kicker': 'Account security', 'sec.open': 'Account security', 'sec.title': 'Bind Google Authenticator',
+    'sec.scanHint': 'Scan the QR code with Google Authenticator or a compatible app, then enter the 6-digit code it shows to finish.',
+    'sec.secret': 'Secret key', 'sec.code': 'Verification code', 'sec.enable': 'Confirm', 'sec.errCode': 'Enter the 6-digit code',
+    'sec.enabled': 'Google Authenticator bound. The next sign-in will ask for a code.', 'sec.disableTitle': 'Unbind Google Authenticator',
+    'sec.disableHint': 'Unbinding returns this account to the arithmetic captcha. Enter your password to confirm.', 'sec.disable': 'Unbind',
+    'sec.disabled': 'Google Authenticator unbound', 'sec.bound': 'Bound', 'sec.boundHint': 'This account has bound Google Authenticator',
+    'sec.reset': 'Reset code', 'sec.resetTitle': 'Reset Google Authenticator',
+    'sec.resetHint': 'Resetting returns this agent to the arithmetic captcha and clears their authenticator binding.', 'sec.resetDone': 'Authenticator reset for this account',
     'seats.delTitle': 'Remove seat', 'seats.removeAfter': 'After removal', 'seats.removeNoLogin': 'Cannot sign in', 'seats.removeKeep': 'history and messages kept',
+    'stop.button': 'End all chats', 'stop.resume': 'Resume intake', 'stop.pausedBadge': 'Intake paused',
+    'stop.confirmTitle': 'End all conversations', 'stop.confirmBody': 'This immediately ends every open and queued conversation and pauses new arrivals, who will see the conversation has ended. This cannot be undone.', 'stop.confirmOk': 'End all',
+    'stop.done': 'Intake paused — ended {n} conversations', 'stop.resumed': 'Intake resumed', 'stop.failed': 'Action failed: {msg}',
     'dlg.close': 'Close', 'dlg.cancel': 'Cancel',
     'action.up': 'Move up', 'action.down': 'Move down', 'action.remove': 'Remove'
   },
   ja: {
     'login.subtitle': 'リアルタイムサポートコンソール', 'login.company': '会社名', 'login.username': 'ユーザー名', 'login.password': 'パスワード', 'login.submit': 'ログイン',
     'login.captcha': '認証コード', 'login.captchaPlaceholder': '解答', 'login.captchaRefresh': 'クリックで更新', 'login.superseded': 'このアカウントは別の場所でログインしました',
+    'login.totp': 'Google 認証コード', 'login.totpPlaceholder': '6桁のコード',
     'actions.logout': 'ログアウト', 'actions.claim': '応答する', 'actions.close': '終了', 'actions.send': '送信', 'actions.transfer': '転送', 'actions.assign': '割り当て', 'actions.recall': '取り消し',
     'install.action': 'アプリをインストール', 'install.hintIos': '共有 →「ホーム画面に追加」を選びます。',
     'actions.attach': '画像を送信', 'chat.image': '[画像]',
@@ -477,7 +544,17 @@ const I18N = {
     'tabs.mine': '自分', 'tabs.active': '対応中', 'tabs.queued': '待機中', 'tabs.closed': '終了',
     'conv.open': '対応中', 'conv.queued': '待機中', 'conv.closed': '終了',
     'detail.visitorId': '訪問者 ID', 'detail.status': 'ステータス', 'detail.agent': '担当者', 'detail.opened': '開始', 'detail.lastActive': '最終活動', 'detail.visitorStatus': '訪問者ステータス', 'detail.ip': 'IP アドレス', 'visitorIp.title': '訪問者 IP', 'visitorIp.toggle': 'IP を表示', 'visitorIp.hint': 'オフにすると、管理画面の会話詳細と訪問者プロフィールに IP アドレスを表示しません。',
+    'upload.title': 'ファイルアップロード', 'upload.toggle': 'アップロードを許可', 'upload.hint': 'オフにすると、訪問者は画像を送信できません。サーバーがアップロードを拒否し、ウィジェットには添付ボタンが残ります。',
     'settings.sec.tickets': 'チケットシステム', 'settings.sec.ticketsHint': 'このサイトでチケットモジュールを有効にするかを設定します。既定はオフです。',
+    'settings.sec.emergency': '応急対応', 'settings.sec.emergencyHint': 'オペレーターデスクの応急対応制御。',
+    'settings.sec.access': 'アクセス制御', 'settings.sec.accessHint': 'どのネットワークから会社コンソールを開けるかを制限します。',
+    'acl.title': 'コンソール IP 許可リスト', 'acl.toggle': 'IP でコンソールを制限',
+    'acl.hint': 'オンにすると、以下に列挙したアドレスのみが会社コンソール（ログイン、オペレーター／管理 API、コンソール画面）にアクセスできます。訪問者とのチャットには影響しません。',
+    'acl.listLabel': '許可するアドレス', 'acl.listPh': '1 行に 1 件。単一 IP または 203.0.113.0/24 のようなネットワーク',
+    'acl.loopbackNote': 'ループバック (127.0.0.1 / ::1) は常に許可されるため、サーバーからサインインして復旧できます。',
+    'acl.errEmpty': '許可するアドレスを 1 件以上入力してください',
+    'emerg.moduleTitle': 'すべてのチャットを一括終了 + 受付停止', 'emerg.toggle': 'この機能を有効化',
+    'emerg.hint': 'オンにすると、上部バーに「すべてのチャットを終了」ボタンが表示されます。ワンクリックで対応中・待機中のすべての会話を終了し、新規受付を停止します。オフにするとボタンは非表示になり、受付停止中の場合は自動的に受付を再開します。',
     'ticket.moduleTitle': 'サポートチケット', 'ticket.toggle': 'チケットを有効化',
     'ticket.hint': 'オフにすると、管理画面の「チケット」入口とチャットの「チケット作成」を非表示にします。',
     'status.online': 'オンライン', 'status.busy': '対応中', 'status.offline': 'オフライン',
@@ -595,13 +672,25 @@ const I18N = {
     'seats.edit': '編集', 'seats.changepw': 'パスワード再設定', 'seats.delete': '削除', 'seats.save': '保存', 'seats.cancel': 'キャンセル',
     'seats.updated': '席を更新しました', 'seats.deleted': '席を削除しました', 'seats.pwUpdated': 'パスワードを再設定しました',
     'seats.confirmDelete': 'この担当者を削除しますか？', 'seats.newPassword': '新しいパスワード（8 文字以上）',
+    'sec.kicker': 'アカウントセキュリティ', 'sec.open': 'アカウントセキュリティ', 'sec.title': 'Google 認証コードを登録',
+    'sec.scanHint': 'Google Authenticator などのアプリで下の QR コードを読み取り、表示される 6 桁のコードを入力してください。',
+    'sec.secret': 'シークレット', 'sec.code': '認証コード', 'sec.enable': '登録する', 'sec.errCode': '6 桁のコードを入力してください',
+    'sec.enabled': 'Google 認証コードを登録しました。次回ログインでコードを求めます。', 'sec.disableTitle': 'Google 認証コードを解除',
+    'sec.disableHint': '解除すると算術キャプチャに戻ります。現在のパスワードを入力してください。', 'sec.disable': '解除',
+    'sec.disabled': 'Google 認証コードを解除しました', 'sec.bound': '登録済み', 'sec.boundHint': 'このアカウントは Google 認証コードを登録済みです',
+    'sec.reset': 'コードをリセット', 'sec.resetTitle': 'Google 認証コードをリセット',
+    'sec.resetHint': 'リセットするとこの担当者は算術キャプチャに戻り、認証アプリの登録が消去されます。', 'sec.resetDone': 'このアカウントの認証コードをリセットしました',
     'seats.delTitle': '席を削除', 'seats.removeAfter': '削除後', 'seats.removeNoLogin': 'ログインできません', 'seats.removeKeep': '履歴とメッセージは保持',
+    'stop.button': '全件終了', 'stop.resume': '受付を再開', 'stop.pausedBadge': '受付停止中',
+    'stop.confirmTitle': 'すべての会話を終了', 'stop.confirmBody': '進行中と待機中のすべての会話を直ちに終了し、新規受付を停止します。訪問者には会話終了と表示されます。この操作は取り消せません。', 'stop.confirmOk': 'すべて終了',
+    'stop.done': '受付を停止し、{n} 件の会話を終了しました', 'stop.resumed': '受付を再開しました', 'stop.failed': '操作に失敗しました：{msg}',
     'dlg.close': '閉じる', 'dlg.cancel': 'キャンセル',
     'action.up': '上へ', 'action.down': '下へ', 'action.remove': '削除'
   },
   ko: {
     'login.subtitle': '실시간 상담 콘솔', 'login.company': '회사명', 'login.username': '아이디', 'login.password': '비밀번호', 'login.submit': '로그인',
     'login.captcha': '인증번호', 'login.captchaPlaceholder': '정답', 'login.captchaRefresh': '클릭하여 새로고침', 'login.superseded': '이 계정은 다른 곳에서 로그인했습니다',
+    'login.totp': 'Google 인증 코드', 'login.totpPlaceholder': '6자리 코드',
     'actions.logout': '로그아웃', 'actions.claim': '응대하기', 'actions.close': '종료', 'actions.send': '보내기', 'actions.transfer': '이관', 'actions.assign': '배정', 'actions.recall': '회수',
     'install.action': '앱 설치', 'install.hintIos': '공유 → “홈 화면에 추가”를 선택하세요.',
     'actions.attach': '이미지 보내기', 'chat.image': '[이미지]',
@@ -616,7 +705,17 @@ const I18N = {
     'tabs.mine': '내 상담', 'tabs.active': '진행 중', 'tabs.queued': '대기', 'tabs.closed': '종료',
     'conv.open': '진행 중', 'conv.queued': '대기', 'conv.closed': '종료',
     'detail.visitorId': '방문자 ID', 'detail.status': '상태', 'detail.agent': '상담원', 'detail.opened': '시작', 'detail.lastActive': '최근 활동', 'detail.visitorStatus': '방문자 상태', 'detail.ip': 'IP 주소', 'visitorIp.title': '방문자 IP', 'visitorIp.toggle': 'IP 표시', 'visitorIp.hint': '끄면 관리자 콘솔의 대화 상세와 방문자 프로필에 IP 주소를 표시하지 않습니다.',
+    'upload.title': '파일 업로드', 'upload.toggle': '업로드 허용', 'upload.hint': '끄면 방문자가 이미지를 보낼 수 없습니다. 서버가 업로드를 거부하고 위젯에는 첨부 버튼이 그대로 남습니다.',
     'settings.sec.tickets': '티켓 시스템', 'settings.sec.ticketsHint': '이 사이트에서 티켓 모듈을 켤지 설정합니다. 기본값은 꺼짐입니다.',
+    'settings.sec.emergency': '응대 비상', 'settings.sec.emergencyHint': '상담원 데스크의 비상 응대 제어.',
+    'settings.sec.access': '접속 제어', 'settings.sec.accessHint': '어떤 네트워크에서 회사 콘솔을 열 수 있는지 제한합니다.',
+    'acl.title': '콘솔 IP 허용 목록', 'acl.toggle': 'IP로 콘솔 접속 제한',
+    'acl.hint': '켜면 아래에 나열된 주소만 회사 콘솔(로그인, 상담원·관리자 API, 콘솔 페이지)에 접속할 수 있습니다. 방문자 채팅은 영향을 받지 않습니다.',
+    'acl.listLabel': '허용할 주소', 'acl.listPh': '한 줄에 하나씩. 단일 IP 또는 203.0.113.0/24 같은 네트워크',
+    'acl.loopbackNote': '루프백(127.0.0.1 / ::1)은 항상 허용되어 서버에서 로그인해 복구할 수 있습니다.',
+    'acl.errEmpty': '허용할 주소를 하나 이상 입력하세요',
+    'emerg.moduleTitle': '모든 채팅 일괄 종료 + 응대 일시중지', 'emerg.toggle': '이 기능 사용',
+    'emerg.hint': '켜면 상단 상태 영역 옆에 「모든 대화 종료」 버튼이 나타납니다. 한 번의 클릭으로 진행 중·대기 중인 모든 대화를 종료하고 신규 방문자 응대를 일시중지합니다. 끄면 버튼이 숨겨지고, 응대 일시중지 상태였다면 자동으로 응대를 재개합니다.',
     'ticket.moduleTitle': '지원 티켓', 'ticket.toggle': '티켓 사용',
     'ticket.hint': '끄면 콘솔에서 「티켓」 입구와 채팅의 「티켓 생성」을 숨깁니다.',
     'status.online': '온라인', 'status.busy': '통화 중', 'status.offline': '오프라인',
@@ -734,13 +833,25 @@ const I18N = {
     'seats.edit': '편집', 'seats.changepw': '비밀번호 재설정', 'seats.delete': '삭제', 'seats.save': '저장', 'seats.cancel': '취소',
     'seats.updated': '좌석을 업데이트했습니다', 'seats.deleted': '좌석을 삭제했습니다', 'seats.pwUpdated': '비밀번호를 재설정했습니다',
     'seats.confirmDelete': '이 상담원을 삭제할까요?', 'seats.newPassword': '새 비밀번호(8자 이상)',
+    'sec.kicker': '계정 보안', 'sec.open': '계정 보안', 'sec.title': 'Google 인증 코드 등록',
+    'sec.scanHint': 'Google Authenticator 등 앱으로 아래 QR 코드를 스캔한 뒤 표시되는 6자리 코드를 입력하세요.',
+    'sec.secret': '비밀 키', 'sec.code': '인증 코드', 'sec.enable': '등록', 'sec.errCode': '6자리 코드를 입력하세요',
+    'sec.enabled': 'Google 인증 코드를 등록했습니다. 다음 로그인 시 코드를 요구합니다.', 'sec.disableTitle': 'Google 인증 코드 해제',
+    'sec.disableHint': '해제하면 산술 캡차로 돌아갑니다. 현재 비밀번호를 입력하세요.', 'sec.disable': '해제',
+    'sec.disabled': 'Google 인증 코드를 해제했습니다', 'sec.bound': '등록됨', 'sec.boundHint': '이 계정은 Google 인증 코드를 등록했습니다',
+    'sec.reset': '코드 초기화', 'sec.resetTitle': 'Google 인증 코드 초기화',
+    'sec.resetHint': '초기화하면 이 상담원은 산술 캡차로 돌아가고 인증 앱 등록이 삭제됩니다.', 'sec.resetDone': '이 계정의 인증 코드를 초기화했습니다',
     'seats.delTitle': '좌석 삭제', 'seats.removeAfter': '삭제 후', 'seats.removeNoLogin': '로그인할 수 없습니다', 'seats.removeKeep': '기록과 메시지는 보관',
+    'stop.button': '전체 종료', 'stop.resume': '상담 재개', 'stop.pausedBadge': '접수 중지됨',
+    'stop.confirmTitle': '모든 대화 종료', 'stop.confirmBody': '진행 중이고 대기 중인 모든 대화를 즉시 종료하고 신규 접수를 중지합니다. 방문자에게는 대화 종료로 표시됩니다. 이 작업은 되돌릴 수 없습니다.', 'stop.confirmOk': '모두 종료',
+    'stop.done': '접수를 중지하고 {n}건의 대화를 종료했습니다', 'stop.resumed': '접수를 재개했습니다', 'stop.failed': '작업 실패: {msg}',
     'dlg.close': '닫기', 'dlg.cancel': '취소',
     'action.up': '위로', 'action.down': '아래로', 'action.remove': '삭제'
   },
   fr: {
     'login.subtitle': 'Console de support en direct', 'login.company': "Nom de l'entreprise", 'login.username': "Nom d'utilisateur", 'login.password': 'Mot de passe', 'login.submit': 'Connexion',
     'login.captcha': 'Vérification', 'login.captchaPlaceholder': 'Réponse', 'login.captchaRefresh': 'Cliquez pour actualiser', 'login.superseded': 'Ce compte s’est connecté ailleurs',
+    'login.totp': 'Google Authenticator', 'login.totpPlaceholder': 'Code à 6 chiffres',
     'actions.logout': 'Déconnexion', 'actions.claim': 'Prendre', 'actions.close': 'Fermer', 'actions.send': 'Envoyer', 'actions.transfer': 'Transférer', 'actions.assign': 'Assigner', 'actions.recall': 'Retirer',
     'install.action': 'Installer l’application', 'install.hintIos': 'Touchez Partager, puis « Sur l’écran d’accueil ».',
     'actions.attach': 'Envoyer une image', 'chat.image': '[Image]',
@@ -755,7 +866,17 @@ const I18N = {
     'tabs.mine': 'Mes', 'tabs.active': 'Actives', 'tabs.queued': 'En file', 'tabs.closed': 'Terminées',
     'conv.open': 'Ouverte', 'conv.queued': 'En file', 'conv.closed': 'Fermée',
     'detail.visitorId': 'ID visiteur', 'detail.status': 'Statut', 'detail.agent': 'Agent', 'detail.opened': 'Ouvert', 'detail.lastActive': 'Dernière activité', 'detail.visitorStatus': 'Statut du visiteur', 'detail.ip': 'Adresse IP', 'visitorIp.title': 'IP du visiteur', 'visitorIp.toggle': 'Afficher l’IP', 'visitorIp.hint': 'Désactivé, la console masque l’adresse IP dans les détails de conversation et les profils.',
+    'upload.title': 'Envoi de fichiers', 'upload.toggle': 'Autoriser l’envoi', 'upload.hint': 'Désactivé, les visiteurs ne peuvent plus envoyer d’images : le serveur refuse l’envoi tandis que le widget garde son bouton de pièce jointe.',
     'settings.sec.tickets': 'Système de tickets', 'settings.sec.ticketsHint': 'Détermine si le module de tickets est activé pour ce site. Désactivé par défaut.',
+    'settings.sec.emergency': 'Urgence d’accueil', 'settings.sec.emergencyHint': 'Contrôles d’urgence de l’accueil pour le poste agent.',
+    'settings.sec.access': 'Contrôle d’accès', 'settings.sec.accessHint': 'Limitez les réseaux autorisés à ouvrir la console de l’entreprise.',
+    'acl.title': 'Liste d’IP autorisées pour la console', 'acl.toggle': 'Restreindre la console par IP',
+    'acl.hint': 'Une fois activé, seules les adresses ci-dessous peuvent accéder à la console de l’entreprise — connexion, API agent et admin, page de la console. Les conversations des visiteurs ne sont jamais affectées.',
+    'acl.listLabel': 'Adresses autorisées', 'acl.listPh': 'Une par ligne : une IP ou un réseau tel que 203.0.113.7 ou 203.0.113.0/24',
+    'acl.loopbackNote': 'La loopback (127.0.0.1 / ::1) est toujours autorisée, pour se connecter depuis le serveur et rétablir l’accès.',
+    'acl.errEmpty': 'Ajoutez au moins une adresse autorisée',
+    'emerg.moduleTitle': 'Terminer toutes les conversations + suspendre l’accueil', 'emerg.toggle': 'Activer cette fonction',
+    'emerg.hint': 'Activé, un bouton « Terminer toutes les conversations » apparaît près de la barre d’état : un clic termine toutes les conversations actives et en attente et suspend l’accueil des nouveaux visiteurs. Désactivé, le bouton est masqué ; si l’accueil est actuellement suspendu, le désactiver le rétablit automatiquement.',
     'ticket.moduleTitle': 'Tickets d’assistance', 'ticket.toggle': 'Activer les tickets',
     'ticket.hint': 'Désactivé, la console masque l’entrée « Tickets » et le bouton « Créer un ticket » du chat.',
     'status.online': 'En ligne', 'status.busy': 'Occupé', 'status.offline': 'Hors ligne',
@@ -873,13 +994,25 @@ const I18N = {
     'seats.edit': 'Modifier', 'seats.changepw': 'Réinitialiser le mot de passe', 'seats.delete': 'Supprimer', 'seats.save': 'Enregistrer', 'seats.cancel': 'Annuler',
     'seats.updated': 'Poste mis à jour', 'seats.deleted': 'Poste supprimé', 'seats.pwUpdated': 'Mot de passe réinitialisé',
     'seats.confirmDelete': 'Supprimer cet agent ?', 'seats.newPassword': 'Nouveau mot de passe (min. 8 caractères)',
+    'sec.kicker': 'Sécurité du compte', 'sec.open': 'Sécurité du compte', 'sec.title': 'Associer Google Authenticator',
+    'sec.scanHint': 'Scannez le QR code avec Google Authenticator ou une app compatible, puis saisissez le code à 6 chiffres affiché.',
+    'sec.secret': 'Clé secrète', 'sec.code': 'Code de vérification', 'sec.enable': 'Confirmer', 'sec.errCode': 'Saisissez le code à 6 chiffres',
+    'sec.enabled': 'Google Authenticator associé. La prochaine connexion demandera un code.', 'sec.disableTitle': 'Dissocier Google Authenticator',
+    'sec.disableHint': 'La dissociation rétablit le captcha arithmétique. Saisissez votre mot de passe pour confirmer.', 'sec.disable': 'Dissocier',
+    'sec.disabled': 'Google Authenticator dissocié', 'sec.bound': 'Associé', 'sec.boundHint': 'Ce compte a associé Google Authenticator',
+    'sec.reset': 'Réinitialiser', 'sec.resetTitle': 'Réinitialiser Google Authenticator',
+    'sec.resetHint': 'La réinitialisation rétablit le captcha arithmétique de cet agent et efface son association.', 'sec.resetDone': 'Authenticator réinitialisé pour ce compte',
     'seats.delTitle': 'Supprimer le poste', 'seats.removeAfter': 'Après suppression', 'seats.removeNoLogin': 'Connexion impossible', 'seats.removeKeep': 'historique conservé',
+    'stop.button': 'Tout terminer', 'stop.resume': 'Reprendre la réception', 'stop.pausedBadge': 'Réception en pause',
+    'stop.confirmTitle': 'Terminer toutes les conversations', 'stop.confirmBody': 'Cette action met immédiatement fin à toutes les conversations en cours et en attente, et suspend la réception des nouveaux visiteurs, qui verront la conversation terminée. Irréversible.', 'stop.confirmOk': 'Tout terminer',
+    'stop.done': 'Réception en pause — {n} conversations terminées', 'stop.resumed': 'Réception reprise', 'stop.failed': 'Échec : {msg}',
     'dlg.close': 'Fermer', 'dlg.cancel': 'Annuler',
     'action.up': 'Monter', 'action.down': 'Descendre', 'action.remove': 'Supprimer'
   },
   es: {
     'login.subtitle': 'Consola de soporte en vivo', 'login.company': 'Nombre de la empresa', 'login.username': 'Usuario', 'login.password': 'Contraseña', 'login.submit': 'Entrar',
     'login.captcha': 'Verificación', 'login.captchaPlaceholder': 'Respuesta', 'login.captchaRefresh': 'Clic para actualizar', 'login.superseded': 'Esta cuenta inició sesión en otro lugar',
+    'login.totp': 'Google Authenticator', 'login.totpPlaceholder': 'Código de 6 dígitos',
     'actions.logout': 'Salir', 'actions.claim': 'Atender', 'actions.close': 'Cerrar', 'actions.send': 'Enviar', 'actions.transfer': 'Transferir', 'actions.assign': 'Asignar', 'actions.recall': 'Retirar',
     'install.action': 'Instalar la app', 'install.hintIos': 'Toca Compartir y luego «Añadir a pantalla de inicio».',
     'actions.attach': 'Enviar una imagen', 'chat.image': '[Imagen]',
@@ -894,7 +1027,17 @@ const I18N = {
     'tabs.mine': 'Mías', 'tabs.active': 'Activas', 'tabs.queued': 'En cola', 'tabs.closed': 'Cerradas',
     'conv.open': 'Abierta', 'conv.queued': 'En cola', 'conv.closed': 'Cerrada',
     'detail.visitorId': 'ID visitante', 'detail.status': 'Estado', 'detail.agent': 'Agente', 'detail.opened': 'Abierta', 'detail.lastActive': 'Última actividad', 'detail.visitorStatus': 'Estado del visitante', 'detail.ip': 'Dirección IP', 'visitorIp.title': 'IP del visitante', 'visitorIp.toggle': 'Mostrar IP', 'visitorIp.hint': 'Si se desactiva, la consola oculta la IP en los detalles de conversación y los perfiles.',
+    'upload.title': 'Subida de archivos', 'upload.toggle': 'Permitir subidas', 'upload.hint': 'Si se desactiva, los visitantes no pueden enviar imágenes: el servidor rechaza la subida mientras el widget conserva su botón de adjuntar.',
     'settings.sec.tickets': 'Sistema de tickets', 'settings.sec.ticketsHint': 'Controla si el módulo de tickets está activado en este sitio. Desactivado por defecto.',
+    'settings.sec.emergency': 'Emergencia de atención', 'settings.sec.emergencyHint': 'Controles de emergencia de atención para el puesto de agente.',
+    'settings.sec.access': 'Control de acceso', 'settings.sec.accessHint': 'Limita qué redes pueden abrir la consola de la empresa.',
+    'acl.title': 'Lista de IP permitidas de la consola', 'acl.toggle': 'Restringir la consola por IP',
+    'acl.hint': 'Al activarlo, solo las direcciones siguientes pueden acceder a la consola de la empresa: el inicio de sesión, las API de agente y administración y la página de la consola. Los chats de visitantes nunca se ven afectados.',
+    'acl.listLabel': 'Direcciones permitidas', 'acl.listPh': 'Una por línea; una IP o una red como 203.0.113.7 o 203.0.113.0/24',
+    'acl.loopbackNote': 'La loopback (127.0.0.1 / ::1) siempre está permitida, para iniciar sesión desde el servidor y recuperar el acceso.',
+    'acl.errEmpty': 'Añade al menos una dirección permitida',
+    'emerg.moduleTitle': 'Finalizar todos los chats + pausar la atención', 'emerg.toggle': 'Activar esta función',
+    'emerg.hint': 'Al activarlo, aparece un botón «Finalizar todos los chats» junto a la barra de estado superior: un clic termina todas las conversaciones activas y en cola y pausa la atención a nuevos visitantes. Al desactivarlo, el botón se oculta; si la atención está pausada, desactivarlo también la reanuda automáticamente.',
     'ticket.moduleTitle': 'Tickets de soporte', 'ticket.toggle': 'Activar tickets',
     'ticket.hint': 'Si se desactiva, la consola oculta la entrada «Tickets» y el botón «Crear ticket» del chat.',
     'status.online': 'En línea', 'status.busy': 'Ocupado', 'status.offline': 'Desconectado',
@@ -1012,13 +1155,24 @@ const I18N = {
     'seats.edit': 'Editar', 'seats.changepw': 'Restablecer contraseña', 'seats.delete': 'Eliminar', 'seats.save': 'Guardar', 'seats.cancel': 'Cancelar',
     'seats.updated': 'Puesto actualizado', 'seats.deleted': 'Puesto eliminado', 'seats.pwUpdated': 'Contraseña restablecida',
     'seats.confirmDelete': '¿Eliminar este agente?', 'seats.newPassword': 'Nueva contraseña (mín. 8 caracteres)',
+    'sec.kicker': 'Seguridad de la cuenta', 'sec.open': 'Seguridad de la cuenta', 'sec.title': 'Vincular Google Authenticator',
+    'sec.scanHint': 'Escanea el código QR con Google Authenticator o una app compatible y luego introduce el código de 6 dígitos.',
+    'sec.secret': 'Clave secreta', 'sec.code': 'Código de verificación', 'sec.enable': 'Confirmar', 'sec.errCode': 'Introduce el código de 6 dígitos',
+    'sec.enabled': 'Google Authenticator vinculado. El próximo inicio de sesión pedirá un código.', 'sec.disableTitle': 'Desvincular Google Authenticator',
+    'sec.disableHint': 'Al desvincular, la cuenta vuelve al captcha aritmético. Introduce tu contraseña para confirmar.', 'sec.disable': 'Desvincular',
+    'sec.disabled': 'Google Authenticator desvinculado', 'sec.bound': 'Vinculado', 'sec.boundHint': 'Esta cuenta ha vinculado Google Authenticator',
+    'sec.reset': 'Restablecer código', 'sec.resetTitle': 'Restablecer Google Authenticator',
+    'sec.resetHint': 'Al restablecer, este agente vuelve al captcha aritmético y se borra su vinculación.', 'sec.resetDone': 'Authenticator restablecido para esta cuenta',
     'seats.delTitle': 'Eliminar puesto', 'seats.removeAfter': 'Tras eliminar', 'seats.removeNoLogin': 'No podrá acceder', 'seats.removeKeep': 'historial conservado',
+    'stop.button': 'Terminar todo', 'stop.resume': 'Reanudar la recepción', 'stop.pausedBadge': 'Recepción en pausa',
+    'stop.confirmTitle': 'Terminar todas las conversaciones', 'stop.confirmBody': 'Esto finaliza de inmediato todas las conversaciones abiertas y en cola, y pausa la recepción de nuevos visitantes, que verán la conversación finalizada. No se puede deshacer.', 'stop.confirmOk': 'Terminar todo',
+    'stop.done': 'Recepción en pausa — {n} conversaciones finalizadas', 'stop.resumed': 'Recepción reanudada', 'stop.failed': 'Error: {msg}',
     'dlg.close': 'Cerrar', 'dlg.cancel': 'Cancelar',
     'action.up': 'Subir', 'action.down': 'Bajar', 'action.remove': 'Eliminar'
   }
 };
 
-const STORE_KEYS = { token: 'textai.token', theme: 'textai.theme', locale: 'textai.locale' };
+const STORE_KEYS = { token: 'textai.token', theme: 'textai.theme', locale: 'textai.locale', view: 'textai.view', section: 'textai.cfgSection' };
 const MAX_FAQS = 24;
 const MAX_NAV = 8;
 const BUILTIN_VIEWS = ['inbox', 'settings', 'marketplace', 'dashboard', 'knowledge', 'reports', 'audit', 'searchview', 'tickets', 'leads', 'database'];
@@ -1106,6 +1260,7 @@ const state = {
   unreadTotal: 0,
   titleTimer: null,
   captchaEnabled: false,
+  captchaMethod: 'none',
   captchaId: '',
   companyRequired: false,
   companyName: '',
@@ -1127,7 +1282,7 @@ const state = {
   leadFilter: { grade: '', mine: false, q: '' },
   leadDetail: null,
   leadConfig: null,
-  settingsSection: 'visitor'
+  settingsSection: localStorage.getItem(STORE_KEYS.section) || 'visitor'
 };
 
 const el = {};
@@ -1154,7 +1309,9 @@ function detectLocale() {
 }
 
 function preferredTheme() {
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  /* The console is a dark-first instrument panel; the daylight sheet is an
+     explicit opt-in through the theme toggle. */
+  return 'dark';
 }
 
 function uid(prefix) {
@@ -1306,6 +1463,9 @@ function setLocale(code) {
   renderList();
   renderAgents();
   renderChatHead();
+  // applyI18n resets the shared challenge label/placeholder to the arithmetic
+  // wording, so repaint it for the method actually in force.
+  if (state.captchaMethod && el.captchaField && !el.login.hidden) applyCaptchaMethod();
   // The channel health badges carry translated labels that applyI18n resets,
   // so repaint them from the last known status.
   if (state.channelStatus) fillChannelStatus(state.channelStatus);
@@ -1348,6 +1508,7 @@ function cacheElements() {
     login: id('login'), loginForm: id('login-form'), loginUser: id('login-user'),
     loginPass: id('login-pass'), loginError: id('login-error'),
     captchaField: id('captcha-field'), captchaInput: id('login-captcha'), captchaImage: id('captcha-image'),
+    captchaLabel: id('captcha-label'),
     companyField: id('company-field'), loginCompany: id('login-company'), loginLang: id('login-lang'),
     app: id('app'), meName: id('me-name'), mePresence: id('me-presence'), railAvatar: id('rail-avatar'),
     companyTag: id('company-tag'),
@@ -1355,6 +1516,7 @@ function cacheElements() {
     statusSelect: id('status-select'), localeSelect: id('locale-select'),
     installApp: id('install-app'),
     themeToggle: id('theme-toggle'), logout: id('logout'),
+    deskStop: id('desk-stop'), deskPausedBadge: id('desk-paused-badge'),
     layout: id('layout'), settings: id('settings'), marketplace: id('marketplace'),
     marketTabs: id('market-tabs'), marketGrid: id('market-grid'),
     dashboard: id('dashboard'), reports: id('reports'), audit: id('audit'),
@@ -1390,10 +1552,12 @@ function cacheElements() {
     detailAvatar: id('detail-avatar'), detailName: id('detail-name'), detailSub: id('detail-sub'), detailFields: id('detail-fields'),
     faqRows: id('faq-rows'), navRows: id('nav-rows'), faqAdd: id('faq-add'), navAdd: id('nav-add'),
     faqFlow: id('faq-flow'), greetingInput: id('greeting-input'), widgetLocale: id('widget-locale'),
-    configSave: id('config-save'), configSaveAgents: id('config-save-agents'), configSaveTickets: id('config-save-tickets'), cfgNav: id('cfg-nav'),
+    configSave: id('config-save'), configSaveAgents: id('config-save-agents'), configSaveTickets: id('config-save-tickets'), configSaveEmergency: id('config-save-emergency'), cfgNav: id('cfg-nav'),
+    configSaveAccess: id('config-save-access'), consoleIPRestricted: id('console-ip-restricted'), consoleIPList: id('console-ip-list'),
     cannedCard: id('canned-card'), cannedRows: id('canned-rows'), cannedAdd: id('canned-add'),
     cannedAutoReply: id('canned-autoreply'),
-    showVisitorIp: id('show-visitor-ip'), ticketEnabled: id('ticket-enabled'),
+    showVisitorIp: id('show-visitor-ip'), uploadEnabled: id('upload-enabled'), ticketEnabled: id('ticket-enabled'),
+    emergencyStop: id('emergency-stop-enabled'),
     tickets: id('tickets'), tkNew: id('tk-new'), tkTabs: id('tk-tabs'), tkMine: id('tk-mine'),
     tkSearch: id('tk-search'), tkList: id('tk-list'), tkEmpty: id('tk-empty'), tkBody: id('tk-body'),
     tkSubject: id('tk-subject'), tkSave: id('tk-save'), tkDelete: id('tk-delete'),
@@ -1516,7 +1680,25 @@ function bindEvents() {
 
   el.captchaImage.addEventListener('click', loadCaptcha);
 
+  // The challenge depends on the account: typing a username that has bound an
+  // authenticator swaps the arithmetic image for a rolling-code prompt, so the
+  // form re-checks the method once the operator pauses typing.
+  el.loginUser.addEventListener('input', debounce(loadCaptcha, 500));
+
+  el.railAvatar.addEventListener('click', openAccountSecurity);
+  el.railAvatar.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openAccountSecurity();
+    }
+  });
+
   el.logout.addEventListener('click', () => endSession(''));
+
+  if (el.deskStop) el.deskStop.addEventListener('click', () => {
+    if (state.features && state.features.paused) deskResume();
+    else deskStop();
+  });
 
   if (el.installApp) el.installApp.addEventListener('click', promptInstall);
 
@@ -1750,6 +1932,8 @@ function bindEvents() {
   el.configSave.addEventListener('click', saveSiteConfig);
   if (el.configSaveAgents) el.configSaveAgents.addEventListener('click', saveSiteConfig);
   if (el.configSaveTickets) el.configSaveTickets.addEventListener('click', saveSiteConfig);
+  if (el.configSaveEmergency) el.configSaveEmergency.addEventListener('click', saveSiteConfig);
+  if (el.configSaveAccess) el.configSaveAccess.addEventListener('click', saveSiteConfig);
   if (el.cfgNav) el.cfgNav.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-section]');
     if (btn) setSettingsSection(btn.getAttribute('data-section'));
@@ -1863,6 +2047,7 @@ function activateNav(item) {
 
 function setView(view) {
   state.view = view;
+  localStorage.setItem(STORE_KEYS.view, view);
   el.layout.hidden = view !== 'inbox';
   el.settings.hidden = view !== 'settings';
   if (el.marketplace) el.marketplace.hidden = view !== 'marketplace';
@@ -1900,6 +2085,19 @@ function setView(view) {
 }
 
 /* -------------------------------------------------------- marketplace view */
+
+// restoreView returns an agent to the page they were last on, so a browser
+// refresh lands where they left off instead of always snapping back to the
+// inbox. Views a regular agent cannot open, and modules an operator switched
+// off, are skipped so the restore never lands on a page that is not there.
+function restoreView() {
+  const stored = localStorage.getItem(STORE_KEYS.view);
+  if (!stored || stored === 'inbox') return;
+  if (BUILTIN_VIEWS.indexOf(stored) < 0) return;
+  if (state.agent && state.agent.role !== 'admin' && ['inbox', 'tickets', 'leads', 'searchview'].indexOf(stored) < 0) return;
+  if (stored === 'tickets' && !ticketsEnabled()) return;
+  setView(stored);
+}
 
 // Catalogue shown in the admin console. It is a visual preview for now: the
 // entries are static placeholders and installing is not wired to a backend.
@@ -2892,7 +3090,11 @@ function loadSiteConfig() {
       renderTopnav();
       if (el.cannedAutoReply) el.cannedAutoReply.checked = !!cfg.autoReplyEnabled;
       if (el.showVisitorIp) el.showVisitorIp.checked = !!cfg.showVisitorIp;
+      if (el.uploadEnabled) el.uploadEnabled.checked = cfg.uploadEnabled !== false;
       if (el.ticketEnabled) el.ticketEnabled.checked = !!cfg.ticketEnabled;
+      if (el.emergencyStop) el.emergencyStop.checked = !!cfg.emergencyStopEnabled;
+      if (el.consoleIPRestricted) el.consoleIPRestricted.checked = !!cfg.consoleIpRestricted;
+      if (el.consoleIPList) el.consoleIPList.value = (cfg.consoleIpAllowlist || []).join('\n');
     })
     .catch((err) => toast(t('notice.failed', { msg: err.message })));
 }
@@ -2904,8 +3106,9 @@ function loadFeatureFlags() {
   return fetch('/api/v1/widget/config')
     .then((res) => res.json())
     .then((cfg) => {
-      state.features = { tickets: !!cfg.ticketEnabled };
+      state.features = { tickets: !!cfg.ticketEnabled, paused: !!cfg.intakePaused, emergencyStop: !!cfg.emergencyStopEnabled };
       renderTopnav();
+      renderDeskStatus();
     })
     .catch(() => {});
 }
@@ -2914,13 +3117,77 @@ function ticketsEnabled() {
   return !!(state.features && state.features.tickets);
 }
 
+// renderDeskStatus paints the emergency desk controls: a badge every operator
+// sees whenever intake is paused, and the administrator's single button that
+// flips between "end all conversations" and "resume intake".
+function renderDeskStatus() {
+  const paused = !!(state.features && state.features.paused);
+  if (el.deskPausedBadge) el.deskPausedBadge.hidden = !paused;
+  if (!el.deskStop) return;
+  // The emergency control is administrator-only and can be switched off for
+  // the whole site from the console settings.
+  const admin = !!(state.agent && state.agent.role === 'admin');
+  const enabled = !!(state.features && state.features.emergencyStop);
+  el.deskStop.hidden = !admin || !enabled;
+  if (!admin || !enabled) return;
+  el.deskStop.textContent = paused ? t('stop.resume') : t('stop.button');
+  el.deskStop.className = paused ? 'btn primary' : 'btn warn';
+}
+
+// deskStop is the administrator's emergency stop. It confirms first — the
+// action is irreversible — then pauses intake and ends every live conversation
+// in one request.
+function deskStop() {
+  openDialog({
+    kicker: t('stop.button'),
+    title: t('stop.confirmTitle'),
+    html: '<p class="hint">' + t('stop.confirmBody') + '</p>',
+    actions: [
+      { label: t('dlg.cancel'), cancel: true },
+      { label: t('stop.confirmOk'), danger: true, pick: () => true }
+    ]
+  }).then((ok) => {
+    if (!ok) return;
+    el.deskStop.disabled = true;
+    api('/api/v1/admin/desk-stop', { method: 'POST' })
+      .then((res) => {
+        toast(t('stop.done', { n: res.closedCount || 0 }));
+        return loadFeatureFlags();
+      })
+      .then(() => refreshAll())
+      .catch((err) => toast(t('stop.failed', { msg: err.message })))
+      .finally(() => { el.deskStop.disabled = false; });
+  });
+}
+
+// deskResume reopens the desk to new conversations.
+function deskResume() {
+  el.deskStop.disabled = true;
+  api('/api/v1/admin/desk-resume', { method: 'POST' })
+    .then(() => { toast(t('stop.resumed')); return loadFeatureFlags(); })
+    .catch((err) => toast(t('stop.failed', { msg: err.message })))
+    .finally(() => { el.deskStop.disabled = false; });
+}
+
 function saveSiteConfig() {
   const autoReplyEnabled = el.cannedAutoReply ? el.cannedAutoReply.checked : false;
   const showVisitorIp = el.showVisitorIp ? el.showVisitorIp.checked : false;
+  const uploadEnabled = el.uploadEnabled ? el.uploadEnabled.checked : true;
   const ticketEnabled = el.ticketEnabled ? el.ticketEnabled.checked : false;
+  const emergencyStopEnabled = el.emergencyStop ? el.emergencyStop.checked : false;
+  const consoleIPRestricted = el.consoleIPRestricted ? el.consoleIPRestricted.checked : false;
+  const consoleIPAllowlist = el.consoleIPList
+    ? el.consoleIPList.value.split('\n').map((line) => line.trim()).filter(Boolean)
+    : [];
+  // Switching the gate on with nothing listed would lock the whole desk out,
+  // so refuse it here as well as on the server.
+  if (consoleIPRestricted && !consoleIPAllowlist.length) {
+    toast(t('notice.failed', { msg: t('acl.errEmpty') }));
+    return;
+  }
   api('/api/v1/admin/site-config', {
     method: 'POST',
-    body: JSON.stringify({ greeting: el.greetingInput.value.trim(), locale: el.widgetLocale.value, faqs: collectFAQs(), navigation: collectNav(), autoReplyEnabled, showVisitorIp, ticketEnabled })
+    body: JSON.stringify({ greeting: el.greetingInput.value.trim(), locale: el.widgetLocale.value, faqs: collectFAQs(), navigation: collectNav(), autoReplyEnabled, showVisitorIp, uploadEnabled, ticketEnabled, emergencyStopEnabled, consoleIpRestricted: consoleIPRestricted, consoleIpAllowlist: consoleIPAllowlist })
   })
     .then((cfg) => {
       state.siteConfig = cfg;
@@ -2937,7 +3204,7 @@ function saveSiteConfig() {
 // The settings view is split into focus groups: a hairline section list on the
 // left, one group's cards on the right. Switching sections only toggles
 // visibility; every save still writes the whole site config in one call.
-const CFG_SECTIONS = ['visitor', 'agents', 'leads', 'tickets', 'channels', 'team'];
+const CFG_SECTIONS = ['visitor', 'agents', 'leads', 'tickets', 'emergency', 'access', 'channels', 'team'];
 
 function visibleCardCount(section) {
   let n = 0;
@@ -2983,6 +3250,7 @@ function applySettingsSection() {
 function setSettingsSection(name) {
   if (CFG_SECTIONS.indexOf(name) < 0) return;
   state.settingsSection = name;
+  localStorage.setItem(STORE_KEYS.section, name);
   applySettingsSection();
 }
 
@@ -3885,20 +4153,25 @@ function renderCaptcha(node, svg) {
   node.appendChild(img);
 }
 
-// loadCaptcha refreshes the challenge shown next to the login form. When the
-// server reports the captcha as disabled the whole field is hidden. The same
-// response tells us whether the host is a company sub-domain that also wants
-// the company name typed in.
+// loadCaptcha refreshes the challenge shown next to the login form. The server
+// picks the method from the account typed in: an account that has bound an
+// authenticator app gets a rolling-code prompt, everyone else the arithmetic
+// challenge (unless the captcha is switched off entirely). The same response
+// tells us whether the host is a company sub-domain that also wants the company
+// name typed in.
 function loadCaptcha() {
   el.captchaInput.value = '';
-  fetch('/api/v1/auth/captcha')
+  const username = el.loginUser.value.trim();
+  fetch('/api/v1/auth/captcha' + (username ? '?username=' + encodeURIComponent(username) : ''))
     .then((res) => res.json())
     .then((body) => {
+      state.captchaMethod = body.method || (body.enabled ? 'arithmetic' : 'none');
       state.captchaEnabled = !!body.enabled;
       state.captchaId = body.id || '';
       el.captchaField.hidden = !state.captchaEnabled;
       el.captchaInput.required = state.captchaEnabled;
-      renderCaptcha(el.captchaImage, body.image || '');
+      applyCaptchaMethod();
+      renderCaptcha(el.captchaImage, state.captchaMethod === 'arithmetic' ? body.image || '' : '');
       state.companyRequired = !!body.companyRequired;
       el.companyField.hidden = !state.companyRequired;
       el.loginCompany.required = state.companyRequired;
@@ -3910,6 +4183,7 @@ function loadCaptcha() {
     })
     .catch(() => {
       state.captchaEnabled = false;
+      state.captchaMethod = 'none';
       state.captchaId = '';
       el.captchaField.hidden = true;
       state.companyRequired = false;
@@ -3917,8 +4191,21 @@ function loadCaptcha() {
     });
 }
 
+// applyCaptchaMethod relabels the shared login challenge field for whichever
+// method is in force: the arithmetic captcha shows a refreshable image, the
+// authenticator prompt is a bare six-digit code with no image to redraw.
+function applyCaptchaMethod() {
+  const totp = state.captchaMethod === 'totp';
+  if (el.captchaLabel) el.captchaLabel.textContent = t(totp ? 'login.totp' : 'login.captcha');
+  el.captchaInput.placeholder = t(totp ? 'login.totpPlaceholder' : 'login.captchaPlaceholder');
+  el.captchaInput.autocomplete = totp ? 'one-time-code' : 'off';
+  el.captchaInput.maxLength = totp ? 6 : 8;
+  el.captchaImage.hidden = totp;
+}
+
 function login(username, password) {
   el.loginError.hidden = true;
+  const isTOTP = state.captchaMethod === 'totp';
   fetch('/api/v1/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -3926,8 +4213,9 @@ function login(username, password) {
       username,
       password,
       company: el.loginCompany.value.trim(),
-      captchaId: state.captchaId,
-      captchaAnswer: el.captchaInput.value.trim()
+      captchaId: isTOTP ? '' : state.captchaId,
+      captchaAnswer: isTOTP ? '' : el.captchaInput.value.trim(),
+      totpCode: isTOTP ? el.captchaInput.value.trim() : ''
     })
   })
     .then(async (res) => {
@@ -3961,7 +4249,7 @@ function showApp() {
   setPresence(el.statusSelect.value);
   renderViewTitle();
   renderTopnav();
-  loadFeatureFlags();
+  loadFeatureFlags().then(restoreView);
   if (window.innerWidth <= 900) showListPane();
   requestNotificationPermission();
   connect();
@@ -3984,6 +4272,10 @@ function showApp() {
     });
     // The ticket switch writes the site config through the admin API too.
     el.settings.querySelectorAll('.cfg-section[data-section="tickets"] .config-card').forEach((card) => {
+      card.hidden = state.agent.role !== 'admin';
+    });
+    // The emergency desk control is administrator-only as well.
+    el.settings.querySelectorAll('.cfg-section[data-section="emergency"] .config-card').forEach((card) => {
       card.hidden = state.agent.role !== 'admin';
     });
   }
@@ -4248,7 +4540,7 @@ function clearDB() {
 /* -------------------------------------------------------------- data load */
 
 function refreshAll() {
-  const jobs = [loadConversations(), loadAgents(), loadStats(), loadQueue()];
+  const jobs = [loadConversations(), loadAgents(), loadStats(), loadQueue(), loadFeatureFlags()];
   if (state.view === 'dashboard') jobs.push(loadDashReport());
   return Promise.all(jobs)
     .then(() => { if (state.view === 'dashboard') renderDashboard(); })
@@ -4512,6 +4804,8 @@ function renderSeats() {
     act.className = 'col-act';
     act.innerHTML = [
       '<div class="seat-actions">',
+      agent.totpEnabled ? '<span class="totp-tag" title="' + esc(t('sec.boundHint')) + '">' + t('sec.bound') + '</span>' : '',
+      agent.totpEnabled ? '<button class="seat-btn" type="button" data-seat-totp>' + t('sec.reset') + '</button>' : '',
       '<button class="seat-btn" type="button" data-seat-edit>' + t('seats.edit') + '</button>',
       '<button class="seat-btn" type="button" data-seat-pw>' + t('seats.changepw') + '</button>',
       '<button class="seat-btn danger" type="button" data-seat-del>' + t('seats.delete') + '</button>',
@@ -4531,6 +4825,7 @@ function onSeatAction(event) {
   if (!agent) return;
   if (button.hasAttribute('data-seat-edit')) editSeat(row, agent);
   else if (button.hasAttribute('data-seat-pw')) resetSeatPassword(agent);
+  else if (button.hasAttribute('data-seat-totp')) resetSeatTOTP(agent);
   else if (button.hasAttribute('data-seat-del')) deleteSeat(agent);
   else if (button.hasAttribute('data-seat-save')) saveSeat(row, agent);
   else if (button.hasAttribute('data-seat-cancel')) renderSeats();
@@ -4645,6 +4940,99 @@ async function resetSeatPassword(agent) {
     });
     toast(t('seats.pwUpdated'));
   } catch (err) { toast(err.message); }
+}
+
+// resetSeatTOTP is the administrator's recovery path: clearing an operator's
+// authenticator returns them to the arithmetic captcha so a lost device cannot
+// lock the account out.
+async function resetSeatTOTP(agent) {
+  const ok = await openDialog({
+    kicker: seatKicker(agent),
+    title: t('sec.resetTitle'),
+    html: '<p class="hint">' + t('sec.resetHint') + '</p>' +
+      '<div class="lg">' +
+        lgRow(t('seats.username'), esc(agent.username)) +
+        lgRow(t('seats.name'), esc(agent.displayName || agent.username)) +
+      '</div>',
+    actions: [
+      { label: t('dlg.cancel'), cancel: true },
+      { label: t('sec.reset'), primary: true, danger: true, pick: () => true }
+    ]
+  });
+  if (!ok) return;
+  try {
+    await api('/api/v1/admin/agents/' + agent.id + '/totp/reset', { method: 'POST' });
+    toast(t('sec.resetDone'));
+    await loadAgents();
+  } catch (err) { toast(err.message); }
+}
+
+// openAccountSecurity is the avatar menu: an operator binds or unbinds an
+// authenticator app for their own account. Once bound, the login form asks for
+// a rolling code instead of the arithmetic captcha.
+async function openAccountSecurity() {
+  if (!state.agent) return;
+  if (state.agent.totpEnabled) await disableAccountTOTP();
+  else await enableAccountTOTP();
+}
+
+async function enableAccountTOTP() {
+  let data;
+  try {
+    data = await api('/api/v1/agent/totp/begin', { method: 'POST' });
+  } catch (err) { toast(err.message); return; }
+  const code = await openDialog({
+    kicker: t('sec.kicker'),
+    title: t('sec.title'),
+    html: '<p class="hint">' + t('sec.scanHint') + '</p>' +
+      '<div class="totp-qr"><img alt="QR" src="' + data.qr + '" /></div>' +
+      '<div class="lg"><div class="r"><span class="lab">' + t('sec.secret') + '</span>' +
+        '<span class="val mono">' + esc(data.secret) + '</span></div></div>' +
+      '<label class="fld"><span>' + t('sec.code') + '</span>' +
+        '<input id="dlg-totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></label>',
+    actions: [
+      { label: t('dlg.cancel'), cancel: true },
+      { label: t('sec.enable'), primary: true,
+        validate: (root) => (digits(root.querySelector('#dlg-totp').value).length !== 6 ? t('sec.errCode') : ''),
+        pick: (root) => digits(root.querySelector('#dlg-totp').value) }
+    ]
+  });
+  if (code == null) return;
+  try {
+    await api('/api/v1/agent/totp/enable', {
+      method: 'POST', body: JSON.stringify({ secret: data.secret, code })
+    });
+    state.agent.totpEnabled = true;
+    toast(t('sec.enabled'));
+  } catch (err) { toast(err.message); }
+}
+
+async function disableAccountTOTP() {
+  const password = await openDialog({
+    kicker: t('sec.kicker'),
+    title: t('sec.disableTitle'),
+    html: '<p class="hint">' + t('sec.disableHint') + '</p>' +
+      '<label class="fld"><span>' + t('seats.password') + '</span>' +
+        '<input id="dlg-totp-pw" type="password" autocomplete="current-password" /></label>',
+    actions: [
+      { label: t('dlg.cancel'), cancel: true },
+      { label: t('sec.disable'), primary: true, danger: true,
+        validate: (root) => (root.querySelector('#dlg-totp-pw').value ? '' : t('seats.errPassword')),
+        pick: (root) => root.querySelector('#dlg-totp-pw').value }
+    ]
+  });
+  if (password == null) return;
+  try {
+    await api('/api/v1/agent/totp/disable', { method: 'POST', body: JSON.stringify({ password }) });
+    state.agent.totpEnabled = false;
+    toast(t('sec.disabled'));
+  } catch (err) { toast(err.message); }
+}
+
+// digits keeps just the numerals of a typed code, so spaces or dashes an
+// authenticator app may include do not fail validation.
+function digits(value) {
+  return String(value || '').replace(/\D/g, '');
 }
 
 async function deleteSeat(agent) {

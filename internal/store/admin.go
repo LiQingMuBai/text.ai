@@ -2,6 +2,8 @@ package store
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/masion/textai/internal/model"
@@ -25,6 +27,30 @@ func (s *Store) SetAgentPassword(ctx context.Context, agentID, passwordHash stri
 		return fmt.Errorf("set agent password: %w", err)
 	}
 	return nil
+}
+
+// SetAgentTOTP stores the account's authenticator secret. An empty secret
+// unbinds the account, returning it to the arithmetic captcha.
+func (s *Store) SetAgentTOTP(ctx context.Context, agentID, secret string) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE agents SET totp_secret = ? WHERE id = ?`, secret, agentID)
+	if err != nil {
+		return fmt.Errorf("set agent totp: %w", err)
+	}
+	return nil
+}
+
+// AgentTOTPSecret reads the account's authenticator secret, returning an empty
+// string when none is bound.
+func (s *Store) AgentTOTPSecret(ctx context.Context, agentID string) (string, error) {
+	var secret string
+	err := s.db.QueryRowContext(ctx, `SELECT totp_secret FROM agents WHERE id = ?`, agentID).Scan(&secret)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	if err != nil {
+		return "", fmt.Errorf("get agent totp: %w", err)
+	}
+	return secret, nil
 }
 
 // DeleteAgent removes an agent row. Its conversations are expected to have been

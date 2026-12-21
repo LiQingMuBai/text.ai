@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -15,8 +15,8 @@
   <link rel="manifest" href="/admin/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/admin/icons/apple-touch-icon-180.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230b0b0c'/%3E%3Cpath d='M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z' fill='%23d4af37'/%3E%3Cpath d='M12.5 13.25h7M16 13.25V20.5' fill='none' stroke='%230b0b0c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/assets/theme.css?v=20261213a" />
-  <link rel="stylesheet" href="/admin/admin.css?v=20261218d" />
+  <link rel="stylesheet" href="/assets/theme.css?v=20261221a" />
+  <link rel="stylesheet" href="/admin/admin.css?v=20261221a" />
 </head>
 <body>
   <div id="login" class="login" hidden>
@@ -38,7 +38,7 @@
         <input id="login-pass" name="password" type="password" autocomplete="current-password" required />
       </label>
       <label id="captcha-field" hidden>
-        <span data-i18n="login.captcha">Verification</span>
+        <span id="captcha-label" data-i18n="login.captcha">Verification</span>
         <div class="captcha">
           <input id="login-captcha" name="captcha" autocomplete="off" inputmode="numeric" data-i18n-attr="placeholder:login.captchaPlaceholder" />
           <button type="button" class="captcha-image" id="captcha-image" data-i18n-attr="title:login.captchaRefresh"></button>
@@ -58,7 +58,7 @@
       <div class="rail-brand" title="TextAI"><span class="brand-mark" aria-hidden="true"></span></div>
       <nav class="rail-nav" id="topnav"></nav>
       <div class="rail-foot">
-        <span class="rail-avatar" id="rail-avatar">A</span>
+        <span class="rail-avatar" id="rail-avatar" role="button" tabindex="0" data-i18n-attr="title:sec.open">A</span>
       </div>
     </aside>
 
@@ -74,6 +74,8 @@
         </div>
         <div class="topbar-stats" id="stats"></div>
         <div class="topbar-actions">
+          <span class="desk-paused-badge" id="desk-paused-badge" hidden data-i18n="stop.pausedBadge">Intake paused</span>
+          <button class="btn warn" id="desk-stop" type="button" hidden data-i18n="stop.button">End all chats</button>
           <select id="status-select" class="select" aria-label="status"></select>
           <select id="locale-select" class="select" aria-label="language"></select>
           <button class="btn ghost icon-only" id="theme-toggle" type="button" aria-label="theme" title="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 5.5a6.5 6.5 0 0 1 0 13Z" fill="currentColor" stroke="none"/></svg></button>
@@ -211,6 +213,8 @@
             <button type="button" data-section="agents"><span data-i18n="settings.sec.agents">Agent efficiency</span><span class="n"></span></button>
             <button type="button" data-section="leads"><span data-i18n="settings.sec.leads">Lead pipeline</span><span class="n"></span></button>
             <button type="button" data-section="tickets"><span data-i18n="settings.sec.tickets">Ticket system</span><span class="n"></span></button>
+            <button type="button" data-section="emergency"><span data-i18n="settings.sec.emergency">Desk emergency</span><span class="n"></span></button>
+            <button type="button" data-section="access"><span data-i18n="settings.sec.access">Access control</span><span class="n"></span></button>
             <button type="button" data-section="channels"><span data-i18n="settings.sec.channels">Channels</span><span class="n"></span></button>
             <button type="button" data-section="team"><span data-i18n="settings.sec.team">Team &amp; access</span><span class="n"></span></button>
           </nav>
@@ -276,6 +280,17 @@
                   </label>
                 </div>
                 <p class="pane-note" data-i18n="visitorIp.hint"></p>
+              </section>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="upload.title">File uploads</h3>
+                  <label class="switch">
+                    <input type="checkbox" id="upload-enabled" />
+                    <span data-i18n="upload.toggle">Allow uploads</span>
+                  </label>
+                </div>
+                <p class="pane-note" data-i18n="upload.hint"></p>
               </section>
 
               <div class="cfg-save">
@@ -471,6 +486,55 @@
 
               <div class="cfg-save">
                 <button class="btn primary" id="config-save-tickets" type="button" data-i18n="faq.save">Save</button>
+              </div>
+            </section>
+
+            <section class="cfg-section" data-section="emergency" hidden>
+              <header class="cfg-sec-head">
+                <h2 data-i18n="settings.sec.emergency">Desk emergency</h2>
+                <p data-i18n="settings.sec.emergencyHint"></p>
+              </header>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="emerg.moduleTitle">One-click end all &amp; pause intake</h3>
+                  <label class="switch">
+                    <input type="checkbox" id="emergency-stop-enabled" />
+                    <span data-i18n="emerg.toggle">Enable</span>
+                  </label>
+                </div>
+                <p class="pane-note" data-i18n="emerg.hint"></p>
+              </section>
+
+              <div class="cfg-save">
+                <button class="btn primary" id="config-save-emergency" type="button" data-i18n="faq.save">Save</button>
+              </div>
+            </section>
+
+            <section class="cfg-section" data-section="access" hidden>
+              <header class="cfg-sec-head">
+                <h2 data-i18n="settings.sec.access">Access control</h2>
+                <p data-i18n="settings.sec.accessHint"></p>
+              </header>
+
+              <section class="config-card">
+                <div class="config-card-head">
+                  <h3 data-i18n="acl.title">Console IP allowlist</h3>
+                  <label class="switch">
+                    <input type="checkbox" id="console-ip-restricted" />
+                    <span data-i18n="acl.toggle">Restrict the console by IP</span>
+                  </label>
+                </div>
+                <p class="pane-note" data-i18n="acl.hint"></p>
+                <label class="lead-form-field acl-field">
+                  <span data-i18n="acl.listLabel">Allowed addresses</span>
+                  <textarea class="lead-input acl-list" id="console-ip-list" rows="6" spellcheck="false" autocomplete="off" data-i18n-attr="placeholder:acl.listPh"></textarea>
+                </label>
+                <p class="pane-note" data-i18n="acl.loopbackNote"></p>
+              </section>
+
+              <div class="cfg-save">
+                <button class="btn primary" id="config-save-access" type="button" data-i18n="faq.save">Save</button>
               </div>
             </section>
 
@@ -1058,6 +1122,6 @@
     </div>
   </div>
 
-  <script src="/admin/admin.js?v=20261219f" type="module"></script>
+  <script src="/admin/admin.js?v=20261221a" type="module"></script>
 </body>
 </html>

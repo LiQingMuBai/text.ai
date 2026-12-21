@@ -18,6 +18,7 @@ import (
 	"github.com/masion/textai/internal/model"
 	"github.com/masion/textai/internal/routing"
 	"github.com/masion/textai/internal/store"
+	"github.com/masion/textai/internal/totp"
 )
 
 // System message codes persisted with `contentType = "system"`. The browser
@@ -36,6 +37,10 @@ const historyWindow = 50
 // ErrExpired is returned when a company subscription has lapsed and the
 // console therefore refuses to sign anybody in.
 var ErrExpired = errors.New("company subscription expired")
+
+// ErrTOTP is returned when an account that has bound an authenticator presents
+// a missing or wrong rolling code.
+var ErrTOTP = errors.New("invalid verification code")
 
 // TenantPolicy lets a multi-tenant deployment enforce per-company limits: the
 // subscription expiry date and how many operator accounts the company may
@@ -113,13 +118,18 @@ type VisitorSession struct {
 	QueuePosition int                `json:"queuePosition"`
 	Token         string             `json:"token"`
 	ExpiresAt     time.Time          `json:"expiresAt"`
+	// Paused reports that the desk has stopped intake, so the widget shows its
+	// unavailable notice and waits instead of opening a new conversation.
+	Paused bool `json:"paused,omitempty"`
 }
 
 // OpenVisitorSession restores or creates the conversation of a visitor. The
 // visitor id is derived from a browser fingerprint kept in localStorage, so a
 // page refresh silently resumes the same thread. ip is the caller's resolved
-// network address; it is recorded on the visitor for the console.
-func (s *Service) OpenVisitorSession(ctx context.Context, siteKey, visitorID, name string, meta map[string]string, ip string) (*VisitorSession, error) {
+// network address; it is recorded on the visitor for the console. When paused
+// is true the desk has stopped intake, so the visitor is acknowledged without
+// opening a thread and the widget shows its paused notice instead.
+func (s *Service) OpenVisitorSession(ctx context.Context, siteKey, visitorID, name string, meta map[string]string, ip string, paused bool) (*VisitorSession, error) {
 	if siteKey == "" {
 		siteKey = s.cfg.DefaultSiteKey
 	}
@@ -154,6 +164,30 @@ func (s *Service) OpenVisitorSession(ctx context.Context, siteKey, visitorID, na
 
 	conv, err := s.store.ActiveConversationForVisitor(ctx, visitorID)
 	if errors.Is(err, store.ErrNotFound) {
+		if paused {
+			// Intake has stopped: acknowledge the visitor and hand back an
+			// empty session so the widget shows its unavailable notice and
+			// waits, without adding a thread the desk would only have to end.
+			token, expires, terr := s.auth.Issue(visitorID, model.RoleVisitor)
+			if terr != nil {
+				return nil, terr
+			}
+			return &VisitorSession{
+				Visitor: visitor,
+				Conversation: model.Conversation{
+					ID:        "",
+					SiteKey:   siteKey,
+					VisitorID: visitorID,
+					Status:    model.ConvQueued,
+					CreatedAt: now,
+					UpdatedAt: now,
+				},
+				History:   []model.Message{},
+				Token:     token,
+				ExpiresAt: expires,
+				Paused:    true,
+			}, nil
+		}
 		conv = model.Conversation{
 			ID:        id.New("conv"),
 			SiteKey:   siteKey,
@@ -201,11 +235,14 @@ func (s *Service) OpenVisitorSession(ctx context.Context, siteKey, visitorID, na
 		QueuePosition: position,
 		Token:         token,
 		ExpiresAt:     expires,
+		Paused:        paused,
 	}, nil
 }
 
-// AgentLogin validates credentials and returns a token.
-func (s *Service) AgentLogin(ctx context.Context, username, password string) (model.Agent, string, time.Time, error) {
+// AgentLogin validates credentials and returns a token. When the account has
+// bound an authenticator app the rolling code must match as well, so a stolen
+// password alone is no longer enough to sign in.
+func (s *Service) AgentLogin(ctx context.Context, username, password, totpCode string) (model.Agent, string, time.Time, error) {
 	agent, hash, err := s.store.AgentByUsername(ctx, username)
 	if errors.Is(err, store.ErrNotFound) {
 		return model.Agent{}, "", time.Time{}, fmt.Errorf("invalid credentials")
@@ -215,6 +252,15 @@ func (s *Service) AgentLogin(ctx context.Context, username, password string) (mo
 	}
 	if !auth.CheckPassword(hash, password) {
 		return model.Agent{}, "", time.Time{}, fmt.Errorf("invalid credentials")
+	}
+	if agent.TOTPEnabled {
+		secret, err := s.store.AgentTOTPSecret(ctx, agent.ID)
+		if err != nil {
+			return model.Agent{}, "", time.Time{}, err
+		}
+		if !totp.Verify(secret, totpCode, time.Now().UTC()) {
+			return model.Agent{}, "", time.Time{}, ErrTOTP
+		}
 	}
 	if s.policy != nil && s.policy.Expired() {
 		return model.Agent{}, "", time.Time{}, ErrExpired
@@ -494,6 +540,18 @@ func (s *Service) AssignConversation(ctx context.Context, convID, agentID string
 
 // CloseConversation ends a thread.
 func (s *Service) CloseConversation(ctx context.Context, convID string) error {
+	if err := s.endConversation(ctx, convID); err != nil {
+		return err
+	}
+	s.broadcastQueueStats(ctx)
+	return nil
+}
+
+// endConversation ends a thread: it persists the closed status, tells the
+// visitor the conversation is over and nudges every console to refetch. It
+// leaves the queue-stats broadcast to its caller so a bulk sweep can report
+// the totals once instead of after every conversation.
+func (s *Service) endConversation(ctx context.Context, convID string) error {
 	if err := s.store.CloseConversation(ctx, convID); err != nil {
 		return err
 	}
@@ -505,8 +563,28 @@ func (s *Service) CloseConversation(ctx context.Context, convID string) error {
 		Data: map[string]string{"conversationId": convID},
 	}, "")
 	s.broadcastAgents(model.Envelope{Type: model.EventConversation, Data: map[string]string{"conversationId": convID}})
-	s.broadcastQueueStats(ctx)
 	return nil
+}
+
+// CloseAllConversations ends every conversation that is still live — waiting in
+// the queue or under way — in one sweep. It backs the administrator's
+// emergency stop: when a hundred visitors are queued and the desk cannot keep
+// up, a single action clears the board so the team can restart from a clean
+// slate. It returns how many conversations were ended.
+func (s *Service) CloseAllConversations(ctx context.Context) (int, error) {
+	active, err := s.store.ActiveConversations(ctx, 5000)
+	if err != nil {
+		return 0, err
+	}
+	closed := 0
+	for _, conv := range active {
+		if err := s.endConversation(ctx, conv.ID); err != nil {
+			continue
+		}
+		closed++
+	}
+	s.broadcastQueueStats(ctx)
+	return closed, nil
 }
 
 // ReassignWork flushes the waiting queue into the available agents.

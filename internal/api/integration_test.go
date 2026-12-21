@@ -671,6 +671,49 @@ func TestImageUploadAndMessage(t *testing.T) {
 	}
 }
 
+// TestUploadDisabledBySiteSwitch pins the per-site upload switch: while an
+// operator has file uploads off, the upload endpoint refuses every caller, and
+// switching it back on restores the path.
+func TestUploadDisabledBySiteSwitch(t *testing.T) {
+	srv, st, _, cfg := newStack(t)
+	cfg.UploadDir = t.TempDir()
+	cfg.MaxUploadBytes = 1 << 20
+
+	seedAgentWithRole(t, st, "boss", "secret123", "Boss", "admin")
+	admin := map[string]string{}
+	var login struct {
+		Token string `json:"token"`
+	}
+	if code := postJSON(t, srv.URL+"/api/v1/auth/login", map[string]string{"username": "boss", "password": "secret123"}, &login, nil); code != http.StatusOK {
+		t.Fatalf("login status = %d", code)
+	}
+	admin["Authorization"] = "Bearer " + login.Token
+
+	var session service.VisitorSession
+	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{"siteKey": "demo-site", "visitorId": "vis_upload_switch", "name": "Ada"}, &session, nil); code != http.StatusOK {
+		t.Fatalf("session status = %d", code)
+	}
+
+	// With the switch on (the default) the visitor's upload is accepted.
+	if code, _ := uploadAttachment(t, srv.URL, session.Token, "shot.png", pngOnePixel); code != http.StatusOK {
+		t.Fatalf("upload with switch on = %d, want 200", code)
+	}
+	// Switching uploads off through the admin endpoint refuses the visitor.
+	if code := postJSON(t, srv.URL+"/api/v1/admin/site-config", map[string]any{"uploadEnabled": false}, nil, admin); code != http.StatusOK {
+		t.Fatalf("save site config status = %d", code)
+	}
+	if code, _ := uploadAttachment(t, srv.URL, session.Token, "shot.png", pngOnePixel); code != http.StatusForbidden {
+		t.Fatalf("upload with switch off = %d, want 403", code)
+	}
+	// Switching it back on restores the path.
+	if code := postJSON(t, srv.URL+"/api/v1/admin/site-config", map[string]any{"uploadEnabled": true}, nil, admin); code != http.StatusOK {
+		t.Fatalf("re-enable status = %d", code)
+	}
+	if code, _ := uploadAttachment(t, srv.URL, session.Token, "shot.png", pngOnePixel); code != http.StatusOK {
+		t.Fatalf("upload after re-enable = %d, want 200", code)
+	}
+}
+
 // A host-supplied visitor name is a display label, not a proof of identity: it
 // is trimmed and length-capped before it reaches the console.
 func TestVisitorNameIsSanitized(t *testing.T) {

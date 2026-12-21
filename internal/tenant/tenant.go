@@ -80,6 +80,10 @@ type Target struct {
 	Kind  Kind
 	API   http.Handler
 	Label string
+	// Gate, when set, decides whether a caller may reach this company's
+	// console page. It is nil for the platform host, which has no allowlist of
+	// its own.
+	Gate func(*http.Request) bool
 }
 
 // Instance is everything one company owns. Nothing is shared with a sibling
@@ -104,6 +108,9 @@ type Instance struct {
 	Store   *store.Store
 	Service *service.Service
 	API     http.Handler
+	// consoleGate decides whether a caller may reach this company's console
+	// page, applying the same allowlist the API enforces on console calls.
+	consoleGate func(*http.Request) bool
 
 	// db describes the company's dedicated database. An empty driver means the
 	// company still uses its built-in SQLite file; otherwise dbDSN carries the
@@ -352,7 +359,7 @@ func (m *Manager) Resolve(host string) (Target, bool) {
 	if inst == nil {
 		return Target{}, false
 	}
-	return Target{Kind: KindCompany, API: inst.API, Label: label}, true
+	return Target{Kind: KindCompany, API: inst.API, Label: label, Gate: inst.consoleGate}, true
 }
 
 // List returns the provisioned companies in creation order.
@@ -745,15 +752,16 @@ func (m *Manager) build(ctx context.Context, rec registryRecord, seed bool) (*In
 	handler := api.New(&tcfg, core, tokens, dbCfg, health)
 
 	return &Instance{
-		Label:     rec.Label,
-		CreatedAt: rec.CreatedAt,
-		AdminUser: rec.AdminUser,
-		adminPass: rec.AdminPass,
-		policy:    pol,
-		cfg:       &tcfg,
-		Store:     st,
-		Service:   core,
-		API:       handler.Handler(),
+		Label:       rec.Label,
+		CreatedAt:   rec.CreatedAt,
+		AdminUser:   rec.AdminUser,
+		adminPass:   rec.AdminPass,
+		policy:      pol,
+		cfg:         &tcfg,
+		Store:       st,
+		Service:     core,
+		API:         handler.Handler(),
+		consoleGate: handler.ConsoleAllowed,
 		db: dbInfo{
 			driver:   rec.DBDriver,
 			host:     rec.DBHost,

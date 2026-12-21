@@ -1,9 +1,15 @@
 /* TextAI shared design tokens.
-   Business rule: red is never used. Destructive intent maps to magenta,
-   cautionary intent to amber (#f59e0b).
+   Visual language: a near-black instrument panel — depth by surface step and
+   hairline, not by drop shadow; gold as the single signal colour; tabular
+   figures. Dark is the primary sheet, light is the daylight counterpart of the
+   same language. Business rule: red is never used. Destructive intent maps to
+   magenta, cautionary intent to amber.
    Two magenta steps, so one hue does not mean two things:
      --accent        decorative tint only (gradients, hairlines, dots)
-     --accent-strong filled surfaces and legible text (white on it >= 6:1) */
+     --accent-strong filled surfaces and legible text (white on it >= 6:1)
+   Two gold steps as well:
+     --primary       fills, indicators, active rails (ink text on it >= 7:1)
+     --primary-ink   legible gold text on a tinted chip */
 
 /* Author rules such as `.login { display: grid }` outrank the user-agent
    `[hidden] { display: none }`, so elements toggled through the `hidden`
@@ -12,46 +18,51 @@
   display: none !important;
 }
 
+/* Light sheet — the daylight counterpart of the same instrument panel. */
 :root {
-  --bg: #fbfbfa;
+  --bg: #f7f7f5;
   --surface: #ffffff;
-  --surface-2: #f2f2f0;
-  --fg: #0d0d0e;
+  --surface-2: #f0f0ee;
+  --fg: #0b0b0c;
   --fg-soft: #3a3a3c;
   --muted: #6f6f72;
-  --line: #e2e2df;
-  --rule: #e2e2df;
-  --rule-strong: #c9c9c5;
-  --primary: #1f6feb;
-  --primary-soft: rgba(31, 111, 235, .08);
+  --line: #e6e6e2;
+  --rule: #e6e6e2;
+  --rule-strong: #cfcfc9;
+  --primary: #8a6a12;
+  --primary-soft: rgba(138, 106, 18, .10);
+  --primary-ink: #7a5c10;
   --primary-fg: #ffffff;
   --accent: #d946ef;
   --accent-soft: #fae8ff;
   --accent-strong: #be185d;
-  --warning: #f59e0b;
+  --warning: #b45309;
   --warning-soft: #fef3c7;
   --success: #0d9488;
   --success-soft: #d5f2ec;
   --info: #0ea5e9;
   --shadow-sm: 0 1px 0 rgba(13, 13, 14, .04);
   --shadow-md: 0 6px 20px rgba(13, 13, 14, .07);
-  --radius: 2px;
-  --radius-sm: 2px;
+  --radius: 8px;
+  --radius-sm: 6px;
   --mono: ui-monospace, "SF Mono", "IBM Plex Mono", Menlo, monospace;
 }
 
+/* Dark sheet — the primary instrument panel: near-black stage, a range of
+   surfaces stepping up in four units, hairlines doing the separating. */
 [data-theme='dark'] {
-  --bg: #0f0f10;
-  --surface: #161618;
-  --surface-2: #1d1d20;
-  --fg: #f3f3f0;
-  --fg-soft: #c9c9c5;
-  --muted: #8f8f92;
-  --line: #2a2a2c;
-  --rule: #2a2a2c;
-  --rule-strong: #3d3d40;
-  --primary: #5a97ff;
-  --primary-soft: rgba(90, 151, 255, .14);
+  --bg: #0b0c0e;
+  --surface: #121417;
+  --surface-2: #171a1e;
+  --fg: #e8e9ea;
+  --fg-soft: #b7bbc1;
+  --muted: #8b8f96;
+  --line: #1c1f24;
+  --rule: #1c1f24;
+  --rule-strong: #23272d;
+  --primary: #c8a94a;
+  --primary-soft: rgba(200, 169, 74, .14);
+  --primary-ink: #d8bb6a;
   --primary-fg: #0b0b0c;
   --accent: #e879f9;
   --accent-soft: #3b0764;
