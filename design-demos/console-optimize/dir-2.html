@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextAI 公司控制台 · Dir 2（Linear 暗场）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stage:#07080a;
+    --bg:#0b0c0e;
+    --panel:#121417;
+    --panel-2:#161a1e;
+    --hair:#1c1f24;
+    --hair-2:#23272d;
+    --text:#e8e9ea;
+    --muted:#8b8f96;
+    --dim:#7f848c;
+    --gold:#c8a94a;
+    --gold-brand:#d4af37;
+    --ink:#0b0b0c;
+    --magenta:#d946ef;
+    --amber:#f5a524;
+    --sans:'Inter','Helvetica Neue',Arial,sans-serif;
+    --display:'Sora','Inter','Helvetica Neue',Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--stage);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .mono{font-variant-numeric:tabular-nums;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:#23272d;border-radius:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+    outline:2px solid var(--gold);outline-offset:2px;border-radius:4px;
+  }
+  button{font-family:inherit;cursor:pointer;}
+
+  .page{width:1440px;margin:0 auto;}
+
+  /* ------- label band ------- */
+  .band{
+    display:flex;align-items:center;gap:10px;
+    padding:20px 26px 11px;
+    font-size:12px;letter-spacing:.04em;
+    color:var(--muted);
+    border-bottom:1px solid var(--hair);
+  }
+  .band .b-roman{color:var(--gold);font-size:13px;}
+  .band .b-title{color:var(--text);letter-spacing:.02em;}
+  .band .b-note{margin-left:auto;color:var(--dim);}
+
+  /* ------- screen shell ------- */
+  .screen{
+    width:1440px;height:900px;
+    background:var(--bg);
+    display:flex;
+    overflow:hidden;
+    position:relative;
+    margin-bottom:44px;
+  }
+
+  /* ------- rail ------- */
+  .rail{
+    width:64px;flex:none;
+    display:flex;flex-direction:column;align-items:center;
+    padding:14px 0 16px;
+    border-right:1px solid var(--hair);
+    background:var(--bg);
+  }
+  .brand{display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+  .rail-nav{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center;flex:1;}
+  .rail-item{
+    position:relative;
+    width:44px;height:44px;
+    display:flex;align-items:center;justify-content:center;
+    background:transparent;border:0;border-radius:8px;
+    color:var(--muted);
+    transition:background .14s ease,color .14s ease;
+  }
+  .rail-item svg{width:21px;height:21px;}
+  .rail-item::before{
+    content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);
+    width:2px;height:0;border-radius:2px;background:var(--gold);
+    transition:height .16s ease;
+  }
+  .rail-item:hover{background:#15181c;color:var(--text);}
+  .rail-item:hover::after{
+    content:attr(data-tip);
+    position:absolute;left:52px;top:50%;transform:translateY(-50%);
+    background:#1b1f24;border:1px solid var(--hair-2);color:var(--text);
+    font-size:12px;font-family:var(--sans);white-space:nowrap;
+    padding:4px 9px;border-radius:6px;z-index:20;letter-spacing:.01em;
+  }
+  .rail-item.active{background:#171b20;color:var(--text);}
+  .rail-item.active::before{height:20px;}
+  .rail-foot{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;}
+  .avatar{
+    width:34px;height:34px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    background:#1b1f24;border:1px solid var(--hair-2);
+    color:var(--text);font-size:13px;font-weight:600;
+  }
+
+  /* ------- body ------- */
+  .body{flex:1;display:flex;flex-direction:column;min-width:0;}
+
+  /* ------- topbar ------- */
+  .topbar{
+    height:64px;flex:none;
+    display:flex;align-items:center;gap:20px;
+    padding:0 22px;
+    border-bottom:1px solid var(--hair);
+    background:var(--bg);
+  }
+  .tb-title{display:flex;flex-direction:column;justify-content:center;min-width:132px;}
+  .tb-h1{font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--text);}
+  .tb-sub{font-size:12px;color:var(--muted);letter-spacing:.01em;}
+
+  .svc{
+    display:inline-flex;align-items:center;gap:7px;
+    height:30px;padding:0 11px;
+    background:#14171b;border:1px solid var(--hair-2);border-radius:6px;
+    color:var(--text);font-size:13px;
+    transition:border-color .14s ease,background .14s ease;
+  }
+  .svc:hover{border-color:#2f343b;background:#171b20;}
+
+  .metrics{display:flex;align-items:center;gap:14px;}
+  .metric{
+    display:inline-flex;align-items:baseline;gap:6px;
+    padding-left:14px;border-left:1px solid var(--hair);
+  }
+  .metric:first-child{border-left:0;padding-left:0;}
+  .m-num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:16px;font-weight:600;color:var(--text);letter-spacing:-0.01em;}
+  .m-label{font-size:12px;color:var(--muted);letter-spacing:.02em;}
+  .metric .status-dot{align-self:center;}
+
+  .tb-actions{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .cmd{
+    display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 9px 0 11px;
+    background:#14171b;border:1px solid var(--hair-2);border-radius:7px;
+    color:var(--muted);font-size:13px;
+    transition:border-color .14s ease,color .14s ease;
+  }
+  .cmd:hover{border-color:#2f343b;color:var(--text);}
+  .cmd svg{width:16px;height:16px;}
+  .cmd kbd{
+    font-family:var(--sans);font-size:12px;letter-spacing:.02em;
+    padding:1px 6px;color:var(--muted);
+    background:#0e1013;border:1px solid var(--hair-2);border-radius:4px;
+  }
+  .tb-btn{
+    display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;
+    background:transparent;border:1px solid transparent;border-radius:7px;
+    color:var(--muted);font-size:13px;
+    transition:background .14s ease,color .14s ease,border-color .14s ease;
+  }
+  .tb-btn svg{width:17px;height:17px;}
+  .tb-btn:hover{background:#14171b;color:var(--text);border-color:var(--hair-2);}
+  .tb-btn.icon-only{padding:0;width:32px;justify-content:center;}
+
+  /* ------- panes ------- */
+  .panes{
+    flex:1;display:flex;gap:12px;
+    padding:12px 14px 13px;min-height:0;
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--hair);
+    border-radius:7px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+    transform:translateY(-1px);
+    display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  }
+  .pane-head{
+    flex:none;padding:12px 14px 10px;
+    border-bottom:1px solid var(--hair);
+  }
+  .pane-title{font-size:13px;font-weight:600;letter-spacing:-0.01em;color:var(--text);}
+  .pane-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  /* list pane */
+  .list-pane{width:326px;flex:none;}
+  .search{
+    display:flex;align-items:center;gap:9px;
+    height:34px;padding:0 11px;margin-bottom:11px;
+    background:#0e1013;border:1px solid var(--hair-2);border-radius:6px;
+    transition:border-color .14s ease;
+  }
+  .search:focus-within{border-color:var(--gold);}
+  .search svg{width:16px;height:16px;color:var(--muted);flex:none;}
+  .search input{
+    flex:1;background:transparent;border:0;outline:0;
+    color:var(--text);font-family:var(--sans);font-size:13px;
+  }
+  .search input::placeholder{color:var(--dim);}
+  .tabs{display:flex;gap:4px;}
+  .inbox-tab{
+    flex:1;height:30px;border:0;border-radius:6px;background:transparent;
+    color:var(--muted);font-size:12.5px;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    transition:background .14s ease,color .14s ease;
+  }
+  .inbox-tab .mono{font-size:12px;}
+  .inbox-tab:hover{background:#171b20;color:var(--text);}
+  .inbox-tab.active{background:#1b2026;color:var(--text);}
+  .conv-list{flex:1;overflow-y:auto;min-height:0;}
+  .conv{
+    position:relative;width:100%;text-align:left;
+    display:flex;gap:11px;
+    padding:11px 14px 11px 16px;
+    background:transparent;border:0;border-bottom:1px solid var(--hair);
+    color:inherit;
+    transition:background .14s ease;
+  }
+  .conv:hover{background:#15181c;}
+  .conv.active{background:#171b20;}
+  .conv-bar{
+    position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;
+    background:var(--gold);opacity:0;transition:opacity .16s ease;
+  }
+  .conv.active .conv-bar{opacity:1;}
+  .conv-body{flex:1;min-width:0;}
+  .conv-top{display:flex;align-items:baseline;gap:8px;}
+  .conv-name{font-size:14px;font-weight:500;color:var(--text);letter-spacing:-0.005em;}
+  .conv.has-unread .conv-name{font-weight:650;}
+  .conv-time{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);}
+  .conv-prev{
+    display:block;margin-top:3px;font-size:13px;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .conv.active .conv-prev{color:#a9adb4;}
+  .conv-bot{display:flex;align-items:center;gap:8px;margin-top:7px;}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;color:var(--muted);
+    padding:2px 8px;border-radius:5px;
+    background:#171a1e;border:1px solid var(--hair-2);
+  }
+  .pill .status-dot{width:6px;height:6px;}
+  .unread{
+    margin-left:auto;
+    font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;
+    color:var(--text);background:#22272e;border:1px solid var(--hair-2);
+    border-radius:10px;padding:1px 7px;
+  }
+  .wait{
+    margin-left:auto;font-variant-numeric:tabular-nums;
+    font-size:12px;color:var(--muted);
+  }
+  .owner{font-size:12px;color:var(--dim);}
+
+  /* chat pane */
+  .chat-pane{flex:1;min-width:0;}
+  .chat-head{
+    flex:none;display:flex;align-items:center;gap:12px;
+    padding:11px 16px;border-bottom:1px solid var(--hair);
+  }
+  .chat-head-main{display:flex;align-items:center;gap:9px;min-width:0;}
+  .chat-name{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:-0.015em;color:var(--text);}
+  .chat-status{font-size:12px;color:var(--muted);}
+  .chat-actions{margin-left:auto;display:flex;gap:8px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:31px;padding:0 13px;border-radius:6px;
+    font-size:13px;font-weight:500;
+    background:#171b20;border:1px solid var(--hair-2);color:var(--text);
+    transition:background .14s ease,border-color .14s ease,color .14s ease,transform .06s ease;
+  }
+  .btn:hover{background:#1d2228;border-color:#333941;}
+  .btn:active{transform:translateY(1px);}
+  .btn.danger{color:var(--magenta);border-color:rgba(217,70,239,.36);background:rgba(217,70,239,.06);}
+  .btn.danger:hover{background:rgba(217,70,239,.13);border-color:rgba(217,70,239,.55);}
+  .btn.primary{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:650;}
+  .btn.primary:hover{background:#d6b859;border-color:#d6b859;}
+  .btn.primary:active{transform:translateY(1px);}
+
+  .thread{flex:1;overflow-y:auto;min-height:0;padding:18px 18px 8px;display:flex;flex-direction:column;gap:14px;}
+  .msg{display:flex;flex-direction:column;gap:5px;max-width:78%;}
+  .msg-visitor{align-self:flex-start;}
+  .msg-agent{align-self:flex-end;align-items:flex-end;}
+  .msg-meta{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);letter-spacing:.01em;}
+  .bubble{
+    font-size:14px;line-height:1.62;color:var(--text);
+    padding:9px 13px;border-radius:11px;
+    border:1px solid var(--hair-2);
+  }
+  .msg-visitor .bubble{background:#16191e;border-top-left-radius:4px;}
+  .msg-agent .bubble{background:#22272e;border-top-right-radius:4px;}
+  .msg-system{align-self:center;max-width:100%;}
+  .sys{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;color:var(--muted);
+    padding:4px 12px;border-radius:20px;
+    background:#14171b;border:1px solid var(--hair);
+  }
+  .sys .mono{font-size:12px;color:var(--dim);}
+
+  .composer{
+    flex:none;display:flex;align-items:center;gap:10px;
+    padding:12px 16px;border-top:1px solid var(--hair);
+  }
+  .icon-btn{
+    width:36px;height:36px;flex:none;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;
+    background:#14171b;border:1px solid var(--hair-2);color:var(--muted);
+    transition:background .14s ease,color .14s ease,border-color .14s ease;
+  }
+  .icon-btn svg{width:19px;height:19px;}
+  .icon-btn:hover{background:#191d22;color:var(--text);border-color:#2f343b;}
+  .send-input{
+    flex:1;height:36px;padding:0 13px;
+    background:#0e1013;border:1px solid var(--hair-2);border-radius:7px;
+    color:var(--text);font-family:var(--sans);font-size:14px;
+    transition:border-color .14s ease;
+  }
+  .send-input::placeholder{color:var(--dim);}
+  .send-input:focus{outline:0;border-color:var(--gold);}
+
+  /* detail pane */
+  .detail-pane{width:322px;flex:none;background:transparent;border:0;box-shadow:none;transform:none;gap:11px;overflow-y:auto;padding:2px 0;}
+  .bento{
+    background:var(--panel);
+    border:1px solid var(--hair);
+    border-radius:7px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+    transform:translateY(-1px);
+    padding:14px;
+  }
+  .bento-label{
+    font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:10px;
+  }
+  .visitor-name-row{display:flex;align-items:center;gap:8px;}
+  .visitor-name{font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-0.02em;color:var(--text);}
+  .visitor-status{font-size:13px;color:var(--muted);}
+  .kv{margin:0;display:flex;flex-direction:column;}
+  .kv-row{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--hair);}
+  .kv-row:last-child{border-bottom:0;padding-bottom:0;}
+  .kv-row:first-child{padding-top:0;}
+  .kv dt{flex:none;width:78px;font-size:12px;color:var(--muted);}
+  .kv dd{margin:0;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--text);letter-spacing:-0.01em;word-break:break-all;}
+  .people{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+  .people li{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--hair);}
+  .people li:last-child{border-bottom:0;padding-bottom:0;}
+  .people li:first-child{padding-top:0;}
+  .p-name{font-size:13.5px;color:var(--text);}
+  .p-meta{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+
+  .status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none;}
+  .dot-online{background:var(--gold);}
+  .dot-busy{background:var(--amber);}
+  .dot-off{background:#5a5f66;}
+
+  /* ------- settings screen ------- */
+  .settings-body{flex:1;display:flex;min-height:0;overflow:hidden;}
+  .group-nav{
+    width:214px;flex:none;
+    padding:18px 12px;border-right:1px solid var(--hair);
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .gn-item{
+    position:relative;
+    display:flex;align-items:center;height:38px;padding:0 12px 0 14px;
+    background:transparent;border:0;border-radius:7px;
+    color:var(--muted);font-size:13.5px;text-align:left;
+    transition:background .14s ease,color .14s ease;
+  }
+  .gn-item::before{
+    content:"";position:absolute;left:2px;top:50%;transform:translateY(-50%);
+    width:2px;height:0;border-radius:2px;background:var(--gold);
+    transition:height .16s ease;
+  }
+  .gn-item:hover{background:#14171b;color:var(--text);}
+  .gn-item.active{background:#171b20;color:var(--text);font-weight:550;}
+  .gn-item.active::before{height:18px;}
+
+  .settings-main{flex:1;min-width:0;overflow-y:auto;padding:26px 34px 30px;}
+  .sm-h1{font-family:var(--display);font-size:23px;font-weight:600;letter-spacing:-0.02em;color:var(--text);margin:0;}
+  .sm-sub{font-size:14px;color:var(--muted);margin:7px 0 22px;letter-spacing:.005em;}
+  .card{
+    background:var(--panel);border:1px solid var(--hair);border-radius:8px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+    transform:translateY(-1px);
+    padding:20px 22px;margin-bottom:18px;
+  }
+  .card-title{font-size:15px;font-weight:650;letter-spacing:-0.015em;color:var(--text);}
+  .card-desc{font-size:14px;line-height:1.65;color:var(--muted);margin:0 0 16px;max-width:760px;}
+  .toggle-row{
+    display:flex;align-items:center;gap:14px;
+    padding:12px 14px;margin-bottom:16px;
+    background:#0f1114;border:1px solid var(--hair);border-radius:7px;
+  }
+  .toggle-row .tr-label{font-size:14px;color:var(--text);}
+  .toggle-row .tr-hint{font-size:12px;color:var(--muted);margin-top:2px;}
+  .switch{margin-left:auto;position:relative;display:inline-flex;flex:none;}
+  .switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%;}
+  .track{
+    width:42px;height:24px;border-radius:13px;position:relative;display:inline-block;
+    background:#23272d;border:1px solid var(--hair-2);transition:.16s ease;
+  }
+  .thumb{
+    position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+    background:var(--muted);transition:.16s ease;
+  }
+  .switch input:checked + .track{background:rgba(200,169,74,.2);border-color:rgba(200,169,74,.5);}
+  .switch input:checked + .track .thumb{transform:translateX(18px);background:var(--gold);}
+  .switch input:focus-visible + .track{outline:2px solid var(--gold);outline-offset:2px;}
+  .allowlist{
+    display:block;width:100%;max-width:560px;height:104px;
+    padding:12px 14px;margin-bottom:14px;
+    background:#0e1013;border:1px solid var(--hair-2);border-radius:7px;
+    color:var(--text);font-family:var(--sans);font-variant-numeric:tabular-nums;
+    font-size:14px;line-height:1.75;letter-spacing:-0.01em;resize:none;
+    transition:border-color .14s ease,opacity .16s ease;
+  }
+  .allowlist:focus{outline:0;border-color:var(--gold);}
+  .card.off .allowlist{opacity:.4;}
+  .card.off .loopback{opacity:.5;}
+  .loopback{
+    display:flex;align-items:flex-start;gap:9px;
+    font-size:14px;line-height:1.6;color:var(--muted);
+    margin-bottom:18px;transition:opacity .16s ease;max-width:720px;
+  }
+  .loopback svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--muted);}
+  .loopback code{
+    font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:13px;
+    color:var(--text);background:#171a1e;border:1px solid var(--hair-2);
+    border-radius:4px;padding:1px 5px;
+  }
+  .card-actions{display:flex;align-items:center;gap:12px;}
+  .saved-note{font-size:12.5px;color:var(--muted);}
+
+  .strip-title{
+    font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    margin:6px 0 10px;
+  }
+  .form-row{
+    display:flex;align-items:center;gap:16px;
+    padding:13px 0;border-bottom:1px solid var(--hair);
+  }
+  .form-row:last-child{border-bottom:0;}
+  .form-label{width:140px;flex:none;font-size:13.5px;color:var(--text);}
+  .form-input{
+    flex:1;max-width:520px;height:36px;padding:0 13px;
+    background:#0e1013;border:1px solid var(--hair-2);border-radius:7px;
+    color:var(--text);font-family:var(--sans);font-size:13.5px;
+    transition:border-color .14s ease;
+  }
+  .form-input::placeholder{color:var(--dim);}
+  .form-input:focus{outline:0;border-color:var(--gold);}
+  .select-wrap{position:relative;display:inline-flex;align-items:center;}
+  .select-wrap svg{position:absolute;right:11px;width:15px;height:15px;color:var(--muted);pointer-events:none;}
+  select.form-input{appearance:none;padding-right:34px;max-width:220px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ SCREEN 1 ============ -->
+  <div class="band"><span class="b-roman">①</span><span class="b-title">会话工作台</span><span class="b-note">1440 × 900</span></div>
+  <section class="screen">
+    <!-- rail -->
+    <aside class="rail">
+      <div class="brand" title="TextAI">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#d4af37"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#0b0b0c"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#d4af37" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <nav class="rail-nav">
+        <button class="rail-item active" data-tip="会话" title="会话">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-5 4V6z"/></svg>
+        </button>
+        <button class="rail-item" data-tip="实时大盘" title="实时大盘">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="3.75" width="7" height="7" rx="1.75"/><rect x="13.25" y="3.75" width="7" height="7" rx="1.75"/><rect x="3.75" y="13.25" width="7" height="7" rx="1.75"/><rect x="13.25" y="13.25" width="7" height="7" rx="1.75"/></svg>
+        </button>
+        <button class="rail-item" data-tip="报表分析" title="报表分析">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8.5 20v-6"/><path d="M12.5 20v-9"/><path d="M16.5 20v-4"/></svg>
+        </button>
+        <button class="rail-item" data-tip="知识库" title="知识库">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5.4 8.4 4.9 6 4.9c-1 0-1.8.1-2.5.3v13.6c.7-.2 1.5-.3 2.5-.3 2.4 0 4.4.5 6 1.7 1.6-1.2 3.6-1.7 6-1.7 1 0 1.8.1 2.5.3V5.2c-.7-.2-1.5-.3-2.5-.3-2.4 0-4.4.5-6 1.7z"/><path d="M12 6.6v14"/></svg>
+        </button>
+        <button class="rail-item" data-tip="工单" title="工单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M14.5 6v12" stroke-dasharray="2 2.2"/><path d="M7.5 10h4M7.5 13h3"/></svg>
+        </button>
+        <button class="rail-item" data-tip="应用市场" title="应用市场">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="3.75" width="6.5" height="6.5" rx="1.6"/><rect x="13.75" y="3.75" width="6.5" height="6.5" rx="1.6"/><rect x="3.75" y="13.75" width="6.5" height="6.5" rx="1.6"/><path d="M17 13.8v6.4M13.8 17h6.4"/></svg>
+        </button>
+        <button class="rail-item" data-tip="审计日志" title="审计日志">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.6h7.5L18 8.1V20.4H6z"/><path d="M13.5 3.6v4.5H18"/><path d="M9 13h6M9 16.5h6"/></svg>
+        </button>
+        <button class="rail-item" data-tip="搜索" title="搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20 20"/></svg>
+        </button>
+        <button class="rail-item" data-tip="站点配置" title="站点配置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.6v2.5M12 17.9v2.5M5.2 7.9l2.2 1.3M16.6 14.8l2.2 1.3M5.2 16.1l2.2-1.3M16.6 9.2l2.2-1.3"/></svg>
+        </button>
+      </nav>
+      <div class="rail-foot">
+        <div class="avatar" title="王敏">王</div>
+      </div>
+    </aside>
+
+    <!-- body -->
+    <div class="body">
+      <header class="topbar">
+        <div class="tb-title">
+          <div class="tb-h1">会话</div>
+          <div class="tb-sub">王敏　管理员</div>
+        </div>
+        <button class="svc" data-state="online" title="切换服务状态">
+          <span class="status-dot dot-online"></span><span class="svc-text">在线</span>
+        </button>
+        <div class="metrics">
+          <div class="metric"><span class="m-num">7</span><span class="m-label">进行中</span></div>
+          <div class="metric"><span class="m-num">3</span><span class="m-label">排队</span></div>
+          <div class="metric"><span class="status-dot dot-online"></span><span class="m-num">4</span><span class="m-label">在线</span></div>
+          <div class="metric"><span class="status-dot dot-busy"></span><span class="m-num">2</span><span class="m-label">忙碌</span></div>
+          <div class="metric"><span class="status-dot dot-off"></span><span class="m-num">1</span><span class="m-label">离线</span></div>
+          <div class="metric"><span class="m-num">9</span><span class="m-label">在线访客</span></div>
+        </div>
+        <div class="tb-actions">
+          <button class="cmd" title="打开命令面板">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20 20"/></svg>
+            <span>命令</span><kbd>⌘K</kbd>
+          </button>
+          <button class="tb-btn" title="界面语言">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4c2.2 2.4 2.2 13.6 0 16M12 4c-2.2 2.4-2.2 13.6 0 16"/></svg>
+            中文
+          </button>
+          <button class="tb-btn icon-only" title="切换主题">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.4A7.6 7.6 0 0 1 10.6 4a7.8 7.8 0 1 0 9.4 9.4z"/></svg>
+          </button>
+          <button class="tb-btn" title="退出登录">退出</button>
+        </div>
+      </header>
+
+      <div class="panes">
+        <!-- conversation list -->
+        <div class="panel list-pane">
+          <div class="pane-head">
+            <div class="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20 20"/></svg>
+              <input type="text" placeholder="搜索访客" aria-label="搜索访客">
+            </div>
+            <div class="tabs">
+              <button class="inbox-tab active" data-filter="ongoing">进行中 <span class="mono">7</span></button>
+              <button class="inbox-tab" data-filter="mine">我的 <span class="mono">4</span></button>
+              <button class="inbox-tab" data-filter="queued">排队 <span class="mono">3</span></button>
+              <button class="inbox-tab" data-filter="ended">已结束</button>
+            </div>
+          </div>
+          <div class="conv-list">
+            <button class="conv active has-unread" data-name="林晓" data-status="进行中" data-statuskind="online" data-mine="1">
+              <span class="conv-bar"></span>
+              <span class="conv-body">
+                <span class="conv-top"><span class="conv-name">林晓</span><span class="conv-time">刚刚</span></span>
+                <span class="conv-prev">「请问这个套餐能开专票吗？」</span>
+                <span class="conv-bot"><span class="pill"><span class="status-dot dot-online"></span>进行中</span><span class="unread">2</span></span>
+              </span>
+            </button>
+            <button class="conv" data-name="周雨桐" data-status="进行中" data-statuskind="online" data-mine="1">
+              <span class="conv-bar"></span>
+              <span class="conv-body">
+                <span class="conv-top"><span class="conv-name">周雨桐</span><span class="conv-time">2 分钟</span></span>
+                <span class="conv-prev">「谢谢，问题已经解决了」</span>
+                <span class="conv-bot"><span class="pill"><span class="status-dot dot-online"></span>进行中</span><span class="owner">王敏</span></span>
+              </span>
+            </button>
+            <button class="conv has-unread" data-name="吴珊" data-status="进行中" data-statuskind="online" data-mine="1">
+              <span class="conv-bar"></span>
+              <span class="conv-body">
+                <span class="conv-top"><span class="conv-name">吴珊</span><span class="conv-time">4 分钟</span></span>
+                <span class="conv-prev">「图片一直上传不上去」</span>
+                <span class="conv-bot"><span class="pill"><span class="status-dot dot-online"></span>进行中</span><span class="unread">1</span></span>
+              </span>
+            </button>
+            <button class="conv" data-name="赵一鸣" data-status="排队" data-statuskind="busy" data-mine="0">
+              <span class="conv-bar"></span>
+              <span class="conv-body">
+                <span class="conv-top"><span class="conv-name">赵一鸣</span><span class="conv-time">6 分钟</span></span>
+                <span class="conv-prev">「在吗？想咨询企业版价格」</span>
+                <span class="conv-bot"><span class="pill"><span class="status-dot dot-busy"></span>排队</span><span class="wait">等待 1:24</span></span>
+              </span>
+            </button>
+            <button class="conv" data-name="郑楠" data-status="排队" data-statuskind="busy" data-mine="0">
+              <span class="conv-bar"></span>
+              <span class="conv-body">
+                <span class="conv-top"><span class="conv-name">郑楠</span><span class="conv-time">9 分钟</span></span>
+                <span class="conv-prev">「想了解下部署方式」</span>
+                <span class="conv-bot"><span class="pill"><span class="status-dot dot-busy"></span>排队</span><span class="wait">等待 0:41</span></span>
+              </span>
+            </button>
+            <button class="conv" data-name="陈立" data-status="已结束" data-statuskind="off" data-mine="1">
+              <span class="conv-bar"></span>
+              <span class="conv-body">
+                <span class="conv-top"><span class="conv-name">陈立</span><span class="conv-time">21 分钟</span></span>
+                <span class="conv-prev">「好的，再见」</span>
+                <span class="conv-bot"><span class="pill"><span class="status-dot dot-off"></span>已结束</span></span>
+              </span>
+            </button>
+            <button class="conv" data-name="何雨" data-status="已结束" data-statuskind="off" data-mine="0">
+              <span class="conv-bar"></span>
+              <span class="conv-body">
+                <span class="conv-top"><span class="conv-name">何雨</span><span class="conv-time">1 小时</span></span>
+                <span class="conv-prev">「发票收到了，谢谢」</span>
+                <span class="conv-bot"><span class="pill"><span class="status-dot dot-off"></span>已结束</span></span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- chat thread -->
+        <div class="panel chat-pane">
+          <div class="chat-head">
+            <div class="chat-head-main">
+              <span class="chat-name">林晓</span>
+              <span class="status-dot dot-online chat-status-dot"></span>
+              <span class="chat-status">在线</span>
+            </div>
+            <div class="chat-actions">
+              <button class="btn">接入</button>
+              <button class="btn">转接</button>
+              <button class="btn danger">结束</button>
+            </div>
+          </div>
+          <div class="thread">
+            <div class="msg msg-visitor">
+              <span class="msg-meta">访客　14:02</span>
+              <span class="bubble">你好，想咨询一下企业版</span>
+            </div>
+            <div class="msg msg-agent">
+              <span class="msg-meta">客服 王敏　14:02</span>
+              <span class="bubble">您好，我是王敏，很高兴为您服务。请问您想了解哪方面？</span>
+            </div>
+            <div class="msg msg-visitor">
+              <span class="msg-meta">访客　14:03</span>
+              <span class="bubble">请问这个套餐能开专票吗？</span>
+            </div>
+            <div class="msg msg-agent">
+              <span class="msg-meta">客服 王敏　14:03</span>
+              <span class="bubble">可以的，支持增值税专用发票，下单时勾选即可。</span>
+            </div>
+            <div class="msg msg-visitor">
+              <span class="msg-meta">访客　14:04</span>
+              <span class="bubble">那开发票需要多久？</span>
+            </div>
+            <div class="msg msg-system">
+              <span class="sys">会话已转接至 王敏 <span class="mono">14:04</span></span>
+            </div>
+          </div>
+          <div class="composer">
+            <button class="icon-btn" title="发送图片" aria-label="发送图片">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="M4.2 16.6l4.6-4.6 3.3 3.3 2.6-2.6 5.1 5.1"/></svg>
+            </button>
+            <input class="send-input" type="text" placeholder="输入消息…" aria-label="输入消息">
+            <button class="btn primary">发送</button>
+          </div>
+        </div>
+
+        <!-- visitor detail -->
+        <div class="detail-pane">
+          <div class="bento">
+            <div class="bento-label">访客</div>
+            <div class="visitor-name-row">
+              <span class="visitor-name">林晓</span>
+              <span class="status-dot dot-online"></span>
+              <span class="visitor-status">在线</span>
+            </div>
+          </div>
+          <div class="bento">
+            <dl class="kv">
+              <div class="kv-row"><dt>访客 ID</dt><dd>v_8f3a2c</dd></div>
+              <div class="kv-row"><dt>状态</dt><dd class="dd-status">在线</dd></div>
+              <div class="kv-row"><dt>接待客服</dt><dd>王敏</dd></div>
+              <div class="kv-row"><dt>开始时间</dt><dd>14:02</dd></div>
+              <div class="kv-row"><dt>最近活动</dt><dd>刚刚</dd></div>
+              <div class="kv-row"><dt>IP</dt><dd>203.0.113.24</dd></div>
+            </dl>
+          </div>
+          <div class="bento">
+            <div class="bento-label">客服</div>
+            <ul class="people">
+              <li><span class="p-name">王敏</span><span class="p-meta"><span class="status-dot dot-online"></span>在线</span></li>
+              <li><span class="p-name">李然</span><span class="p-meta"><span class="status-dot dot-busy"></span>忙碌</span></li>
+              <li><span class="p-name">苏航</span><span class="p-meta"><span class="status-dot dot-off"></span>离线</span></li>
+            </ul>
+          </div>
+          <div class="bento">
+            <div class="bento-label">队列</div>
+            <ul class="people">
+              <li><span class="p-name">赵一鸣</span><span class="p-meta mono"><span class="status-dot dot-busy"></span>等待 1:24</span></li>
+              <li><span class="p-name">郑楠</span><span class="p-meta mono"><span class="status-dot dot-busy"></span>等待 0:41</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 2 ============ -->
+  <div class="band"><span class="b-roman">②</span><span class="b-title">站点配置</span><span class="b-note">1440 × 900</span></div>
+  <section class="screen">
+    <aside class="rail">
+      <div class="brand" title="TextAI">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#d4af37"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#0b0b0c"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#d4af37" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <nav class="rail-nav">
+        <button class="rail-item" data-tip="会话" title="会话">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-5 4V6z"/></svg>
+        </button>
+        <button class="rail-item" data-tip="实时大盘" title="实时大盘">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="3.75" width="7" height="7" rx="1.75"/><rect x="13.25" y="3.75" width="7" height="7" rx="1.75"/><rect x="3.75" y="13.25" width="7" height="7" rx="1.75"/><rect x="13.25" y="13.25" width="7" height="7" rx="1.75"/></svg>
+        </button>
+        <button class="rail-item" data-tip="报表分析" title="报表分析">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8.5 20v-6"/><path d="M12.5 20v-9"/><path d="M16.5 20v-4"/></svg>
+        </button>
+        <button class="rail-item" data-tip="知识库" title="知识库">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5.4 8.4 4.9 6 4.9c-1 0-1.8.1-2.5.3v13.6c.7-.2 1.5-.3 2.5-.3 2.4 0 4.4.5 6 1.7 1.6-1.2 3.6-1.7 6-1.7 1 0 1.8.1 2.5.3V5.2c-.7-.2-1.5-.3-2.5-.3-2.4 0-4.4.5-6 1.7z"/><path d="M12 6.6v14"/></svg>
+        </button>
+        <button class="rail-item" data-tip="工单" title="工单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M14.5 6v12" stroke-dasharray="2 2.2"/><path d="M7.5 10h4M7.5 13h3"/></svg>
+        </button>
+        <button class="rail-item" data-tip="应用市场" title="应用市场">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="3.75" width="6.5" height="6.5" rx="1.6"/><rect x="13.75" y="3.75" width="6.5" height="6.5" rx="1.6"/><rect x="3.75" y="13.75" width="6.5" height="6.5" rx="1.6"/><path d="M17 13.8v6.4M13.8 17h6.4"/></svg>
+        </button>
+        <button class="rail-item" data-tip="审计日志" title="审计日志">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.6h7.5L18 8.1V20.4H6z"/><path d="M13.5 3.6v4.5H18"/><path d="M9 13h6M9 16.5h6"/></svg>
+        </button>
+        <button class="rail-item" data-tip="搜索" title="搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20 20"/></svg>
+        </button>
+        <button class="rail-item active" data-tip="站点配置" title="站点配置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.6v2.5M12 17.9v2.5M5.2 7.9l2.2 1.3M16.6 14.8l2.2 1.3M5.2 16.1l2.2-1.3M16.6 9.2l2.2-1.3"/></svg>
+        </button>
+      </nav>
+      <div class="rail-foot">
+        <div class="avatar" title="王敏">王</div>
+      </div>
+    </aside>
+
+    <div class="body">
+      <header class="topbar">
+        <div class="tb-title">
+          <div class="tb-h1">站点配置</div>
+          <div class="tb-sub">王敏　管理员</div>
+        </div>
+        <button class="svc" data-state="online" title="切换服务状态">
+          <span class="status-dot dot-online"></span><span class="svc-text">在线</span>
+        </button>
+        <div class="metrics">
+          <div class="metric"><span class="m-num">7</span><span class="m-label">进行中</span></div>
+          <div class="metric"><span class="m-num">3</span><span class="m-label">排队</span></div>
+          <div class="metric"><span class="status-dot dot-online"></span><span class="m-num">4</span><span class="m-label">在线</span></div>
+          <div class="metric"><span class="status-dot dot-busy"></span><span class="m-num">2</span><span class="m-label">忙碌</span></div>
+          <div class="metric"><span class="status-dot dot-off"></span><span class="m-num">1</span><span class="m-label">离线</span></div>
+          <div class="metric"><span class="m-num">9</span><span class="m-label">在线访客</span></div>
+        </div>
+        <div class="tb-actions">
+          <button class="cmd" title="打开命令面板">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20 20"/></svg>
+            <span>命令</span><kbd>⌘K</kbd>
+          </button>
+          <button class="tb-btn" title="界面语言">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4c2.2 2.4 2.2 13.6 0 16M12 4c-2.2 2.4-2.2 13.6 0 16"/></svg>
+            中文
+          </button>
+          <button class="tb-btn icon-only" title="切换主题">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.4A7.6 7.6 0 0 1 10.6 4a7.8 7.8 0 1 0 9.4 9.4z"/></svg>
+          </button>
+          <button class="tb-btn" title="退出登录">退出</button>
+        </div>
+      </header>
+
+      <div class="settings-body">
+        <nav class="group-nav">
+          <button class="gn-item">访客体验</button>
+          <button class="gn-item">坐席效率</button>
+          <button class="gn-item">线索管理</button>
+          <button class="gn-item">工单系统</button>
+          <button class="gn-item">接待应急</button>
+          <button class="gn-item active">访问控制</button>
+          <button class="gn-item">渠道</button>
+          <button class="gn-item">团队与权限</button>
+        </nav>
+
+        <main class="settings-main">
+          <h1 class="sm-h1">访问控制</h1>
+          <p class="sm-sub">限制哪些网络地址可以打开公司控制台。</p>
+
+          <div class="card" id="aclCard">
+            <div class="card-title">控制台 IP 白名单</div>
+            <div class="toggle-row" style="margin-top:14px;">
+              <div>
+                <div class="tr-label">按 IP 限制控制台访问</div>
+                <div class="tr-hint">开启后按下方名单放行</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="ipToggle" checked aria-label="按 IP 限制控制台访问">
+                <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+              </label>
+            </div>
+            <p class="card-desc">开启后，仅下方列出的地址可以访问公司控制台（登录、坐席与管理接口、控制台页面）；访客聊天不受影响。</p>
+            <textarea class="allowlist" id="allowlist" spellcheck="false" aria-label="控制台 IP 白名单">203.0.113.0/24
+198.51.100.7
+2001:db8::/32</textarea>
+            <div class="loopback">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.02"/></svg>
+              <span>本机回环地址（<code>127.0.0.1</code> / <code>::1</code>）始终放行，便于在服务器上登录恢复。</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary">保存配置</button>
+              <span class="saved-note">修改后立即对新连接生效</span>
+            </div>
+          </div>
+
+          <div class="strip-title">访客体验</div>
+          <div class="card">
+            <div class="form-row">
+              <label class="form-label" for="welcome">欢迎词</label>
+              <input class="form-input" id="welcome" type="text" placeholder="设置访客进入会话时看到的欢迎语">
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="lang">界面语言</label>
+              <span class="select-wrap">
+                <select class="form-input" id="lang">
+                  <option>简体中文</option>
+                  <option>English</option>
+                </select>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.2L12 14.7l5.5-5.5"/></svg>
+              </span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // rail switching (independent per rail)
+  document.querySelectorAll('.rail').forEach(function(rail){
+    rail.querySelectorAll('.rail-item').forEach(function(item){
+      item.addEventListener('click', function(){
+        rail.querySelectorAll('.rail-item').forEach(function(b){ b.classList.remove('active'); });
+        item.classList.add('active');
+      });
+    });
+  });
+
+  document.querySelectorAll('.screen').forEach(function(screen){
+    var convs = Array.prototype.slice.call(screen.querySelectorAll('.conv'));
+    var tabs = Array.prototype.slice.call(screen.querySelectorAll('.inbox-tab'));
+    var chatName = screen.querySelector('.chat-name');
+    var chatStatus = screen.querySelector('.chat-status');
+    var chatDot = screen.querySelector('.chat-status-dot');
+    var visitorName = screen.querySelector('.visitor-name');
+    var visitorStatus = screen.querySelector('.visitor-status');
+    var ddStatus = screen.querySelector('.dd-status');
+
+    // conversation selection -> move highlight + swap thread header
+    convs.forEach(function(conv){
+      conv.addEventListener('click', function(){
+        convs.forEach(function(c){ c.classList.remove('active'); });
+        conv.classList.add('active');
+        var name = conv.dataset.name;
+        var kind = conv.dataset.statuskind || 'online';
+        var label = kind === 'online' ? '在线' : (kind === 'busy' ? '等待中' : '已离线');
+        if (chatName) chatName.textContent = name;
+        if (chatStatus) chatStatus.textContent = label;
+        if (chatDot) chatDot.className = 'status-dot chat-status-dot dot-' + kind;
+        if (visitorName) visitorName.textContent = name;
+        if (visitorStatus) visitorStatus.textContent = label;
+        if (ddStatus) ddStatus.textContent = label;
+      });
+    });
+
+    // inbox tabs -> filter
+    tabs.forEach(function(tab){
+      tab.addEventListener('click', function(){
+        tabs.forEach(function(t){ t.classList.remove('active'); });
+        tab.classList.add('active');
+        var f = tab.dataset.filter;
+        convs.forEach(function(c){
+          var show = true;
+          if (f === 'ongoing') show = c.dataset.status === '进行中';
+          else if (f === 'mine') show = c.dataset.mine === '1';
+          else if (f === 'queued') show = c.dataset.status === '排队';
+          else if (f === 'ended') show = c.dataset.status === '已结束';
+          c.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  });
+
+  // service status cycle
+  document.querySelectorAll('.svc').forEach(function(btn){
+    var order = [['在线','online'],['忙碌','busy'],['离线','off']];
+    btn.addEventListener('click', function(){
+      var i = 0;
+      for (var k = 0; k < order.length; k++){ if (btn.dataset.state === order[k][1]) i = k; }
+      i = (i + 1) % order.length;
+      btn.dataset.state = order[i][1];
+      btn.querySelector('.svc-text').textContent = order[i][0];
+      var dot = btn.querySelector('.status-dot');
+      dot.className = 'status-dot dot-' + order[i][1];
+    });
+  });
+
+  // settings toggle
+  var ipToggle = document.getElementById('ipToggle');
+  var aclCard = document.getElementById('aclCard');
+  if (ipToggle && aclCard){
+    ipToggle.addEventListener('change', function(){
+      aclCard.classList.toggle('off', !ipToggle.checked);
+    });
+  }
+</script>
+</body>
+</html>

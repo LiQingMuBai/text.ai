@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 访问控制</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ padding-top:40px; }
+
+  /* ── 主角：两条车道，一道闸 ── */
+  .hero{ margin-top:38px; display:flex; flex-direction:column; gap:30px; }
+  .lane{ position:relative; }
+  .lanehd{ display:flex; align-items:center; gap:16px; padding-bottom:14px; }
+  .lanehd .lk{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .lanehd .lname{ font-size:24px; font-weight:600; color:var(--ink); }
+  .lanehd .lstate{ margin-left:auto; display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:16px; letter-spacing:.04em; color:var(--ink-soft); }
+  .lanehd .lstate .sw{ width:10px; height:10px; border-radius:50%; }
+  .lanehd .lstate.open .sw{ background:none; border:2px solid var(--rule-strong); }
+  .lanehd .lstate.gated .sw{ background:var(--signal); }
+
+  .gateviz{ display:block; width:100%; height:auto; }
+  .gateviz .rail{ stroke:var(--rule-strong); stroke-width:2; }
+  .gateviz .pk{ fill:var(--signal); }
+  .gateviz .pk.dim{ fill:none; stroke:var(--rule-strong); stroke-width:2.5; }
+  .gateviz .gate{ stroke:var(--ink); stroke-width:3; }
+  .gateviz .arrow{ fill:var(--signal); }
+  .gateviz .bounce{ fill:none; stroke:var(--rule-strong); stroke-width:2.5; stroke-dasharray:5 5; }
+
+  .lanebody{ position:relative; }
+  .gatecap{ position:absolute; transform:translateX(-50%); font-family:var(--mono); font-size:15px; letter-spacing:.04em; color:var(--muted); white-space:nowrap; }
+
+  .row3{
+    margin-top:auto; padding-top:34px; border-top:1px solid var(--rule-strong);
+    display:grid; grid-template-columns:repeat(3,1fr); gap:52px;
+  }
+  .blk .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .blk h3{ margin-top:14px; font-size:26px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .blk p{ margin-top:12px; font-size:24px; line-height:1.5; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">访问控制 / Access control</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">名单之外，敲不开控制台。</h2>
+    <p class="secsub">按 IP 或网段放行：登录、坐席台与管理接口只对接入名单内的地址开放。访客聊天与挂件不设闸——再严的白名单，也拦不到任何一位客户。</p>
+
+    <div class="hero">
+
+      <div class="lane">
+        <div class="lanehd">
+          <span class="lk">VISITOR CHAT</span>
+          <span class="lname">访客聊天 · 挂件与消息链路</span>
+          <span class="lstate open"><span class="sw"></span>任何地址都放行</span>
+        </div>
+        <svg class="gateviz" viewBox="0 0 1744 140" role="img" aria-label="访客聊天：所有来源地址径直通过，不设闸">
+          <line class="rail" x1="30" y1="70" x2="1640" y2="70"/>
+          <circle class="pk" cx="110" cy="70" r="11"/><circle class="pk" cx="258" cy="70" r="11"/>
+          <circle class="pk" cx="406" cy="70" r="11"/><circle class="pk" cx="554" cy="70" r="11"/>
+          <circle class="pk" cx="702" cy="70" r="11"/><circle class="pk" cx="850" cy="70" r="11"/>
+          <circle class="pk" cx="998" cy="70" r="11"/><circle class="pk" cx="1146" cy="70" r="11"/>
+          <circle class="pk" cx="1294" cy="70" r="11"/><circle class="pk" cx="1442" cy="70" r="11"/>
+          <circle class="pk" cx="1590" cy="70" r="11"/>
+          <path class="arrow" d="M1704 70l-30-15v30z"/>
+        </svg>
+      </div>
+
+      <div class="lane">
+        <div class="lanehd">
+          <span class="lk">CONSOLE</span>
+          <span class="lname">控制台 · 登录 / 坐席台 / 管理接口</span>
+          <span class="lstate gated"><span class="sw"></span>名单内才放行</span>
+        </div>
+        <div class="lanebody">
+          <svg class="gateviz" viewBox="0 0 1744 140" role="img" aria-label="控制台：仅名单内地址通过闸门，名单外退回 403">
+            <line class="rail" x1="30" y1="70" x2="1024" y2="70"/>
+            <line class="rail" x1="1060" y1="70" x2="1704" y2="70"/>
+            <!-- 名单内：实心点，穿闸 -->
+            <circle class="pk" cx="300" cy="70" r="11"/>
+            <circle class="pk" cx="600" cy="70" r="11"/>
+            <circle class="pk" cx="900" cy="70" r="11"/>
+            <!-- 名单外：空心点，停在闸前 -->
+            <circle class="pk dim" cx="140" cy="70" r="10"/>
+            <circle class="pk dim" cx="450" cy="70" r="10"/>
+            <circle class="pk dim" cx="740" cy="70" r="10"/>
+            <!-- 退回示意 -->
+            <path class="bounce" d="M985 70 q-28 -32 -70 -22"/>
+            <!-- 闸：竖线 + 横担 -->
+            <line class="gate" x1="1042" y1="22" x2="1042" y2="106"/>
+            <line class="gate" x1="1024" y1="70" x2="1060" y2="70"/>
+            <!-- 已放行 -->
+            <circle class="pk" cx="1180" cy="70" r="11"/>
+            <circle class="pk" cx="1360" cy="70" r="11"/>
+            <circle class="pk" cx="1540" cy="70" r="11"/>
+            <path class="arrow" d="M1704 70l-30-15v30z"/>
+          </svg>
+          <span class="gatecap" style="left:59.7%; top:112px">名单外 → 403</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row3">
+      <div class="blk">
+        <div class="bt">ENTRIES</div>
+        <h3>地址、网段都行</h3>
+        <p>填单个 IP，或整段网段（如 203.0.113.0/24），IPv4 与 IPv6 皆可，最多 64 条。</p>
+      </div>
+      <div class="blk">
+        <div class="bt">SCOPE</div>
+        <h3>只拦控制台</h3>
+        <p>闸门只作用于登录、坐席台与管理接口；挂件、消息与上传链路照常，客服业务零影响。</p>
+      </div>
+      <div class="blk">
+        <div class="bt">REAL SOURCE</div>
+        <h3>穿透 CDN 取真身</h3>
+        <p>前置 Cloudflare 时按真实客户端地址判定，且只信来自 CDN 网段的值——伪造请求头绕不过去。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>19 / 23</span><span>访问控制 / Access control</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>

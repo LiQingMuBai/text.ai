@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>TextAI · 双因子登录</title>
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+  .pbody{ justify-content:center; }
+
+  /* ── 主角：绑定一次，此后登录多一道会过期的 6 位码 ── */
+  .handoff{ margin-top:52px; display:grid; grid-template-columns:1fr 220px 1fr; align-items:stretch; }
+  .dev{ border:1px solid var(--rule-strong); display:flex; flex-direction:column; }
+  .dev .devhd{ display:flex; align-items:baseline; gap:16px; padding:24px 28px 20px; border-bottom:1px solid var(--rule); }
+  .dev .devhd .dt{ font-size:26px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .dev .devhd .dd{ font-family:var(--mono); font-size:16px; letter-spacing:.04em; color:var(--muted); }
+  .dev .devbd{ padding:24px 28px 30px; display:flex; flex-direction:column; justify-content:center; gap:16px; flex:1; }
+  .dev .devbd .line{ display:flex; align-items:baseline; gap:14px; font-size:24px; line-height:1.3; color:var(--ink-soft); }
+  .dev .devbd .line .lk{ font-family:var(--mono); font-size:16px; letter-spacing:.06em; color:var(--muted); min-width:52px; }
+  .dev .devbd .line .mono{ font-family:var(--mono); font-size:19px; letter-spacing:.06em; }
+  .dev .devft{ margin-top:auto; padding:17px 28px; border-top:1px solid var(--rule); font-family:var(--mono); font-size:16px; letter-spacing:.06em; }
+  .dev .devft .dot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--signal); vertical-align:middle; margin-right:10px; }
+
+  .dev.bind{ border-top:2px solid var(--rule-strong); }
+  .dev.bind .devft{ color:var(--muted); }
+  .dev.verify{ border-top:2px solid var(--signal); }
+  .dev.verify .devft{ color:var(--signal-text); }
+
+  /* 绑定：二维码 + 三行说明 */
+  .dev .devbd.bindrow{ flex-direction:row; align-items:center; gap:26px; }
+  .qr{ flex:none; width:132px; height:132px; }
+  .qr .mod{ fill:var(--ink); }
+  .qr .eye{ fill:var(--paper); }
+  .bindtxt{ display:flex; flex-direction:column; gap:15px; min-width:0; }
+
+  /* 登录：动态码是这个卡片的主角，字号放大 */
+  .codeline{ margin-top:6px; padding-top:20px; border-top:1px dashed var(--rule-strong); }
+  .codeline .dk{ display:block; font-family:var(--mono); font-size:16px; letter-spacing:.08em; color:var(--muted); }
+  .codeline .codewrap{ display:flex; align-items:flex-end; gap:16px; margin-top:10px; }
+  .codeline .digits{ font-size:66px; font-weight:600; line-height:.9; letter-spacing:.06em; color:var(--ink); }
+  .codeline .ttl{ font-family:var(--mono); font-size:20px; font-weight:600; color:var(--signal-text); padding-bottom:8px; }
+  .codeline .ttl small{ font-size:15px; font-weight:400; }
+
+  .mid{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; }
+  .mid .arw{ font-family:var(--mono); font-size:34px; line-height:1; color:var(--signal); }
+  .mid .mt{ font-size:20px; font-weight:600; color:var(--ink); }
+  .mid .md{ font-family:var(--mono); font-size:15px; letter-spacing:.04em; color:var(--muted); }
+
+  .row3{
+    margin-top:46px; padding-top:38px; border-top:1px solid var(--rule-strong);
+    display:grid; grid-template-columns:repeat(3,1fr); gap:52px;
+  }
+  .row3 .bt{ font-family:var(--mono); font-size:16px; letter-spacing:.1em; color:var(--muted); }
+  .row3 h3{ margin-top:14px; font-size:26px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+  .row3 p{ margin-top:12px; font-size:24px; line-height:1.5; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="phead">
+    <div class="lead">
+      <span class="pmark">
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+          <rect width="32" height="32" rx="8.5" fill="#0b0b0c"/>
+          <path d="M8.5 7.5H23.5A3 3 0 0 1 26.5 10.5V19.5A3 3 0 0 1 23.5 22.5H13.5L8.5 27.5V22.5H8.5A3 3 0 0 1 5.5 19.5V10.5A3 3 0 0 1 8.5 7.5Z" fill="#d4af37"/>
+          <path d="M12.5 13.25h7M16 13.25V20.5" fill="none" stroke="#0b0b0c" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="kicker">双因子登录 / Two-factor</span>
+    </div>
+    <span class="right">TextAI · 招商路演</span>
+  </header>
+
+  <main class="pbody">
+    <h2 class="sechead">光有密码，敲不开控制台。</h2>
+    <p class="secsub">绑定一次 Google 验证码，此后登录多填一道 6 位动态码，30 秒一换；密码即便被撞破，少了手机里那串码，也进不来。</p>
+
+    <div class="handoff">
+      <div class="dev bind">
+        <div class="devhd"><span class="dt">绑定设备</span><span class="dd">一次即可</span></div>
+        <div class="devbd bindrow">
+          <svg class="qr" viewBox="0 0 96 96" aria-hidden="true">
+            <rect x="0" y="0" width="96" height="96" fill="var(--paper)"/>
+            <g class="mod">
+              <rect x="8" y="8" width="8" height="8"/><rect x="24" y="8" width="8" height="8"/><rect x="40" y="8" width="8" height="8"/><rect x="56" y="8" width="8" height="8"/>
+              <rect x="8" y="24" width="8" height="8"/><rect x="32" y="24" width="8" height="8"/><rect x="48" y="24" width="8" height="8"/><rect x="72" y="24" width="8" height="8"/>
+              <rect x="16" y="40" width="8" height="8"/><rect x="40" y="40" width="8" height="8"/><rect x="64" y="40" width="8" height="8"/><rect x="80" y="40" width="8" height="8"/>
+              <rect x="8" y="56" width="8" height="8"/><rect x="32" y="56" width="8" height="8"/><rect x="56" y="56" width="8" height="8"/><rect x="72" y="56" width="8" height="8"/>
+              <rect x="16" y="72" width="8" height="8"/><rect x="40" y="72" width="8" height="8"/><rect x="64" y="72" width="8" height="8"/><rect x="80" y="72" width="8" height="8"/>
+              <rect x="24" y="80" width="8" height="8"/><rect x="48" y="80" width="8" height="8"/>
+            </g>
+            <g class="eye">
+              <rect x="6" y="6" width="28" height="28"/><rect x="62" y="6" width="28" height="28"/><rect x="6" y="62" width="28" height="28"/>
+            </g>
+            <g class="mod">
+              <rect x="12" y="12" width="16" height="16"/><rect x="68" y="12" width="16" height="16"/><rect x="12" y="68" width="16" height="16"/>
+            </g>
+            <g class="eye">
+              <rect x="18" y="18" width="4" height="4"/><rect x="74" y="18" width="4" height="4"/><rect x="18" y="74" width="4" height="4"/>
+            </g>
+          </svg>
+          <div class="bindtxt">
+            <div class="line"><span class="lk">应用</span><span>Google Authenticator</span></div>
+            <div class="line"><span class="lk">扫码</span><span>自动写入密钥</span></div>
+            <div class="line"><span class="lk">确认</span><span class="mono">输入当前 6 位码</span></div>
+          </div>
+        </div>
+        <div class="devft">绑定后生效 / BOUND</div>
+      </div>
+
+      <div class="mid" aria-hidden="true">
+        <span class="arw">→</span>
+        <span class="mt">往后每次登录</span>
+        <span class="md">密码 + 动态码</span>
+      </div>
+
+      <div class="dev verify">
+        <div class="devhd"><span class="dt">登录验证</span><span class="dd">每 30 秒一换</span></div>
+        <div class="devbd">
+          <div class="line"><span class="lk">账号</span><span>admin</span></div>
+          <div class="line"><span class="lk">密码</span><span class="mono">••••••••</span></div>
+          <div class="codeline">
+            <span class="dk">GOOGLE 验证码</span>
+            <div class="codewrap">
+              <span class="digits num">654 321</span>
+              <span class="ttl">30<small>s</small></span>
+            </div>
+          </div>
+        </div>
+        <div class="devft"><span class="dot"></span>6 位动态码 / TOTP</div>
+      </div>
+    </div>
+
+    <div class="row3">
+      <div>
+        <div class="bt">COMPAT</div>
+        <h3>兼容 Google 验证码</h3>
+        <p>与 Google Authenticator、1Password、Authy 等任意 TOTP 应用通用：30 秒一换、6 位数字。</p>
+      </div>
+      <div>
+        <div class="bt">SWITCH</div>
+        <h3>按账号自动切换</h3>
+        <p>未绑定的账号仍走算术验证码；绑定后，登录自动改为填 6 位动态码，无需手动切换。</p>
+      </div>
+      <div>
+        <div class="bt">RESET</div>
+        <h3>丢了设备也救得回</h3>
+        <p>管理员可为丢失设备的账号一键重置，退回算术验证码；解绑需重输密码确认。</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pfoot">
+    <span class="seg"><span>20 / 23</span><span>双因子登录 / Two-factor</span></span>
+    <span class="grow">TextAI · masion.work</span>
+  </footer>
+
+</div>
+</body>
+</html>
