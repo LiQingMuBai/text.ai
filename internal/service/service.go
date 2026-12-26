@@ -538,12 +538,14 @@ func (s *Service) AssignConversation(ctx context.Context, convID, agentID string
 	return s.store.Conversation(ctx, convID)
 }
 
-// CloseConversation ends a thread.
+// CloseConversation ends a thread. Closing frees the owner's capacity, so the
+// waiting queue is flushed immediately and the freed slot is handed to the
+// next visitor instead of waiting for the agent to act by hand.
 func (s *Service) CloseConversation(ctx context.Context, convID string) error {
 	if err := s.endConversation(ctx, convID); err != nil {
 		return err
 	}
-	s.broadcastQueueStats(ctx)
+	s.ReassignWork(ctx)
 	return nil
 }
 

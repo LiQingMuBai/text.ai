@@ -25,7 +25,7 @@ import (
 // widgetVersion is appended to the widget.js URL as a cache-busting query
 // parameter. Bump it whenever the visitor SDK changes so third-party sites
 // always fetch the latest build instead of a stale browser-cached copy.
-const widgetVersion = "20261220a"
+const widgetVersion = "20261226e"
 
 // API wires the HTTP layer to the service core.
 type API struct {
@@ -587,7 +587,13 @@ func (a *API) handleWidgetConfig(w http.ResponseWriter, r *http.Request) {
 	// trusts, so it is stripped before the config leaves the building.
 	cfg.ConsoleIPRestricted = false
 	cfg.ConsoleIPAllowlist = nil
-	writeJSON(w, http.StatusOK, a.withLeadForm(r, cfg))
+	out := a.withLeadForm(r, cfg)
+	// dbSelfService tells the console whether this deployment mounts the
+	// dedicated-database self-service at all. It is only wired up on a
+	// multi-tenant platform, so a single-tenant install reports false and the
+	// console hides the page instead of probing a route that is not there.
+	out["dbSelfService"] = a.db != nil
+	writeJSON(w, http.StatusOK, out)
 }
 
 // showVisitorIP reports whether the console is allowed to reveal a visitor's
@@ -775,6 +781,10 @@ type sessionRequest struct {
 	Token   string            `json:"token"`
 	Name    string            `json:"name"`
 	Meta    map[string]string `json:"meta"`
+	// VisitorID is the legacy identity field sent by widgets built before the
+	// token model. It is never trusted: a token-less request carrying one is
+	// treated as an outdated client and rejected.
+	VisitorID string `json:"visitorId"`
 }
 
 func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
@@ -799,6 +809,20 @@ func (a *API) handleVisitorSession(w http.ResponseWriter, r *http.Request) {
 		if claims, err := a.tokens.Parse(raw); err == nil && claims.Role == model.RoleVisitor {
 			visitorID = claims.Subject
 		}
+	}
+	// Widgets built before the token model identify themselves with a
+	// self-generated visitorId instead of a token, so every call would mint a
+	// fresh visitor and flood the console. The id is not honoured (any client
+	// could forge it); instead such a request is rejected outright so an
+	// outdated client has to be updated rather than being silently accepted as
+	// a new visitor over and over. A token-less request WITHOUT a visitorId is
+	// the legitimate first visit of a new visitor and still bootstraps a
+	// session below.
+	if visitorID == "" && strings.TrimSpace(req.VisitorID) != "" {
+		slog.Warn("rejected session from a pre-token widget", "site", req.SiteKey, "ip", ratelimit.ClientIP(r))
+		writeError(w, http.StatusUpgradeRequired, "client_update_required",
+			"this chat widget is out of date, please refresh the page or update the app")
+		return
 	}
 	// The name is a display label claimed by the embedding page, never a proof
 	// of identity: it is trimmed and length-capped before it is stored so a

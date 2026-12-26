@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -171,6 +172,39 @@ func waitFor(t *testing.T, timeout time.Duration, condition func() bool) {
 	t.Fatal("condition not met before timeout")
 }
 
+// TestVisitorSessionLegacyClientRejected covers the pre-token client policy: a
+// token-less request that carries the legacy visitorId is refused outright and
+// creates no visitor, so an outdated widget stops flooding the console with a
+// new conversation on every call.
+func TestVisitorSessionLegacyClientRejected(t *testing.T) {
+	srv, st, _, _ := newStack(t)
+
+	const legacy = "vis_legacy12345678"
+	var res map[string]any
+	code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{"siteKey": "demo-site", "visitorId": legacy}, &res, nil)
+	if code != http.StatusUpgradeRequired {
+		t.Fatalf("legacy session status = %d, want %d", code, http.StatusUpgradeRequired)
+	}
+	if _, err := st.Visitor(context.Background(), legacy); !errors.Is(err, store.ErrNotFound) {
+		t.Fatalf("legacy client must not create a visitor, got err = %v", err)
+	}
+}
+
+// TestVisitorSessionNewVisitorBootstraps guards the happy path: a token-less
+// request WITHOUT a legacy visitorId is a first-time visitor and must still get
+// a session (and a token), so new visitors are never locked out.
+func TestVisitorSessionNewVisitorBootstraps(t *testing.T) {
+	srv, _, _, _ := newStack(t)
+
+	var session service.VisitorSession
+	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{"siteKey": "demo-site"}, &session, nil); code != http.StatusOK {
+		t.Fatalf("session status = %d, want %d", code, http.StatusOK)
+	}
+	if session.Visitor.ID == "" || session.Token == "" {
+		t.Fatalf("first-time visitor must receive an identity, got visitor=%q token=%q", session.Visitor.ID, session.Token)
+	}
+}
+
 // TestRealtimeChatFlow exercises the happy path end to end: an agent connects,
 // a visitor opens a session which is auto-assigned, and messages travel both
 // ways over the websocket.
@@ -192,9 +226,8 @@ func TestRealtimeChatFlow(t *testing.T) {
 
 	var session service.VisitorSession
 	code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{
-		"siteKey":   "demo-site",
-		"visitorId": "vis_test",
-		"name":      "Bob",
+		"siteKey": "demo-site",
+		"name":    "Bob",
 	}, &session, nil)
 	if code != http.StatusOK {
 		t.Fatalf("session status = %d", code)
@@ -268,9 +301,8 @@ func TestVisitorPresenceTracksTab(t *testing.T) {
 
 	var session service.VisitorSession
 	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{
-		"siteKey":   "demo-site",
-		"visitorId": "vis_presence",
-		"name":      "Dave",
+		"siteKey": "demo-site",
+		"name":    "Dave",
 	}, &session, nil); code != http.StatusOK {
 		t.Fatalf("session status = %d", code)
 	}
@@ -330,9 +362,8 @@ func TestAdminAssignsConversation(t *testing.T) {
 
 	var session service.VisitorSession
 	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{
-		"siteKey":   "demo-site",
-		"visitorId": "vis_assign",
-		"name":      "Erin",
+		"siteKey": "demo-site",
+		"name":    "Erin",
 	}, &session, nil); code != http.StatusOK {
 		t.Fatalf("session status = %d", code)
 	}
@@ -472,8 +503,9 @@ func TestAdminSiteConfigFAQ(t *testing.T) {
 }
 
 // TestRoutingRandomAcrossSubAccounts verifies that visitors are spread
-// randomly across the online sub-accounts while the administrator account is
-// never auto-assigned.
+// randomly across every online account, the administrator included: whenever
+// anyone has a live console the visitor gets an owner instead of waiting in
+// the queue.
 func TestRoutingRandomAcrossSubAccounts(t *testing.T) {
 	srv, st, core, _ := newStack(t)
 	ctx := context.Background()
@@ -518,14 +550,11 @@ func TestRoutingRandomAcrossSubAccounts(t *testing.T) {
 		owners[agent.ID]++
 	}
 
-	if owners[admin.ID] != 0 {
-		t.Fatalf("administrator was auto-assigned %d conversations, want 0", owners[admin.ID])
-	}
-	if owners[first.ID] == 0 || owners[second.ID] == 0 {
-		t.Fatalf("expected both sub-accounts to receive work, got %v", owners)
+	if owners[admin.ID] == 0 || owners[first.ID] == 0 || owners[second.ID] == 0 {
+		t.Fatalf("expected every online account to receive work, got %v", owners)
 	}
 	// Pure random should still stay within a loose band around an even split.
-	if owners[first.ID] < trials/4 || owners[second.ID] < trials/4 {
+	if owners[admin.ID] < trials/6 || owners[first.ID] < trials/6 || owners[second.ID] < trials/6 {
 		t.Fatalf("distribution too skewed: %v", owners)
 	}
 }
@@ -599,7 +628,7 @@ func TestImageUploadAndMessage(t *testing.T) {
 	readUntil(t, agentConn, "ready", 3*time.Second)
 
 	var session service.VisitorSession
-	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{"siteKey": "demo-site", "visitorId": "vis_img", "name": "Ada"}, &session, nil); code != http.StatusOK {
+	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{"siteKey": "demo-site", "name": "Ada"}, &session, nil); code != http.StatusOK {
 		t.Fatalf("session status = %d", code)
 	}
 	visitorConn := dial(t, srv.URL, "visitor", session.Token)
@@ -690,7 +719,7 @@ func TestUploadDisabledBySiteSwitch(t *testing.T) {
 	admin["Authorization"] = "Bearer " + login.Token
 
 	var session service.VisitorSession
-	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{"siteKey": "demo-site", "visitorId": "vis_upload_switch", "name": "Ada"}, &session, nil); code != http.StatusOK {
+	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{"siteKey": "demo-site", "name": "Ada"}, &session, nil); code != http.StatusOK {
 		t.Fatalf("session status = %d", code)
 	}
 
@@ -721,9 +750,8 @@ func TestVisitorNameIsSanitized(t *testing.T) {
 
 	var session service.VisitorSession
 	if code := postJSON(t, srv.URL+"/api/v1/visitor/session", map[string]any{
-		"siteKey":   "demo-site",
-		"visitorId": "vis_name",
-		"name":      "  " + strings.Repeat("张", 100) + "  ",
+		"siteKey": "demo-site",
+		"name":    "  " + strings.Repeat("张", 100) + "  ",
 	}, &session, nil); code != http.StatusOK {
 		t.Fatalf("session status = %d", code)
 	}

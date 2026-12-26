@@ -2010,6 +2010,10 @@ function renderTopnav() {
   // entirely, whether it came from the stored navigation or the built-in list
   // above.
   if (!ticketsEnabled()) items = items.filter((item) => item.target !== 'tickets');
+  // The dedicated-database page is only mounted on a multi-tenant platform, so
+  // a single-tenant install drops the entry rather than opening a page that
+  // can never load.
+  if (!dbSelfServiceEnabled()) items = items.filter((item) => item.target !== 'database');
 
   items.forEach((item) => {
     const builtin = BUILTIN_VIEWS.indexOf(item.target) >= 0;
@@ -2074,7 +2078,7 @@ function setView(view) {
   if (view === 'audit') loadAudit();
   if (view === 'tickets') { renderTicketTabs(); if (!state.agents.length) loadAgents(); loadTickets(); }
   if (view === 'leads') { renderLeadTabs(); if (!state.agents.length) loadAgents(); loadLeads(); }
-  if (view === 'database') loadDBStatus();
+  if (view === 'database' && dbSelfServiceEnabled()) loadDBStatus();
   if (view === 'searchview') {
     // Labels come from the cached conversation list; make sure it is loaded so a
     // hit shows the visitor label (with note tag) rather than a bare id tail.
@@ -2096,6 +2100,7 @@ function restoreView() {
   if (BUILTIN_VIEWS.indexOf(stored) < 0) return;
   if (state.agent && state.agent.role !== 'admin' && ['inbox', 'tickets', 'leads', 'searchview'].indexOf(stored) < 0) return;
   if (stored === 'tickets' && !ticketsEnabled()) return;
+  if (stored === 'database' && !dbSelfServiceEnabled()) return;
   setView(stored);
 }
 
@@ -3106,7 +3111,15 @@ function loadFeatureFlags() {
   return fetch('/api/v1/widget/config')
     .then((res) => res.json())
     .then((cfg) => {
-      state.features = { tickets: !!cfg.ticketEnabled, paused: !!cfg.intakePaused, emergencyStop: !!cfg.emergencyStopEnabled };
+      state.features = {
+        tickets: !!cfg.ticketEnabled,
+        paused: !!cfg.intakePaused,
+        emergencyStop: !!cfg.emergencyStopEnabled,
+        // db tells whether this deployment mounts the dedicated-database
+        // self-service. It is only offered by a multi-tenant platform, so a
+        // single-tenant install reports false and never shows the entry.
+        db: !!cfg.dbSelfService
+      };
       renderTopnav();
       renderDeskStatus();
     })
@@ -3115,6 +3128,13 @@ function loadFeatureFlags() {
 
 function ticketsEnabled() {
   return !!(state.features && state.features.tickets);
+}
+
+// dbSelfServiceEnabled reports whether the console may offer the dedicated
+// database page. An unfetched flag reads as "off", so a single-tenant install
+// — where the route is not mounted — never probes it.
+function dbSelfServiceEnabled() {
+  return !!(state.features && state.features.db);
 }
 
 // renderDeskStatus paints the emergency desk controls: a badge every operator
@@ -4249,13 +4269,17 @@ function showApp() {
   setPresence(el.statusSelect.value);
   renderViewTitle();
   renderTopnav();
-  loadFeatureFlags().then(restoreView);
+  loadFeatureFlags().then(() => {
+    // The dedicated-database probe runs only once the flags have landed, so a
+    // single-tenant install never fires it against a route that is not there.
+    if (state.agent.role === 'admin' && dbSelfServiceEnabled()) loadDBStatus();
+    restoreView();
+  });
   if (window.innerWidth <= 900) showListPane();
   requestNotificationPermission();
   connect();
   refreshAll();
   if (state.agent.role === 'admin') loadSiteConfig();
-  if (state.agent.role === 'admin') loadDBStatus();
   if (state.agent.role === 'admin') loadLeadConfig();
   if (state.agent.role === 'admin') loadChannelConfig();
   if (el.seatsCard) el.seatsCard.hidden = state.agent.role !== 'admin';

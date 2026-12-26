@@ -1,7 +1,7 @@
 // Package routing decides which agent receives a conversation. New
-// conversations are spread randomly across the available sub-accounts (agents
-// with role "agent"). The administrator account is never auto-assigned: admins
-// supervise the desk and may still view, claim or reply to every conversation.
+// conversations are spread randomly across every available account: any
+// operator or administrator with a live console session is eligible, so no
+// visitor is left waiting in the queue while somebody is online.
 package routing
 
 import (
@@ -25,9 +25,9 @@ func New(s *store.Store, h *hub.Hub) *Router {
 	return &Router{store: s, hub: h}
 }
 
-// available returns every sub-account able to receive new work. The
-// administrator role is skipped on purpose so visitors are only ever routed to
-// sub-accounts; admins keep full access to the conversations they claim.
+// available returns every account able to receive new work: any operator or
+// administrator that is online, holds a live console session and still has
+// spare capacity.
 func (r *Router) available(ctx context.Context) ([]model.Agent, error) {
 	agents, err := r.store.Agents(ctx)
 	if err != nil {
@@ -40,9 +40,6 @@ func (r *Router) available(ctx context.Context) ([]model.Agent, error) {
 
 	out := make([]model.Agent, 0, len(agents))
 	for _, a := range agents {
-		if a.Role != "agent" {
-			continue
-		}
 		if a.Status != model.StatusOnline {
 			continue
 		}
@@ -57,7 +54,7 @@ func (r *Router) available(ctx context.Context) ([]model.Agent, error) {
 	return out, nil
 }
 
-// Assign binds a conversation to a randomly chosen available sub-account. It
+// Assign binds a conversation to a randomly chosen available account. It
 // returns the chosen agent, and `false` when nobody is available (the
 // conversation stays queued).
 func (r *Router) Assign(ctx context.Context, convID string) (model.Agent, bool, error) {

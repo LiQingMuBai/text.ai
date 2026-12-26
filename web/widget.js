@@ -355,12 +355,13 @@
     .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block; flex: 0 0 auto; }
     .dot[data-online="0"] { background: var(--warn); }
     .close {
-      width: 22px; height: 22px; border-radius: 2px;
+      width: 36px; height: 36px; border-radius: 9999px;
       display: grid; place-items: center; padding: 0;
-      border: 1px solid var(--rule); color: var(--ink); background: transparent;
-      cursor: pointer; font-size: 13px; line-height: 1; flex: 0 0 auto;
+      border: 0; color: var(--ink); background: var(--rule);
+      cursor: pointer; font-size: 20px; line-height: 1; flex: 0 0 auto;
+      transition: background .15s ease;
     }
-    .close:hover { border-color: var(--ink); }
+    .close:hover { background: var(--ink); color: var(--paper); }
 
     /* ---- transcript thread ---- */
     .body { flex: 1; overflow-y: auto; padding: 0; display: flex; flex-direction: column; gap: 0; background: var(--paper); }
@@ -542,7 +543,7 @@
       border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
       padding: 4px 0 7px; line-height: 20px;
       font: inherit; font-size: 14px; color: var(--ink); background: transparent;
-      max-height: 96px; min-height: 32px; outline: none; min-width: 20ch;
+      max-height: 96px; min-height: 32px; outline: none; min-width: 0;
     }
     textarea::placeholder { color: var(--muted); }
     textarea:focus { border-bottom-color: var(--ink); }
@@ -634,6 +635,12 @@
     .root[data-skin="thought"] .row .gut { order: 0; width: 100%; justify-content: space-between; }
     .root[data-skin="thought"] .row .txt,
     .root[data-skin="thought"] .row[data-who="visitor"] .txt { align-items: flex-start; max-width: 100%; }
+    /* The visitor's own lines answer from the right edge so the two voices read
+       apart at a glance, while the skin keeps its bubble-less, caption-and-rule
+       look. */
+    .root[data-skin="thought"] .row[data-who="visitor"] { align-items: flex-end; }
+    .root[data-skin="thought"] .row[data-who="visitor"] .txt { align-items: flex-end; max-width: min(78%, 320px); }
+    .root[data-skin="thought"] .row[data-who="visitor"] .gut { width: auto; justify-content: flex-end; }
     .root[data-skin="thought"] .bubble {
       padding: 0; background: none; border: 0; border-radius: 0;
       color: var(--ink); max-width: 100%;
@@ -646,6 +653,10 @@
       border: 1px solid var(--rule); border-radius: 22px; background: var(--paper);
       padding: 11px 16px; min-height: 44px;
     }
+    /* Match the pill's height so the emoji / attach glyphs stay on the input's
+       centre line instead of sinking to the bottom of the taller composer. */
+    .root[data-skin="thought"] .emoji-toggle,
+    .root[data-skin="thought"] .upload-toggle { height: 44px; }
     .root[data-skin="thought"] .send {
       width: 44px; height: 44px; border-radius: 50%; background: var(--ink);
       color: var(--paper); padding: 0; flex: 0 0 auto;
@@ -726,6 +737,10 @@
       border: 1px solid var(--rule); border-radius: 23px; background: var(--paper);
       padding: 12px 18px; min-height: 46px;
     }
+    /* Match the pill's height so the emoji / attach glyphs stay on the input's
+       centre line instead of sinking to the bottom of the taller composer. */
+    .root[data-skin="warm"] .emoji-toggle,
+    .root[data-skin="warm"] .upload-toggle { height: 46px; }
     .root[data-skin="warm"] .send {
       width: 46px; height: 46px; border-radius: 50%; background: var(--bubble-out);
       color: #fdf5ef; padding: 0; flex: 0 0 auto; display: grid; place-items: center;
@@ -789,6 +804,10 @@
     .root[data-skin="offset"] .composer textarea {
       border: 2px solid var(--ink); border-radius: 0; background: var(--paper); padding: 9px 12px;
     }
+    /* Match the boxed composer's height so the emoji / attach glyphs stay on the
+       input's centre line instead of sinking to the bottom of the taller box. */
+    .root[data-skin="offset"] .emoji-toggle,
+    .root[data-skin="offset"] .upload-toggle { height: 42px; }
     .root[data-skin="offset"] .send {
       background: var(--gold); color: #0e0e10; border-radius: 0;
       padding: 9px 12px; display: grid; place-items: center;
@@ -880,6 +899,10 @@
       border: 1px solid var(--rule); border-radius: 23px; background: var(--paper);
       padding: 12px 18px; min-height: 46px;
     }
+    /* Match the pill's height so the emoji / attach glyphs stay on the input's
+       centre line instead of sinking to the bottom of the taller composer. */
+    .root[data-skin="azure"] .emoji-toggle,
+    .root[data-skin="azure"] .upload-toggle { height: 46px; }
     .root[data-skin="azure"] .send {
       width: 46px; height: 46px; border-radius: 50%; background: var(--bubble-out);
       color: #f5f9ff; padding: 0; flex: 0 0 auto; display: grid; place-items: center;
@@ -2363,19 +2386,29 @@
     var vv = window.visualViewport;
     // A zero-height visual viewport is a transient webview frame; treat it as no
     // keyboard so the sheet is never lifted off-screen for a frame.
-    var kb = (vv && vv.height > 0)
-      ? Math.max(0, window.innerHeight - (vv.height + vv.offsetTop))
-      : 0;
-    if (kb > 0) {
-      // The panel is anchored to the root, whose own bottom gap already lifts it
-      // off the viewport edge; add the keyboard height so its bottom edge clears
-      // the keyboard by the same breathing room the anchor used.
-      var rootGap = Math.max(0, window.innerHeight - root.getBoundingClientRect().bottom);
-      panel.style.bottom = Math.max(0, kb + 10 - rootGap) + 'px';
-      panel.style.maxHeight = Math.max(200, vv.height - 18) + 'px';
-    } else {
-      panel.style.bottom = '';
-      panel.style.maxHeight = '';
+    var hasVv = !!(vv && vv.height > 0);
+    var vvTop = hasVv ? vv.offsetTop : 0;
+    var vvHeight = hasVv ? vv.height : window.innerHeight;
+    // How much of the layout viewport the soft keyboard currently covers.
+    var kb = hasVv ? Math.max(0, window.innerHeight - (vvHeight + vvTop)) : 0;
+    var margin = 10;
+    var rootGap = Math.max(0, window.innerHeight - root.getBoundingClientRect().bottom);
+
+    // The panel is anchored to the root, whose own bottom gap already lifts it
+    // off the viewport edge; add the keyboard height so its bottom edge clears
+    // the keyboard by the same breathing room the anchor used.
+    panel.style.maxHeight = '';
+    panel.style.bottom = kb > 0 ? Math.max(0, kb + margin - rootGap) + 'px' : '';
+
+    // The sheet is bottom-anchored, so it can only ever be *too tall* for the
+    // visible area (soft keyboard, shrunken webview, dynamic toolbar). Left
+    // alone that pushed the header — and its close button — off the top of the
+    // screen. Cap the height to the room above the sheet's own bottom edge so
+    // the header always stays inside the visible viewport.
+    var rect = panel.getBoundingClientRect();
+    var room = Math.floor(rect.bottom - (vvTop + margin));
+    if (room > 0 && rect.height > room) {
+      panel.style.maxHeight = Math.max(120, room) + 'px';
     }
     var self = this;
     requestAnimationFrame(function () { self.scrollToEnd(); });
