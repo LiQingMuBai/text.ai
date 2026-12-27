@@ -1387,6 +1387,50 @@ func (s *Store) CloseStaleQueued(ctx context.Context, convID string, before time
 	return n > 0, nil
 }
 
+// StaleOpenConversations lists in-progress conversations whose last activity is
+// older than `before`, oldest first. `last_message_at` falls back to
+// `created_at` so a thread the visitor never wrote in is still covered.
+func (s *Store) StaleOpenConversations(ctx context.Context, before time.Time, limit int) ([]model.Conversation, error) {
+	if limit <= 0 || limit > 200 {
+		limit = 100
+	}
+	rows, err := s.db.QueryContext(ctx,
+		conversationSelect+` WHERE c.status = ? AND COALESCE(c.last_message_at, c.created_at) < ? ORDER BY c.created_at ASC LIMIT ?`,
+		model.ConvOpen, fmtTime(before), limit)
+	if err != nil {
+		return nil, fmt.Errorf("list stale open: %w", err)
+	}
+	defer rows.Close()
+
+	var out []model.Conversation
+	for rows.Next() {
+		c, err := s.scanConversation(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
+// CloseStaleOpen closes a conversation only while it is still open and its
+// activity predates `before`. It reports whether a row was actually closed, so
+// a conversation that received a message in the meantime is left untouched.
+func (s *Store) CloseStaleOpen(ctx context.Context, convID string, before time.Time) (bool, error) {
+	res, err := s.db.ExecContext(ctx, `
+        UPDATE conversations SET status = ?, updated_at = ?
+        WHERE id = ? AND status = ? AND COALESCE(last_message_at, created_at) < ?`,
+		model.ConvClosed, fmtTime(time.Now().UTC()), convID, model.ConvOpen, fmtTime(before))
+	if err != nil {
+		return false, fmt.Errorf("close stale open conversation: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("close stale open conversation: %w", err)
+	}
+	return n > 0, nil
+}
+
 // AssignAgent sets the owner of a conversation and opens it.
 func (s *Store) AssignAgent(ctx context.Context, convID, agentID string) error {
 	_, err := s.db.ExecContext(ctx, `

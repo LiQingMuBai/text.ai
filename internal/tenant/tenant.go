@@ -642,6 +642,14 @@ func (m *Manager) SweepQueued(ctx context.Context) {
 	}
 }
 
+// SweepOpen runs the idle-timeout sweep for in-progress conversations on every
+// company.
+func (m *Manager) SweepOpen(ctx context.Context) {
+	for _, inst := range m.List() {
+		inst.Service.SweepOpen(ctx)
+	}
+}
+
 // Close releases every company database.
 func (m *Manager) Close() error {
 	m.mu.Lock()

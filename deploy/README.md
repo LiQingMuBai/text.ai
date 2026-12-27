@@ -400,6 +400,7 @@ sudo ./uninstall.sh --purge      # 连数据一起删除（不可恢复，谨慎
 | `TEXTAI_MAX_CONCURRENT` | `100` | 每客服并发接待上限 |
 | `TEXTAI_WS_IDLE_TIMEOUT` | `60s` | WebSocket 空闲超时 |
 | `TEXTAI_QUEUE_TIMEOUT` | `10m` | 排队超时自动结束，`0` 关闭 |
+| `TEXTAI_OPEN_TIMEOUT` | `30m` | 进行中会话在访客离线且空闲超时后自动结束，`0` 关闭 |
 | `TEXTAI_CAPTCHA_ENABLED` | `true` | 后台登录验证码开关 |
 
 ---

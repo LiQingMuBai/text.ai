@@ -102,6 +102,9 @@ func buildHandler(ctx context.Context, cfg *config.Config, assets fs.FS) (http.H
 		if cfg.QueueTimeout > 0 {
 			go sweepLoop(ctx, mgr.SweepQueued)
 		}
+		if cfg.OpenTimeout > 0 {
+			go sweepLoop(ctx, mgr.SweepOpen)
+		}
 		resolve := func(host string) (server.HostRoute, bool) {
 			target, ok := mgr.Resolve(host)
 			if !ok {
@@ -126,6 +129,9 @@ func buildHandler(ctx context.Context, cfg *config.Config, assets fs.FS) (http.H
 	core := service.New(cfg, st, connections, router, tokens)
 	if cfg.QueueTimeout > 0 {
 		go sweepLoop(ctx, core.SweepQueued)
+	}
+	if cfg.OpenTimeout > 0 {
+		go sweepLoop(ctx, core.SweepOpen)
 	}
 	// The native email channel polls the mailbox for new messages until the
 	// process context is cancelled.

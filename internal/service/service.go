@@ -30,6 +30,7 @@ const (
 	SysClosed      = "closed"
 	SysOffline     = "agent_offline"
 	SysTimeout     = "queue_timeout"
+	SysIdleClose   = "idle_timeout"
 )
 
 const historyWindow = 50
@@ -629,6 +630,50 @@ func (s *Service) SweepQueued(ctx context.Context) {
 			Data: map[string]string{"conversationId": conv.ID},
 		}, "")
 		s.broadcastAgents(model.Envelope{Type: model.EventConversation, Data: map[string]string{"conversationId": conv.ID}})
+	}
+	s.broadcastQueueStats(ctx)
+}
+
+// SweepOpen closes in-progress conversations whose visitor has gone away and
+// stayed silent for longer than the configured timeout. It stops a thread an
+// operator forgot to end from holding that agent's capacity forever. A visitor
+// that is still connected is always left alone. A no-op when the timeout is
+// disabled.
+func (s *Service) SweepOpen(ctx context.Context) {
+	timeout := s.cfg.OpenTimeout
+	if timeout <= 0 {
+		return
+	}
+	cutoff := time.Now().UTC().Add(-timeout)
+
+	stale, err := s.store.StaleOpenConversations(ctx, cutoff, 200)
+	if err != nil || len(stale) == 0 {
+		return
+	}
+	ended := 0
+	for _, conv := range stale {
+		// Never end a conversation the visitor is still watching.
+		if s.hub.IsVisitorOnline(conv.ID) {
+			continue
+		}
+		closed, err := s.store.CloseStaleOpen(ctx, conv.ID, cutoff)
+		if err != nil || !closed {
+			continue
+		}
+		if err := s.systemMessage(ctx, conv.ID, SysIdleClose); err != nil {
+			continue
+		}
+		s.hub.BroadcastConversation(conv.ID, model.Envelope{
+			Type: model.EventClosed,
+			Data: map[string]string{"conversationId": conv.ID},
+		}, "")
+		s.broadcastAgents(model.Envelope{Type: model.EventConversation, Data: map[string]string{"conversationId": conv.ID}})
+		ended++
+	}
+	if ended > 0 {
+		// Ending an open conversation frees a slot; hand it to the queue.
+		s.ReassignWork(ctx)
+		return
 	}
 	s.broadcastQueueStats(ctx)
 }

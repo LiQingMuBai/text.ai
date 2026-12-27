@@ -37,7 +37,11 @@ type Config struct {
 	WSIdleTimeout  time.Duration
 	// QueueTimeout closes a conversation that is still queued after the visitor
 	// has been idle for that long. Zero disables the sweep.
-	QueueTimeout   time.Duration
+	QueueTimeout time.Duration
+	// OpenTimeout auto-closes an in-progress conversation whose visitor has
+	// gone away and stayed idle for that long, freeing the agent's slot even
+	// when the operator forgot to end the thread. Zero disables the sweep.
+	OpenTimeout    time.Duration
 	CaptchaEnabled bool
 	// UploadDir is the writable directory holding attachments sent in chat.
 	// It must live outside the embedded front-end (which is read-only).
@@ -122,6 +126,10 @@ func Load() (*Config, error) {
 	if err != nil {
 		return nil, fmt.Errorf("parse TEXTAI_QUEUE_TIMEOUT: %w", err)
 	}
+	openTimeout, err := time.ParseDuration(env("TEXTAI_OPEN_TIMEOUT", "30m"))
+	if err != nil {
+		return nil, fmt.Errorf("parse TEXTAI_OPEN_TIMEOUT: %w", err)
+	}
 	maxConcurrent, err := strconv.Atoi(env("TEXTAI_MAX_CONCURRENT", "100"))
 	if err != nil {
 		return nil, fmt.Errorf("parse TEXTAI_MAX_CONCURRENT: %w", err)
@@ -167,6 +175,7 @@ func Load() (*Config, error) {
 		MaxConcurrent:  maxConcurrent,
 		WSIdleTimeout:  idle,
 		QueueTimeout:   queueTimeout,
+		OpenTimeout:    openTimeout,
 		CaptchaEnabled: envBool("TEXTAI_CAPTCHA_ENABLED", true),
 		UploadDir:      env("TEXTAI_UPLOAD_DIR", "./data/uploads"),
 		MaxUploadBytes: int64(maxUploadMB) << 20,
@@ -232,6 +241,7 @@ func (c *Config) Banner() string {
 		{"jwt secret", mask(string(c.JWTSecret))},
 		{"max concurrent", strconv.Itoa(c.MaxConcurrent)},
 		{"queue timeout", c.QueueTimeout.String()},
+		{"open timeout", c.OpenTimeout.String()},
 		{"captcha", strconv.FormatBool(c.CaptchaEnabled)},
 		{"origins", strings.Join(c.AllowedOrigins, ", ")},
 	}

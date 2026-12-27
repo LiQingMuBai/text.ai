@@ -76,6 +76,7 @@ always win).
 | `TEXTAI_DEFAULT_SITE_KEY` / `TEXTAI_DEFAULT_SITE_NAME` | `demo-site` / `Demo Site` | Site seeded on first start. |
 | `TEXTAI_MAX_CONCURRENT` | `100` | Default open-conversation limit per agent. |
 | `TEXTAI_WS_IDLE_TIMEOUT` | `60s` | Go duration; idle time before a socket is considered dead. |
+| `TEXTAI_OPEN_TIMEOUT` | `30m` | Auto-close an in-progress conversation once its visitor is offline and idle for this long; `0` disables it. |
 
 ---
 

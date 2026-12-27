@@ -179,6 +179,7 @@ Full reference:
 | `TEXTAI_MAX_CONCURRENT` | `100` | Default open-conversation limit per agent. |
 | `TEXTAI_WS_IDLE_TIMEOUT` | `60s` | Idle time before a socket is considered dead. |
 | `TEXTAI_QUEUE_TIMEOUT` | `10m` | Auto-close a queued conversation after this idle time; `0` disables it. |
+| `TEXTAI_OPEN_TIMEOUT` | `30m` | Auto-close an in-progress conversation once its visitor is offline and idle for this long; `0` disables it. |
 | `TEXTAI_CAPTCHA_ENABLED` | `true` | Require an arithmetic captcha on console login. |
 
 > After editing `.env`, restart the service. `TEXTAI_ADDR=127.0.0.1:8090`

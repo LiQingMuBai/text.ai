@@ -23,6 +23,7 @@
       joined: '{name} 已接入会话', transferred: '{name} 为你服务',
       closed: '会话已结束', agentOffline: '客服已离线，我们会尽快回复你',
       queueTimeout: '排队超时，本次会话已自动结束',
+      idleTimeout: '会话长时间无响应，已自动结束',
       queued: '已进入排队，请稍候', paused: '当前暂停接待，请稍后再试', newSession: '开始新会话', retry: '重连中…',
       quickTitle: '常见问题', talkToHuman: '转人工客服', restartFAQ: '重新开始', humanRequestMessage: '我想转人工客服。', recall: '撤回',
       attach: '发送图片', image: '[图片]', errImageType: '仅支持 PNG / JPG 图片', errImageSize: '图片需小于 10MB', errImageSend: '图片发送失败，请重试',
@@ -39,6 +40,7 @@
       joined: '{name} 已接入會話', transferred: '由 {name} 為你服務',
       closed: '會話已結束', agentOffline: '客服已離線，我們會盡快回覆你',
       queueTimeout: '排隊逾時，本次會話已自動結束',
+      idleTimeout: '會話長時間無回應，已自動結束',
       queued: '已進入排隊，請稍候', paused: '目前暫停接待，請稍後再試', newSession: '開始新會話', retry: '重新連線中…',
       quickTitle: '常見問題', talkToHuman: '轉人工客服', restartFAQ: '重新開始', humanRequestMessage: '我想轉真人客服。', recall: '收回',
       attach: '傳送圖片', image: '[圖片]', errImageType: '僅支援 PNG / JPG 圖片', errImageSize: '圖片需小於 10MB', errImageSend: '圖片傳送失敗，請重試',
@@ -55,6 +57,7 @@
       joined: '{name} joined the conversation', transferred: '{name} is helping you',
       closed: 'Conversation ended', agentOffline: 'The agent went offline — we will reply soon',
       queueTimeout: 'This conversation ended automatically after a long wait',
+      idleTimeout: 'This conversation ended automatically after being idle',
       queued: 'You are in the queue, please wait', paused: 'New chats are paused — please try again later', newSession: 'Start a new conversation', retry: 'Reconnecting…',
       quickTitle: 'FAQ', talkToHuman: 'Talk to a human', restartFAQ: 'Start over', humanRequestMessage: 'I would like to talk to a human agent.', recall: 'Recall',
       attach: 'Send an image', image: '[Image]', errImageType: 'Only PNG / JPG images are supported', errImageSize: 'The image must be under 10MB', errImageSend: 'Could not send the image, please try again',
@@ -71,6 +74,7 @@
       joined: '{name} が参加しました', transferred: '{name} が対応します',
       closed: 'このチャットは終了しました', agentOffline: '担当者がオフラインです。後ほど返信します',
       queueTimeout: '待機が長すぎたため、このチャットは自動的に終了しました',
+      idleTimeout: '応答が一定時間なかったため、このチャットは自動的に終了しました',
       queued: '順番待ちです', paused: '現在新規の受付を停止しています。しばらくしてからお試しください', newSession: '新しいチャット', retry: '再接続中…',
       quickTitle: 'よくある質問', talkToHuman: '担当者につなぐ', restartFAQ: '最初から', humanRequestMessage: '担当者と話したいです。', recall: '取り消し',
       attach: '画像を送信', image: '[画像]', errImageType: 'PNG / JPG のみ対応しています', errImageSize: '画像は 10MB 未満にしてください', errImageSend: '画像の送信に失敗しました。もう一度お試しください',
@@ -87,6 +91,7 @@
       joined: '{name} 님이 참여했습니다', transferred: '{name} 님이 응대합니다',
       closed: '상담이 종료되었습니다', agentOffline: '상담원이 오프라인입니다. 곧 답변드립니다',
       queueTimeout: '대기 시간이 길어 이 상담이 자동으로 종료되었습니다',
+      idleTimeout: '일정 시간 응답이 없어 이 상담이 자동으로 종료되었습니다',
       queued: '대기 중입니다', paused: '현재 신규 상담을 일시 중지했습니다. 잠시 후 다시 시도해 주세요', newSession: '새 상담 시작', retry: '다시 연결 중…',
       quickTitle: '자주 묻는 질문', talkToHuman: '상담원 연결', restartFAQ: '처음부터', humanRequestMessage: '상담원과 직접 이야기하고 싶어요.', recall: '회수',
       attach: '이미지 보내기', image: '[이미지]', errImageType: 'PNG / JPG 이미지만 지원합니다', errImageSize: '이미지는 10MB 미만이어야 합니다', errImageSend: '이미지 전송에 실패했습니다. 다시 시도해 주세요',
@@ -103,6 +108,7 @@
       joined: '{name} a rejoint la discussion', transferred: '{name} vous répond',
       closed: 'Cette conversation est terminée', agentOffline: "L'agent est hors ligne, nous répondrons bientôt",
       queueTimeout: "Cette conversation s'est terminée automatiquement après une attente trop longue",
+      idleTimeout: "Cette conversation s'est terminée automatiquement après une inactivité prolongée",
       queued: 'Vous êtes dans la file', paused: 'La réception des nouvelles discussions est en pause — réessayez plus tard', newSession: 'Nouvelle discussion', retry: 'Reconnexion…',
       quickTitle: 'Questions fréquentes', talkToHuman: 'Parler à un agent', restartFAQ: 'Recommencer', humanRequestMessage: 'Je souhaite parler à un agent humain.', recall: 'Retirer',
       attach: 'Envoyer une image', image: '[Image]', errImageType: 'Seules les images PNG / JPG sont acceptées', errImageSize: "L'image doit faire moins de 10 Mo", errImageSend: "L'envoi de l'image a échoué, veuillez réessayer",
@@ -119,6 +125,7 @@
       joined: '{name} se ha unido al chat', transferred: '{name} te atiende ahora',
       closed: 'Esta conversación ha finalizado', agentOffline: 'El agente se desconectó, responderemos pronto',
       queueTimeout: 'Esta conversación finalizó automáticamente tras esperar demasiado',
+      idleTimeout: 'Esta conversación finalizó automáticamente tras un periodo de inactividad',
       queued: 'Estás en la cola', paused: 'La recepción de nuevos chats está en pausa: inténtalo más tarde', newSession: 'Nueva conversación', retry: 'Reconectando…',
       quickTitle: 'Preguntas frecuentes', talkToHuman: 'Hablar con una persona', restartFAQ: 'Empezar de nuevo', humanRequestMessage: 'Quiero hablar con un agente humano.', recall: 'Retirar',
       attach: 'Enviar una imagen', image: '[Imagen]', errImageType: 'Solo se admiten imágenes PNG / JPG', errImageSize: 'La imagen debe pesar menos de 10 MB', errImageSend: 'No se pudo enviar la imagen, inténtalo de nuevo',
@@ -2263,6 +2270,7 @@
       case 'closed': return this.t.closed;
       case 'agent_offline': return this.t.agentOffline;
       case 'queue_timeout': return this.t.queueTimeout;
+      case 'idle_timeout': return this.t.idleTimeout;
       default: return code;
     }
   };
