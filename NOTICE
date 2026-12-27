@@ -1,0 +1,23 @@
+TextAI
+Copyright 2026 TextAI
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+
+Third-party dependencies
+------------------------
+
+TextAI is built with the following open-source libraries, each distributed under
+its own license. Their license texts are retained in the respective module
+repositories and are not modified by this project.
+
+  - github.com/go-sql-driver/mysql      (MPL-2.0)
+  - github.com/golang-jwt/jwt/v5        (MIT)
+  - github.com/gorilla/websocket        (BSD-3-Clause)
+  - github.com/jackc/pgx/v5             (MIT)
+  - golang.org/x/crypto                 (BSD-3-Clause)
+  - modernc.org/sqlite                  (BSD-3-Clause)
+
+The above list is provided for attribution convenience only and does not modify
+the Apache License, Version 2.0 that governs this project.
